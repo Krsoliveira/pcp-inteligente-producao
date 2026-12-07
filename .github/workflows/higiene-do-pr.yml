@@ -1,6 +1,6 @@
 name: Higiene do PR
 
-# Barreiras baratas que olham o PR, não o código: título, assinatura de ferramenta de IA e tamanho.
+# Barreiras baratas que olham o PR, não o código: título, assinatura de ferramenta de IA, tamanho e migração imutável.
 # Workflow separado do CI para que editar o título ou trocar uma label reexecute só esta verificação,
 # e não a suíte inteira.
 on:
@@ -67,3 +67,18 @@ jobs:
             echo "::error::PR acima de 800 linhas. Divida em PRs menores, ou justifique no corpo e aplique a label pr-grande-justificado."
             exit 1
           fi
+
+      # Migração já mergeada pode estar aplicada em algum banco: editar ou apagar quebra o checksum do Flyway
+      # (a aplicação não sobe) ou diverge do schema real. A correção é sempre uma migração nova.
+      - name: Migração existente não pode ser alterada
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          pasta=backend/src/main/resources/db/migration
+          mudou=$(git diff --name-status "origin/${BASE_REF}...HEAD" -- "$pasta" | grep -E '^(M|D|R)' || true)
+          if [ -n "$mudou" ]; then
+            echo "::error::Migração existente alterada, removida ou renomeada. Crie uma migração nova em vez de editar:"
+            echo "$mudou"
+            exit 1
+          fi
+          echo "Nenhuma migração existente alterada."
