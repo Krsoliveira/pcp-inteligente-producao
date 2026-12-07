@@ -83,3 +83,29 @@ jobs:
             exit 1
           fi
           echo "Nenhuma migração existente alterada."
+
+      # O contrato público só cresce (regra global): remover rota ou campo, mudar tipo ou tornar algo obrigatório
+      # quebra quem usa a API e exige uma /v2. Compara o contrato versionado da base com o do PR (o ContratoDaApiTest
+      # garante que o arquivo acompanha o código). Usa o binário oficial com checksum conferido, e não a action, que
+      # por padrão envia o contrato ao site do oasdiff.
+      - name: Contrato da API sem quebra
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          VERSAO_OASDIFF: 1.42.0
+          SHA256_OASDIFF: 38e86350eac8a1cb6e0dfe2e87b0fee04ebb44f552e2db693ce7284cbaed9462
+        run: |
+          contrato=docs/api/openapi.json
+          if ! git cat-file -e "origin/${BASE_REF}:${contrato}" 2>/dev/null; then
+            echo "A base ainda não tem o contrato versionado: nada a comparar."
+            exit 0
+          fi
+          pacote="oasdiff_${VERSAO_OASDIFF}_linux_amd64.tar.gz"
+          curl -sSfL --max-time 60 -o "$pacote" \
+            "https://github.com/oasdiff/oasdiff/releases/download/v${VERSAO_OASDIFF}/${pacote}"
+          echo "${SHA256_OASDIFF}  ${pacote}" | sha256sum -c -
+          tar -xzf "$pacote" oasdiff
+          git show "origin/${BASE_REF}:${contrato}" > "${RUNNER_TEMP}/contrato-base.json"
+          # docs/api/oasdiff-niveis.txt eleva a erro a remoção de campo de resposta: o springdoc não marca os campos
+          # das respostas como obrigatórios, e por padrão o oasdiff trata essa remoção como simples informação.
+          ./oasdiff breaking "${RUNNER_TEMP}/contrato-base.json" "$contrato" \
+            --fail-on ERR --severity-levels docs/api/oasdiff-niveis.txt
