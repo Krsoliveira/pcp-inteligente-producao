@@ -13,6 +13,9 @@ RUN mvn -B -q -DskipTests package
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
+# A imagem base demora dias para ser refeita quando sai correção de pacote do Alpine (ex.: OpenSSL, BusyBox): cada
+# build aplica as correções já publicadas, e o scan do CI (Trivy, HIGH/CRITICAL com correção) confirma.
+RUN apk upgrade --no-cache
 RUN addgroup -S pcp && adduser -S -G pcp pcp
 COPY --from=build --chown=pcp:pcp /app/target/pcp-backend-*.jar app.jar
 USER pcp
