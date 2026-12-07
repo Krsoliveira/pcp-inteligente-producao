@@ -233,3 +233,49 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: 'true'
           exit-code: '1'
+      # A release anexa estas SBOMs (release.yml); aqui só se prova que a geração funciona e não sai vazia.
+      - name: SBOM da imagem
+        env:
+          TRIVY_OFFLINE_SCAN: 'true'
+          IMAGEM: ${{ matrix.imagem }}
+        run: bash .github/scripts/gerar-sbom.sh image "pcp-${IMAGEM}:ci" "sbom-${IMAGEM}-imagem.cdx.json"
+      - name: SBOM das dependências do frontend (lockfile)
+        if: matrix.imagem == 'frontend'
+        run: bash .github/scripts/gerar-sbom.sh fs frontend "sbom-frontend-dependencias.cdx.json"
+
+  # CVE nova aparece depois da release: toda semana a SBOM da última release é varrida de novo.
+  # Sem release publicada, o job só avisa. Não bloqueia merge (só roda no agendamento ou sob demanda).
+  sbom-da-release:
+    name: SBOM da última release (${{ matrix.sbom }})
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        sbom: [backend-imagem, frontend-imagem, frontend-dependencias]
+    steps:
+      - name: Baixar a SBOM da última release
+        id: baixar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SBOM: ${{ matrix.sbom }}
+        run: |
+          if ! tag=$(gh release view --repo "$REPO" --json tagName -q .tagName 2>/dev/null); then
+            echo "::notice::Ainda não há release publicada; nada a varrer."
+            echo "existe=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          gh release download "$tag" --repo "$REPO" --pattern "sbom-${SBOM}.cdx.json"
+          echo "Varrendo a SBOM ${SBOM} da release $tag"
+          echo "existe=true" >> "$GITHUB_OUTPUT"
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        if: steps.baixar.outputs.existe == 'true'
+        with:
+          version: v0.76.1
+          scan-type: sbom
+          scan-ref: sbom-${{ matrix.sbom }}.cdx.json
+          severity: HIGH,CRITICAL
+          ignore-unfixed: 'true'
+          exit-code: '1'
