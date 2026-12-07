@@ -22,6 +22,7 @@
     <java.version>21</java.version>
     <springdoc.version>3.2.0</springdoc.version>
     <swagger-ui.version>5.34.1</swagger-ui.version>
+    <jacoco.version>0.8.16</jacoco.version>
   </properties>
 
   <dependencies>
@@ -195,6 +196,54 @@
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+      <!--
+        Catraca de cobertura do domínio (regras globais: CI exigente). O mvn verify mede a cobertura dos testes e
+        reprova se a do pacote domain cair abaixo do mínimo. O mínimo é o valor medido arredondado para baixo; quando a
+        cobertura subir, suba o mínimo junto (ele só anda para cima). Relatório em target/site/jacoco/index.html.
+      -->
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>${jacoco.version}</version>
+        <executions>
+          <execution>
+            <id>preparar-agente</id>
+            <goals><goal>prepare-agent</goal></goals>
+          </execution>
+          <execution>
+            <id>relatorio</id>
+            <phase>verify</phase>
+            <goals><goal>report</goal></goals>
+          </execution>
+          <execution>
+            <id>catraca-do-dominio</id>
+            <phase>verify</phase>
+            <goals><goal>check</goal></goals>
+            <configuration>
+              <includes>
+                <include>com/krsoliveira/pcp/domain/**</include>
+              </includes>
+              <rules>
+                <rule>
+                  <element>BUNDLE</element>
+                  <limits>
+                    <limit>
+                      <counter>LINE</counter>
+                      <value>COVEREDRATIO</value>
+                      <minimum>0.97</minimum>
+                    </limit>
+                    <limit>
+                      <counter>BRANCH</counter>
+                      <value>COVEREDRATIO</value>
+                      <minimum>0.86</minimum>
+                    </limit>
+                  </limits>
+                </rule>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>
