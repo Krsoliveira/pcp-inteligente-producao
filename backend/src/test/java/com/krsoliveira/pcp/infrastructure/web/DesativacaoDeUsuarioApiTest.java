@@ -138,8 +138,19 @@ class DesativacaoDeUsuarioApiTest {
         List<Integer> respostas = emParalelo(() -> acao(ana.token(), bia.id(), "desativar"),
                 () -> acao(bia.token(), ana.id(), "desativar"));
 
-        assertThat(respostas).containsExactlyInAnyOrder(204, 422);
-        reativarTodos(respostas.get(0) == 204 ? ana : bia);
+        try {
+            // Afirma o invariante, não a ordem: só uma desativação vence. A outra é recusada pela regra do último
+            // Administrador (422) ou, se a vencedora chegou antes, cai no filtro do token porque a conta já foi
+            // desativada (401). Os dois desfechos são corretos; dois 204 seriam o defeito.
+            assertThat(respostas).as("exatamente uma desativação vence").filteredOn(status -> status == 204).hasSize(1);
+            assertThat(respostas).filteredOn(status -> status != 204).singleElement().isIn(422, 401);
+            assertThat(List.of(eu(ana.token()), eu(bia.token()))).as("um só continua ativo")
+                    .containsExactlyInAnyOrder(200, 401);
+        } finally {
+            // Sempre devolve o estado inicial: sem isso, o Administrador inicial ficava desativado e derrubava os
+            // outros testes da classe.
+            reativarTodos(eu(ana.token()) == 200 ? ana : bia);
+        }
     }
 
     /** Desativa os demais Administradores ativos, para sobrarem só os informados. */
