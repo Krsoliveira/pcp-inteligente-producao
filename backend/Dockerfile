@@ -11,7 +11,7 @@ COPY src ./src
 # Os testes rodam no CI (mvn -B verify), que precisa do Docker para o Testcontainers; aqui só se empacota.
 RUN mvn -B -q -DskipTests package
 
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
 # A imagem base demora dias para ser refeita quando sai correção de pacote do Alpine (ex.: OpenSSL, BusyBox): cada
 # build aplica as correções já publicadas, e o scan do CI (Trivy, HIGH/CRITICAL com correção) confirma.
