@@ -62,7 +62,7 @@ springdoc:
     path: /swagger-ui.html
     # Precisa acompanhar o webjar fixado no pom.xml: o springdoc procura os arquivos na pasta
     # da versão com que foi compilado e responde 404 se ela não existir.
-    version: 5.34.1
+    version: 5.36.0
 
 app:
   jwt:
