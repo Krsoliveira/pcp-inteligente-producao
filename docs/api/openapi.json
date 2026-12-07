@@ -1,401 +1,401 @@
 {
-  "components" : {
-    "schemas" : {
-      "AdicionarConsumoRequest" : {
-        "properties" : {
-          "alocacoes" : {
-            "items" : {
-              "$ref" : "#/components/schemas/AlocacaoRequest"
+  "components": {
+    "schemas": {
+      "AdicionarConsumoRequest": {
+        "properties": {
+          "alocacoes": {
+            "items": {
+              "$ref": "#/components/schemas/AlocacaoRequest"
             },
-            "type" : "array"
+            "type": "array"
           },
-          "justificativa" : {
-            "type" : "string"
+          "justificativa": {
+            "type": "string"
           },
-          "materialId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "materialId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "quantidadeConsumida" : {
-            "exclusiveMinimum" : 0.0,
-            "type" : "number"
+          "quantidadeConsumida": {
+            "exclusiveMinimum": 0.0,
+            "type": "number"
           }
         },
-        "required" : [
+        "required": [
           "materialId",
           "quantidadeConsumida"
         ],
-        "type" : "object"
+        "type": "object"
       },
-      "AlocacaoRequest" : {
-        "properties" : {
-          "loteId" : {
-            "format" : "uuid",
-            "type" : "string"
+      "AlocacaoRequest": {
+        "properties": {
+          "loteId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "quantidade" : {
-            "exclusiveMinimum" : 0.0,
-            "type" : "number"
+          "quantidade": {
+            "exclusiveMinimum": 0.0,
+            "type": "number"
           }
         },
-        "required" : [
+        "required": [
           "loteId",
           "quantidade"
         ],
-        "type" : "object"
+        "type": "object"
       },
-      "AtrasoDoCentroResponse" : {
-        "properties" : {
-          "centroDeTrabalho" : {
-            "type" : "string"
+      "AtrasoDoCentroResponse": {
+        "properties": {
+          "centroDeTrabalho": {
+            "type": "string"
           },
-          "diasDeAtrasoDaMaisAntiga" : {
-            "format" : "int64",
-            "type" : "integer"
+          "diasDeAtrasoDaMaisAntiga": {
+            "format": "int64",
+            "type": "integer"
           },
-          "ordensAtrasadas" : {
-            "format" : "int64",
-            "type" : "integer"
+          "ordensAtrasadas": {
+            "format": "int64",
+            "type": "integer"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "AtribuirPerfilRequest" : {
-        "properties" : {
-          "perfilId" : {
-            "format" : "uuid",
-            "type" : "string"
+      "AtribuirPerfilRequest": {
+        "properties": {
+          "perfilId": {
+            "format": "uuid",
+            "type": "string"
           }
         },
-        "required" : [
+        "required": [
           "perfilId"
         ],
-        "type" : "object"
+        "type": "object"
       },
-      "AtualizarStatusRequest" : {
-        "properties" : {
-          "status" : {
-            "enum" : [
+      "AtualizarStatusRequest": {
+        "properties": {
+          "status": {
+            "enum": [
               "PLANEJADA",
               "LIBERADA",
               "EM_PRODUCAO",
               "CONCLUIDA",
               "CANCELADA"
             ],
-            "type" : "string"
+            "type": "string"
           }
         },
-        "required" : [
+        "required": [
           "status"
         ],
-        "type" : "object"
+        "type": "object"
       },
-      "AtualizarTipoOrdemRequest" : {
-        "properties" : {
-          "cor" : {
-            "minLength" : 1,
-            "pattern" : "^#[0-9A-Fa-f]{6}$",
-            "type" : "string"
+      "AtualizarTipoOrdemRequest": {
+        "properties": {
+          "cor": {
+            "minLength": 1,
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "type": "string"
           },
-          "descricao" : {
-            "maxLength" : 200,
-            "minLength" : 0,
-            "type" : "string"
+          "descricao": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
           },
-          "nome" : {
-            "maxLength" : 60,
-            "minLength" : 0,
-            "type" : "string"
+          "nome": {
+            "maxLength": 60,
+            "minLength": 0,
+            "type": "string"
           },
-          "versao" : {
-            "format" : "int64",
-            "minimum" : 0,
-            "type" : "integer"
+          "versao": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
           }
         },
-        "required" : [
+        "required": [
           "cor",
           "nome"
         ],
-        "type" : "object"
+        "type": "object"
       },
-      "CadastrarListaTecnicaRequest" : {
-        "properties" : {
-          "itens" : {
-            "items" : {
-              "$ref" : "#/components/schemas/ItemListaTecnicaRequest"
+      "CadastrarListaTecnicaRequest": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemListaTecnicaRequest"
             },
-            "minItems" : 1,
-            "type" : "array"
+            "minItems": 1,
+            "type": "array"
           },
-          "materialId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "materialId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "quantidadeBase" : {
-            "minimum" : 1.0E-4,
-            "type" : "number"
+          "quantidadeBase": {
+            "minimum": 0.0001,
+            "type": "number"
           },
-          "versao" : {
-            "maxLength" : 50,
-            "minLength" : 0,
-            "type" : "string"
+          "versao": {
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string"
           }
         },
-        "required" : [
+        "required": [
           "itens",
           "materialId",
           "versao"
         ],
-        "type" : "object"
+        "type": "object"
       },
-      "CadastrarMaterialRequest" : {
-        "properties" : {
-          "descricao" : {
-            "maxLength" : 200,
-            "minLength" : 0,
-            "type" : "string"
+      "CadastrarMaterialRequest": {
+        "properties": {
+          "descricao": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
           },
-          "tipo" : {
-            "enum" : [
+          "tipo": {
+            "enum": [
               "PRODUTO_ACABADO",
               "SEMIACABADO",
               "MATERIA_PRIMA"
             ],
-            "type" : "string"
+            "type": "string"
           },
-          "unidadeDeMedida" : {
-            "maxLength" : 10,
-            "minLength" : 0,
-            "type" : "string"
+          "unidadeDeMedida": {
+            "maxLength": 10,
+            "minLength": 0,
+            "type": "string"
           }
         },
-        "required" : [
+        "required": [
           "descricao",
           "tipo",
           "unidadeDeMedida"
         ],
-        "type" : "object"
+        "type": "object"
       },
-      "CadastrarTipoOrdemRequest" : {
-        "properties" : {
-          "cor" : {
-            "minLength" : 1,
-            "pattern" : "^#[0-9A-Fa-f]{6}$",
-            "type" : "string"
+      "CadastrarTipoOrdemRequest": {
+        "properties": {
+          "cor": {
+            "minLength": 1,
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "type": "string"
           },
-          "descricao" : {
-            "maxLength" : 200,
-            "minLength" : 0,
-            "type" : "string"
+          "descricao": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
           },
-          "nome" : {
-            "maxLength" : 60,
-            "minLength" : 0,
-            "type" : "string"
+          "nome": {
+            "maxLength": 60,
+            "minLength": 0,
+            "type": "string"
           }
         },
-        "required" : [
+        "required": [
           "cor",
           "nome"
         ],
-        "type" : "object"
+        "type": "object"
       },
-      "ComparacaoDeVersoesResponse" : {
-        "properties" : {
-          "adicionados" : {
-            "items" : {
-              "$ref" : "#/components/schemas/ItemComparadoResponse"
+      "ComparacaoDeVersoesResponse": {
+        "properties": {
+          "adicionados": {
+            "items": {
+              "$ref": "#/components/schemas/ItemComparadoResponse"
             },
-            "type" : "array"
+            "type": "array"
           },
-          "alterados" : {
-            "items" : {
-              "$ref" : "#/components/schemas/ItemComparadoResponse"
+          "alterados": {
+            "items": {
+              "$ref": "#/components/schemas/ItemComparadoResponse"
             },
-            "type" : "array"
+            "type": "array"
           },
-          "iguais" : {
-            "items" : {
-              "$ref" : "#/components/schemas/ItemComparadoResponse"
+          "iguais": {
+            "items": {
+              "$ref": "#/components/schemas/ItemComparadoResponse"
             },
-            "type" : "array"
+            "type": "array"
           },
-          "removidos" : {
-            "items" : {
-              "$ref" : "#/components/schemas/ItemComparadoResponse"
+          "removidos": {
+            "items": {
+              "$ref": "#/components/schemas/ItemComparadoResponse"
             },
-            "type" : "array"
+            "type": "array"
           },
-          "temDiferencas" : {
-            "type" : "boolean"
+          "temDiferencas": {
+            "type": "boolean"
           },
-          "versaoA" : {
-            "$ref" : "#/components/schemas/VersaoResumo"
+          "versaoA": {
+            "$ref": "#/components/schemas/VersaoResumo"
           },
-          "versaoB" : {
-            "$ref" : "#/components/schemas/VersaoResumo"
+          "versaoB": {
+            "$ref": "#/components/schemas/VersaoResumo"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "ConcluirOrdemRequest" : {
-        "properties" : {
-          "dataFabricacao" : {
-            "format" : "date",
-            "type" : "string"
+      "ConcluirOrdemRequest": {
+        "properties": {
+          "dataFabricacao": {
+            "format": "date",
+            "type": "string"
           },
-          "dataValidade" : {
-            "format" : "date",
-            "type" : "string"
+          "dataValidade": {
+            "format": "date",
+            "type": "string"
           },
-          "quantidadeProduzida" : {
-            "exclusiveMinimum" : 0,
-            "type" : "number"
+          "quantidadeProduzida": {
+            "exclusiveMinimum": 0,
+            "type": "number"
           }
         },
-        "required" : [
+        "required": [
           "dataFabricacao",
           "dataValidade",
           "quantidadeProduzida"
         ],
-        "type" : "object"
+        "type": "object"
       },
-      "ConcluirOrdemResponse" : {
-        "properties" : {
-          "lote" : {
-            "$ref" : "#/components/schemas/LoteResponse"
+      "ConcluirOrdemResponse": {
+        "properties": {
+          "lote": {
+            "$ref": "#/components/schemas/LoteResponse"
           },
-          "ordem" : {
-            "$ref" : "#/components/schemas/OrdemProducaoResponse"
+          "ordem": {
+            "$ref": "#/components/schemas/OrdemProducaoResponse"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "ConsumoDeOrdensResponse" : {
-        "properties" : {
-          "ate" : {
-            "format" : "date",
-            "type" : "string"
+      "ConsumoDeOrdensResponse": {
+        "properties": {
+          "ate": {
+            "format": "date",
+            "type": "string"
           },
-          "de" : {
-            "format" : "date",
-            "type" : "string"
+          "de": {
+            "format": "date",
+            "type": "string"
           },
-          "linhas" : {
-            "items" : {
-              "$ref" : "#/components/schemas/Linha"
+          "linhas": {
+            "items": {
+              "$ref": "#/components/schemas/Linha"
             },
-            "type" : "array"
+            "type": "array"
           },
-          "totalDeOrdens" : {
-            "format" : "int64",
-            "type" : "integer"
+          "totalDeOrdens": {
+            "format": "int64",
+            "type": "integer"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "ConsumoMaterialResponse" : {
-        "properties" : {
-          "atualizadoEm" : {
-            "format" : "date-time",
-            "type" : "string"
+      "ConsumoMaterialResponse": {
+        "properties": {
+          "atualizadoEm": {
+            "format": "date-time",
+            "type": "string"
           },
-          "atualizadoPor" : {
-            "type" : "string"
+          "atualizadoPor": {
+            "type": "string"
           },
-          "criadoEm" : {
-            "format" : "date-time",
-            "type" : "string"
+          "criadoEm": {
+            "format": "date-time",
+            "type": "string"
           },
-          "criadoPor" : {
-            "type" : "string"
+          "criadoPor": {
+            "type": "string"
           },
-          "desvio" : {
-            "type" : "number"
+          "desvio": {
+            "type": "number"
           },
-          "id" : {
-            "format" : "uuid",
-            "type" : "string"
+          "id": {
+            "format": "uuid",
+            "type": "string"
           },
-          "justificado" : {
-            "type" : "boolean"
+          "justificado": {
+            "type": "boolean"
           },
-          "justificadoEm" : {
-            "format" : "date-time",
-            "type" : "string"
+          "justificadoEm": {
+            "format": "date-time",
+            "type": "string"
           },
-          "justificadoPor" : {
-            "type" : "string"
+          "justificadoPor": {
+            "type": "string"
           },
-          "justificativa" : {
-            "type" : "string"
+          "justificativa": {
+            "type": "string"
           },
-          "materialId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "materialId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "naoPlanejado" : {
-            "type" : "boolean"
+          "naoPlanejado": {
+            "type": "boolean"
           },
-          "ordemProducaoId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "ordemProducaoId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "quantidadeConsumida" : {
-            "type" : "number"
+          "quantidadeConsumida": {
+            "type": "number"
           },
-          "quantidadePlanejada" : {
-            "type" : "number"
+          "quantidadePlanejada": {
+            "type": "number"
           },
-          "registrado" : {
-            "type" : "boolean"
+          "registrado": {
+            "type": "boolean"
           },
-          "unidadeDeMedida" : {
-            "type" : "string"
+          "unidadeDeMedida": {
+            "type": "string"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "CriarOrdemProducaoRequest" : {
-        "properties" : {
-          "centroDeTrabalho" : {
-            "maxLength" : 60,
-            "minLength" : 0,
-            "type" : "string"
+      "CriarOrdemProducaoRequest": {
+        "properties": {
+          "centroDeTrabalho": {
+            "maxLength": 60,
+            "minLength": 0,
+            "type": "string"
           },
-          "codigo" : {
-            "maxLength" : 30,
-            "minLength" : 0,
-            "type" : "string"
+          "codigo": {
+            "maxLength": 30,
+            "minLength": 0,
+            "type": "string"
           },
-          "fimPlanejado" : {
-            "format" : "date",
-            "type" : "string"
+          "fimPlanejado": {
+            "format": "date",
+            "type": "string"
           },
-          "inicioPlanejado" : {
-            "format" : "date",
-            "type" : "string"
+          "inicioPlanejado": {
+            "format": "date",
+            "type": "string"
           },
-          "listaTecnicaId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "listaTecnicaId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "materialId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "materialId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "quantidade" : {
-            "exclusiveMinimum" : 0,
-            "format" : "int32",
-            "type" : "integer"
+          "quantidade": {
+            "exclusiveMinimum": 0,
+            "format": "int32",
+            "type": "integer"
           },
-          "tipoOrdemId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "tipoOrdemId": {
+            "format": "uuid",
+            "type": "string"
           }
         },
-        "required" : [
+        "required": [
           "centroDeTrabalho",
           "codigo",
           "fimPlanejado",
@@ -404,161 +404,161 @@
           "materialId",
           "quantidade"
         ],
-        "type" : "object"
+        "type": "object"
       },
-      "CriarUsuarioRequest" : {
-        "properties" : {
-          "email" : {
-            "format" : "email",
-            "maxLength" : 150,
-            "minLength" : 0,
-            "type" : "string"
+      "CriarUsuarioRequest": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "maxLength": 150,
+            "minLength": 0,
+            "type": "string"
           },
-          "nome" : {
-            "maxLength" : 100,
-            "minLength" : 0,
-            "type" : "string"
+          "nome": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
           },
-          "perfilId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "perfilId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "senhaProvisoria" : {
-            "maxLength" : 2147483647,
-            "minLength" : 8,
-            "type" : "string"
+          "senhaProvisoria": {
+            "maxLength": 2147483647,
+            "minLength": 8,
+            "type": "string"
           }
         },
-        "required" : [
+        "required": [
           "email",
           "nome",
           "perfilId",
           "senhaProvisoria"
         ],
-        "type" : "object"
+        "type": "object"
       },
-      "Destino" : {
-        "properties" : {
-          "alocacaoId" : {
-            "format" : "uuid",
-            "type" : "string"
+      "Destino": {
+        "properties": {
+          "alocacaoId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "alocadoEm" : {
-            "format" : "date-time",
-            "type" : "string"
+          "alocadoEm": {
+            "format": "date-time",
+            "type": "string"
           },
-          "alocadoPor" : {
-            "type" : "string"
+          "alocadoPor": {
+            "type": "string"
           },
-          "loteGeradoId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "loteGeradoId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "loteGeradoNumero" : {
-            "type" : "string"
+          "loteGeradoNumero": {
+            "type": "string"
           },
-          "materialProduzidoId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "materialProduzidoId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "ordemCodigo" : {
-            "type" : "string"
+          "ordemCodigo": {
+            "type": "string"
           },
-          "ordemProducaoId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "ordemProducaoId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "ordemStatus" : {
-            "enum" : [
+          "ordemStatus": {
+            "enum": [
               "PLANEJADA",
               "LIBERADA",
               "EM_PRODUCAO",
               "CONCLUIDA",
               "CANCELADA"
             ],
-            "type" : "string"
+            "type": "string"
           },
-          "quantidade" : {
-            "type" : "number"
+          "quantidade": {
+            "type": "number"
           },
-          "unidadeDeMedida" : {
-            "type" : "string"
+          "unidadeDeMedida": {
+            "type": "string"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "EntregasDoMesResponse" : {
-        "properties" : {
-          "abertasAtrasadas" : {
-            "format" : "int64",
-            "type" : "integer"
+      "EntregasDoMesResponse": {
+        "properties": {
+          "abertasAtrasadas": {
+            "format": "int64",
+            "type": "integer"
           },
-          "abertasNoPrazo" : {
-            "format" : "int64",
-            "type" : "integer"
+          "abertasNoPrazo": {
+            "format": "int64",
+            "type": "integer"
           },
-          "comAtraso" : {
-            "format" : "int64",
-            "type" : "integer"
+          "comAtraso": {
+            "format": "int64",
+            "type": "integer"
           },
-          "mes" : {
-            "type" : "string"
+          "mes": {
+            "type": "string"
           },
-          "noPrazo" : {
-            "format" : "int64",
-            "type" : "integer"
+          "noPrazo": {
+            "format": "int64",
+            "type": "integer"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "EstoqueResponse" : {
-        "properties" : {
-          "codigo" : {
-            "type" : "string"
+      "EstoqueResponse": {
+        "properties": {
+          "codigo": {
+            "type": "string"
           },
-          "descricao" : {
-            "type" : "string"
+          "descricao": {
+            "type": "string"
           },
-          "lotesDisponiveis" : {
-            "format" : "int32",
-            "type" : "integer"
+          "lotesDisponiveis": {
+            "format": "int32",
+            "type": "integer"
           },
-          "materialId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "materialId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "proximoVencimento" : {
-            "format" : "date",
-            "type" : "string"
+          "proximoVencimento": {
+            "format": "date",
+            "type": "string"
           },
-          "saldoDisponivel" : {
-            "type" : "number"
+          "saldoDisponivel": {
+            "type": "number"
           },
-          "saldoIndisponivel" : {
-            "type" : "number"
+          "saldoIndisponivel": {
+            "type": "number"
           },
-          "tipo" : {
-            "enum" : [
+          "tipo": {
+            "enum": [
               "PRODUTO_ACABADO",
               "SEMIACABADO",
               "MATERIA_PRIMA"
             ],
-            "type" : "string"
+            "type": "string"
           },
-          "ultimaEntrada" : {
-            "format" : "date-time",
-            "type" : "string"
+          "ultimaEntrada": {
+            "format": "date-time",
+            "type": "string"
           },
-          "unidadeDeMedida" : {
-            "type" : "string"
+          "unidadeDeMedida": {
+            "type": "string"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "EventoAuditoriaResponse" : {
-        "properties" : {
-          "acao" : {
-            "enum" : [
+      "EventoAuditoriaResponse": {
+        "properties": {
+          "acao": {
+            "enum": [
               "CRIADO",
               "ALTERADO",
               "STATUS_ALTERADO",
@@ -578,29 +578,29 @@
               "USUARIO_DESATIVADO",
               "USUARIO_REATIVADO"
             ],
-            "type" : "string"
+            "type": "string"
           },
-          "detalhes" : {
-            "additionalProperties" : { },
-            "type" : "object"
+          "detalhes": {
+            "additionalProperties": {},
+            "type": "object"
           },
-          "entidadeId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "entidadeId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "id" : {
-            "format" : "uuid",
-            "type" : "string"
+          "id": {
+            "format": "uuid",
+            "type": "string"
           },
-          "ocorridoEm" : {
-            "format" : "date-time",
-            "type" : "string"
+          "ocorridoEm": {
+            "format": "date-time",
+            "type": "string"
           },
-          "referencia" : {
-            "type" : "string"
+          "referencia": {
+            "type": "string"
           },
-          "tipoEntidade" : {
-            "enum" : [
+          "tipoEntidade": {
+            "enum": [
               "MATERIAL",
               "LISTA_TECNICA",
               "ORDEM_PRODUCAO",
@@ -610,731 +610,727 @@
               "NOTA_FISCAL",
               "PERFIL_ACESSO"
             ],
-            "type" : "string"
+            "type": "string"
           },
-          "usuario" : {
-            "type" : "string"
+          "usuario": {
+            "type": "string"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "Item" : {
-        "properties" : {
-          "alocacoes" : {
-            "items" : {
-              "$ref" : "#/components/schemas/AlocacaoRequest"
+      "Item": {
+        "properties": {
+          "alocacoes": {
+            "items": {
+              "$ref": "#/components/schemas/AlocacaoRequest"
             },
-            "type" : "array"
+            "type": "array"
           },
-          "justificativa" : {
-            "type" : "string"
+          "justificativa": {
+            "type": "string"
           },
-          "materialId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "materialId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "quantidadeConsumida" : {
-            "exclusiveMinimum" : 0.0,
-            "type" : "number"
+          "quantidadeConsumida": {
+            "exclusiveMinimum": 0.0,
+            "type": "number"
           }
         },
-        "required" : [
+        "required": [
           "materialId",
           "quantidadeConsumida"
         ],
-        "type" : "object"
+        "type": "object"
       },
-      "ItemComparadoResponse" : {
-        "properties" : {
-          "materialComponenteId" : {
-            "format" : "uuid",
-            "type" : "string"
+      "ItemComparadoResponse": {
+        "properties": {
+          "materialComponenteId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "quantidadeA" : {
-            "type" : "number"
+          "quantidadeA": {
+            "type": "number"
           },
-          "quantidadeB" : {
-            "type" : "number"
+          "quantidadeB": {
+            "type": "number"
           },
-          "unidadeA" : {
-            "type" : "string"
+          "unidadeA": {
+            "type": "string"
           },
-          "unidadeB" : {
-            "type" : "string"
+          "unidadeB": {
+            "type": "string"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "ItemListaTecnicaRequest" : {
-        "properties" : {
-          "materialComponenteId" : {
-            "format" : "uuid",
-            "type" : "string"
+      "ItemListaTecnicaRequest": {
+        "properties": {
+          "materialComponenteId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "quantidadePlanejada" : {
-            "minimum" : 1.0E-4,
-            "type" : "number"
+          "quantidadePlanejada": {
+            "minimum": 0.0001,
+            "type": "number"
           },
-          "unidadeDeMedida" : {
-            "maxLength" : 10,
-            "minLength" : 0,
-            "type" : "string"
+          "unidadeDeMedida": {
+            "maxLength": 10,
+            "minLength": 0,
+            "type": "string"
           }
         },
-        "required" : [
+        "required": [
           "materialComponenteId",
           "quantidadePlanejada",
           "unidadeDeMedida"
         ],
-        "type" : "object"
+        "type": "object"
       },
-      "ItemListaTecnicaResponse" : {
-        "properties" : {
-          "componenteCodigo" : {
-            "type" : "string"
+      "ItemListaTecnicaResponse": {
+        "properties": {
+          "componenteCodigo": {
+            "type": "string"
           },
-          "componenteDescricao" : {
-            "type" : "string"
+          "componenteDescricao": {
+            "type": "string"
           },
-          "id" : {
-            "format" : "uuid",
-            "type" : "string"
+          "id": {
+            "format": "uuid",
+            "type": "string"
           },
-          "materialComponenteId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "materialComponenteId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "quantidadePlanejada" : {
-            "type" : "number"
+          "quantidadePlanejada": {
+            "type": "number"
           },
-          "unidadeDeMedida" : {
-            "type" : "string"
+          "unidadeDeMedida": {
+            "type": "string"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "LancarConsumoRequest" : {
-        "properties" : {
-          "consumos" : {
-            "items" : {
-              "$ref" : "#/components/schemas/Linha"
+      "LancarConsumoRequest": {
+        "properties": {
+          "consumos": {
+            "items": {
+              "$ref": "#/components/schemas/Linha"
             },
-            "maxItems" : 200,
-            "minItems" : 0,
-            "type" : "array"
+            "maxItems": 200,
+            "minItems": 0,
+            "type": "array"
           },
-          "itensAdicionais" : {
-            "items" : {
-              "$ref" : "#/components/schemas/Item"
+          "itensAdicionais": {
+            "items": {
+              "$ref": "#/components/schemas/Item"
             },
-            "maxItems" : 200,
-            "minItems" : 0,
-            "type" : "array"
+            "maxItems": 200,
+            "minItems": 0,
+            "type": "array"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "Linha" : {
-        "properties" : {
-          "alocacoes" : {
-            "items" : {
-              "$ref" : "#/components/schemas/AlocacaoRequest"
+      "Linha": {
+        "properties": {
+          "alocacoes": {
+            "items": {
+              "$ref": "#/components/schemas/AlocacaoRequest"
             },
-            "type" : "array"
+            "type": "array"
           },
-          "consumoId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "consumoId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "justificativa" : {
-            "type" : "string"
+          "justificativa": {
+            "type": "string"
           },
-          "quantidadeConsumida" : {
-            "minimum" : 0.0,
-            "type" : "number"
+          "quantidadeConsumida": {
+            "minimum": 0.0,
+            "type": "number"
           }
         },
-        "required" : [
+        "required": [
           "consumoId",
           "quantidadeConsumida"
         ],
-        "type" : "object"
+        "type": "object"
       },
-      "ListaTecnicaResponse" : {
-        "properties" : {
-          "atualizadaEm" : {
-            "format" : "date-time",
-            "type" : "string"
+      "ListaTecnicaResponse": {
+        "properties": {
+          "atualizadaEm": {
+            "format": "date-time",
+            "type": "string"
           },
-          "atualizadaPor" : {
-            "type" : "string"
+          "atualizadaPor": {
+            "type": "string"
           },
-          "criadaEm" : {
-            "format" : "date-time",
-            "type" : "string"
+          "criadaEm": {
+            "format": "date-time",
+            "type": "string"
           },
-          "criadaPor" : {
-            "type" : "string"
+          "criadaPor": {
+            "type": "string"
           },
-          "id" : {
-            "format" : "uuid",
-            "type" : "string"
+          "id": {
+            "format": "uuid",
+            "type": "string"
           },
-          "itens" : {
-            "items" : {
-              "$ref" : "#/components/schemas/ItemListaTecnicaResponse"
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemListaTecnicaResponse"
             },
-            "type" : "array"
+            "type": "array"
           },
-          "listaId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "listaId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "materialCodigo" : {
-            "type" : "string"
+          "materialCodigo": {
+            "type": "string"
           },
-          "materialDescricao" : {
-            "type" : "string"
+          "materialDescricao": {
+            "type": "string"
           },
-          "materialId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "materialId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "numeroLista" : {
-            "type" : "string"
+          "numeroLista": {
+            "type": "string"
           },
-          "quantidadeBase" : {
-            "type" : "number"
+          "quantidadeBase": {
+            "type": "number"
           },
-          "status" : {
-            "enum" : [
+          "status": {
+            "enum": [
               "EM_REVISAO",
               "ATIVA",
               "OBSOLETA"
             ],
-            "type" : "string"
+            "type": "string"
           },
-          "versao" : {
-            "type" : "string"
+          "versao": {
+            "type": "string"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "LoginRequest" : {
-        "properties" : {
-          "email" : {
-            "format" : "email",
-            "minLength" : 1,
-            "type" : "string"
+      "LoginRequest": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "minLength": 1,
+            "type": "string"
           },
-          "senha" : {
-            "minLength" : 1,
-            "type" : "string"
+          "senha": {
+            "minLength": 1,
+            "type": "string"
           }
         },
-        "required" : [
+        "required": [
           "email",
           "senha"
         ],
-        "type" : "object"
+        "type": "object"
       },
-      "LoteOrigem" : {
-        "properties" : {
-          "alocadoEm" : {
-            "format" : "date-time",
-            "type" : "string"
+      "LoteOrigem": {
+        "properties": {
+          "alocadoEm": {
+            "format": "date-time",
+            "type": "string"
           },
-          "alocadoPor" : {
-            "type" : "string"
+          "alocadoPor": {
+            "type": "string"
           },
-          "fornecedor" : {
-            "type" : "string"
+          "fornecedor": {
+            "type": "string"
           },
-          "loteId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "loteId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "notaFiscal" : {
-            "type" : "string"
+          "notaFiscal": {
+            "type": "string"
           },
-          "numeroLote" : {
-            "type" : "string"
+          "numeroLote": {
+            "type": "string"
           },
-          "ordemProducaoId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "ordemProducaoId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "origem" : {
-            "type" : "string"
+          "origem": {
+            "type": "string"
           },
-          "quantidade" : {
-            "type" : "number"
+          "quantidade": {
+            "type": "number"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "LoteResponse" : {
-        "properties" : {
-          "atualizadoEm" : {
-            "format" : "date-time",
-            "type" : "string"
+      "LoteResponse": {
+        "properties": {
+          "atualizadoEm": {
+            "format": "date-time",
+            "type": "string"
           },
-          "atualizadoPor" : {
-            "type" : "string"
+          "atualizadoPor": {
+            "type": "string"
           },
-          "criadoEm" : {
-            "format" : "date-time",
-            "type" : "string"
+          "criadoEm": {
+            "format": "date-time",
+            "type": "string"
           },
-          "criadoPor" : {
-            "type" : "string"
+          "criadoPor": {
+            "type": "string"
           },
-          "dataEmissaoNf" : {
-            "format" : "date",
-            "type" : "string"
+          "dataEmissaoNf": {
+            "format": "date",
+            "type": "string"
           },
-          "dataFabricacao" : {
-            "format" : "date",
-            "type" : "string"
+          "dataFabricacao": {
+            "format": "date",
+            "type": "string"
           },
-          "dataRecebimento" : {
-            "format" : "date",
-            "type" : "string"
+          "dataRecebimento": {
+            "format": "date",
+            "type": "string"
           },
-          "dataValidade" : {
-            "format" : "date",
-            "type" : "string"
+          "dataValidade": {
+            "format": "date",
+            "type": "string"
           },
-          "fornecedor" : {
-            "type" : "string"
+          "fornecedor": {
+            "type": "string"
           },
-          "id" : {
-            "format" : "uuid",
-            "type" : "string"
+          "id": {
+            "format": "uuid",
+            "type": "string"
           },
-          "materialId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "materialId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "notaFiscal" : {
-            "type" : "string"
+          "notaFiscal": {
+            "type": "string"
           },
-          "notaFiscalId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "notaFiscalId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "numeroLote" : {
-            "type" : "string"
+          "numeroLote": {
+            "type": "string"
           },
-          "ordemProducaoId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "ordemProducaoId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "origem" : {
-            "type" : "string"
+          "origem": {
+            "type": "string"
           },
-          "quantidade" : {
-            "type" : "number"
+          "quantidade": {
+            "type": "number"
           },
-          "saldo" : {
-            "type" : "number"
+          "saldo": {
+            "type": "number"
           },
-          "status" : {
-            "enum" : [
+          "status": {
+            "enum": [
               "DISPONIVEL",
               "BLOQUEADO",
               "CONSUMIDO",
               "VENCIDO"
             ],
-            "type" : "string"
+            "type": "string"
           },
-          "unidadeDeMedida" : {
-            "type" : "string"
+          "unidadeDeMedida": {
+            "type": "string"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "MaterialResponse" : {
-        "properties" : {
-          "atualizadoEm" : {
-            "format" : "date-time",
-            "type" : "string"
+      "MaterialResponse": {
+        "properties": {
+          "atualizadoPor": {
+            "type": "string"
           },
-          "atualizadoPor" : {
-            "type" : "string"
+          "codigo": {
+            "type": "string"
           },
-          "codigo" : {
-            "type" : "string"
+          "criadoEm": {
+            "format": "date-time",
+            "type": "string"
           },
-          "criadoEm" : {
-            "format" : "date-time",
-            "type" : "string"
+          "criadoPor": {
+            "type": "string"
           },
-          "criadoPor" : {
-            "type" : "string"
+          "descricao": {
+            "type": "string"
           },
-          "descricao" : {
-            "type" : "string"
+          "id": {
+            "format": "uuid",
+            "type": "string"
           },
-          "id" : {
-            "format" : "uuid",
-            "type" : "string"
-          },
-          "tipo" : {
-            "enum" : [
+          "tipo": {
+            "enum": [
               "PRODUTO_ACABADO",
               "SEMIACABADO",
               "MATERIA_PRIMA"
             ],
-            "type" : "string"
+            "type": "string"
           },
-          "unidadeDeMedida" : {
-            "type" : "string"
+          "unidadeDeMedida": {
+            "type": "string"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "NotaFiscalResponse" : {
-        "properties" : {
-          "dataEmissao" : {
-            "format" : "date",
-            "type" : "string"
+      "NotaFiscalResponse": {
+        "properties": {
+          "dataEmissao": {
+            "format": "date",
+            "type": "string"
           },
-          "dataRecebimento" : {
-            "format" : "date",
-            "type" : "string"
+          "dataRecebimento": {
+            "format": "date",
+            "type": "string"
           },
-          "fornecedor" : {
-            "type" : "string"
+          "fornecedor": {
+            "type": "string"
           },
-          "id" : {
-            "format" : "uuid",
-            "type" : "string"
+          "id": {
+            "format": "uuid",
+            "type": "string"
           },
-          "itens" : {
-            "items" : {
-              "$ref" : "#/components/schemas/LoteResponse"
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/LoteResponse"
             },
-            "type" : "array"
+            "type": "array"
           },
-          "numero" : {
-            "type" : "string"
+          "numero": {
+            "type": "string"
           },
-          "quantidadeItens" : {
-            "format" : "int32",
-            "type" : "integer"
+          "quantidadeItens": {
+            "format": "int32",
+            "type": "integer"
           },
-          "registradaEm" : {
-            "format" : "date-time",
-            "type" : "string"
+          "registradaEm": {
+            "format": "date-time",
+            "type": "string"
           },
-          "registradaPor" : {
-            "type" : "string"
+          "registradaPor": {
+            "type": "string"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "OrdemProducaoResponse" : {
-        "properties" : {
-          "atrasada" : {
-            "type" : "boolean"
+      "OrdemProducaoResponse": {
+        "properties": {
+          "atrasada": {
+            "type": "boolean"
           },
-          "atualizadaEm" : {
-            "format" : "date-time",
-            "type" : "string"
+          "atualizadaEm": {
+            "format": "date-time",
+            "type": "string"
           },
-          "atualizadaPor" : {
-            "type" : "string"
+          "atualizadaPor": {
+            "type": "string"
           },
-          "centroDeTrabalho" : {
-            "type" : "string"
+          "centroDeTrabalho": {
+            "type": "string"
           },
-          "codigo" : {
-            "type" : "string"
+          "codigo": {
+            "type": "string"
           },
-          "criadaEm" : {
-            "format" : "date-time",
-            "type" : "string"
+          "criadaEm": {
+            "format": "date-time",
+            "type": "string"
           },
-          "criadaPor" : {
-            "type" : "string"
+          "criadaPor": {
+            "type": "string"
           },
-          "fimPlanejado" : {
-            "format" : "date",
-            "type" : "string"
+          "fimPlanejado": {
+            "format": "date",
+            "type": "string"
           },
-          "id" : {
-            "format" : "uuid",
-            "type" : "string"
+          "id": {
+            "format": "uuid",
+            "type": "string"
           },
-          "inicioPlanejado" : {
-            "format" : "date",
-            "type" : "string"
+          "inicioPlanejado": {
+            "format": "date",
+            "type": "string"
           },
-          "listaTecnicaId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "listaTecnicaId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "materialId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "materialId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "quantidade" : {
-            "format" : "int32",
-            "type" : "integer"
+          "quantidade": {
+            "format": "int32",
+            "type": "integer"
           },
-          "quantidadeProduzida" : {
-            "type" : "number"
+          "quantidadeProduzida": {
+            "type": "number"
           },
-          "status" : {
-            "enum" : [
+          "status": {
+            "enum": [
               "PLANEJADA",
               "LIBERADA",
               "EM_PRODUCAO",
               "CONCLUIDA",
               "CANCELADA"
             ],
-            "type" : "string"
+            "type": "string"
           },
-          "tipoOrdemId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "tipoOrdemId": {
+            "format": "uuid",
+            "type": "string"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "Origem" : {
-        "properties" : {
-          "consumoId" : {
-            "format" : "uuid",
-            "type" : "string"
+      "Origem": {
+        "properties": {
+          "consumoId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "lotes" : {
-            "items" : {
-              "$ref" : "#/components/schemas/LoteOrigem"
+          "lotes": {
+            "items": {
+              "$ref": "#/components/schemas/LoteOrigem"
             },
-            "type" : "array"
+            "type": "array"
           },
-          "materialId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "materialId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "quantidadeConsumida" : {
-            "type" : "number"
+          "quantidadeConsumida": {
+            "type": "number"
           },
-          "quantidadePlanejada" : {
-            "type" : "number"
+          "quantidadePlanejada": {
+            "type": "number"
           },
-          "unidadeDeMedida" : {
-            "type" : "string"
+          "unidadeDeMedida": {
+            "type": "string"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "PaginaResponseEstoqueResponse" : {
-        "properties" : {
-          "itens" : {
-            "items" : {
-              "$ref" : "#/components/schemas/EstoqueResponse"
+      "PaginaResponseEstoqueResponse": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/EstoqueResponse"
             },
-            "type" : "array"
+            "type": "array"
           },
-          "pagina" : {
-            "format" : "int32",
-            "type" : "integer"
+          "pagina": {
+            "format": "int32",
+            "type": "integer"
           },
-          "tamanho" : {
-            "format" : "int32",
-            "type" : "integer"
+          "tamanho": {
+            "format": "int32",
+            "type": "integer"
           },
-          "total" : {
-            "format" : "int64",
-            "type" : "integer"
+          "total": {
+            "format": "int64",
+            "type": "integer"
           },
-          "totalPaginas" : {
-            "format" : "int32",
-            "type" : "integer"
+          "totalPaginas": {
+            "format": "int32",
+            "type": "integer"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "PaginaResponseEventoAuditoriaResponse" : {
-        "properties" : {
-          "itens" : {
-            "items" : {
-              "$ref" : "#/components/schemas/EventoAuditoriaResponse"
+      "PaginaResponseEventoAuditoriaResponse": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/EventoAuditoriaResponse"
             },
-            "type" : "array"
+            "type": "array"
           },
-          "pagina" : {
-            "format" : "int32",
-            "type" : "integer"
+          "pagina": {
+            "format": "int32",
+            "type": "integer"
           },
-          "tamanho" : {
-            "format" : "int32",
-            "type" : "integer"
+          "tamanho": {
+            "format": "int32",
+            "type": "integer"
           },
-          "total" : {
-            "format" : "int64",
-            "type" : "integer"
+          "total": {
+            "format": "int64",
+            "type": "integer"
           },
-          "totalPaginas" : {
-            "format" : "int32",
-            "type" : "integer"
+          "totalPaginas": {
+            "format": "int32",
+            "type": "integer"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "PaginaResponseListaTecnicaResponse" : {
-        "properties" : {
-          "itens" : {
-            "items" : {
-              "$ref" : "#/components/schemas/ListaTecnicaResponse"
+      "PaginaResponseListaTecnicaResponse": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ListaTecnicaResponse"
             },
-            "type" : "array"
+            "type": "array"
           },
-          "pagina" : {
-            "format" : "int32",
-            "type" : "integer"
+          "pagina": {
+            "format": "int32",
+            "type": "integer"
           },
-          "tamanho" : {
-            "format" : "int32",
-            "type" : "integer"
+          "tamanho": {
+            "format": "int32",
+            "type": "integer"
           },
-          "total" : {
-            "format" : "int64",
-            "type" : "integer"
+          "total": {
+            "format": "int64",
+            "type": "integer"
           },
-          "totalPaginas" : {
-            "format" : "int32",
-            "type" : "integer"
+          "totalPaginas": {
+            "format": "int32",
+            "type": "integer"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "PaginaResponseLoteResponse" : {
-        "properties" : {
-          "itens" : {
-            "items" : {
-              "$ref" : "#/components/schemas/LoteResponse"
+      "PaginaResponseLoteResponse": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/LoteResponse"
             },
-            "type" : "array"
+            "type": "array"
           },
-          "pagina" : {
-            "format" : "int32",
-            "type" : "integer"
+          "pagina": {
+            "format": "int32",
+            "type": "integer"
           },
-          "tamanho" : {
-            "format" : "int32",
-            "type" : "integer"
+          "tamanho": {
+            "format": "int32",
+            "type": "integer"
           },
-          "total" : {
-            "format" : "int64",
-            "type" : "integer"
+          "total": {
+            "format": "int64",
+            "type": "integer"
           },
-          "totalPaginas" : {
-            "format" : "int32",
-            "type" : "integer"
+          "totalPaginas": {
+            "format": "int32",
+            "type": "integer"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "PaginaResponseMaterialResponse" : {
-        "properties" : {
-          "itens" : {
-            "items" : {
-              "$ref" : "#/components/schemas/MaterialResponse"
+      "PaginaResponseMaterialResponse": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/MaterialResponse"
             },
-            "type" : "array"
+            "type": "array"
           },
-          "pagina" : {
-            "format" : "int32",
-            "type" : "integer"
+          "pagina": {
+            "format": "int32",
+            "type": "integer"
           },
-          "tamanho" : {
-            "format" : "int32",
-            "type" : "integer"
+          "tamanho": {
+            "format": "int32",
+            "type": "integer"
           },
-          "total" : {
-            "format" : "int64",
-            "type" : "integer"
+          "total": {
+            "format": "int64",
+            "type": "integer"
           },
-          "totalPaginas" : {
-            "format" : "int32",
-            "type" : "integer"
+          "totalPaginas": {
+            "format": "int32",
+            "type": "integer"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "PaginaResponseNotaFiscalResponse" : {
-        "properties" : {
-          "itens" : {
-            "items" : {
-              "$ref" : "#/components/schemas/NotaFiscalResponse"
+      "PaginaResponseNotaFiscalResponse": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/NotaFiscalResponse"
             },
-            "type" : "array"
+            "type": "array"
           },
-          "pagina" : {
-            "format" : "int32",
-            "type" : "integer"
+          "pagina": {
+            "format": "int32",
+            "type": "integer"
           },
-          "tamanho" : {
-            "format" : "int32",
-            "type" : "integer"
+          "tamanho": {
+            "format": "int32",
+            "type": "integer"
           },
-          "total" : {
-            "format" : "int64",
-            "type" : "integer"
+          "total": {
+            "format": "int64",
+            "type": "integer"
           },
-          "totalPaginas" : {
-            "format" : "int32",
-            "type" : "integer"
+          "totalPaginas": {
+            "format": "int32",
+            "type": "integer"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "PaginaResponseOrdemProducaoResponse" : {
-        "properties" : {
-          "itens" : {
-            "items" : {
-              "$ref" : "#/components/schemas/OrdemProducaoResponse"
+      "PaginaResponseOrdemProducaoResponse": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/OrdemProducaoResponse"
             },
-            "type" : "array"
+            "type": "array"
           },
-          "pagina" : {
-            "format" : "int32",
-            "type" : "integer"
+          "pagina": {
+            "format": "int32",
+            "type": "integer"
           },
-          "tamanho" : {
-            "format" : "int32",
-            "type" : "integer"
+          "tamanho": {
+            "format": "int32",
+            "type": "integer"
           },
-          "total" : {
-            "format" : "int64",
-            "type" : "integer"
+          "total": {
+            "format": "int64",
+            "type": "integer"
           },
-          "totalPaginas" : {
-            "format" : "int32",
-            "type" : "integer"
+          "totalPaginas": {
+            "format": "int32",
+            "type": "integer"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "PerfilAcessoRequest" : {
-        "properties" : {
-          "descricao" : {
-            "maxLength" : 200,
-            "minLength" : 0,
-            "type" : "string"
+      "PerfilAcessoRequest": {
+        "properties": {
+          "descricao": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
           },
-          "nome" : {
-            "maxLength" : 60,
-            "minLength" : 0,
-            "type" : "string"
+          "nome": {
+            "maxLength": 60,
+            "minLength": 0,
+            "type": "string"
           },
-          "permissoes" : {
-            "items" : {
-              "enum" : [
+          "permissoes": {
+            "items": {
+              "enum": [
                 "DASHBOARD_VISUALIZAR",
                 "MATERIAL_VISUALIZAR",
                 "MATERIAL_CADASTRAR",
@@ -1362,51 +1358,51 @@
                 "PERFIL_GERENCIAR",
                 "USUARIO_GERENCIAR"
               ],
-              "type" : "string"
+              "type": "string"
             },
-            "minItems" : 1,
-            "type" : "array"
+            "minItems": 1,
+            "type": "array"
           },
-          "versao" : {
-            "format" : "int64",
-            "minimum" : 0,
-            "type" : "integer"
+          "versao": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
           }
         },
-        "required" : [
+        "required": [
           "nome",
           "permissoes"
         ],
-        "type" : "object"
+        "type": "object"
       },
-      "PerfilAcessoResponse" : {
-        "properties" : {
-          "administrador" : {
-            "type" : "boolean"
+      "PerfilAcessoResponse": {
+        "properties": {
+          "administrador": {
+            "type": "boolean"
           },
-          "atualizadoEm" : {
-            "format" : "date-time",
-            "type" : "string"
+          "atualizadoEm": {
+            "format": "date-time",
+            "type": "string"
           },
-          "atualizadoPor" : {
-            "type" : "string"
+          "atualizadoPor": {
+            "type": "string"
           },
-          "descricao" : {
-            "type" : "string"
+          "descricao": {
+            "type": "string"
           },
-          "id" : {
-            "format" : "uuid",
-            "type" : "string"
+          "id": {
+            "format": "uuid",
+            "type": "string"
           },
-          "nome" : {
-            "type" : "string"
+          "nome": {
+            "type": "string"
           },
-          "padraoDoAutocadastro" : {
-            "type" : "boolean"
+          "padraoDoAutocadastro": {
+            "type": "boolean"
           },
-          "permissoes" : {
-            "items" : {
-              "enum" : [
+          "permissoes": {
+            "items": {
+              "enum": [
                 "DASHBOARD_VISUALIZAR",
                 "MATERIAL_VISUALIZAR",
                 "MATERIAL_CADASTRAR",
@@ -1434,320 +1430,320 @@
                 "PERFIL_GERENCIAR",
                 "USUARIO_GERENCIAR"
               ],
-              "type" : "string"
+              "type": "string"
             },
-            "type" : "array"
+            "type": "array"
           },
-          "quantidadeDeUsuarios" : {
-            "format" : "int64",
-            "type" : "integer"
+          "quantidadeDeUsuarios": {
+            "format": "int64",
+            "type": "integer"
           },
-          "versao" : {
-            "format" : "int64",
-            "type" : "integer"
+          "versao": {
+            "format": "int64",
+            "type": "integer"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "PerfilResumo" : {
-        "properties" : {
-          "id" : {
-            "format" : "uuid",
-            "type" : "string"
+      "PerfilResumo": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
           },
-          "nome" : {
-            "type" : "string"
+          "nome": {
+            "type": "string"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "PermissaoResponse" : {
-        "properties" : {
-          "area" : {
-            "type" : "string"
+      "PermissaoResponse": {
+        "properties": {
+          "area": {
+            "type": "string"
           },
-          "descricao" : {
-            "type" : "string"
+          "descricao": {
+            "type": "string"
           },
-          "permissao" : {
-            "type" : "string"
+          "permissao": {
+            "type": "string"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "RastreabilidadeLoteResponse" : {
-        "properties" : {
-          "destinos" : {
-            "items" : {
-              "$ref" : "#/components/schemas/Destino"
+      "RastreabilidadeLoteResponse": {
+        "properties": {
+          "destinos": {
+            "items": {
+              "$ref": "#/components/schemas/Destino"
             },
-            "type" : "array"
+            "type": "array"
           },
-          "loteId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "loteId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "numeroLote" : {
-            "type" : "string"
+          "numeroLote": {
+            "type": "string"
           },
-          "origens" : {
-            "items" : {
-              "$ref" : "#/components/schemas/Origem"
+          "origens": {
+            "items": {
+              "$ref": "#/components/schemas/Origem"
             },
-            "type" : "array"
+            "type": "array"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "RedefinirSenhaRequest" : {
-        "properties" : {
-          "senhaProvisoria" : {
-            "maxLength" : 72,
-            "minLength" : 8,
-            "type" : "string"
+      "RedefinirSenhaRequest": {
+        "properties": {
+          "senhaProvisoria": {
+            "maxLength": 72,
+            "minLength": 8,
+            "type": "string"
           }
         },
-        "required" : [
+        "required": [
           "senhaProvisoria"
         ],
-        "type" : "object"
+        "type": "object"
       },
-      "RegistrarConsumoRequest" : {
-        "properties" : {
-          "alocacoes" : {
-            "items" : {
-              "$ref" : "#/components/schemas/AlocacaoRequest"
+      "RegistrarConsumoRequest": {
+        "properties": {
+          "alocacoes": {
+            "items": {
+              "$ref": "#/components/schemas/AlocacaoRequest"
             },
-            "type" : "array"
+            "type": "array"
           },
-          "justificativa" : {
-            "type" : "string"
+          "justificativa": {
+            "type": "string"
           },
-          "quantidadeConsumida" : {
-            "minimum" : 0.0,
-            "type" : "number"
+          "quantidadeConsumida": {
+            "minimum": 0.0,
+            "type": "number"
           }
         },
-        "required" : [
+        "required": [
           "quantidadeConsumida"
         ],
-        "type" : "object"
+        "type": "object"
       },
-      "RegistrarNotaFiscalRequest" : {
-        "properties" : {
-          "dataEmissao" : {
-            "format" : "date",
-            "type" : "string"
+      "RegistrarNotaFiscalRequest": {
+        "properties": {
+          "dataEmissao": {
+            "format": "date",
+            "type": "string"
           },
-          "dataRecebimento" : {
-            "format" : "date",
-            "type" : "string"
+          "dataRecebimento": {
+            "format": "date",
+            "type": "string"
           },
-          "fornecedor" : {
-            "maxLength" : 150,
-            "minLength" : 0,
-            "type" : "string"
+          "fornecedor": {
+            "maxLength": 150,
+            "minLength": 0,
+            "type": "string"
           },
-          "itens" : {
-            "items" : {
-              "$ref" : "#/components/schemas/Item"
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/Item"
             },
-            "minItems" : 1,
-            "type" : "array"
+            "minItems": 1,
+            "type": "array"
           },
-          "numero" : {
-            "maxLength" : 44,
-            "minLength" : 0,
-            "type" : "string"
+          "numero": {
+            "maxLength": 44,
+            "minLength": 0,
+            "type": "string"
           }
         },
-        "required" : [
+        "required": [
           "dataEmissao",
           "dataRecebimento",
           "fornecedor",
           "itens",
           "numero"
         ],
-        "type" : "object"
+        "type": "object"
       },
-      "RegistrarRequest" : {
-        "properties" : {
-          "email" : {
-            "format" : "email",
-            "maxLength" : 150,
-            "minLength" : 0,
-            "type" : "string"
+      "RegistrarRequest": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "maxLength": 150,
+            "minLength": 0,
+            "type": "string"
           },
-          "nome" : {
-            "maxLength" : 100,
-            "minLength" : 0,
-            "type" : "string"
+          "nome": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
           },
-          "senha" : {
-            "maxLength" : 2147483647,
-            "minLength" : 8,
-            "type" : "string"
+          "senha": {
+            "maxLength": 2147483647,
+            "minLength": 8,
+            "type": "string"
           }
         },
-        "required" : [
+        "required": [
           "email",
           "nome",
           "senha"
         ],
-        "type" : "object"
+        "type": "object"
       },
-      "ResumoEstoqueResponse" : {
-        "properties" : {
-          "materiaisVencendo" : {
-            "format" : "int64",
-            "type" : "integer"
+      "ResumoEstoqueResponse": {
+        "properties": {
+          "materiaisVencendo": {
+            "format": "int64",
+            "type": "integer"
           },
-          "materiasPrimasSemSaldo" : {
-            "format" : "int64",
-            "type" : "integer"
+          "materiasPrimasSemSaldo": {
+            "format": "int64",
+            "type": "integer"
           },
-          "totalMateriais" : {
-            "format" : "int64",
-            "type" : "integer"
+          "totalMateriais": {
+            "format": "int64",
+            "type": "integer"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "ResumoProducaoResponse" : {
-        "properties" : {
-          "lotesDisponiveis" : {
-            "format" : "int64",
-            "type" : "integer"
+      "ResumoProducaoResponse": {
+        "properties": {
+          "lotesDisponiveis": {
+            "format": "int64",
+            "type": "integer"
           },
-          "ordensAtrasadas" : {
-            "format" : "int64",
-            "type" : "integer"
+          "ordensAtrasadas": {
+            "format": "int64",
+            "type": "integer"
           },
-          "ordensPorStatus" : {
-            "additionalProperties" : {
-              "format" : "int64",
-              "type" : "integer"
+          "ordensPorStatus": {
+            "additionalProperties": {
+              "format": "int64",
+              "type": "integer"
             },
-            "type" : "object"
+            "type": "object"
           },
-          "totalOrdens" : {
-            "format" : "int64",
-            "type" : "integer"
+          "totalOrdens": {
+            "format": "int64",
+            "type": "integer"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "TipoOrdemResponse" : {
-        "properties" : {
-          "atualizadoEm" : {
-            "format" : "date-time",
-            "type" : "string"
+      "TipoOrdemResponse": {
+        "properties": {
+          "atualizadoEm": {
+            "format": "date-time",
+            "type": "string"
           },
-          "atualizadoPor" : {
-            "type" : "string"
+          "atualizadoPor": {
+            "type": "string"
           },
-          "conversao" : {
-            "type" : "boolean"
+          "conversao": {
+            "type": "boolean"
           },
-          "cor" : {
-            "type" : "string"
+          "cor": {
+            "type": "string"
           },
-          "criadoEm" : {
-            "format" : "date-time",
-            "type" : "string"
+          "criadoEm": {
+            "format": "date-time",
+            "type": "string"
           },
-          "criadoPor" : {
-            "type" : "string"
+          "criadoPor": {
+            "type": "string"
           },
-          "descricao" : {
-            "type" : "string"
+          "descricao": {
+            "type": "string"
           },
-          "id" : {
-            "format" : "uuid",
-            "type" : "string"
+          "id": {
+            "format": "uuid",
+            "type": "string"
           },
-          "nome" : {
-            "type" : "string"
+          "nome": {
+            "type": "string"
           },
-          "versao" : {
-            "format" : "int64",
-            "type" : "integer"
+          "versao": {
+            "format": "int64",
+            "type": "integer"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "TokenResponse" : {
-        "properties" : {
-          "token" : {
-            "type" : "string"
+      "TokenResponse": {
+        "properties": {
+          "token": {
+            "type": "string"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "TrocarSenhaRequest" : {
-        "properties" : {
-          "novaSenha" : {
-            "maxLength" : 72,
-            "minLength" : 8,
-            "type" : "string"
+      "TrocarSenhaRequest": {
+        "properties": {
+          "novaSenha": {
+            "maxLength": 72,
+            "minLength": 8,
+            "type": "string"
           },
-          "senhaAtual" : {
-            "minLength" : 1,
-            "type" : "string"
+          "senhaAtual": {
+            "minLength": 1,
+            "type": "string"
           }
         },
-        "required" : [
+        "required": [
           "novaSenha",
           "senhaAtual"
         ],
-        "type" : "object"
+        "type": "object"
       },
-      "UsuarioAcessoResponse" : {
-        "properties" : {
-          "ativo" : {
-            "type" : "boolean"
+      "UsuarioAcessoResponse": {
+        "properties": {
+          "ativo": {
+            "type": "boolean"
           },
-          "criadoEm" : {
-            "format" : "date-time",
-            "type" : "string"
+          "criadoEm": {
+            "format": "date-time",
+            "type": "string"
           },
-          "email" : {
-            "type" : "string"
+          "email": {
+            "type": "string"
           },
-          "id" : {
-            "format" : "uuid",
-            "type" : "string"
+          "id": {
+            "format": "uuid",
+            "type": "string"
           },
-          "nome" : {
-            "type" : "string"
+          "nome": {
+            "type": "string"
           },
-          "perfilId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "perfilId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "perfilNome" : {
-            "type" : "string"
+          "perfilNome": {
+            "type": "string"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "UsuarioLogadoResponse" : {
-        "properties" : {
-          "deveTrocarSenha" : {
-            "type" : "boolean"
+      "UsuarioLogadoResponse": {
+        "properties": {
+          "deveTrocarSenha": {
+            "type": "boolean"
           },
-          "email" : {
-            "type" : "string"
+          "email": {
+            "type": "string"
           },
-          "nome" : {
-            "type" : "string"
+          "nome": {
+            "type": "string"
           },
-          "perfil" : {
-            "$ref" : "#/components/schemas/PerfilResumo"
+          "perfil": {
+            "$ref": "#/components/schemas/PerfilResumo"
           },
-          "permissoes" : {
-            "items" : {
-              "enum" : [
+          "permissoes": {
+            "items": {
+              "enum": [
                 "DASHBOARD_VISUALIZAR",
                 "MATERIAL_VISUALIZAR",
                 "MATERIAL_CADASTRAR",
@@ -1775,484 +1771,484 @@
                 "PERFIL_GERENCIAR",
                 "USUARIO_GERENCIAR"
               ],
-              "type" : "string"
+              "type": "string"
             },
-            "type" : "array"
+            "type": "array"
           }
         },
-        "type" : "object"
+        "type": "object"
       },
-      "VersaoResumo" : {
-        "properties" : {
-          "id" : {
-            "format" : "uuid",
-            "type" : "string"
+      "VersaoResumo": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
           },
-          "listaId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "listaId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "materialId" : {
-            "format" : "uuid",
-            "type" : "string"
+          "materialId": {
+            "format": "uuid",
+            "type": "string"
           },
-          "numeroLista" : {
-            "type" : "string"
+          "numeroLista": {
+            "type": "string"
           },
-          "quantidadeBase" : {
-            "type" : "number"
+          "quantidadeBase": {
+            "type": "number"
           },
-          "status" : {
-            "enum" : [
+          "status": {
+            "enum": [
               "EM_REVISAO",
               "ATIVA",
               "OBSOLETA"
             ],
-            "type" : "string"
+            "type": "string"
           },
-          "versao" : {
-            "type" : "string"
+          "versao": {
+            "type": "string"
           }
         },
-        "type" : "object"
+        "type": "object"
       }
     },
-    "securitySchemes" : {
-      "Bearer" : {
-        "bearerFormat" : "JWT",
-        "description" : "Token obtido em POST /api/v1/auth/login",
-        "scheme" : "bearer",
-        "type" : "http"
+    "securitySchemes": {
+      "Bearer": {
+        "bearerFormat": "JWT",
+        "description": "Token obtido em POST /api/v1/auth/login",
+        "scheme": "bearer",
+        "type": "http"
       }
     }
   },
-  "info" : {
-    "description" : "API de planejamento e controle de produção com apoio de IA.",
-    "title" : "Plataforma Inteligente de PCP e Produção — API",
-    "version" : "v1"
+  "info": {
+    "description": "API de planejamento e controle de produção com apoio de IA.",
+    "title": "Plataforma Inteligente de PCP e Produção — API",
+    "version": "v1"
   },
-  "openapi" : "3.1.0",
-  "paths" : {
-    "/api/v1/acessos/eu" : {
-      "get" : {
-        "description" : "Devolve o usuário logado, o perfil e as permissões. A tela usa para mostrar ou esconder telas e botões; a barreira de verdade é o servidor, em cada endpoint.",
-        "operationId" : "eu",
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/UsuarioLogadoResponse"
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/acessos/eu": {
+      "get": {
+        "description": "Devolve o usuário logado, o perfil e as permissões. A tela usa para mostrar ou esconder telas e botões; a barreira de verdade é o servidor, em cada endpoint.",
+        "operationId": "eu",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuarioLogadoResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Quem sou eu e o que posso fazer",
-        "tags" : [
+        "summary": "Quem sou eu e o que posso fazer",
+        "tags": [
           "Acessos"
         ]
       }
     },
-    "/api/v1/acessos/minha-senha" : {
-      "put" : {
-        "description" : "Exige a senha atual (422 se não conferir). Serve ao primeiro acesso, quando a senha provisória precisa ser trocada, e a qualquer momento. A nova senha tem de 8 a 72 caracteres e ser diferente da atual. Funciona mesmo com a troca pendente, que bloqueia todo o resto (ADR-0021).",
-        "operationId" : "trocarMinhaSenha",
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/TrocarSenhaRequest"
+    "/api/v1/acessos/minha-senha": {
+      "put": {
+        "description": "Exige a senha atual (422 se não conferir). Serve ao primeiro acesso, quando a senha provisória precisa ser trocada, e a qualquer momento. A nova senha tem de 8 a 72 caracteres e ser diferente da atual. Funciona mesmo com a troca pendente, que bloqueia todo o resto (ADR-0021).",
+        "operationId": "trocarMinhaSenha",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrocarSenhaRequest"
               }
             }
           },
-          "required" : true
+          "required": true
         },
-        "responses" : {
-          "200" : {
-            "description" : "OK"
+        "responses": {
+          "200": {
+            "description": "OK"
           }
         },
-        "summary" : "Troca a senha de quem está logado",
-        "tags" : [
+        "summary": "Troca a senha de quem está logado",
+        "tags": [
           "Acessos"
         ]
       }
     },
-    "/api/v1/acessos/perfis" : {
-      "get" : {
-        "description" : "Por nome, com as permissões e a quantidade de usuários de cada um.",
-        "operationId" : "listarPerfis",
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "items" : {
-                    "$ref" : "#/components/schemas/PerfilAcessoResponse"
+    "/api/v1/acessos/perfis": {
+      "get": {
+        "description": "Por nome, com as permissões e a quantidade de usuários de cada um.",
+        "operationId": "listarPerfis",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PerfilAcessoResponse"
                   },
-                  "type" : "array"
+                  "type": "array"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Lista os perfis de acesso",
-        "tags" : [
+        "summary": "Lista os perfis de acesso",
+        "tags": [
           "Acessos"
         ]
       },
-      "post" : {
-        "description" : "Só se concede o que se tem: o perfil não pode ter permissões que quem cria não possui (403).",
-        "operationId" : "criarPerfil",
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/PerfilAcessoRequest"
+      "post": {
+        "description": "Só se concede o que se tem: o perfil não pode ter permissões que quem cria não possui (403).",
+        "operationId": "criarPerfil",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerfilAcessoRequest"
               }
             }
           },
-          "required" : true
+          "required": true
         },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/PerfilAcessoResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerfilAcessoResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Cria um perfil de acesso",
-        "tags" : [
+        "summary": "Cria um perfil de acesso",
+        "tags": [
           "Acessos"
         ]
       }
     },
-    "/api/v1/acessos/perfis/{id}" : {
-      "delete" : {
-        "description" : "Só perfis que não são de sistema e que nenhum usuário usa (422).",
-        "operationId" : "excluirPerfil",
-        "parameters" : [
+    "/api/v1/acessos/perfis/{id}": {
+      "delete": {
+        "description": "Só perfis que não são de sistema e que nenhum usuário usa (422).",
+        "operationId": "excluirPerfil",
+        "parameters": [
           {
-            "in" : "path",
-            "name" : "id",
-            "required" : true,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "description" : "OK"
+        "responses": {
+          "200": {
+            "description": "OK"
           }
         },
-        "summary" : "Exclui um perfil de acesso",
-        "tags" : [
+        "summary": "Exclui um perfil de acesso",
+        "tags": [
           "Acessos"
         ]
       },
-      "get" : {
-        "operationId" : "buscarPerfil",
-        "parameters" : [
+      "get": {
+        "operationId": "buscarPerfil",
+        "parameters": [
           {
-            "in" : "path",
-            "name" : "id",
-            "required" : true,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/PerfilAcessoResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerfilAcessoResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Busca um perfil de acesso",
-        "tags" : [
+        "summary": "Busca um perfil de acesso",
+        "tags": [
           "Acessos"
         ]
       },
-      "put" : {
-        "description" : "O perfil Administrador não pode ser alterado (422). Quem altera precisa ter todas as permissões do perfil, antes e depois (403). Se a versao informada não for mais a atual, outra pessoa alterou o perfil e a alteração é recusada (409).",
-        "operationId" : "atualizarPerfil",
-        "parameters" : [
+      "put": {
+        "description": "O perfil Administrador não pode ser alterado (422). Quem altera precisa ter todas as permissões do perfil, antes e depois (403). Se a versao informada não for mais a atual, outra pessoa alterou o perfil e a alteração é recusada (409).",
+        "operationId": "atualizarPerfil",
+        "parameters": [
           {
-            "in" : "path",
-            "name" : "id",
-            "required" : true,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/PerfilAcessoRequest"
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerfilAcessoRequest"
               }
             }
           },
-          "required" : true
+          "required": true
         },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/PerfilAcessoResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerfilAcessoResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Altera nome, descrição e permissões de um perfil",
-        "tags" : [
+        "summary": "Altera nome, descrição e permissões de um perfil",
+        "tags": [
           "Acessos"
         ]
       }
     },
-    "/api/v1/acessos/permissoes" : {
-      "get" : {
-        "description" : "Todas as permissões que existem, com a área de cada uma.",
-        "operationId" : "permissoes",
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "items" : {
-                    "$ref" : "#/components/schemas/PermissaoResponse"
+    "/api/v1/acessos/permissoes": {
+      "get": {
+        "description": "Todas as permissões que existem, com a área de cada uma.",
+        "operationId": "permissoes",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PermissaoResponse"
                   },
-                  "type" : "array"
+                  "type": "array"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Catálogo de permissões",
-        "tags" : [
+        "summary": "Catálogo de permissões",
+        "tags": [
           "Acessos"
         ]
       }
     },
-    "/api/v1/acessos/usuarios" : {
-      "get" : {
-        "operationId" : "listarUsuarios",
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "items" : {
-                    "$ref" : "#/components/schemas/UsuarioAcessoResponse"
+    "/api/v1/acessos/usuarios": {
+      "get": {
+        "operationId": "listarUsuarios",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UsuarioAcessoResponse"
                   },
-                  "type" : "array"
+                  "type": "array"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Lista os usuários e o perfil de cada um",
-        "tags" : [
+        "summary": "Lista os usuários e o perfil de cada um",
+        "tags": [
           "Acessos"
         ]
       },
-      "post" : {
-        "description" : "O gestor define a senha provisória. O perfil não pode ter permissões que o gestor não possui (403).",
-        "operationId" : "criarUsuario",
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/CriarUsuarioRequest"
+      "post": {
+        "description": "O gestor define a senha provisória. O perfil não pode ter permissões que o gestor não possui (403).",
+        "operationId": "criarUsuario",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CriarUsuarioRequest"
               }
             }
           },
-          "required" : true
+          "required": true
         },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/UsuarioAcessoResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuarioAcessoResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Cria um usuário com o perfil escolhido",
-        "tags" : [
+        "summary": "Cria um usuário com o perfil escolhido",
+        "tags": [
           "Acessos"
         ]
       }
     },
-    "/api/v1/acessos/usuarios/{id}/desativar" : {
-      "post" : {
-        "description" : "O usuário deixa de entrar e perde a sessão aberta na requisição seguinte; continua na trilha de auditoria. Só alcança quem tem perfil ao alcance do gestor e nunca o próprio usuário (403). Não desativa o último Administrador ativo nem quem já está desativado (422).",
-        "operationId" : "desativarUsuario",
-        "parameters" : [
+    "/api/v1/acessos/usuarios/{id}/desativar": {
+      "post": {
+        "description": "O usuário deixa de entrar e perde a sessão aberta na requisição seguinte; continua na trilha de auditoria. Só alcança quem tem perfil ao alcance do gestor e nunca o próprio usuário (403). Não desativa o último Administrador ativo nem quem já está desativado (422).",
+        "operationId": "desativarUsuario",
+        "parameters": [
           {
-            "in" : "path",
-            "name" : "id",
-            "required" : true,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "description" : "OK"
+        "responses": {
+          "200": {
+            "description": "OK"
           }
         },
-        "summary" : "Desativa um usuário, sem excluí-lo",
-        "tags" : [
+        "summary": "Desativa um usuário, sem excluí-lo",
+        "tags": [
           "Acessos"
         ]
       }
     },
-    "/api/v1/acessos/usuarios/{id}/perfil" : {
-      "patch" : {
-        "description" : "Ninguém altera o próprio perfil (403); só se concede o que se tem (403); o último Administrador não pode sair do perfil (422).",
-        "operationId" : "atribuirPerfil",
-        "parameters" : [
+    "/api/v1/acessos/usuarios/{id}/perfil": {
+      "patch": {
+        "description": "Ninguém altera o próprio perfil (403); só se concede o que se tem (403); o último Administrador não pode sair do perfil (422).",
+        "operationId": "atribuirPerfil",
+        "parameters": [
           {
-            "in" : "path",
-            "name" : "id",
-            "required" : true,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/AtribuirPerfilRequest"
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AtribuirPerfilRequest"
               }
             }
           },
-          "required" : true
+          "required": true
         },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/UsuarioAcessoResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuarioAcessoResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Troca o perfil de um usuário",
-        "tags" : [
+        "summary": "Troca o perfil de um usuário",
+        "tags": [
           "Acessos"
         ]
       }
     },
-    "/api/v1/acessos/usuarios/{id}/reativar" : {
-      "post" : {
-        "description" : "Volta com o mesmo perfil e a mesma senha. Só alcança quem tem perfil ao alcance do gestor e nunca o próprio usuário (403). Usuário já ativo: 422.",
-        "operationId" : "reativarUsuario",
-        "parameters" : [
+    "/api/v1/acessos/usuarios/{id}/reativar": {
+      "post": {
+        "description": "Volta com o mesmo perfil e a mesma senha. Só alcança quem tem perfil ao alcance do gestor e nunca o próprio usuário (403). Usuário já ativo: 422.",
+        "operationId": "reativarUsuario",
+        "parameters": [
           {
-            "in" : "path",
-            "name" : "id",
-            "required" : true,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "description" : "OK"
+        "responses": {
+          "200": {
+            "description": "OK"
           }
         },
-        "summary" : "Reativa um usuário desativado",
-        "tags" : [
+        "summary": "Reativa um usuário desativado",
+        "tags": [
           "Acessos"
         ]
       }
     },
-    "/api/v1/acessos/usuarios/{id}/redefinir-senha" : {
-      "post" : {
-        "description" : "O gestor define uma senha provisória nova e o usuário precisa trocá-la no próximo acesso. Só alcança quem tem perfil ao alcance do gestor (403) e nunca a própria senha (403).",
-        "operationId" : "redefinirSenha",
-        "parameters" : [
+    "/api/v1/acessos/usuarios/{id}/redefinir-senha": {
+      "post": {
+        "description": "O gestor define uma senha provisória nova e o usuário precisa trocá-la no próximo acesso. Só alcança quem tem perfil ao alcance do gestor (403) e nunca a própria senha (403).",
+        "operationId": "redefinirSenha",
+        "parameters": [
           {
-            "in" : "path",
-            "name" : "id",
-            "required" : true,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/RedefinirSenhaRequest"
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedefinirSenhaRequest"
               }
             }
           },
-          "required" : true
+          "required": true
         },
-        "responses" : {
-          "200" : {
-            "description" : "OK"
+        "responses": {
+          "200": {
+            "description": "OK"
           }
         },
-        "summary" : "Redefine a senha de um usuário",
-        "tags" : [
+        "summary": "Redefine a senha de um usuário",
+        "tags": [
           "Acessos"
         ]
       }
     },
-    "/api/v1/auditoria/eventos" : {
-      "get" : {
-        "description" : "Filtros opcionais por entidade, registro, usuário (e-mail exato, sem diferenciar maiúsculas), ação e período. O período é por dia, com as duas datas inclusivas. Ordenado do mais recente para o mais antigo, ou do mais antigo para o mais recente com ordem=ANTIGOS_PRIMEIRO.",
-        "operationId" : "consultar",
-        "parameters" : [
+    "/api/v1/auditoria/eventos": {
+      "get": {
+        "description": "Filtros opcionais por entidade, registro, usuário (e-mail exato, sem diferenciar maiúsculas), ação e período. O período é por dia, com as duas datas inclusivas. Ordenado do mais recente para o mais antigo, ou do mais antigo para o mais recente com ordem=ANTIGOS_PRIMEIRO.",
+        "operationId": "consultar",
+        "parameters": [
           {
-            "in" : "query",
-            "name" : "tipoEntidade",
-            "required" : false,
-            "schema" : {
-              "enum" : [
+            "in": "query",
+            "name": "tipoEntidade",
+            "required": false,
+            "schema": {
+              "enum": [
                 "MATERIAL",
                 "LISTA_TECNICA",
                 "ORDEM_PRODUCAO",
@@ -2262,32 +2258,32 @@
                 "NOTA_FISCAL",
                 "PERFIL_ACESSO"
               ],
-              "type" : "string"
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "entidadeId",
-            "required" : false,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "query",
+            "name": "entidadeId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "usuario",
-            "required" : false,
-            "schema" : {
-              "type" : "string"
+            "in": "query",
+            "name": "usuario",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "acao",
-            "required" : false,
-            "schema" : {
-              "enum" : [
+            "in": "query",
+            "name": "acao",
+            "required": false,
+            "schema": {
+              "enum": [
                 "CRIADO",
                 "ALTERADO",
                 "STATUS_ALTERADO",
@@ -2307,1814 +2303,1814 @@
                 "USUARIO_DESATIVADO",
                 "USUARIO_REATIVADO"
               ],
-              "type" : "string"
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "de",
-            "required" : false,
-            "schema" : {
-              "format" : "date",
-              "type" : "string"
+            "in": "query",
+            "name": "de",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "ate",
-            "required" : false,
-            "schema" : {
-              "format" : "date",
-              "type" : "string"
+            "in": "query",
+            "name": "ate",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "ordem",
-            "required" : false,
-            "schema" : {
-              "default" : "RECENTES_PRIMEIRO",
-              "enum" : [
+            "in": "query",
+            "name": "ordem",
+            "required": false,
+            "schema": {
+              "default": "RECENTES_PRIMEIRO",
+              "enum": [
                 "RECENTES_PRIMEIRO",
                 "ANTIGOS_PRIMEIRO"
               ],
-              "type" : "string"
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "pagina",
-            "required" : false,
-            "schema" : {
-              "default" : 0,
-              "format" : "int32",
-              "type" : "integer"
+            "in": "query",
+            "name": "pagina",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "format": "int32",
+              "type": "integer"
             }
           },
           {
-            "in" : "query",
-            "name" : "tamanho",
-            "required" : false,
-            "schema" : {
-              "default" : 50,
-              "format" : "int32",
-              "type" : "integer"
+            "in": "query",
+            "name": "tamanho",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "format": "int32",
+              "type": "integer"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/PaginaResponseEventoAuditoriaResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaResponseEventoAuditoriaResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Consultar eventos de auditoria",
-        "tags" : [
+        "summary": "Consultar eventos de auditoria",
+        "tags": [
           "Auditoria"
         ]
       }
     },
-    "/api/v1/auth/login" : {
-      "post" : {
-        "description" : "Envie o token no cabeçalho: Authorization: Bearer {token}",
-        "operationId" : "login",
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/LoginRequest"
+    "/api/v1/auth/login": {
+      "post": {
+        "description": "Envie o token no cabeçalho: Authorization: Bearer {token}",
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
               }
             }
           },
-          "required" : true
+          "required": true
         },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/TokenResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Autentica o usuário e devolve um token JWT Bearer",
-        "tags" : [
+        "summary": "Autentica o usuário e devolve um token JWT Bearer",
+        "tags": [
           "Autenticação"
         ]
       }
     },
-    "/api/v1/auth/registrar" : {
-      "post" : {
-        "description" : "Cria a conta e devolve 201 sem corpo. Use /login para obter o token. O cadastro público sempre recebe o perfil padrão (só consulta, ADR-0020) — um campo 'perfil' enviado é ignorado; quem muda o perfil é um gestor.",
-        "operationId" : "registrar_1",
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/RegistrarRequest"
+    "/api/v1/auth/registrar": {
+      "post": {
+        "description": "Cria a conta e devolve 201 sem corpo. Use /login para obter o token. O cadastro público sempre recebe o perfil padrão (só consulta, ADR-0020) — um campo 'perfil' enviado é ignorado; quem muda o perfil é um gestor.",
+        "operationId": "registrar_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrarRequest"
               }
             }
           },
-          "required" : true
+          "required": true
         },
-        "responses" : {
-          "201" : {
-            "description" : "Created"
+        "responses": {
+          "201": {
+            "description": "Created"
           }
         },
-        "summary" : "Registra um novo usuário com o perfil padrão do autocadastro",
-        "tags" : [
+        "summary": "Registra um novo usuário com o perfil padrão do autocadastro",
+        "tags": [
           "Autenticação"
         ]
       }
     },
-    "/api/v1/dashboard/atrasos-por-centro" : {
-      "get" : {
-        "description" : "Só centros com ordens abertas depois do fim planejado, do que tem mais atrasadas para o que tem menos, com há quantos dias a mais antiga está atrasada.",
-        "operationId" : "atrasosPorCentro",
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "items" : {
-                    "$ref" : "#/components/schemas/AtrasoDoCentroResponse"
+    "/api/v1/dashboard/atrasos-por-centro": {
+      "get": {
+        "description": "Só centros com ordens abertas depois do fim planejado, do que tem mais atrasadas para o que tem menos, com há quantos dias a mais antiga está atrasada.",
+        "operationId": "atrasosPorCentro",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AtrasoDoCentroResponse"
                   },
-                  "type" : "array"
+                  "type": "array"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Ordens atrasadas por centro de trabalho",
-        "tags" : [
+        "summary": "Ordens atrasadas por centro de trabalho",
+        "tags": [
           "Dashboard"
         ]
       }
     },
-    "/api/v1/dashboard/entregas-por-mes" : {
-      "get" : {
-        "description" : "Para cada mês (do mais antigo ao atual, inclusive os sem ordens): concluídas no prazo, concluídas com atraso, abertas atrasadas e abertas no prazo. Canceladas ficam de fora. \"No prazo\" usa o instante em que o sistema registrou a conclusão, não a data de fabricação do lote. meses: 1 a 24 (padrão 12); fora disso é corrigido.",
-        "operationId" : "entregasPorMes",
-        "parameters" : [
+    "/api/v1/dashboard/entregas-por-mes": {
+      "get": {
+        "description": "Para cada mês (do mais antigo ao atual, inclusive os sem ordens): concluídas no prazo, concluídas com atraso, abertas atrasadas e abertas no prazo. Canceladas ficam de fora. \"No prazo\" usa o instante em que o sistema registrou a conclusão, não a data de fabricação do lote. meses: 1 a 24 (padrão 12); fora disso é corrigido.",
+        "operationId": "entregasPorMes",
+        "parameters": [
           {
-            "in" : "query",
-            "name" : "meses",
-            "required" : false,
-            "schema" : {
-              "format" : "int32",
-              "type" : "integer"
+            "in": "query",
+            "name": "meses",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "items" : {
-                    "$ref" : "#/components/schemas/EntregasDoMesResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EntregasDoMesResponse"
                   },
-                  "type" : "array"
+                  "type": "array"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Entregas por mês do fim planejado",
-        "tags" : [
+        "summary": "Entregas por mês do fim planejado",
+        "tags": [
           "Dashboard"
         ]
       }
     },
-    "/api/v1/dashboard/resumo" : {
-      "get" : {
-        "description" : "Total de ordens, ordens por status, ordens atrasadas e lotes disponíveis. Substitui baixar todas as ordens e lotes só para contá-los.",
-        "operationId" : "resumo_1",
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ResumoProducaoResponse"
+    "/api/v1/dashboard/resumo": {
+      "get": {
+        "description": "Total de ordens, ordens por status, ordens atrasadas e lotes disponíveis. Substitui baixar todas as ordens e lotes só para contá-los.",
+        "operationId": "resumo_1",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumoProducaoResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Resumo da produção",
-        "tags" : [
+        "summary": "Resumo da produção",
+        "tags": [
           "Dashboard"
         ]
       }
     },
-    "/api/v1/estoque" : {
-      "get" : {
-        "description" : "Todos os materiais com saldo disponível (lotes disponíveis e dentro da validade), saldo indisponível (bloqueado ou vencido), próximo vencimento e última entrada.",
-        "operationId" : "listar_7",
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "items" : {
-                    "$ref" : "#/components/schemas/EstoqueResponse"
+    "/api/v1/estoque": {
+      "get": {
+        "description": "Todos os materiais com saldo disponível (lotes disponíveis e dentro da validade), saldo indisponível (bloqueado ou vencido), próximo vencimento e última entrada.",
+        "operationId": "listar_7",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EstoqueResponse"
                   },
-                  "type" : "array"
+                  "type": "array"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Posição de estoque",
-        "tags" : [
+        "summary": "Posição de estoque",
+        "tags": [
           "Estoque"
         ]
       }
     },
-    "/api/v1/estoque/pesquisa" : {
-      "get" : {
-        "description" : "Filtra por trecho do código (aceita 103.000.001) ou da descrição, por tipo e, opcionalmente, só materiais com saldo. Dos materiais com entrada mais recente para os mais antigos. Tamanho padrão 25, máximo 100.",
-        "operationId" : "pesquisar_5",
-        "parameters" : [
+    "/api/v1/estoque/pesquisa": {
+      "get": {
+        "description": "Filtra por trecho do código (aceita 103.000.001) ou da descrição, por tipo e, opcionalmente, só materiais com saldo. Dos materiais com entrada mais recente para os mais antigos. Tamanho padrão 25, máximo 100.",
+        "operationId": "pesquisar_5",
+        "parameters": [
           {
-            "in" : "query",
-            "name" : "busca",
-            "required" : false,
-            "schema" : {
-              "type" : "string"
+            "in": "query",
+            "name": "busca",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "tipo",
-            "required" : false,
-            "schema" : {
-              "enum" : [
+            "in": "query",
+            "name": "tipo",
+            "required": false,
+            "schema": {
+              "enum": [
                 "PRODUTO_ACABADO",
                 "SEMIACABADO",
                 "MATERIA_PRIMA"
               ],
-              "type" : "string"
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "somenteComSaldo",
-            "required" : false,
-            "schema" : {
-              "type" : "boolean"
+            "in": "query",
+            "name": "somenteComSaldo",
+            "required": false,
+            "schema": {
+              "type": "boolean"
             }
           },
           {
-            "in" : "query",
-            "name" : "pagina",
-            "required" : false,
-            "schema" : {
-              "format" : "int32",
-              "type" : "integer"
+            "in": "query",
+            "name": "pagina",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
             }
           },
           {
-            "in" : "query",
-            "name" : "tamanho",
-            "required" : false,
-            "schema" : {
-              "format" : "int32",
-              "type" : "integer"
+            "in": "query",
+            "name": "tamanho",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/PaginaResponseEstoqueResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaResponseEstoqueResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Pesquisa o estoque com filtro e paginação",
-        "tags" : [
+        "summary": "Pesquisa o estoque com filtro e paginação",
+        "tags": [
           "Estoque"
         ]
       }
     },
-    "/api/v1/estoque/resumo" : {
-      "get" : {
-        "description" : "Materiais com lote vencendo nos próximos 30 dias e matérias-primas sem saldo disponível.",
-        "operationId" : "resumo",
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ResumoEstoqueResponse"
+    "/api/v1/estoque/resumo": {
+      "get": {
+        "description": "Materiais com lote vencendo nos próximos 30 dias e matérias-primas sem saldo disponível.",
+        "operationId": "resumo",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumoEstoqueResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Alertas do estoque",
-        "tags" : [
+        "summary": "Alertas do estoque",
+        "tags": [
           "Estoque"
         ]
       }
     },
-    "/api/v1/listas-tecnicas" : {
-      "get" : {
-        "description" : "Com materialId, todas as versões de lista técnica daquele material. Sem materialId, devolve todas as listas de uma vez: esse uso é obsoleto, prefira GET /api/v1/listas-tecnicas/pesquisa, que filtra e pagina no servidor. Continua disponível porque o contrato só cresce (ADR-0015).",
-        "operationId" : "listar_5",
-        "parameters" : [
+    "/api/v1/listas-tecnicas": {
+      "get": {
+        "description": "Com materialId, todas as versões de lista técnica daquele material. Sem materialId, devolve todas as listas de uma vez: esse uso é obsoleto, prefira GET /api/v1/listas-tecnicas/pesquisa, que filtra e pagina no servidor. Continua disponível porque o contrato só cresce (ADR-0015).",
+        "operationId": "listar_5",
+        "parameters": [
           {
-            "in" : "query",
-            "name" : "materialId",
-            "required" : false,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "query",
+            "name": "materialId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "items" : {
-                    "$ref" : "#/components/schemas/ListaTecnicaResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ListaTecnicaResponse"
                   },
-                  "type" : "array"
+                  "type": "array"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Listar listas técnicas",
-        "tags" : [
+        "summary": "Listar listas técnicas",
+        "tags": [
           "Listas Técnicas"
         ]
       },
-      "post" : {
-        "description" : "Cria uma nova BOM em status EM_REVISAO para o material informado.",
-        "operationId" : "cadastrar_2",
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/CadastrarListaTecnicaRequest"
+      "post": {
+        "description": "Cria uma nova BOM em status EM_REVISAO para o material informado.",
+        "operationId": "cadastrar_2",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CadastrarListaTecnicaRequest"
               }
             }
           },
-          "required" : true
+          "required": true
         },
-        "responses" : {
-          "200" : {
-            "description" : "OK"
+        "responses": {
+          "200": {
+            "description": "OK"
           }
         },
-        "summary" : "Cadastrar lista técnica",
-        "tags" : [
+        "summary": "Cadastrar lista técnica",
+        "tags": [
           "Listas Técnicas"
         ]
       }
     },
-    "/api/v1/listas-tecnicas/comparar" : {
-      "get" : {
-        "description" : "Devolve os componentes adicionados, removidos, alterados (quantidade ou unidade) e iguais entre as versões a e b. Versões de listas diferentes ou a mesma versão duas vezes devolvem 422. Acesso liberado a qualquer usuário autenticado por ora (ADR-0019).",
-        "operationId" : "comparar",
-        "parameters" : [
+    "/api/v1/listas-tecnicas/comparar": {
+      "get": {
+        "description": "Devolve os componentes adicionados, removidos, alterados (quantidade ou unidade) e iguais entre as versões a e b. Versões de listas diferentes ou a mesma versão duas vezes devolvem 422. Acesso liberado a qualquer usuário autenticado por ora (ADR-0019).",
+        "operationId": "comparar",
+        "parameters": [
           {
-            "in" : "query",
-            "name" : "a",
-            "required" : true,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "query",
+            "name": "a",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "b",
-            "required" : true,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "query",
+            "name": "b",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ComparacaoDeVersoesResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComparacaoDeVersoesResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Compara duas versões da mesma lista técnica",
-        "tags" : [
+        "summary": "Compara duas versões da mesma lista técnica",
+        "tags": [
           "Listas Técnicas"
         ]
       }
     },
-    "/api/v1/listas-tecnicas/pesquisa" : {
-      "get" : {
-        "description" : "Filtra no servidor por material e status, das criadas mais recentemente para as mais antigas. Tamanho padrão 25, máximo 100.",
-        "operationId" : "pesquisar_4",
-        "parameters" : [
+    "/api/v1/listas-tecnicas/pesquisa": {
+      "get": {
+        "description": "Filtra no servidor por material e status, das criadas mais recentemente para as mais antigas. Tamanho padrão 25, máximo 100.",
+        "operationId": "pesquisar_4",
+        "parameters": [
           {
-            "in" : "query",
-            "name" : "materialId",
-            "required" : false,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "query",
+            "name": "materialId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "status",
-            "required" : false,
-            "schema" : {
-              "enum" : [
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
                 "EM_REVISAO",
                 "ATIVA",
                 "OBSOLETA"
               ],
-              "type" : "string"
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "pagina",
-            "required" : false,
-            "schema" : {
-              "format" : "int32",
-              "type" : "integer"
+            "in": "query",
+            "name": "pagina",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
             }
           },
           {
-            "in" : "query",
-            "name" : "tamanho",
-            "required" : false,
-            "schema" : {
-              "format" : "int32",
-              "type" : "integer"
+            "in": "query",
+            "name": "tamanho",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/PaginaResponseListaTecnicaResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaResponseListaTecnicaResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Pesquisa listas técnicas com filtro e paginação",
-        "tags" : [
+        "summary": "Pesquisa listas técnicas com filtro e paginação",
+        "tags": [
           "Listas Técnicas"
         ]
       }
     },
-    "/api/v1/listas-tecnicas/{id}" : {
-      "get" : {
-        "operationId" : "buscar_4",
-        "parameters" : [
+    "/api/v1/listas-tecnicas/{id}": {
+      "get": {
+        "operationId": "buscar_4",
+        "parameters": [
           {
-            "in" : "path",
-            "name" : "id",
-            "required" : true,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ListaTecnicaResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListaTecnicaResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Buscar lista técnica por ID",
-        "tags" : [
+        "summary": "Buscar lista técnica por ID",
+        "tags": [
           "Listas Técnicas"
         ]
       }
     },
-    "/api/v1/listas-tecnicas/{id}/ativar" : {
-      "patch" : {
-        "description" : "Ativa uma versão em revisão. Não afeta as outras versões do material: várias podem estar ativas ao mesmo tempo (ADR-0019).",
-        "operationId" : "ativar",
-        "parameters" : [
+    "/api/v1/listas-tecnicas/{id}/ativar": {
+      "patch": {
+        "description": "Ativa uma versão em revisão. Não afeta as outras versões do material: várias podem estar ativas ao mesmo tempo (ADR-0019).",
+        "operationId": "ativar",
+        "parameters": [
           {
-            "in" : "path",
-            "name" : "id",
-            "required" : true,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "description" : "OK"
+        "responses": {
+          "200": {
+            "description": "OK"
           }
         },
-        "summary" : "Ativar lista técnica",
-        "tags" : [
+        "summary": "Ativar lista técnica",
+        "tags": [
           "Listas Técnicas"
         ]
       }
     },
-    "/api/v1/listas-tecnicas/{id}/retirar-de-uso" : {
-      "patch" : {
-        "description" : "Torna OBSOLETA uma versão ATIVA. É decisão do usuário: ativar outra versão não retira nenhuma.",
-        "operationId" : "retirarDeUso",
-        "parameters" : [
+    "/api/v1/listas-tecnicas/{id}/retirar-de-uso": {
+      "patch": {
+        "description": "Torna OBSOLETA uma versão ATIVA. É decisão do usuário: ativar outra versão não retira nenhuma.",
+        "operationId": "retirarDeUso",
+        "parameters": [
           {
-            "in" : "path",
-            "name" : "id",
-            "required" : true,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "description" : "OK"
+        "responses": {
+          "200": {
+            "description": "OK"
           }
         },
-        "summary" : "Retirar lista técnica de uso",
-        "tags" : [
+        "summary": "Retirar lista técnica de uso",
+        "tags": [
           "Listas Técnicas"
         ]
       }
     },
-    "/api/v1/lotes" : {
-      "get" : {
-        "description" : "Sem filtro, devolve todos os lotes de uma vez: esse uso é obsoleto, prefira GET /api/v1/lotes/pesquisa, que filtra e pagina no servidor. Continua disponível porque o contrato só cresce (ADR-0015). Filtros: ordemProducaoId (lote gerado pela ordem); materialId (todos os lotes do material, do mais novo ao mais antigo); materialId com disponiveis=true (lotes que podem ser alocados a um consumo: disponíveis, com saldo e dentro da validade, em ordem FEFO).",
-        "operationId" : "listar_6",
-        "parameters" : [
+    "/api/v1/lotes": {
+      "get": {
+        "description": "Sem filtro, devolve todos os lotes de uma vez: esse uso é obsoleto, prefira GET /api/v1/lotes/pesquisa, que filtra e pagina no servidor. Continua disponível porque o contrato só cresce (ADR-0015). Filtros: ordemProducaoId (lote gerado pela ordem); materialId (todos os lotes do material, do mais novo ao mais antigo); materialId com disponiveis=true (lotes que podem ser alocados a um consumo: disponíveis, com saldo e dentro da validade, em ordem FEFO).",
+        "operationId": "listar_6",
+        "parameters": [
           {
-            "in" : "query",
-            "name" : "ordemProducaoId",
-            "required" : false,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "query",
+            "name": "ordemProducaoId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "materialId",
-            "required" : false,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "query",
+            "name": "materialId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "disponiveis",
-            "required" : false,
-            "schema" : {
-              "default" : false,
-              "type" : "boolean"
+            "in": "query",
+            "name": "disponiveis",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "items" : {
-                    "$ref" : "#/components/schemas/LoteResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LoteResponse"
                   },
-                  "type" : "array"
+                  "type": "array"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Listar lotes",
-        "tags" : [
+        "summary": "Listar lotes",
+        "tags": [
           "Lotes"
         ]
       }
     },
-    "/api/v1/lotes/pesquisa" : {
-      "get" : {
-        "description" : "Filtra no servidor por trecho do número do lote (busca), por status e por material, dos mais recentes para os mais antigos. Tamanho padrão 25, máximo 100; valores fora desses limites são corrigidos.",
-        "operationId" : "pesquisar_3",
-        "parameters" : [
+    "/api/v1/lotes/pesquisa": {
+      "get": {
+        "description": "Filtra no servidor por trecho do número do lote (busca), por status e por material, dos mais recentes para os mais antigos. Tamanho padrão 25, máximo 100; valores fora desses limites são corrigidos.",
+        "operationId": "pesquisar_3",
+        "parameters": [
           {
-            "in" : "query",
-            "name" : "busca",
-            "required" : false,
-            "schema" : {
-              "type" : "string"
+            "in": "query",
+            "name": "busca",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "status",
-            "required" : false,
-            "schema" : {
-              "enum" : [
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
                 "DISPONIVEL",
                 "BLOQUEADO",
                 "CONSUMIDO",
                 "VENCIDO"
               ],
-              "type" : "string"
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "materialId",
-            "required" : false,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "query",
+            "name": "materialId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "pagina",
-            "required" : false,
-            "schema" : {
-              "format" : "int32",
-              "type" : "integer"
+            "in": "query",
+            "name": "pagina",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
             }
           },
           {
-            "in" : "query",
-            "name" : "tamanho",
-            "required" : false,
-            "schema" : {
-              "format" : "int32",
-              "type" : "integer"
+            "in": "query",
+            "name": "tamanho",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/PaginaResponseLoteResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaResponseLoteResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Pesquisa lotes com filtro e paginação",
-        "tags" : [
+        "summary": "Pesquisa lotes com filtro e paginação",
+        "tags": [
           "Lotes"
         ]
       }
     },
-    "/api/v1/lotes/{id}" : {
-      "get" : {
-        "operationId" : "buscar_3",
-        "parameters" : [
+    "/api/v1/lotes/{id}": {
+      "get": {
+        "operationId": "buscar_3",
+        "parameters": [
           {
-            "in" : "path",
-            "name" : "id",
-            "required" : true,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/LoteResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoteResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Buscar lote por ID",
-        "tags" : [
+        "summary": "Buscar lote por ID",
+        "tags": [
           "Lotes"
         ]
       }
     },
-    "/api/v1/lotes/{id}/rastreabilidade" : {
-      "get" : {
-        "description" : "Origens: de quais lotes saiu cada material consumido para produzir o lote. Destinos: em quais ordens o lote foi usado e quais lotes elas geraram.",
-        "operationId" : "rastrear",
-        "parameters" : [
+    "/api/v1/lotes/{id}/rastreabilidade": {
+      "get": {
+        "description": "Origens: de quais lotes saiu cada material consumido para produzir o lote. Destinos: em quais ordens o lote foi usado e quais lotes elas geraram.",
+        "operationId": "rastrear",
+        "parameters": [
           {
-            "in" : "path",
-            "name" : "id",
-            "required" : true,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/RastreabilidadeLoteResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RastreabilidadeLoteResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Genealogia do lote",
-        "tags" : [
+        "summary": "Genealogia do lote",
+        "tags": [
           "Lotes"
         ]
       }
     },
-    "/api/v1/materiais" : {
-      "get" : {
-        "description" : "O catálogo completo de materiais, que as telas usam para mostrar código e descrição. Para consultar, use GET /api/v1/materiais/pesquisa, que filtra e pagina no servidor (ADR-0015).",
-        "operationId" : "listar_4",
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "items" : {
-                    "$ref" : "#/components/schemas/MaterialResponse"
+    "/api/v1/materiais": {
+      "get": {
+        "description": "O catálogo completo de materiais, que as telas usam para mostrar código e descrição. Para consultar, use GET /api/v1/materiais/pesquisa, que filtra e pagina no servidor (ADR-0015).",
+        "operationId": "listar_4",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MaterialResponse"
                   },
-                  "type" : "array"
+                  "type": "array"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Listar materiais",
-        "tags" : [
+        "summary": "Listar materiais",
+        "tags": [
           "Materiais"
         ]
       },
-      "post" : {
-        "description" : "Registra um novo material (PA, SA ou MP). O código de 9 dígitos é gerado na faixa do tipo: 103 (acabado), 105 (semiacabado), 110 (matéria-prima).",
-        "operationId" : "cadastrar_1",
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/CadastrarMaterialRequest"
+      "post": {
+        "description": "Registra um novo material (PA, SA ou MP). O código de 9 dígitos é gerado na faixa do tipo: 103 (acabado), 105 (semiacabado), 110 (matéria-prima).",
+        "operationId": "cadastrar_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CadastrarMaterialRequest"
               }
             }
           },
-          "required" : true
+          "required": true
         },
-        "responses" : {
-          "200" : {
-            "description" : "OK"
+        "responses": {
+          "200": {
+            "description": "OK"
           }
         },
-        "summary" : "Cadastrar material",
-        "tags" : [
+        "summary": "Cadastrar material",
+        "tags": [
           "Materiais"
         ]
       }
     },
-    "/api/v1/materiais/pesquisa" : {
-      "get" : {
-        "description" : "Filtra no servidor por trecho da descrição ou do código (aceita 103.000.001) e por tipo. Dos cadastrados mais recentemente para os mais antigos. Tamanho padrão 25, máximo 100.",
-        "operationId" : "pesquisar_2",
-        "parameters" : [
+    "/api/v1/materiais/pesquisa": {
+      "get": {
+        "description": "Filtra no servidor por trecho da descrição ou do código (aceita 103.000.001) e por tipo. Dos cadastrados mais recentemente para os mais antigos. Tamanho padrão 25, máximo 100.",
+        "operationId": "pesquisar_2",
+        "parameters": [
           {
-            "in" : "query",
-            "name" : "busca",
-            "required" : false,
-            "schema" : {
-              "type" : "string"
+            "in": "query",
+            "name": "busca",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "tipo",
-            "required" : false,
-            "schema" : {
-              "enum" : [
+            "in": "query",
+            "name": "tipo",
+            "required": false,
+            "schema": {
+              "enum": [
                 "PRODUTO_ACABADO",
                 "SEMIACABADO",
                 "MATERIA_PRIMA"
               ],
-              "type" : "string"
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "pagina",
-            "required" : false,
-            "schema" : {
-              "format" : "int32",
-              "type" : "integer"
+            "in": "query",
+            "name": "pagina",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
             }
           },
           {
-            "in" : "query",
-            "name" : "tamanho",
-            "required" : false,
-            "schema" : {
-              "format" : "int32",
-              "type" : "integer"
+            "in": "query",
+            "name": "tamanho",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/PaginaResponseMaterialResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaResponseMaterialResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Pesquisa materiais com filtro e paginação",
-        "tags" : [
+        "summary": "Pesquisa materiais com filtro e paginação",
+        "tags": [
           "Materiais"
         ]
       }
     },
-    "/api/v1/materiais/unidades" : {
-      "get" : {
-        "description" : "Em maiúsculas, sem repetição e em ordem alfabética (materiais e itens de lista técnica). O cadastro as oferece como sugestão; a unidade nova continua permitida (ADR-0037).",
-        "operationId" : "unidades",
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "items" : {
-                    "type" : "string"
+    "/api/v1/materiais/unidades": {
+      "get": {
+        "description": "Em maiúsculas, sem repetição e em ordem alfabética (materiais e itens de lista técnica). O cadastro as oferece como sugestão; a unidade nova continua permitida (ADR-0037).",
+        "operationId": "unidades",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "type": "string"
                   },
-                  "type" : "array"
+                  "type": "array"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Listar as unidades de medida já cadastradas",
-        "tags" : [
+        "summary": "Listar as unidades de medida já cadastradas",
+        "tags": [
           "Materiais"
         ]
       }
     },
-    "/api/v1/materiais/{id}" : {
-      "get" : {
-        "operationId" : "buscar_2",
-        "parameters" : [
+    "/api/v1/materiais/{id}": {
+      "get": {
+        "operationId": "buscar_2",
+        "parameters": [
           {
-            "in" : "path",
-            "name" : "id",
-            "required" : true,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/MaterialResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaterialResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Buscar material por ID",
-        "tags" : [
+        "summary": "Buscar material por ID",
+        "tags": [
           "Materiais"
         ]
       }
     },
-    "/api/v1/notas-fiscais" : {
-      "get" : {
-        "description" : "Filtro opcional por período de recebimento (datas inclusivas). Mais recentes primeiro.",
-        "operationId" : "listar_3",
-        "parameters" : [
+    "/api/v1/notas-fiscais": {
+      "get": {
+        "description": "Filtro opcional por período de recebimento (datas inclusivas). Mais recentes primeiro.",
+        "operationId": "listar_3",
+        "parameters": [
           {
-            "in" : "query",
-            "name" : "de",
-            "required" : false,
-            "schema" : {
-              "format" : "date",
-              "type" : "string"
+            "in": "query",
+            "name": "de",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "ate",
-            "required" : false,
-            "schema" : {
-              "format" : "date",
-              "type" : "string"
+            "in": "query",
+            "name": "ate",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "items" : {
-                    "$ref" : "#/components/schemas/NotaFiscalResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NotaFiscalResponse"
                   },
-                  "type" : "array"
+                  "type": "array"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Listar notas fiscais de entrada",
-        "tags" : [
+        "summary": "Listar notas fiscais de entrada",
+        "tags": [
           "Notas fiscais"
         ]
       },
-      "post" : {
-        "description" : "Cabeçalho (fornecedor, número, emissão, recebimento) e itens: matéria-prima, quantidade, lote do fornecedor (até 20 caracteres), fabricação e validade. Cada item gera um lote DISPONIVEL ligado à nota.",
-        "operationId" : "registrar",
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/RegistrarNotaFiscalRequest"
+      "post": {
+        "description": "Cabeçalho (fornecedor, número, emissão, recebimento) e itens: matéria-prima, quantidade, lote do fornecedor (até 20 caracteres), fabricação e validade. Cada item gera um lote DISPONIVEL ligado à nota.",
+        "operationId": "registrar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrarNotaFiscalRequest"
               }
             }
           },
-          "required" : true
+          "required": true
         },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/NotaFiscalResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotaFiscalResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Registrar entrada de nota fiscal",
-        "tags" : [
+        "summary": "Registrar entrada de nota fiscal",
+        "tags": [
           "Notas fiscais"
         ]
       }
     },
-    "/api/v1/notas-fiscais/pesquisa" : {
-      "get" : {
-        "description" : "Filtra no servidor por trecho do número, do fornecedor ou do lote de um item, e por período de recebimento (datas inclusivas). Da recebida mais recentemente para a mais antiga. Tamanho padrão 25, máximo 100.",
-        "operationId" : "pesquisar_1",
-        "parameters" : [
+    "/api/v1/notas-fiscais/pesquisa": {
+      "get": {
+        "description": "Filtra no servidor por trecho do número, do fornecedor ou do lote de um item, e por período de recebimento (datas inclusivas). Da recebida mais recentemente para a mais antiga. Tamanho padrão 25, máximo 100.",
+        "operationId": "pesquisar_1",
+        "parameters": [
           {
-            "in" : "query",
-            "name" : "busca",
-            "required" : false,
-            "schema" : {
-              "type" : "string"
+            "in": "query",
+            "name": "busca",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "de",
-            "required" : false,
-            "schema" : {
-              "format" : "date",
-              "type" : "string"
+            "in": "query",
+            "name": "de",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "ate",
-            "required" : false,
-            "schema" : {
-              "format" : "date",
-              "type" : "string"
+            "in": "query",
+            "name": "ate",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "pagina",
-            "required" : false,
-            "schema" : {
-              "format" : "int32",
-              "type" : "integer"
+            "in": "query",
+            "name": "pagina",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
             }
           },
           {
-            "in" : "query",
-            "name" : "tamanho",
-            "required" : false,
-            "schema" : {
-              "format" : "int32",
-              "type" : "integer"
+            "in": "query",
+            "name": "tamanho",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/PaginaResponseNotaFiscalResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaResponseNotaFiscalResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Pesquisa notas fiscais com filtro e paginação",
-        "tags" : [
+        "summary": "Pesquisa notas fiscais com filtro e paginação",
+        "tags": [
           "Notas fiscais"
         ]
       }
     },
-    "/api/v1/notas-fiscais/{id}" : {
-      "get" : {
-        "operationId" : "buscar_1",
-        "parameters" : [
+    "/api/v1/notas-fiscais/{id}": {
+      "get": {
+        "operationId": "buscar_1",
+        "parameters": [
           {
-            "in" : "path",
-            "name" : "id",
-            "required" : true,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/NotaFiscalResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotaFiscalResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Buscar nota fiscal com seus itens",
-        "tags" : [
+        "summary": "Buscar nota fiscal com seus itens",
+        "tags": [
           "Notas fiscais"
         ]
       }
     },
-    "/api/v1/ordens-producao" : {
-      "get" : {
-        "deprecated" : true,
-        "description" : "Devolve todas as ordens de uma vez. Use GET /api/v1/ordens-producao/pesquisa, que filtra e pagina no servidor. Continua disponível em /api/v1 porque o contrato só cresce (ADR-0015).",
-        "operationId" : "listar_1",
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "items" : {
-                    "$ref" : "#/components/schemas/OrdemProducaoResponse"
+    "/api/v1/ordens-producao": {
+      "get": {
+        "deprecated": true,
+        "description": "Devolve todas as ordens de uma vez. Use GET /api/v1/ordens-producao/pesquisa, que filtra e pagina no servidor. Continua disponível em /api/v1 porque o contrato só cresce (ADR-0015).",
+        "operationId": "listar_1",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OrdemProducaoResponse"
                   },
-                  "type" : "array"
+                  "type": "array"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Lista todas as ordens de produção, sem paginação (obsoleto)",
-        "tags" : [
+        "summary": "Lista todas as ordens de produção, sem paginação (obsoleto)",
+        "tags": [
           "Ordens de Produção"
         ]
       },
-      "post" : {
-        "description" : "A ordem nasce com status PLANEJADA. O código deve ser único.",
-        "operationId" : "criar",
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/CriarOrdemProducaoRequest"
+      "post": {
+        "description": "A ordem nasce com status PLANEJADA. O código deve ser único.",
+        "operationId": "criar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CriarOrdemProducaoRequest"
               }
             }
           },
-          "required" : true
+          "required": true
         },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/OrdemProducaoResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrdemProducaoResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Cria uma ordem de produção",
-        "tags" : [
+        "summary": "Cria uma ordem de produção",
+        "tags": [
           "Ordens de Produção"
         ]
       }
     },
-    "/api/v1/ordens-producao/pesquisa" : {
-      "get" : {
-        "description" : "Filtra no servidor por trecho do código (busca), por status e pelo período do início planejado (de/ate, datas inclusivas; período invertido devolve 422) e devolve uma página, das ordens mais recentes para as mais antigas. Tamanho padrão 25, máximo 100; valores fora desses limites são corrigidos. Com atrasadas=true devolve só as ordens abertas depois do fim planejado (as mesmas que o resumo do dashboard conta). centro filtra pelo nome exato do centro de trabalho; fimDe/fimAte filtram pelo fim planejado (datas inclusivas; período invertido devolve 422).",
-        "operationId" : "pesquisar",
-        "parameters" : [
+    "/api/v1/ordens-producao/pesquisa": {
+      "get": {
+        "description": "Filtra no servidor por trecho do código (busca), por status e pelo período do início planejado (de/ate, datas inclusivas; período invertido devolve 422) e devolve uma página, das ordens mais recentes para as mais antigas. Tamanho padrão 25, máximo 100; valores fora desses limites são corrigidos. Com atrasadas=true devolve só as ordens abertas depois do fim planejado (as mesmas que o resumo do dashboard conta). centro filtra pelo nome exato do centro de trabalho; fimDe/fimAte filtram pelo fim planejado (datas inclusivas; período invertido devolve 422).",
+        "operationId": "pesquisar",
+        "parameters": [
           {
-            "in" : "query",
-            "name" : "busca",
-            "required" : false,
-            "schema" : {
-              "type" : "string"
+            "in": "query",
+            "name": "busca",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "status",
-            "required" : false,
-            "schema" : {
-              "enum" : [
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
                 "PLANEJADA",
                 "LIBERADA",
                 "EM_PRODUCAO",
                 "CONCLUIDA",
                 "CANCELADA"
               ],
-              "type" : "string"
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "de",
-            "required" : false,
-            "schema" : {
-              "format" : "date",
-              "type" : "string"
+            "in": "query",
+            "name": "de",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "ate",
-            "required" : false,
-            "schema" : {
-              "format" : "date",
-              "type" : "string"
+            "in": "query",
+            "name": "ate",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "atrasadas",
-            "required" : false,
-            "schema" : {
-              "type" : "boolean"
+            "in": "query",
+            "name": "atrasadas",
+            "required": false,
+            "schema": {
+              "type": "boolean"
             }
           },
           {
-            "in" : "query",
-            "name" : "centro",
-            "required" : false,
-            "schema" : {
-              "type" : "string"
+            "in": "query",
+            "name": "centro",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "fimDe",
-            "required" : false,
-            "schema" : {
-              "format" : "date",
-              "type" : "string"
+            "in": "query",
+            "name": "fimDe",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "fimAte",
-            "required" : false,
-            "schema" : {
-              "format" : "date",
-              "type" : "string"
+            "in": "query",
+            "name": "fimAte",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "pagina",
-            "required" : false,
-            "schema" : {
-              "format" : "int32",
-              "type" : "integer"
+            "in": "query",
+            "name": "pagina",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
             }
           },
           {
-            "in" : "query",
-            "name" : "tamanho",
-            "required" : false,
-            "schema" : {
-              "format" : "int32",
-              "type" : "integer"
+            "in": "query",
+            "name": "tamanho",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/PaginaResponseOrdemProducaoResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaResponseOrdemProducaoResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Pesquisa ordens com filtro e paginação",
-        "tags" : [
+        "summary": "Pesquisa ordens com filtro e paginação",
+        "tags": [
           "Ordens de Produção"
         ]
       }
     },
-    "/api/v1/ordens-producao/{id}" : {
-      "get" : {
-        "operationId" : "porId",
-        "parameters" : [
+    "/api/v1/ordens-producao/{id}": {
+      "get": {
+        "operationId": "porId",
+        "parameters": [
           {
-            "in" : "path",
-            "name" : "id",
-            "required" : true,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/OrdemProducaoResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrdemProducaoResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Busca uma ordem de produção pelo id",
-        "tags" : [
+        "summary": "Busca uma ordem de produção pelo id",
+        "tags": [
           "Ordens de Produção"
         ]
       }
     },
-    "/api/v1/ordens-producao/{id}/concluir" : {
-      "post" : {
-        "description" : "Valida que todos os consumos de material estão registrados e justificados, define a quantidade produzida e gera um lote rastreável automaticamente.",
-        "operationId" : "concluir",
-        "parameters" : [
+    "/api/v1/ordens-producao/{id}/concluir": {
+      "post": {
+        "description": "Valida que todos os consumos de material estão registrados e justificados, define a quantidade produzida e gera um lote rastreável automaticamente.",
+        "operationId": "concluir",
+        "parameters": [
           {
-            "in" : "path",
-            "name" : "id",
-            "required" : true,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/ConcluirOrdemRequest"
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConcluirOrdemRequest"
               }
             }
           },
-          "required" : true
+          "required": true
         },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ConcluirOrdemResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConcluirOrdemResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Concluir ordem de produção",
-        "tags" : [
+        "summary": "Concluir ordem de produção",
+        "tags": [
           "Ordens de Produção"
         ]
       }
     },
-    "/api/v1/ordens-producao/{id}/status" : {
-      "patch" : {
-        "description" : "Transições válidas: PLANEJADA→LIBERADA→EM_PRODUCAO; CANCELADA é permitida a partir de qualquer estado não terminal. Para concluir, use POST /{id}/concluir.",
-        "operationId" : "atualizarStatus",
-        "parameters" : [
+    "/api/v1/ordens-producao/{id}/status": {
+      "patch": {
+        "description": "Transições válidas: PLANEJADA→LIBERADA→EM_PRODUCAO; CANCELADA é permitida a partir de qualquer estado não terminal. Para concluir, use POST /{id}/concluir.",
+        "operationId": "atualizarStatus",
+        "parameters": [
           {
-            "in" : "path",
-            "name" : "id",
-            "required" : true,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/AtualizarStatusRequest"
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AtualizarStatusRequest"
               }
             }
           },
-          "required" : true
+          "required": true
         },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/OrdemProducaoResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrdemProducaoResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Avança ou cancela o status de uma ordem",
-        "tags" : [
+        "summary": "Avança ou cancela o status de uma ordem",
+        "tags": [
           "Ordens de Produção"
         ]
       }
     },
-    "/api/v1/ordens-producao/{ordemId}/consumos" : {
-      "get" : {
-        "description" : "Retorna todos os consumos de materiais projetados e registrados para a ordem.",
-        "operationId" : "listar_2",
-        "parameters" : [
+    "/api/v1/ordens-producao/{ordemId}/consumos": {
+      "get": {
+        "description": "Retorna todos os consumos de materiais projetados e registrados para a ordem.",
+        "operationId": "listar_2",
+        "parameters": [
           {
-            "in" : "path",
-            "name" : "ordemId",
-            "required" : true,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "path",
+            "name": "ordemId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "items" : {
-                    "$ref" : "#/components/schemas/ConsumoMaterialResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ConsumoMaterialResponse"
                   },
-                  "type" : "array"
+                  "type": "array"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Listar consumos de uma ordem",
-        "tags" : [
+        "summary": "Listar consumos de uma ordem",
+        "tags": [
           "Consumo de Materiais"
         ]
       },
-      "post" : {
-        "description" : "Adiciona e já registra o consumo de um material que NÃO está na lista técnica (planejado 0). Só em ordem em produção. A justificativa é obrigatória (o desvio é tudo o que foi consumido) e alocacoes diz de quais lotes saiu. Produto acabado só em ordem do tipo Conversão. Se o material já está na ordem, inclua os lotes na linha dele (422).",
-        "operationId" : "adicionar",
-        "parameters" : [
+      "post": {
+        "description": "Adiciona e já registra o consumo de um material que NÃO está na lista técnica (planejado 0). Só em ordem em produção. A justificativa é obrigatória (o desvio é tudo o que foi consumido) e alocacoes diz de quais lotes saiu. Produto acabado só em ordem do tipo Conversão. Se o material já está na ordem, inclua os lotes na linha dele (422).",
+        "operationId": "adicionar",
+        "parameters": [
           {
-            "in" : "path",
-            "name" : "ordemId",
-            "required" : true,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "path",
+            "name": "ordemId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/AdicionarConsumoRequest"
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdicionarConsumoRequest"
               }
             }
           },
-          "required" : true
+          "required": true
         },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ConsumoMaterialResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsumoMaterialResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Adicionar item ao consumo",
-        "tags" : [
+        "summary": "Adicionar item ao consumo",
+        "tags": [
           "Consumo de Materiais"
         ]
       }
     },
-    "/api/v1/ordens-producao/{ordemId}/consumos/lancamento" : {
-      "post" : {
-        "description" : "Registra o consumo de várias linhas da lista técnica (consumos) e adiciona itens que não estão nela (itensAdicionais), na mesma transação: se qualquer linha for recusada, nada é lançado e nenhum saldo de lote é baixado. Só em ordem em produção. Cada linha segue as regras do registro individual (justificativa em caso de desvio, soma dos lotes igual à quantidade). Itens adicionais exigem também a permissão CONSUMO_ADICIONAR_ITEM; produto acabado só em ordem do tipo Conversão. Devolve as linhas lançadas.",
-        "operationId" : "lancar",
-        "parameters" : [
+    "/api/v1/ordens-producao/{ordemId}/consumos/lancamento": {
+      "post": {
+        "description": "Registra o consumo de várias linhas da lista técnica (consumos) e adiciona itens que não estão nela (itensAdicionais), na mesma transação: se qualquer linha for recusada, nada é lançado e nenhum saldo de lote é baixado. Só em ordem em produção. Cada linha segue as regras do registro individual (justificativa em caso de desvio, soma dos lotes igual à quantidade). Itens adicionais exigem também a permissão CONSUMO_ADICIONAR_ITEM; produto acabado só em ordem do tipo Conversão. Devolve as linhas lançadas.",
+        "operationId": "lancar",
+        "parameters": [
           {
-            "in" : "path",
-            "name" : "ordemId",
-            "required" : true,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "path",
+            "name": "ordemId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/LancarConsumoRequest"
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LancarConsumoRequest"
               }
             }
           },
-          "required" : true
+          "required": true
         },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "items" : {
-                    "$ref" : "#/components/schemas/ConsumoMaterialResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ConsumoMaterialResponse"
                   },
-                  "type" : "array"
+                  "type": "array"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Lançar o consumo da ordem de uma vez (tudo ou nada)",
-        "tags" : [
+        "summary": "Lançar o consumo da ordem de uma vez (tudo ou nada)",
+        "tags": [
           "Consumo de Materiais"
         ]
       }
     },
-    "/api/v1/ordens-producao/{ordemId}/consumos/{consumoId}" : {
-      "patch" : {
-        "description" : "Informa a quantidade efetivamente consumida; a ordem precisa estar em produção. Se houver desvio em relação ao planejado, a justificativa é obrigatória. Informe em alocacoes de quais lotes saiu o material (a soma deve ser igual à quantidade consumida). O responsável é o usuário logado.",
-        "operationId" : "registrar_2",
-        "parameters" : [
+    "/api/v1/ordens-producao/{ordemId}/consumos/{consumoId}": {
+      "patch": {
+        "description": "Informa a quantidade efetivamente consumida; a ordem precisa estar em produção. Se houver desvio em relação ao planejado, a justificativa é obrigatória. Informe em alocacoes de quais lotes saiu o material (a soma deve ser igual à quantidade consumida). O responsável é o usuário logado.",
+        "operationId": "registrar_2",
+        "parameters": [
           {
-            "in" : "path",
-            "name" : "ordemId",
-            "required" : true,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "path",
+            "name": "ordemId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           },
           {
-            "in" : "path",
-            "name" : "consumoId",
-            "required" : true,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "path",
+            "name": "consumoId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/RegistrarConsumoRequest"
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrarConsumoRequest"
               }
             }
           },
-          "required" : true
+          "required": true
         },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ConsumoMaterialResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsumoMaterialResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Registrar consumo real",
-        "tags" : [
+        "summary": "Registrar consumo real",
+        "tags": [
           "Consumo de Materiais"
         ]
       }
     },
-    "/api/v1/relatorios/consumo-de-ordens" : {
-      "get" : {
-        "description" : "Para as ordens concluídas com fim planejado entre de e ate (datas inclusivas, obrigatórias, no máximo 366 dias), uma linha por ordem e componente com o consumo total (planejado, consumido e desvio), das ordens que terminam primeiro para as que terminam depois. O detalhe por lote está na ordem. Passando de 5000 linhas devolve 422 pedindo para reduzir o período.",
-        "operationId" : "consumoDeOrdens",
-        "parameters" : [
+    "/api/v1/relatorios/consumo-de-ordens": {
+      "get": {
+        "description": "Para as ordens concluídas com fim planejado entre de e ate (datas inclusivas, obrigatórias, no máximo 366 dias), uma linha por ordem e componente com o consumo total (planejado, consumido e desvio), das ordens que terminam primeiro para as que terminam depois. O detalhe por lote está na ordem. Passando de 5000 linhas devolve 422 pedindo para reduzir o período.",
+        "operationId": "consumoDeOrdens",
+        "parameters": [
           {
-            "in" : "query",
-            "name" : "de",
-            "required" : true,
-            "schema" : {
-              "format" : "date",
-              "type" : "string"
+            "in": "query",
+            "name": "de",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "type": "string"
             }
           },
           {
-            "in" : "query",
-            "name" : "ate",
-            "required" : true,
-            "schema" : {
-              "format" : "date",
-              "type" : "string"
+            "in": "query",
+            "name": "ate",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "type": "string"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ConsumoDeOrdensResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsumoDeOrdensResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Consumo de ordens concluídas por componente",
-        "tags" : [
+        "summary": "Consumo de ordens concluídas por componente",
+        "tags": [
           "Relatórios"
         ]
       }
     },
-    "/api/v1/tipos-ordem" : {
-      "get" : {
-        "operationId" : "listar",
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "items" : {
-                    "$ref" : "#/components/schemas/TipoOrdemResponse"
+    "/api/v1/tipos-ordem": {
+      "get": {
+        "operationId": "listar",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TipoOrdemResponse"
                   },
-                  "type" : "array"
+                  "type": "array"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Listar tipos de ordem",
-        "tags" : [
+        "summary": "Listar tipos de ordem",
+        "tags": [
           "Tipos de Ordem"
         ]
       },
-      "post" : {
-        "description" : "Cria uma nova categoria de ordem (ex.: Produção Normal, Manutenção, Revenda).",
-        "operationId" : "cadastrar",
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/CadastrarTipoOrdemRequest"
+      "post": {
+        "description": "Cria uma nova categoria de ordem (ex.: Produção Normal, Manutenção, Revenda).",
+        "operationId": "cadastrar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CadastrarTipoOrdemRequest"
               }
             }
           },
-          "required" : true
+          "required": true
         },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/TipoOrdemResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TipoOrdemResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Cadastrar tipo de ordem",
-        "tags" : [
+        "summary": "Cadastrar tipo de ordem",
+        "tags": [
           "Tipos de Ordem"
         ]
       }
     },
-    "/api/v1/tipos-ordem/{id}" : {
-      "get" : {
-        "operationId" : "buscar",
-        "parameters" : [
+    "/api/v1/tipos-ordem/{id}": {
+      "get": {
+        "operationId": "buscar",
+        "parameters": [
           {
-            "in" : "path",
-            "name" : "id",
-            "required" : true,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/TipoOrdemResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TipoOrdemResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Buscar tipo de ordem por ID",
-        "tags" : [
+        "summary": "Buscar tipo de ordem por ID",
+        "tags": [
           "Tipos de Ordem"
         ]
       },
-      "put" : {
-        "description" : "Se a versao informada não for mais a atual, outra pessoa alterou o tipo e a alteração é recusada (409).",
-        "operationId" : "atualizar",
-        "parameters" : [
+      "put": {
+        "description": "Se a versao informada não for mais a atual, outra pessoa alterou o tipo e a alteração é recusada (409).",
+        "operationId": "atualizar",
+        "parameters": [
           {
-            "in" : "path",
-            "name" : "id",
-            "required" : true,
-            "schema" : {
-              "format" : "uuid",
-              "type" : "string"
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/AtualizarTipoOrdemRequest"
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AtualizarTipoOrdemRequest"
               }
             }
           },
-          "required" : true
+          "required": true
         },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/TipoOrdemResponse"
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TipoOrdemResponse"
                 }
               }
             },
-            "description" : "OK"
+            "description": "OK"
           }
         },
-        "summary" : "Atualizar tipo de ordem",
-        "tags" : [
+        "summary": "Atualizar tipo de ordem",
+        "tags": [
           "Tipos de Ordem"
         ]
       }
     }
   },
-  "security" : [
+  "security": [
     {
-      "Bearer" : [ ]
+      "Bearer": []
     }
   ],
-  "tags" : [
+  "tags": [
     {
-      "description" : "Totais do painel principal",
-      "name" : "Dashboard"
+      "description": "Totais do painel principal",
+      "name": "Dashboard"
     },
     {
-      "description" : "Consulta e registro do consumo real de materiais por ordem",
-      "name" : "Consumo de Materiais"
+      "description": "Consulta e registro do consumo real de materiais por ordem",
+      "name": "Consumo de Materiais"
     },
     {
-      "description" : "Consulta e rastreabilidade de lotes de produção e de compra",
-      "name" : "Lotes"
+      "description": "Consulta e rastreabilidade de lotes de produção e de compra",
+      "name": "Lotes"
     },
     {
-      "description" : "Relatórios gerenciais",
-      "name" : "Relatórios"
+      "description": "Relatórios gerenciais",
+      "name": "Relatórios"
     },
     {
-      "description" : "Cadastro e consulta de materiais (PA, SA, MP)",
-      "name" : "Materiais"
+      "description": "Cadastro e consulta de materiais (PA, SA, MP)",
+      "name": "Materiais"
     },
     {
-      "description" : "Criação e acompanhamento de ordens de produção",
-      "name" : "Ordens de Produção"
+      "description": "Criação e acompanhamento de ordens de produção",
+      "name": "Ordens de Produção"
     },
     {
-      "description" : "Posição de estoque por material, a partir dos saldos dos lotes",
-      "name" : "Estoque"
+      "description": "Posição de estoque por material, a partir dos saldos dos lotes",
+      "name": "Estoque"
     },
     {
-      "description" : "Registro de usuários e geração de tokens JWT",
-      "name" : "Autenticação"
+      "description": "Registro de usuários e geração de tokens JWT",
+      "name": "Autenticação"
     },
     {
-      "description" : "Consulta da trilha de auditoria imutável",
-      "name" : "Auditoria"
+      "description": "Consulta da trilha de auditoria imutável",
+      "name": "Auditoria"
     },
     {
-      "description" : "Entrada de notas fiscais de compra e seus itens (lotes)",
-      "name" : "Notas fiscais"
+      "description": "Entrada de notas fiscais de compra e seus itens (lotes)",
+      "name": "Notas fiscais"
     },
     {
-      "description" : "Perfis de acesso, permissões e usuários",
-      "name" : "Acessos"
+      "description": "Perfis de acesso, permissões e usuários",
+      "name": "Acessos"
     },
     {
-      "description" : "Gestão de BOM (Bill of Materials) versionada",
-      "name" : "Listas Técnicas"
+      "description": "Gestão de BOM (Bill of Materials) versionada",
+      "name": "Listas Técnicas"
     },
     {
-      "description" : "Categorias de ordem de produção definidas pelo usuário",
-      "name" : "Tipos de Ordem"
+      "description": "Categorias de ordem de produção definidas pelo usuário",
+      "name": "Tipos de Ordem"
     }
   ]
 }
