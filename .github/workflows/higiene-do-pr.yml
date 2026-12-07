@@ -1,0 +1,69 @@
+name: Higiene do PR
+
+# Barreiras baratas que olham o PR, não o código: título, assinatura de ferramenta de IA e tamanho.
+# Workflow separado do CI para que editar o título ou trocar uma label reexecute só esta verificação,
+# e não a suíte inteira.
+on:
+  pull_request:
+    branches: [main, develop]
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: higiene-do-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  higiene:
+    name: Higiene do PR
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+
+      # Dado do evento entra por env:, nunca interpolado no script (o título é texto livre de quem abre o PR).
+      - name: Título em Conventional Commits
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          # Tipos do projeto: os de Conventional Commits mais style (CLAUDE.md) e release (PR develop -> main).
+          # O escopo aceita acento ("segurança").
+          if ! printf '%s\n' "$PR_TITLE" | grep -qE '^(feat|fix|refactor|docs|test|chore|perf|build|ci|revert|style|release)(\([^()]+\))?!?: .{3,}'; then
+            echo "::error::Título fora do padrão tipo(escopo): descrição. Recebido: $PR_TITLE"
+            exit 1
+          fi
+
+      - name: Sem assinatura de ferramenta de IA
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          padrao='co-authored-by:.*(claude|copilot|cursor|gemini|chatgpt|codex|anthropic|openai)|(generated|made|created) (with|by) \[?(claude|cursor|copilot|gemini|chatgpt|codex)'
+          if { printf '%s\n%s\n' "$PR_TITLE" "$PR_BODY"; git log --format=%B "origin/${BASE_REF}..HEAD"; } | grep -qiE "$padrao"; then
+            echo "::error::Assinatura de ferramenta de IA no título, no corpo ou num commit do PR (regra global de versionamento)."
+            exit 1
+          fi
+
+      # A release (develop -> main) junta PRs já revisados um a um; o tamanho vale para os PRs de tarefa.
+      - name: Tamanho do PR
+        if: github.base_ref != 'main'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          TEM_EXCECAO: ${{ contains(github.event.pull_request.labels.*.name, 'pr-grande-justificado') }}
+        run: |
+          # Lockfile não conta: é gerado, ninguém o revisa linha a linha.
+          linhas=$(git diff --numstat "origin/${BASE_REF}...HEAD" -- . ':(exclude,glob)**/package-lock.json' \
+            | awk '{s += $1 + $2} END {print s + 0}')
+          echo "Linhas alteradas (sem lockfile): $linhas"
+          if [ "$linhas" -gt 400 ]; then
+            echo "::warning::PR com $linhas linhas; o padrão é até ~400. Divida se der (ex.: migração, backend e frontend em PRs separados)."
+          fi
+          if [ "$linhas" -gt 800 ] && [ "$TEM_EXCECAO" != "true" ]; then
+            echo "::error::PR acima de 800 linhas. Divida em PRs menores, ou justifique no corpo e aplique a label pr-grande-justificado."
+            exit 1
+          fi
