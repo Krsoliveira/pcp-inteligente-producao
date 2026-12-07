@@ -56,8 +56,9 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
           TEM_EXCECAO: ${{ contains(github.event.pull_request.labels.*.name, 'pr-grande-justificado') }}
         run: |
-          # Lockfile não conta: é gerado, ninguém o revisa linha a linha.
+          # Arquivo gerado não conta (lockfile, contrato OpenAPI): ninguém o revisa linha a linha.
           linhas=$(git diff --numstat "origin/${BASE_REF}...HEAD" -- . ':(exclude,glob)**/package-lock.json' \
+            ':(exclude)docs/api/openapi.json' \
             | awk '{s += $1 + $2} END {print s + 0}')
           echo "Linhas alteradas (sem lockfile): $linhas"
           if [ "$linhas" -gt 400 ]; then
