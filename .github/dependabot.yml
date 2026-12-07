@@ -5,11 +5,17 @@ updates:
     target-branch: develop
     schedule:
       interval: weekly
+    # Versão recém-publicada espera 7 dias: dá tempo de pacote comprometido ou quebrado ser retirado.
+    cooldown:
+      default-days: 7
   - package-ecosystem: npm
     directory: /frontend
     target-branch: develop
     schedule:
       interval: weekly
+    # Versão recém-publicada espera 7 dias: dá tempo de pacote comprometido ou quebrado ser retirado.
+    cooldown:
+      default-days: 7
     # Pacotes que só funcionam juntos sobem no mesmo PR (antes vinham React sem react-dom e ícones sem o
     # @mui/material, e nenhum instalava). Nada é ignorado: o ignore também bloquearia correções de segurança.
     groups:
@@ -29,8 +35,14 @@ updates:
     target-branch: develop
     schedule:
       interval: weekly
+    # Versão recém-publicada espera 7 dias: dá tempo de pacote comprometido ou quebrado ser retirado.
+    cooldown:
+      default-days: 7
   - package-ecosystem: github-actions
     directory: /
     target-branch: develop
     schedule:
       interval: weekly
+    # Versão recém-publicada espera 7 dias: dá tempo de pacote comprometido ou quebrado ser retirado.
+    cooldown:
+      default-days: 7
