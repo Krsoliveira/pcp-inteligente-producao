@@ -12,6 +12,9 @@ Este diretório concentra toda a documentação do projeto. A regra é simples:
 | [`glossario.md`](glossario.md) | Termos de PCP e termos técnicos usados no projeto | Sempre que um termo for desconhecido |
 | [`proximos-passos.md`](proximos-passos.md) | Estado atual do trabalho, pendências e próximos passos | Ao retomar o trabalho |
 | [`roteiro-de-testes.md`](roteiro-de-testes.md) | Roteiro de testes manuais: segurança, fluxo completo, desktop e celular, clareza e desempenho | Antes de uma entrega e nas rodadas de aceite |
+| [`deploy.md`](deploy.md) | Montagem do Railway: serviços, variáveis, domínio | Ao criar ou recriar um ambiente |
+| [`runbook.md`](runbook.md) | Operação: ambientes, deploy, release, rollback, backup, CI agendado | Ao publicar, desfazer ou investigar falha |
+| [`../CONTRIBUTING.md`](../CONTRIBUTING.md) | Fluxo de branches, issues, PR e checks do CI | Antes do primeiro PR |
 | [`adr/`](adr/) | ADRs — registros de decisões de arquitetura | Quando quiser saber *por que* algo é como é |
 
 ## O que é um ADR?
@@ -71,3 +74,4 @@ Regras dos ADRs deste projeto:
 | [0035](adr/0035-logs-de-seguranca-e-desempenho.md) | Logs de segurança, de atividade e de desempenho | Aceito |
 | [0036](adr/0036-numero-legivel-da-lista-tecnica.md) | Número legível da lista técnica (LT-0001) | Aceito |
 | [0037](adr/0037-unidade-de-medida-padronizada.md) | Unidade de medida padronizada em maiúsculas | Aceito |
+| [0038](adr/0038-fluxo-de-git-e-ci.md) | Fluxo de Git, barreiras do CI e ambientes | Aceito |
