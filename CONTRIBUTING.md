@@ -53,4 +53,4 @@ Build, lint e testes rodados e com o resultado no PR; testado no **staging** dep
 
 ## Release
 
-Feita pelo dono do projeto: PR de `release/AAAA-MM-DD` (cópia da `develop`) para a `main`, por merge commit. Procedimento e rollback no [runbook](docs/runbook.md).
+Feita pelo dono do projeto: PR de `release/AAAA-MM-DD` (cópia da `develop`) para a `main`, por merge commit, e depois a tag `vX.Y.Z`, que publica a GitHub Release com as SBOMs. No PR, o `Container scan` já confere que a SBOM é gerada e não sai vazia. Procedimento e rollback no [runbook](docs/runbook.md).
