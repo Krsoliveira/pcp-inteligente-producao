@@ -26,7 +26,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
+      # Cache do ~/.m2 com restauração parcial: PR que muda o pom.xml parte do cache da develop e baixa só a diferença.
+      # O cache: maven do setup-java não tem restore-keys; sem chave exata baixava tudo e levava 429 do Maven Central.
+      - name: Cache do Maven
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: maven-
       - name: Dataset sintético em dia com o gerador (ADR-0009)
         run: python3 data/scripts/gerar_dataset_sintetico.py --verificar
       - name: Build & test
@@ -53,7 +60,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
+      # Restauração parcial do ~/.m2: ver o comentário no job backend.
+      - name: Cache do Maven
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: maven-
       - name: OWASP Dependency-Check
         working-directory: backend
         run: |
@@ -150,7 +163,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
+      # Restauração parcial do ~/.m2: ver o comentário no job backend.
+      - name: Cache do Maven
+        if: matrix.language == 'java'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: maven-
       - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: ${{ matrix.language }}
@@ -189,7 +209,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
+      # Restauração parcial do ~/.m2: ver o comentário no job backend.
+      - name: Cache do Maven
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: maven-
       # O Trivy lê os POMs do ~/.m2; sem eles, consultaria o Maven Central e levaria 429 (bloqueio por IP).
       - name: Baixar as dependências do backend
         working-directory: backend
