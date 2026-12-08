@@ -28,6 +28,8 @@ jobs:
           java-version: '21'
       # Cache do ~/.m2 com restauração parcial: PR que muda o pom.xml parte do cache da develop e baixa só a diferença.
       # O cache: maven do setup-java não tem restore-keys; sem chave exata baixava tudo e levava 429 do Maven Central.
+      # Só este job salva: o mvn verify baixa tudo (plugins incluídos). Os outros só restauram; se salvassem primeiro, um
+      # ~/.m2 incompleto (o dependency:resolve não traz plugins) ocuparia a chave.
       - name: Cache do Maven
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -60,9 +62,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      # Restauração parcial do ~/.m2: ver o comentário no job backend.
+      # Só restaura o ~/.m2; quem salva é o job backend (ver o comentário lá).
       - name: Cache do Maven
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository
           key: maven-${{ hashFiles('backend/pom.xml') }}
@@ -163,10 +165,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      # Restauração parcial do ~/.m2: ver o comentário no job backend.
+      # Só restaura o ~/.m2; quem salva é o job backend (ver o comentário lá).
       - name: Cache do Maven
         if: matrix.language == 'java'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository
           key: maven-${{ hashFiles('backend/pom.xml') }}
@@ -209,9 +211,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      # Restauração parcial do ~/.m2: ver o comentário no job backend.
+      # Só restaura o ~/.m2; quem salva é o job backend (ver o comentário lá).
       - name: Cache do Maven
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository
           key: maven-${{ hashFiles('backend/pom.xml') }}
