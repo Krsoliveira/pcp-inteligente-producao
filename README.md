@@ -242,7 +242,7 @@ O `docker-compose.yml` também sobe Redis e RabbitMQ, reservados para as próxim
 | 7 | Integrações simuladas (SAP, Power BI) e deploy no Railway ([ADR-0013](docs/adr/0013-deploy-railway.md)) | 🔜 |
 
 Planejado para as próximas fases: cache com Redis e eventos com RabbitMQ (já provisionados no Docker
-Compose, ainda sem consumidores). Estado detalhado em [docs/proximos-passos.md](docs/proximos-passos.md).
+Compose, ainda sem consumidores). Backlog nas [issues do GitHub](https://github.com/Krsoliveira/pcp-inteligente-producao/issues).
 
 ## Documentação
 

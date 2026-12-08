@@ -10,7 +10,7 @@ Este diretório concentra toda a documentação do projeto. A regra é simples:
 | [`visao-geral.md`](visao-geral.md) | Problema, objetivos, escopo e usuários | Antes de qualquer coisa |
 | [`arquitetura.md`](arquitetura.md) | Camadas, fluxo de dados, diagramas e convenções | Antes de escrever ou revisar código |
 | [`glossario.md`](glossario.md) | Termos de PCP e termos técnicos usados no projeto | Sempre que um termo for desconhecido |
-| [`proximos-passos.md`](proximos-passos.md) | Estado atual do trabalho, pendências e próximos passos | Ao retomar o trabalho |
+| [`proximos-passos.md`](proximos-passos.md) | Aponta para o backlog nas issues do GitHub e lista as ideias ainda sem decisão | Ao retomar o trabalho |
 | [`roteiro-de-testes.md`](roteiro-de-testes.md) | Roteiro de testes manuais: segurança, fluxo completo, desktop e celular, clareza e desempenho | Antes de uma entrega e nas rodadas de aceite |
 | [`deploy.md`](deploy.md) | Montagem do Railway: serviços, variáveis, domínio | Ao criar ou recriar um ambiente |
 | [`runbook.md`](runbook.md) | Operação: ambientes, deploy, release, rollback, backup, CI agendado | Ao publicar, desfazer ou investigar falha |
