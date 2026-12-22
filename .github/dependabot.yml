@@ -46,3 +46,7 @@ updates:
     # Versão recém-publicada espera 7 dias: dá tempo de pacote comprometido ou quebrado ser retirado.
     cooldown:
       default-days: 7
+    # init, autobuild e analyze precisam estar na mesma versão: separados, cada PR reprovava o CodeQL.
+    groups:
+      codeql:
+        patterns: ["github/codeql-action*"]
