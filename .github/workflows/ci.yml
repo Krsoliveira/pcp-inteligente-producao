@@ -13,6 +13,11 @@ on:
 permissions:
   contents: read
 
+# Coordenadas completas e versão fixa: com o prefixo (dependency:resolve) e um 429 do Maven Central, o Maven tentava
+# plugin por plugin até o job estourar o tempo (#250).
+env:
+  MAVEN_DEPENDENCY_RESOLVE: org.apache.maven.plugins:maven-dependency-plugin:3.10.0:resolve
+
 jobs:
   backend:
     name: Backend (Java)
@@ -28,16 +33,24 @@ jobs:
           java-version: '21'
       # Cache do ~/.m2 com restauração parcial: PR que muda o pom.xml parte do cache da develop e baixa só a diferença.
       # O cache: maven do setup-java não tem restore-keys; sem chave exata baixava tudo e levava 429 do Maven Central.
-      # Só este job salva: o mvn verify baixa tudo (plugins incluídos). Os outros só restauram; se salvassem primeiro, um
-      # ~/.m2 incompleto (o dependency:resolve não traz plugins) ocuparia a chave.
+      # Só este job salva: ele baixa tudo (o verify e o passo do plugin de dependências). Os outros só restauram; se
+      # salvassem primeiro, um ~/.m2 incompleto (sem os plugins de build) ocuparia a chave.
       - name: Cache do Maven
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository
-          key: maven-${{ hashFiles('backend/pom.xml') }}
-          restore-keys: maven-
+          key: maven-v2-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: |
+            maven-v2-
+            maven-
       - name: Dataset sintético em dia com o gerador (ADR-0009)
         run: python3 data/scripts/gerar_dataset_sintetico.py --verificar
+      # O verify não usa o maven-dependency-plugin; sem este passo ele fica fora do cache, e o job do Trivy o baixa do
+      # Maven Central em toda execução.
+      - name: Guardar no cache o plugin usado pelo Dependency scan
+        if: hashFiles('backend/pom.xml') != ''
+        working-directory: backend
+        run: mvn -B -ntp "$MAVEN_DEPENDENCY_RESOLVE"
       - name: Build & test
         if: hashFiles('backend/pom.xml') != ''
         working-directory: backend
@@ -67,8 +80,10 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository
-          key: maven-${{ hashFiles('backend/pom.xml') }}
-          restore-keys: maven-
+          key: maven-v2-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: |
+            maven-v2-
+            maven-
       - name: OWASP Dependency-Check
         working-directory: backend
         run: |
@@ -171,8 +186,10 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository
-          key: maven-${{ hashFiles('backend/pom.xml') }}
-          restore-keys: maven-
+          key: maven-v2-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: |
+            maven-v2-
+            maven-
       - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: ${{ matrix.language }}
@@ -216,12 +233,14 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository
-          key: maven-${{ hashFiles('backend/pom.xml') }}
-          restore-keys: maven-
+          key: maven-v2-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: |
+            maven-v2-
+            maven-
       # O Trivy lê os POMs do ~/.m2; sem eles, consultaria o Maven Central e levaria 429 (bloqueio por IP).
       - name: Baixar as dependências do backend
         working-directory: backend
-        run: mvn -B -ntp dependency:resolve
+        run: mvn -B -ntp "$MAVEN_DEPENDENCY_RESOLVE"
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         env:
           TRIVY_OFFLINE_SCAN: 'true'
