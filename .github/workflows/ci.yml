@@ -16,7 +16,7 @@ permissions:
 # Coordenadas completas e versão fixa: com o prefixo (dependency:resolve) e um 429 do Maven Central, o Maven tentava
 # plugin por plugin até o job estourar o tempo (#250).
 env:
-  MAVEN_DEPENDENCY_RESOLVE: org.apache.maven.plugins:maven-dependency-plugin:3.10.0:resolve
+  MAVEN_DEPENDENCY_PLUGIN: org.apache.maven.plugins:maven-dependency-plugin:3.10.0
 
 jobs:
   backend:
@@ -39,18 +39,18 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository
-          key: maven-v2-${{ hashFiles('backend/pom.xml') }}
+          key: maven-v3-${{ hashFiles('backend/pom.xml') }}
           restore-keys: |
-            maven-v2-
+            maven-v3-
             maven-
       - name: Dataset sintético em dia com o gerador (ADR-0009)
         run: python3 data/scripts/gerar_dataset_sintetico.py --verificar
-      # O verify não usa o maven-dependency-plugin; sem este passo ele fica fora do cache, e o job do Trivy o baixa do
-      # Maven Central em toda execução.
-      - name: Guardar no cache o plugin usado pelo Dependency scan
+      # O verify não usa o maven-dependency-plugin; sem este passo, o que o Dependency scan e o build da imagem usam
+      # ficaria fora do cache e viria do Maven Central em toda execução.
+      - name: Guardar no cache o que os outros jobs usam
         if: hashFiles('backend/pom.xml') != ''
         working-directory: backend
-        run: mvn -B -ntp "$MAVEN_DEPENDENCY_RESOLVE"
+        run: mvn -B -ntp "$MAVEN_DEPENDENCY_PLUGIN:go-offline"
       - name: Build & test
         if: hashFiles('backend/pom.xml') != ''
         working-directory: backend
@@ -80,9 +80,9 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository
-          key: maven-v2-${{ hashFiles('backend/pom.xml') }}
+          key: maven-v3-${{ hashFiles('backend/pom.xml') }}
           restore-keys: |
-            maven-v2-
+            maven-v3-
             maven-
       - name: OWASP Dependency-Check
         working-directory: backend
@@ -186,9 +186,9 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository
-          key: maven-v2-${{ hashFiles('backend/pom.xml') }}
+          key: maven-v3-${{ hashFiles('backend/pom.xml') }}
           restore-keys: |
-            maven-v2-
+            maven-v3-
             maven-
       - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
@@ -233,14 +233,14 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository
-          key: maven-v2-${{ hashFiles('backend/pom.xml') }}
+          key: maven-v3-${{ hashFiles('backend/pom.xml') }}
           restore-keys: |
-            maven-v2-
+            maven-v3-
             maven-
       # O Trivy lê os POMs do ~/.m2; sem eles, consultaria o Maven Central e levaria 429 (bloqueio por IP).
       - name: Baixar as dependências do backend
         working-directory: backend
-        run: mvn -B -ntp "$MAVEN_DEPENDENCY_RESOLVE"
+        run: mvn -B -ntp "$MAVEN_DEPENDENCY_PLUGIN:resolve"
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         env:
           TRIVY_OFFLINE_SCAN: 'true'
@@ -266,8 +266,24 @@ jobs:
         imagem: [backend, frontend]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Construir a imagem
-        run: docker build -t pcp-${{ matrix.imagem }}:ci ${{ matrix.imagem }}
+      # Só restaura o ~/.m2; quem salva é o job backend (ver o comentário lá).
+      - name: Cache do Maven
+        if: matrix.imagem == 'backend'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-v3-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: |
+            maven-v3-
+            maven-
+      # O Railway só aceita cache no formato dele, então o Dockerfile não muda: aqui a imagem do Maven é trocada por uma
+      # igual que já traz o ~/.m2. Nada disso chega à imagem final, que só copia o JAR.
+      - name: Construir a imagem do backend
+        if: matrix.imagem == 'backend'
+        run: bash .github/scripts/construir-imagem-backend.sh pcp-backend:ci "$HOME/.m2"
+      - name: Construir a imagem do frontend
+        if: matrix.imagem == 'frontend'
+        run: docker build -t pcp-frontend:ci frontend
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         env:
           # O JAR do Spring Boot traz os pom.properties: sem consultar o Maven Central (que devolve 429 ao CI).
