@@ -10,3 +10,13 @@ resource "google_artifact_registry_repository_iam_member" "instancia_le_imagens"
   role       = "roles/artifactregistry.reader"
   member     = google_service_account.instancia.member
 }
+
+data "google_secret_manager_secret" "senha_do_administrador" {
+  secret_id = "pcp-senha-do-administrador"
+}
+
+resource "google_secret_manager_secret_iam_member" "instancia_le_a_senha" {
+  secret_id = data.google_secret_manager_secret.senha_do_administrador.secret_id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = google_service_account.instancia.member
+}

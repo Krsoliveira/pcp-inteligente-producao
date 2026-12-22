@@ -1,0 +1,90 @@
+# Demonstração no GCP (ADR-0039), na própria instância. As variáveis vêm do iniciar.sh. Os limites de memória foram
+# escolhidos para caber na e2-micro (1 GB, mais a memória de troca).
+name: pcp
+
+x-comum: &comum
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  caddy:
+    <<: *comum
+    image: caddy:2.11-alpine
+    environment:
+      DOMINIO: ${DOMINIO:?}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    networks:
+      default:
+        # Fixo: é o único de quem o Nginx aceita o IP do cliente.
+        ipv4_address: 172.28.0.10
+    mem_limit: 96m
+
+  frontend:
+    <<: *comum
+    image: ${IMAGENS:?}/pcp-frontend:${VERSAO:?}
+    environment:
+      BACKEND_ENDERECO: backend:8080
+      BORDA_CONFIAVEL: 172.28.0.10/32
+      CABECALHO_DO_CLIENTE: X-Forwarded-For
+    mem_limit: 64m
+
+  backend:
+    <<: *comum
+    image: ${IMAGENS:?}/pcp-backend:${VERSAO:?}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # O perfil seed carrega os dados sintéticos quando o banco está vazio.
+      SPRING_PROFILES_ACTIVE: prod,seed
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: pcp
+      DB_USER: pcp
+      # Sem valor aqui: passam direto do ambiente do iniciar.sh, sem o Compose interpretar "$".
+      DB_PASSWORD:
+      JWT_SECRET:
+      ADMIN_SENHA:
+      ADMIN_EMAIL: admin@pcp.local
+      ADMIN_NOME: Administrador
+      CORS_ORIGINS: https://${DOMINIO:?}
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx320m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:+ExitOnOutOfMemoryError
+    mem_limit: 640m
+
+  postgres:
+    <<: *comum
+    image: postgres:18-alpine
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=30"]
+    environment:
+      POSTGRES_DB: pcp
+      POSTGRES_USER: pcp
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pcp -d pcp"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    mem_limit: 192m
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+
+volumes:
+  caddy:
+  postgres:
