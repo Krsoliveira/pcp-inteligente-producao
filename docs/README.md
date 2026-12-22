@@ -75,3 +75,4 @@ Regras dos ADRs deste projeto:
 | [0036](adr/0036-numero-legivel-da-lista-tecnica.md) | Número legível da lista técnica (LT-0001) | Aceito |
 | [0037](adr/0037-unidade-de-medida-padronizada.md) | Unidade de medida padronizada em maiúsculas | Aceito |
 | [0038](adr/0038-fluxo-de-git-e-ci.md) | Fluxo de Git, barreiras do CI e ambientes | Aceito |
+| [0039](adr/0039-demonstracao-no-gcp-com-terraform.md) | Ambiente de demonstração no GCP com Terraform | Aceito |
