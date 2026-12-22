@@ -32,3 +32,10 @@ Thumbs.db
 
 # Configuração local do agente (não versionada)
 .claude/settings.local.json
+
+# Terraform: estado e variáveis podem conter dado sensível. O .terraform.lock.hcl é versionado.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan

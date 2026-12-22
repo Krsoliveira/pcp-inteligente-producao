@@ -315,6 +315,36 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+  # Só confere o código: não tem credencial do GCP. O apply é manual (ADR-0039).
+  iac:
+    name: IaC (Terraform)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - name: Formato
+        run: terraform fmt -check -recursive -diff infra/terraform
+      - name: Validação e testes
+        run: |
+          for pasta in infra/terraform/base infra/terraform/demonstracao; do
+            echo "== $pasta"
+            terraform -chdir="$pasta" init -backend=false -input=false -lockfile=readonly
+            terraform -chdir="$pasta" validate
+            terraform -chdir="$pasta" test
+          done
+      - name: Varredura de configuração (Trivy)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.1
+          scan-type: config
+          scan-ref: infra/terraform
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+
   # CVE nova aparece depois do build: toda semana a SBOM publicada é varrida de novo (a da última release ou, sem
   # release, a da develop). Não bloqueia merge (só roda no agendamento ou sob demanda).
   varredura-da-sbom:
