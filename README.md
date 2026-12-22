@@ -233,6 +233,7 @@ do frontend, e é varrida de novo toda semana contra CVEs novas.
 ├── frontend/    # React + TypeScript
 ├── data/        # Gerador do dataset sintético (Python)
 ├── docs/        # Visão, arquitetura, glossário, ADRs e imagens
+├── infra/       # Terraform da demonstração no GCP (ADR-0039)
 └── .github/     # CI (build, testes e segurança) e Dependabot
 ```
 

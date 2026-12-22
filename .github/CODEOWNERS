@@ -1,3 +1,4 @@
 # Quem revisa cada parte do repositório. O pipeline (.github/) também é código revisado.
 *         @Krsoliveira
 /.github/ @Krsoliveira
+/infra/   @Krsoliveira
