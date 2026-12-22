@@ -1,0 +1,81 @@
+name: Publicar imagens no GCP
+
+# Publica as imagens da develop para a demonstração (ADR-0039). Só à mão: a demonstração não acompanha cada merge.
+# A autenticação troca o token desta execução por uma credencial temporária; o GCP só aceita a develop deste repositório.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar-imagens-gcp
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    name: Publicar no Artifact Registry
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      IMAGENS: ${{ vars.GCP_ENDERECO_DAS_IMAGENS }}
+      PROVEDOR: ${{ vars.GCP_PROVEDOR_DO_GITHUB }}
+      CONTA: ${{ vars.GCP_CONTA_PUBLICADORA }}
+    steps:
+      - name: Conferir branch e configuração
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/develop" ]; then
+            echo "::error::Rode este workflow pela develop."
+            exit 1
+          fi
+          if [ -z "$IMAGENS" ] || [ -z "$PROVEDOR" ] || [ -z "$CONTA" ]; then
+            echo "::error::Faltam variáveis do repositório: ver infra/terraform/README.md."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Construir as imagens
+        run: |
+          docker build -t "$IMAGENS/pcp-backend:$GITHUB_SHA" backend
+          docker build -t "$IMAGENS/pcp-frontend:$GITHUB_SHA" frontend
+      # A mesma barreira da release: imagem com HIGH/CRITICAL corrigível não é publicada.
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          TRIVY_OFFLINE_SCAN: 'true'
+        with:
+          version: v0.76.1
+          scan-type: image
+          image-ref: ${{ env.IMAGENS }}/pcp-backend:${{ github.sha }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: 'true'
+          exit-code: '1'
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.1
+          skip-setup-trivy: true
+          scan-type: image
+          image-ref: ${{ env.IMAGENS }}/pcp-frontend:${{ github.sha }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: 'true'
+          exit-code: '1'
+      - name: Autenticar no GCP
+        id: gcp
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ env.PROVEDOR }}
+          service_account: ${{ env.CONTA }}
+          token_format: access_token
+          access_token_lifetime: 900s
+          create_credentials_file: false
+      - name: Publicar
+        env:
+          TOKEN: ${{ steps.gcp.outputs.access_token }}
+        run: |
+          printf '%s' "$TOKEN" | docker login -u oauth2accesstoken --password-stdin "https://${IMAGENS%%/*}"
+          docker push -q "$IMAGENS/pcp-backend:$GITHUB_SHA"
+          docker push -q "$IMAGENS/pcp-frontend:$GITHUB_SHA"
+          echo "Versão para o Terraform: \`$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"

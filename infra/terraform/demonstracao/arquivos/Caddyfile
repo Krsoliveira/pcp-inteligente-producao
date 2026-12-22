@@ -1,0 +1,5 @@
+# HTTPS com certificado automático e redirecionamento da 80 para a 443. O Caddy descarta o X-Forwarded-For que o cliente
+# mandar e escreve o IP da conexão.
+{$DOMINIO} {
+	reverse_proxy frontend:8080
+}
