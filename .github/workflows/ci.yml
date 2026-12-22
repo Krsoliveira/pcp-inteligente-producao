@@ -305,36 +305,39 @@ jobs:
       - name: SBOM das dependências do frontend (lockfile)
         if: matrix.imagem == 'frontend'
         run: bash .github/scripts/gerar-sbom.sh fs frontend "sbom-frontend-dependencias.cdx.json"
+      # Enquanto não há release, é esta a SBOM publicada, e a varredura semanal parte dela.
+      - name: Guardar as SBOMs da develop
+        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-${{ matrix.imagem }}
+          path: sbom-*.cdx.json
+          if-no-files-found: error
+          retention-days: 90
 
-  # CVE nova aparece depois da release: toda semana a SBOM da última release é varrida de novo.
-  # Sem release publicada, o job só avisa. Não bloqueia merge (só roda no agendamento ou sob demanda).
-  sbom-da-release:
-    name: SBOM da última release (${{ matrix.sbom }})
+  # CVE nova aparece depois do build: toda semana a SBOM publicada é varrida de novo (a da última release ou, sem
+  # release, a da develop). Não bloqueia merge (só roda no agendamento ou sob demanda).
+  varredura-da-sbom:
+    name: Varredura da SBOM (${{ matrix.sbom }})
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
     strategy:
       fail-fast: false
       matrix:
         sbom: [backend-imagem, frontend-imagem, frontend-dependencias]
     steps:
-      - name: Baixar a SBOM da última release
-        id: baixar
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Baixar a SBOM
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           SBOM: ${{ matrix.sbom }}
-        run: |
-          if ! tag=$(gh release view --repo "$REPO" --json tagName -q .tagName 2>/dev/null); then
-            echo "::notice::Ainda não há release publicada; nada a varrer."
-            echo "existe=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          gh release download "$tag" --repo "$REPO" --pattern "sbom-${SBOM}.cdx.json"
-          echo "Varrendo a SBOM ${SBOM} da release $tag"
-          echo "existe=true" >> "$GITHUB_OUTPUT"
+        run: bash .github/scripts/baixar-sbom.sh "$SBOM"
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        if: steps.baixar.outputs.existe == 'true'
         with:
           version: v0.76.1
           scan-type: sbom

@@ -43,7 +43,7 @@ fornecedor até o lote do produto acabado. É a base de dados sobre a qual o mó
 | 🔎 **Auditoria** | Todo registro assinado (quem criou/alterou e quando) e trilha de eventos **imutável** — um trigger no PostgreSQL bloqueia `UPDATE`, `DELETE` e `TRUNCATE`. Ação e evento gravados na mesma transação. |
 | 🔐 **Segurança** | JWT stateless + BCrypt; **controle de acesso por perfis e permissões** (o servidor confere cada requisição; "só se concede o que se tem"); troca de senha obrigatória no primeiro acesso; autocadastro nunca concede privilégio; rate limiting por IP, limite de corpo e CORS restrito; credenciais do administrador só em variáveis de ambiente; erros no padrão RFC 9457. |
 | 🧪 **Qualidade** | Quase 900 testes automáticos: backend com unidade + integração com **Testcontainers** (PostgreSQL real, mais de 540) e frontend com **Vitest + Testing Library** (mais de 350). Um teste carrega o dataset inteiro e valida as invariantes do domínio; outro força a falha na última linha de um lançamento e prova que nada foi gravado. |
-| 🛡️ **DevSecOps** | CI com CodeQL, Semgrep, Gitleaks, Trivy, OWASP Dependency-Check (job próprio) e `npm audit`; Dependabot semanal. |
+| 🛡️ **DevSecOps** | CI com CodeQL, Semgrep, Gitleaks, Trivy, OWASP Dependency-Check (job próprio) e `npm audit`; Dependabot semanal; **SBOM** em CycloneDX ([onde encontrar](#sbom)). |
 | 📊 **Engenharia de dados** | Gerador Python determinístico (pipeline load → transform → validate → export) com sazonalidade, gargalos e desvios — sinal real para a IA. Datas ancoradas no dia da carga. |
 | 📝 **Decisões documentadas** | [30 ADRs](docs/README.md#índice-de-adrs) registram o *porquê* de cada escolha de arquitetura. |
 
@@ -215,6 +215,16 @@ Para **recuperar o acesso** quando o único Administrador esquece a senha, suba 
 
 O `docker-compose.yml` também sobe Redis e RabbitMQ, reservados para as próximas fases.
 </details>
+
+## SBOM
+
+A lista de componentes de software (SBOM, em CycloneDX) cobre a imagem do backend, a imagem do frontend e as dependências
+do frontend, e é varrida de novo toda semana contra CVEs novas.
+
+- **Com release:** anexada à [release](https://github.com/Krsoliveira/pcp-inteligente-producao/releases).
+- **Antes da primeira release:** nos artefatos `sbom-backend` e `sbom-frontend` do último
+  [CI da `develop`](https://github.com/Krsoliveira/pcp-inteligente-producao/actions/workflows/ci.yml?query=branch%3Adevelop+event%3Apush)
+  (guardados por 90 dias; baixar exige login no GitHub).
 
 ## Estrutura
 
