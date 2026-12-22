@@ -6,7 +6,8 @@ WORKDIR /app
 # O Checkstyle roda na fase validate e lê o checkstyle.xml; o pom vem antes do código para reaproveitar o cache das
 # dependências quando só o código muda.
 COPY pom.xml checkstyle.xml ./
-RUN mvn -B -q dependency:go-offline
+# Coordenadas completas: pelo prefixo, o Maven consulta o Central por vários plugins até achar este.
+RUN mvn -B -q org.apache.maven.plugins:maven-dependency-plugin:3.10.0:go-offline
 COPY src ./src
 # Os testes rodam no CI (mvn -B verify), que precisa do Docker para o Testcontainers; aqui só se empacota.
 RUN mvn -B -q -DskipTests package
