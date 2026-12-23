@@ -16,6 +16,7 @@ Este diretório concentra toda a documentação do projeto. A regra é simples:
 | [`runbook.md`](runbook.md) | Operação: ambientes, deploy, release, rollback, backup, CI agendado | Ao publicar, desfazer ou investigar falha |
 | [`demonstracao-gcp.md`](demonstracao-gcp.md) | Evidências da subida no GCP com Terraform | Ao mostrar o projeto |
 | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) | Fluxo de branches, issues, PR e checks do CI | Antes do primeiro PR |
+| [`specs/`](specs/) | Especificações de funcionalidades: regras, critérios de aceite e perguntas em aberto | Antes de implementar a funcionalidade |
 | [`adr/`](adr/) | ADRs — registros de decisões de arquitetura | Quando quiser saber *por que* algo é como é |
 
 ## O que é um ADR?
