@@ -44,8 +44,14 @@ Pelo [nível gratuito do Google Cloud](https://docs.cloud.google.com/free/docs/f
 2026-12-22: uma `e2-micro` por mês em `us-west1`, `us-central1` ou `us-east1`, 30 GB de disco padrão e 1 GB de saída
 da América do Norte.
 
-**Não verificado:** cobrança do IPv4 externo, franquia do Artifact Registry e do Secret Manager e a situação do
-faturamento da conta. Conferir antes do primeiro `apply`. O alerta de orçamento avisa, mas não bloqueia o gasto.
+Pelas páginas de preço consultadas no mesmo dia:
+
+- [IPv4 externo em uso](https://cloud.google.com/vpc/network-pricing): US$ 0,005 por hora, com uma hora gratuita por mês.
+  As páginas não dizem que a `e2-micro` gratuita o isenta: conte com essa cobrança enquanto a instância existir.
+- [Artifact Registry](https://cloud.google.com/artifact-registry/pricing): 0,5 GB gratuito por mês.
+- [Secret Manager](https://cloud.google.com/secret-manager/pricing): 6 versões ativas gratuitas por mês.
+
+**Não verificado:** a situação do faturamento da conta. O alerta de orçamento avisa, mas não bloqueia o gasto.
 
 ## Alternativas consideradas
 
