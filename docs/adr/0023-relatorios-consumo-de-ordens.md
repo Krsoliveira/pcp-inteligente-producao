@@ -41,7 +41,7 @@ Nova área **Relatórios** no menu, com o primeiro relatório: **Consumo de orde
 | Período pela data em que o consumo foi lançado | Ordens sem lançamento ficariam invisíveis; o fim planejado é o critério já usado no dashboard |
 | Incluir ordens abertas, com pendentes sinalizados | O responsável pediu só as concluídas: o relatório é de consumo realizado |
 | Uma linha por lote | O objetivo é o consumo total por componente; o lote está na ordem |
-| Paginar no servidor | Relatório se lê inteiro; o limite de 5000 linhas e de 366 dias basta por enquanto |
+| Paginar no servidor | Relatório se lê inteiro; o limite de 5000 linhas e de 366 dias basta por enquanto. Desde a issue #312, a tela divide o relatório já carregado em páginas, porque a lentidão medida estava em desenhar todas as linhas |
 | Reutilizar `CONSUMO_VISUALIZAR` | Dar acesso ao relatório (visão de várias ordens) é uma decisão de gestão, separada de ver o consumo de uma ordem |
 
 ## Consequências

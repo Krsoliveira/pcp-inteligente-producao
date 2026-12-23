@@ -163,14 +163,19 @@ interface ResumoDaTabelaProps {
   naPagina: number
   filtrando: boolean
   onLimpar: () => void
+  /** Os filtros valem para o relatório inteiro, carregado de uma vez, e não só para a página. */
+  relatorioInteiro?: boolean
 }
 
-/** Faixa acima da tabela: quantas linhas da página aparecem e como limpar os filtros das colunas. */
-export function ResumoDaTabela({ exibidas, naPagina, filtrando, onLimpar }: ResumoDaTabelaProps) {
+/** Faixa acima da tabela: quantas linhas da página (ou do relatório) aparecem e como limpar os filtros das colunas. */
+export function ResumoDaTabela({ exibidas, naPagina, filtrando, onLimpar, relatorioInteiro = false }: ResumoDaTabelaProps) {
+  const linhas = contagem(naPagina, 'linha', 'linhas')
   return (
     <Box sx={{ px: 2, py: 1, display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', borderBottom: '1px solid', borderColor: 'divider' }}>
       <Typography variant="caption" role="status" sx={{ color: 'text.secondary' }}>
-        {filtrando ? `Mostrando ${exibidas} de ${contagem(naPagina, 'linha', 'linhas')} desta página` : `${contagem(naPagina, 'linha', 'linhas')} nesta página`}
+        {filtrando
+          ? `Mostrando ${exibidas} de ${linhas} ${relatorioInteiro ? 'do relatório' : 'desta página'}`
+          : `${linhas} ${relatorioInteiro ? 'no relatório' : 'nesta página'}`}
         {' · use os ícones do título para ordenar e filtrar'}
       </Typography>
       {filtrando && <Button size="small" onClick={onLimpar}>Limpar filtros das colunas</Button>}
