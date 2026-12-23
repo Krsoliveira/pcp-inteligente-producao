@@ -13,9 +13,12 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 
@@ -39,26 +42,41 @@ class PesquisaDeLotesApiTest {
 
     private static final String PESQUISA = "/api/v1/lotes/pesquisa";
     private static final String SENHA = "Senha@123";
-    private static final int TOTAL_DE_LOTES = 3;
+    private static final int TOTAL_DE_LOTES = 9;
+    /** O mesmo fuso do relógio do sistema: "hoje" do teste é o "hoje" do servidor. */
+    private static final LocalDate HOJE = LocalDate.now(ZoneId.of("America/Sao_Paulo"));
 
     @Autowired
     private TestRestTemplate rest;
 
+    @Autowired
+    private JdbcTemplate jdbc;
+
     private String token;
     private String aco;
     private String cola;
+    private String tinta;
 
     @BeforeAll
     void prepararMassa() {
         token = login("admin@pcp.com", SENHA);
         aco = material("Aço");
         cola = material("Cola");
+        tinta = material("Tinta");
         rest.postForEntity("/api/v1/notas-fiscais", comToken(token, Map.of(
                 "fornecedor", "Fornecedor", "numero", "NF-PL", "dataEmissao", "2026-08-01", "dataRecebimento", "2026-08-02",
                 "itens", List.of(
                         item(aco, "ACO-1"),
                         item(aco, "ACO-2"),
-                        item(cola, "COLA-1")))), Void.class);
+                        item(cola, "COLA-1"),
+                        item(tinta, "TIN-ONTEM", HOJE.minusDays(1)),
+                        item(tinta, "TIN-30", HOJE.plusDays(30)),
+                        item(tinta, "TIN-HOJE", HOJE),
+                        item(tinta, "TIN-31", HOJE.plusDays(31)),
+                        item(tinta, "TIN-SEM-SALDO", HOJE.plusDays(5)),
+                        item(tinta, "TIN-BLOQUEADO", HOJE.plusDays(5))))), Void.class);
+        jdbc.update("UPDATE lote SET saldo = 0 WHERE numero_lote = 'TIN-SEM-SALDO'");
+        jdbc.update("UPDATE lote SET status = 'BLOQUEADO' WHERE numero_lote = 'TIN-BLOQUEADO'");
     }
 
     @Test
@@ -66,7 +84,7 @@ class PesquisaDeLotesApiTest {
     void semFiltro() {
         Map<String, Object> pagina = pesquisar("?tamanho=2");
 
-        assertThat(pagina).containsEntry("total", TOTAL_DE_LOTES).containsEntry("tamanho", 2).containsEntry("totalPaginas", 2);
+        assertThat(pagina).containsEntry("total", TOTAL_DE_LOTES).containsEntry("tamanho", 2).containsEntry("totalPaginas", 5);
         assertThat((List<?>) pagina.get("itens")).hasSize(2);
     }
 
@@ -77,6 +95,27 @@ class PesquisaDeLotesApiTest {
         assertThat(numeros(pesquisar("?busca=cola"))).containsExactly("COLA-1");
         assertThat(numeros(pesquisar("?status=DISPONIVEL&materialId=" + cola))).containsExactly("COLA-1");
         assertThat(numeros(pesquisar("?status=VENCIDO"))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("vencendo=true: disponíveis, com saldo e vencendo de hoje a 30 dias, do que vence primeiro ao último")
+    void vencendo() {
+        Map<String, Object> pagina = pesquisar("?vencendo=true");
+
+        assertThat(numeros(pagina)).containsExactly("TIN-HOJE", "TIN-30");
+        assertThat(pagina).containsEntry("total", 2);
+        assertThat(pesquisar("?vencendo=true&tamanho=1")).containsEntry("total", 2);
+        assertThat(numeros(pesquisar("?vencendo=true&materialId=" + aco))).isEmpty();
+        assertThat(pesquisar("?vencendo=false")).containsEntry("total", TOTAL_DE_LOTES);
+    }
+
+    @Test
+    @DisplayName("cada lote da pesquisa diz de que material é, sem exigir a permissão de materiais")
+    void dizOMaterial() {
+        Map<String, Object> lote = ((List<Map<String, Object>>) pesquisar("?busca=COLA-1").get("itens")).get(0);
+
+        assertThat(lote).containsEntry("materialDescricao", "Cola");
+        assertThat((String) lote.get("materialCodigo")).isNotBlank();
     }
 
     @Test
@@ -118,8 +157,12 @@ class PesquisaDeLotesApiTest {
         return ((List<Map<String, Object>>) pagina.get("itens")).stream().map(l -> (String) l.get("numeroLote")).toList();
     }
 
+    private static Map<String, Object> item(String materialId, String numero, LocalDate validade) {
+        return Map.of("materialId", materialId, "quantidade", 10, "numeroLote", numero, "dataFabricacao", "2026-07-01", "dataValidade", validade.toString());
+    }
+
     private static Map<String, Object> item(String materialId, String numero) {
-        return Map.of("materialId", materialId, "quantidade", 10, "numeroLote", numero, "dataFabricacao", "2026-07-01", "dataValidade", "2031-01-01");
+        return item(materialId, numero, LocalDate.of(2031, 1, 1));
     }
 
     private String material(String descricao) {

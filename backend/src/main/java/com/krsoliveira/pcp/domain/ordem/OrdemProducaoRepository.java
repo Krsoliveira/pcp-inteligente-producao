@@ -34,10 +34,10 @@ public interface OrdemProducaoRepository {
     List<OrdemProducao> listarTodas();
 
     /**
-     * Uma página de ordens que atendem ao filtro, das mais recentes (data de criação) para as
-     * mais antigas; empates saem por código decrescente.
+     * Uma página de ordens que atendem ao filtro, na sequência pedida. Empates saem por código: decrescente nas
+     * mais recentes, crescente pelo fim planejado.
      */
-    Pagina<OrdemProducao> pesquisar(FiltroOrdens filtro, PedidoDePagina pedido);
+    Pagina<OrdemProducao> pesquisar(FiltroOrdens filtro, OrdenacaoDeOrdens ordenacao, PedidoDePagina pedido);
 
     /** Quantas ordens há em cada status; status sem ordens podem ficar de fora do mapa. */
     Map<StatusOrdemProducao, Long> contarPorStatus();

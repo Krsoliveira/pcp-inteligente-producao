@@ -3,6 +3,8 @@ package com.krsoliveira.pcp.infrastructure.web.dto;
 import com.krsoliveira.pcp.application.relatorio.LinhaDeConsumoDeOrdem;
 import com.krsoliveira.pcp.application.relatorio.RelatorioConsumoDeOrdens;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -14,12 +16,14 @@ public record ConsumoDeOrdensResponse(LocalDate de, LocalDate ate, long totalDeO
     public record Linha(UUID ordemId, String ordemCodigo, LocalDate fimPlanejado,
                         String produtoCodigo, String produtoDescricao,
                         String componenteCodigo, String componenteDescricao, String unidadeDeMedida,
-                        BigDecimal quantidadePlanejada, BigDecimal quantidadeConsumida, BigDecimal desvio) {
+                        BigDecimal quantidadePlanejada, BigDecimal quantidadeConsumida, BigDecimal desvio,
+                        @Schema(description = "Desvio em % do planejado, com sinal; nulo quando o item não estava planejado.")
+                        BigDecimal desvioPercentual) {
 
         static Linha de(LinhaDeConsumoDeOrdem l) {
             return new Linha(l.ordemId(), l.ordemCodigo(), l.fimPlanejado(), l.produtoCodigo(), l.produtoDescricao(),
                     l.componenteCodigo(), l.componenteDescricao(), l.unidadeDeMedida(),
-                    l.quantidadePlanejada(), l.quantidadeConsumida(), l.desvio());
+                    l.quantidadePlanejada(), l.quantidadeConsumida(), l.desvio(), l.desvioPercentual());
         }
     }
 

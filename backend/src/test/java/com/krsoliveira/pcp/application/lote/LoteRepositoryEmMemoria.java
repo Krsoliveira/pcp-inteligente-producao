@@ -70,6 +70,8 @@ public class LoteRepositoryEmMemoria implements LoteRepository {
                 .filter(l -> filtro.status() == null || l.getStatus() == filtro.status())
                 .filter(l -> filtro.materialId() == null || filtro.materialId().equals(l.getMaterialId()))
                 .filter(l -> filtro.busca() == null || l.getNumeroLote().toLowerCase().contains(filtro.busca().toLowerCase()))
+                .filter(l -> filtro.vencendoEm() == null || (l.getStatus() == StatusLote.DISPONIVEL && l.getSaldo().signum() > 0
+                        && !l.getDataValidade().isBefore(filtro.vencendoEm()) && !l.getDataValidade().isAfter(filtro.vencendoAte())))
                 .toList();
         int de = (int) Math.min(pedido.deslocamento(), filtrados.size());
         int ate = Math.min(de + pedido.tamanho(), filtrados.size());

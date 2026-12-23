@@ -1086,6 +1086,14 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "materialCodigo" : {
+            "description" : "Só na pesquisa de lotes; nas demais respostas vem nulo.",
+            "type" : "string"
+          },
+          "materialDescricao" : {
+            "description" : "Só na pesquisa de lotes; nas demais respostas vem nulo.",
+            "type" : "string"
+          },
           "materialId" : {
             "format" : "uuid",
             "type" : "string"
@@ -3402,7 +3410,7 @@
     },
     "/api/v1/lotes/pesquisa" : {
       "get" : {
-        "description" : "Filtra no servidor por trecho do número do lote (busca), por status e por material, dos mais recentes para os mais antigos. Tamanho padrão 25, máximo 100; valores fora desses limites são corrigidos.",
+        "description" : "Filtra no servidor por trecho do número do lote (busca), por status e por material, dos mais recentes para os mais antigos. Com vencendo=true devolve só os disponíveis, com saldo e que vencem nos próximos 30 dias, do que vence primeiro para o último. Cada lote traz o código e a descrição do material. Tamanho padrão 25, máximo 100; valores fora desses limites são corrigidos.",
         "operationId" : "pesquisar_3",
         "parameters" : [
           {
@@ -3434,6 +3442,14 @@
             "schema" : {
               "format" : "uuid",
               "type" : "string"
+            }
+          },
+          {
+            "in" : "query",
+            "name" : "vencendo",
+            "required" : false,
+            "schema" : {
+              "type" : "boolean"
             }
           },
           {
@@ -3939,7 +3955,7 @@
     },
     "/api/v1/ordens-producao/pesquisa" : {
       "get" : {
-        "description" : "Filtra no servidor por trecho do código (busca), por status e pelo período do início planejado (de/ate, datas inclusivas; período invertido devolve 422) e devolve uma página, das ordens mais recentes para as mais antigas. Tamanho padrão 25, máximo 100; valores fora desses limites são corrigidos. Com atrasadas=true devolve só as ordens abertas depois do fim planejado (as mesmas que o resumo do dashboard conta). centro filtra pelo nome exato do centro de trabalho; fimDe/fimAte filtram pelo fim planejado (datas inclusivas; período invertido devolve 422).",
+        "description" : "Filtra no servidor por trecho do código (busca), por status e pelo período do início planejado (de/ate, datas inclusivas; período invertido devolve 422) e devolve uma página, das ordens mais recentes para as mais antigas. Tamanho padrão 25, máximo 100; valores fora desses limites são corrigidos. Com atrasadas=true devolve só as ordens abertas depois do fim planejado (as mesmas que o resumo do dashboard conta). centro filtra pelo nome exato do centro de trabalho; fimDe/fimAte filtram pelo fim planejado (datas inclusivas; período invertido devolve 422). ordenacao=FIM_PLANEJADO traz primeiro o fim planejado mais antigo (a mais atrasada); sem ela, as mais recentes.",
         "operationId" : "pesquisar",
         "parameters" : [
           {
@@ -4014,6 +4030,18 @@
             "required" : false,
             "schema" : {
               "format" : "date",
+              "type" : "string"
+            }
+          },
+          {
+            "in" : "query",
+            "name" : "ordenacao",
+            "required" : false,
+            "schema" : {
+              "enum" : [
+                "MAIS_RECENTES",
+                "FIM_PLANEJADO"
+              ],
               "type" : "string"
             }
           },
@@ -4480,7 +4508,7 @@
     },
     "/api/v1/relatorios/consumo-de-ordens" : {
       "get" : {
-        "description" : "Para as ordens concluídas com fim planejado entre de e ate (datas inclusivas, obrigatórias, no máximo 366 dias), uma linha por ordem e componente com o consumo total (planejado, consumido e desvio), das ordens que terminam primeiro para as que terminam depois. O detalhe por lote está na ordem. Passando de 5000 linhas devolve 422 pedindo para reduzir o período.",
+        "description" : "Para as ordens concluídas com fim planejado entre de e ate (datas inclusivas, obrigatórias, no máximo 366 dias), uma linha por ordem e componente com o consumo total (planejado, consumido e desvio), das ordens que terminam primeiro para as que terminam depois. O detalhe por lote está na ordem. Passando de 5000 linhas devolve 422 pedindo para reduzir o período. desvioMinimo (em %, de 0 a 1000) traz só as linhas com desvio desse tamanho ou maior, para mais ou para menos; item consumido sem estar planejado sempre entra.",
         "operationId" : "consumoDeOrdens",
         "parameters" : [
           {
@@ -4499,6 +4527,14 @@
             "schema" : {
               "format" : "date",
               "type" : "string"
+            }
+          },
+          {
+            "in" : "query",
+            "name" : "desvioMinimo",
+            "required" : false,
+            "schema" : {
+              "type" : "number"
             }
           }
         ],

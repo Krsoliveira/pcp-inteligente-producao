@@ -2,6 +2,7 @@ package com.krsoliveira.pcp.application.estoque;
 
 import com.krsoliveira.pcp.domain.estoque.ConsultaEstoque;
 import com.krsoliveira.pcp.domain.estoque.PosicaoEstoque;
+import com.krsoliveira.pcp.domain.lote.FiltroLotes;
 import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.domain.material.MaterialRepository;
 
@@ -43,9 +44,6 @@ public class ConsultarEstoque {
                 .toList();
     }
 
-    /** Materiais com lote disponível vencendo em até este número de dias entram no alerta. */
-    public static final int DIAS_ALERTA_DE_VENCIMENTO = 30;
-
     /**
      * Uma página do estoque que atende ao filtro, dos materiais com entrada mais recente para os
      * mais antigos (quem nunca teve entrada vem por último, por código). A posição de cada material é
@@ -67,7 +65,7 @@ public class ConsultarEstoque {
 
     public ResumoEstoque resumo(LocalDate hoje) {
         List<ItemEstoque> itens = executar(hoje);
-        LocalDate limite = hoje.plusDays(DIAS_ALERTA_DE_VENCIMENTO);
+        LocalDate limite = hoje.plusDays(FiltroLotes.DIAS_ALERTA_DE_VENCIMENTO);
         long vencendo = itens.stream()
                 .filter(i -> i.posicao().proximoVencimento() != null && !i.posicao().proximoVencimento().isAfter(limite))
                 .count();

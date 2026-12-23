@@ -119,6 +119,26 @@ class ConsultarConsumoDeOrdensTest {
     }
 
     @Test
+    @DisplayName("desvio mínimo: vale para mais e para menos, inclui o limite exato e o item sem planejado, e conta só as ordens listadas")
+    void desvioMinimo() {
+        OrdemProducao op = ordem("OP-1", StatusOrdemProducao.CONCLUIDA, LocalDate.of(2026, 9, 10));
+        consumo(op, parafuso, "100", "105");
+        consumo(op, chapa, "0", "3");
+        consumo(ordem("OP-2", StatusOrdemProducao.CONCLUIDA, LocalDate.of(2026, 9, 11)), chapa, "100", "95");
+        consumo(ordem("OP-3", StatusOrdemProducao.CONCLUIDA, LocalDate.of(2026, 9, 12)), chapa, "100", "104.999");
+        consumo(ordem("OP-4", StatusOrdemProducao.CONCLUIDA, LocalDate.of(2026, 9, 13)), chapa, "100", "100");
+
+        RelatorioConsumoDeOrdens relatorio = casoDeUso.executar(DE, ATE, new BigDecimal("5"));
+
+        assertThat(relatorio.linhas()).extracting(l -> l.ordemCodigo() + "/" + l.componenteCodigo())
+                .containsExactly("OP-1/110000002", "OP-1/110000007", "OP-2/110000002");
+        assertThat(relatorio.linhas()).extracting(LinhaDeConsumoDeOrdem::desvioPercentual)
+                .containsExactly(null, new BigDecimal("5.00"), new BigDecimal("-5.00"));
+        assertThat(relatorio.totalDeOrdens()).isEqualTo(2);
+        assertThat(casoDeUso.executar(DE, ATE, BigDecimal.ZERO).linhas()).as("0% traz qualquer desvio").hasSize(4);
+    }
+
+    @Test
     @DisplayName("período sem ordens concluídas devolve relatório vazio, não erro")
     void periodoSemOrdens() {
         RelatorioConsumoDeOrdens relatorio = casoDeUso.executar(DE, ATE);

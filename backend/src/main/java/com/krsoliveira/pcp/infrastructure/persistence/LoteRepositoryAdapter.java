@@ -1,5 +1,6 @@
 package com.krsoliveira.pcp.infrastructure.persistence;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.domain.Sort;
@@ -83,12 +84,19 @@ public class LoteRepositoryAdapter implements LoteRepository {
             if (filtro.materialId() != null) {
                 condicoes.add(cb.equal(lote.get("materialId"), filtro.materialId()));
             }
+            if (filtro.vencendoEm() != null) {
+                condicoes.add(cb.equal(lote.get("status"), StatusLote.DISPONIVEL));
+                condicoes.add(cb.greaterThan(lote.get("saldo"), BigDecimal.ZERO));
+                condicoes.add(cb.between(lote.get("dataValidade"), filtro.vencendoEm(), filtro.vencendoAte()));
+            }
             if (filtro.busca() != null) {
                 condicoes.add(cb.like(cb.lower(lote.get("numeroLote")), PesquisaJpa.contem(filtro.busca()), PesquisaJpa.ESCAPE));
             }
             return cb.and(condicoes.toArray(new Predicate[0]));
         };
-        Sort ordenacao = Sort.by(Sort.Order.desc("criadoEm"), Sort.Order.desc("numeroLote"));
+        Sort ordenacao = filtro.vencendoEm() != null
+                ? Sort.by(Sort.Order.asc("dataValidade"), Sort.Order.asc("numeroLote"))
+                : Sort.by(Sort.Order.desc("criadoEm"), Sort.Order.desc("numeroLote"));
         Page<LoteJpaEntity> pagina = springData.findAll(criterios, PesquisaJpa.pagina(pedido.pagina(), pedido.tamanho(), ordenacao));
         return new Pagina<>(pagina.getContent().stream().map(LoteJpaEntity::paraDominio).toList(),
                 pedido.pagina(), pedido.tamanho(), pagina.getTotalElements());

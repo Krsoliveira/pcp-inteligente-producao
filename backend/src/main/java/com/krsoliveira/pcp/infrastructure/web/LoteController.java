@@ -7,7 +7,9 @@ import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.krsoliveira.pcp.application.lote.ConsultarLotes;
 import com.krsoliveira.pcp.application.lote.RastrearLote;
+import com.krsoliveira.pcp.application.material.ConsultarMateriais;
 import com.krsoliveira.pcp.domain.lote.Lote;
+import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.infrastructure.web.dto.LoteResponse;
 import com.krsoliveira.pcp.infrastructure.web.dto.RastreabilidadeLoteResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -21,7 +23,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import java.time.Clock;
 
 /**
@@ -36,11 +40,14 @@ public class LoteController {
 
     private final ConsultarLotes consultarLotes;
     private final RastrearLote rastrearLote;
+    private final ConsultarMateriais consultarMateriais;
     private final Clock relogio;
 
-    public LoteController(ConsultarLotes consultarLotes, RastrearLote rastrearLote, Clock relogio) {
+    public LoteController(ConsultarLotes consultarLotes, RastrearLote rastrearLote,
+                          ConsultarMateriais consultarMateriais, Clock relogio) {
         this.consultarLotes = consultarLotes;
         this.rastrearLote = rastrearLote;
+        this.consultarMateriais = consultarMateriais;
         this.relogio = relogio;
     }
 
@@ -72,15 +79,22 @@ public class LoteController {
     @GetMapping("/pesquisa")
     @Operation(summary = "Pesquisa lotes com filtro e paginação",
             description = "Filtra no servidor por trecho do número do lote (busca), por status e por material, dos mais "
-                    + "recentes para os mais antigos. Tamanho padrão 25, máximo 100; valores fora desses limites são corrigidos.")
+                    + "recentes para os mais antigos. Com vencendo=true devolve só os disponíveis, com saldo e que vencem nos "
+                    + "próximos 30 dias, do que vence primeiro para o último. Cada lote traz o código e a descrição do material. "
+                    + "Tamanho padrão 25, máximo 100; valores fora desses limites são corrigidos.")
     public PaginaResponse<LoteResponse> pesquisar(
             @RequestParam(required = false) String busca,
             @RequestParam(required = false) StatusLote status,
             @RequestParam(required = false) UUID materialId,
+            @RequestParam(required = false) Boolean vencendo,
             @RequestParam(required = false) Integer pagina,
             @RequestParam(required = false) Integer tamanho) {
-        var resultado = consultarLotes.pesquisar(new FiltroLotes(busca, status, materialId), PedidoDePagina.de(pagina, tamanho));
-        return PaginaResponse.de(resultado, LoteResponse::de);
+        LocalDate vencendoEm = Boolean.TRUE.equals(vencendo) ? LocalDate.now(relogio) : null;
+        var resultado = consultarLotes.pesquisar(new FiltroLotes(busca, status, materialId, vencendoEm),
+                PedidoDePagina.de(pagina, tamanho));
+        Map<UUID, Material> materiais = consultarMateriais.porIds(
+                resultado.itens().stream().map(Lote::getMaterialId).collect(Collectors.toSet()));
+        return PaginaResponse.de(resultado, lote -> LoteResponse.de(lote, materiais.get(lote.getMaterialId())));
     }
 
     @GetMapping("/{id}/rastreabilidade")

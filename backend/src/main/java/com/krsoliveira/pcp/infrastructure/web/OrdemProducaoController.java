@@ -11,6 +11,7 @@ import com.krsoliveira.pcp.infrastructure.web.dto.ConcluirOrdemRequest;
 import com.krsoliveira.pcp.infrastructure.web.dto.ConcluirOrdemResponse;
 import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
 import com.krsoliveira.pcp.domain.ordem.FiltroOrdens;
+import com.krsoliveira.pcp.domain.ordem.OrdenacaoDeOrdens;
 import com.krsoliveira.pcp.domain.ordem.StatusOrdemProducao;
 import com.krsoliveira.pcp.infrastructure.web.dto.CriarOrdemProducaoRequest;
 import com.krsoliveira.pcp.infrastructure.web.dto.EditarOrdemProducaoRequest;
@@ -101,7 +102,8 @@ public class OrdemProducaoController {
                     + "das ordens mais recentes para as mais antigas. Tamanho padrão 25, máximo 100; "
                     + "valores fora desses limites são corrigidos. Com atrasadas=true devolve só as ordens abertas depois "
                     + "do fim planejado (as mesmas que o resumo do dashboard conta). centro filtra pelo nome exato do centro de "
-                    + "trabalho; fimDe/fimAte filtram pelo fim planejado (datas inclusivas; período invertido devolve 422).")
+                    + "trabalho; fimDe/fimAte filtram pelo fim planejado (datas inclusivas; período invertido devolve 422). "
+                    + "ordenacao=FIM_PLANEJADO traz primeiro o fim planejado mais antigo (a mais atrasada); sem ela, as mais recentes.")
     public PaginaResponse<OrdemProducaoResponse> pesquisar(
             @RequestParam(required = false) String busca,
             @RequestParam(required = false) StatusOrdemProducao status,
@@ -111,11 +113,13 @@ public class OrdemProducaoController {
             @RequestParam(required = false) String centro,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fimDe,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fimAte,
+            @RequestParam(required = false) OrdenacaoDeOrdens ordenacao,
             @RequestParam(required = false) Integer pagina,
             @RequestParam(required = false) Integer tamanho) {
         LocalDate atrasadasEm = Boolean.TRUE.equals(atrasadas) ? LocalDate.now(relogio) : null;
         var resultado = consultarOrdensProducao.pesquisar(
-                new FiltroOrdens(busca, status, de, ate, atrasadasEm, centro, fimDe, fimAte), PedidoDePagina.de(pagina, tamanho));
+                new FiltroOrdens(busca, status, de, ate, atrasadasEm, centro, fimDe, fimAte),
+                ordenacao == null ? OrdenacaoDeOrdens.MAIS_RECENTES : ordenacao, PedidoDePagina.de(pagina, tamanho));
         return PaginaResponse.de(resultado, this::resposta);
     }
 

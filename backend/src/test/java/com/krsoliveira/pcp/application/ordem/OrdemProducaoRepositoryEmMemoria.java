@@ -6,6 +6,7 @@ import com.krsoliveira.pcp.domain.ordem.AtrasoPorCentro;
 import com.krsoliveira.pcp.domain.ordem.FiltroOrdens;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducaoRepository;
+import com.krsoliveira.pcp.domain.ordem.OrdenacaoDeOrdens;
 import com.krsoliveira.pcp.domain.ordem.StatusOrdemProducao;
 
 import java.time.LocalDate;
@@ -57,7 +58,11 @@ public class OrdemProducaoRepositoryEmMemoria implements OrdemProducaoRepository
     }
 
     @Override
-    public Pagina<OrdemProducao> pesquisar(FiltroOrdens filtro, PedidoDePagina pedido) {
+    public Pagina<OrdemProducao> pesquisar(FiltroOrdens filtro, OrdenacaoDeOrdens ordenacao, PedidoDePagina pedido) {
+        Comparator<OrdemProducao> sequencia = switch (ordenacao) {
+            case MAIS_RECENTES -> Comparator.comparing(OrdemProducao::getCriadaEm).thenComparing(OrdemProducao::getCodigo).reversed();
+            case FIM_PLANEJADO -> Comparator.comparing(OrdemProducao::getFimPlanejado).thenComparing(OrdemProducao::getCodigo);
+        };
         List<OrdemProducao> filtradas = dados.values().stream()
                 .filter(o -> filtro.status() == null || o.getStatus() == filtro.status())
                 .filter(o -> filtro.busca() == null
@@ -68,8 +73,7 @@ public class OrdemProducaoRepositoryEmMemoria implements OrdemProducaoRepository
                 .filter(o -> filtro.centroDeTrabalho() == null || o.getCentroDeTrabalho().equals(filtro.centroDeTrabalho()))
                 .filter(o -> filtro.fimDe() == null || !o.getFimPlanejado().isBefore(filtro.fimDe()))
                 .filter(o -> filtro.fimAte() == null || !o.getFimPlanejado().isAfter(filtro.fimAte()))
-                .sorted(Comparator.comparing(OrdemProducao::getCriadaEm)
-                        .thenComparing(OrdemProducao::getCodigo).reversed())
+                .sorted(sequencia)
                 .toList();
         int de = (int) Math.min(pedido.deslocamento(), filtradas.size());
         int ate = Math.min(de + pedido.tamanho(), filtradas.size());

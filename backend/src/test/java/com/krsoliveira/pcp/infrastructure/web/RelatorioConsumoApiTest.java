@@ -136,6 +136,20 @@ class RelatorioConsumoApiTest {
     }
 
     @Test
+    @DisplayName("desvioMinimo traz só as linhas com desvio desse tamanho ou maior; fora de 0 a 1000 é 422")
+    void desvioMinimo() {
+        String periodo = "?de=2026-09-01&ate=2026-09-30&desvioMinimo=";
+        List<Map<String, Object>> linhas = (List<Map<String, Object>>) relatorio(periodo + "4").getBody().get("linhas");
+
+        assertThat(linhas).extracting(l -> l.get("componenteCodigo")).containsExactly(codigoDoAco); // 26 de 25 kg
+        assertThat(numero(linhas.get(0), "desvioPercentual")).isEqualByComparingTo("4");
+        assertThat(relatorio(periodo + "4.01").getBody()).containsEntry("totalDeOrdens", 0);
+        assertThat(relatorio(periodo + "-1").getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(relatorio(periodo + "1001").getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(relatorio(periodo + "muito").getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
     @DisplayName("período sem ordens concluídas devolve relatório vazio, e os limites do fim planejado são inclusivos")
     void periodoEIntervalos() {
         assertThat(relatorio("?de=2025-01-01&ate=2025-12-31").getBody()).containsEntry("totalDeOrdens", 0);

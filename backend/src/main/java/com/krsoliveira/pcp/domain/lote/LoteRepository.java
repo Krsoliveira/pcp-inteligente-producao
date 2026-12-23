@@ -33,7 +33,7 @@ public interface LoteRepository {
 
     List<Lote> listarTodos();
 
-    /** Uma página de lotes que atendem ao filtro, dos mais recentes para os mais antigos. */
+    /** Uma página de lotes que atendem ao filtro, dos mais recentes para os mais antigos; os vencendo, pela validade. */
     Pagina<Lote> pesquisar(FiltroLotes filtro, PedidoDePagina pedido);
 
     long contarPorStatus(StatusLote status);

@@ -58,6 +58,23 @@ três fases, cada uma em seu PR:
 - **Desempenho:** a série carrega as ordens da janela de até 24 meses e agrega em memória (o fuso é regra de
   domínio, testável). Sem medição que justifique otimizar; se a base crescer, vira consulta agregada.
 
+### Fase 3 em detalhe
+
+- **Painel "Precisa de atenção"**, no lugar de "Ordens recentes": ordens atrasadas, lotes vencendo e consumos com
+  desvio, cada bloco com o total, os 5 casos mais urgentes e um link para a lista completa.
+- **Uma consulta só:** o painel e a lista chamam o mesmo endpoint com os mesmos filtros, e por isso o total é o
+  mesmo. Não há endpoint agregado novo.
+- **Ordens atrasadas:** `GET /ordens-producao/pesquisa` ganha `ordenacao=FIM_PLANEJADO` (a mais atrasada primeiro).
+- **Lotes vencendo:** `GET /lotes/pesquisa` ganha `vencendo=true`: disponíveis, com saldo e vencendo de hoje a 30
+  dias, o mesmo prazo do alerta do Estoque. O alerta conta **materiais**; o painel conta **lotes**. A pesquisa
+  também passa a dizer o código e a descrição do material de cada lote.
+- **Consumos com desvio:** `GET /relatorios/consumo-de-ordens` ganha `desvioMinimo` (em %) e cada linha ganha
+  `desvioPercentual`. O painel usa 5%, para mais ou para menos, nas ordens concluídas com fim planejado nos últimos
+  30 dias. Item consumido sem estar planejado sempre entra. Na carga de exemplo, 5% separa 3 de 7 desvios do último
+  mês; nenhum chega a 10%. Regras decididas com o responsável pelo produto.
+- **Permissões:** cada bloco só aparece para quem pode abrir a lista dele (`ORDEM_VISUALIZAR`, `ESTOQUE_VISUALIZAR`,
+  `RELATORIO_CONSUMO_VISUALIZAR`), e o servidor já exige a mesma permissão na consulta.
+
 ## Alternativas consideradas
 
 | Alternativa | Por que foi descartada |

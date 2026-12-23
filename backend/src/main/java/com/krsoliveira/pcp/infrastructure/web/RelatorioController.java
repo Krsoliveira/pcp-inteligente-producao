@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /** Relatórios gerenciais (somente leitura). */
@@ -31,10 +32,13 @@ public class RelatorioController {
             description = "Para as ordens concluídas com fim planejado entre de e ate (datas inclusivas, obrigatórias, "
                     + "no máximo 366 dias), uma linha por ordem e componente com o consumo total (planejado, consumido "
                     + "e desvio), das ordens que terminam primeiro para as que terminam depois. O detalhe por lote está "
-                    + "na ordem. Passando de 5000 linhas devolve 422 pedindo para reduzir o período.")
+                    + "na ordem. Passando de 5000 linhas devolve 422 pedindo para reduzir o período. desvioMinimo (em %, de 0 "
+                    + "a 1000) traz só as linhas com desvio desse tamanho ou maior, para mais ou para menos; item consumido "
+                    + "sem estar planejado sempre entra.")
     public ConsumoDeOrdensResponse consumoDeOrdens(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate de,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate ate) {
-        return ConsumoDeOrdensResponse.de(consultarConsumoDeOrdens.executar(de, ate));
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate ate,
+            @RequestParam(required = false) BigDecimal desvioMinimo) {
+        return ConsumoDeOrdensResponse.de(consultarConsumoDeOrdens.executar(de, ate, desvioMinimo));
     }
 }
