@@ -32,7 +32,8 @@ Toda tarefa maior que trivial, todo bug e toda dívida técnica nasce numa issue
 | Frontend (React) | lint (tipos e Oxlint), testes, build e `npm audit` |
 | Higiene do PR | título, assinatura de IA, tamanho, **migração existente alterada** e **contrato da API quebrado** (oasdiff) |
 | SAST (Semgrep), CodeQL, Gitleaks, Trivy (dependências e imagens) | vulnerabilidade, segredo e CVE com correção |
-| DAST passivo (ZAP), ainda não obrigatório | alerta médio ou alto na aplicação rodando; exceção com motivo em `.github/dast/excecoes.json` ([ADR-0040](docs/adr/0040-dast-com-zap-em-ambiente-descartavel.md)) |
+| IaC (Terraform) | formato, validação e testes do Terraform, e configuração insegura de risco alto ou crítico ([ADR-0039](docs/adr/0039-demonstracao-no-gcp-com-terraform.md)) |
+| DAST passivo (ZAP) | alerta médio ou alto na aplicação rodando; exceção com motivo em `.github/dast/excecoes.json` ([ADR-0040](docs/adr/0040-dast-com-zap-em-ambiente-descartavel.md)) |
 
 ## Antes de abrir o PR
 
