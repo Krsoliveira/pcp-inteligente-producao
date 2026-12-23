@@ -28,6 +28,7 @@ import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlined'
 import EditIcon from '@mui/icons-material/Edit'
+import UndoIcon from '@mui/icons-material/Undo'
 import WarningAmberIcon from '@mui/icons-material/WarningAmber'
 import DoneAllIcon from '@mui/icons-material/DoneAll'
 import AllInboxIcon from '@mui/icons-material/AllInboxOutlined'
@@ -42,6 +43,7 @@ import { StatusOrdemBadge, StatusLoteBadge } from '../components/StatusBadge'
 import { AtualizarStatusDialog } from '../components/AtualizarStatusDialog'
 import { InfoRow } from '../components/InfoRow'
 import { RegistrarConsumoDialog } from '../components/consumo/RegistrarConsumoDialog'
+import { EstornarConsumoDialog } from '../components/consumo/EstornarConsumoDialog'
 import { HistoricoAuditoria } from '../components/HistoricoAuditoria'
 import { invalidarDadosDaOrdem } from '../api/invalidacao'
 import { formatarCodigoMaterial, formatarData, formatarDataHora, formatarQuantidade, hojeIso } from '../utils/formatacao'
@@ -53,6 +55,7 @@ export function OrdemDetalhePage() {
   const { id } = useParams<{ id: string }>()
   const queryClient = useQueryClient()
   const [consumoSelecionado, setConsumoSelecionado] = useState<ConsumoMaterial | null>(null)
+  const [consumoAEstornar, setConsumoAEstornar] = useState<ConsumoMaterial | null>(null)
   const { tem } = usePermissoes()
   const [dialogConcluir, setDialogConcluir] = useState(false)
   const [dialogStatus, setDialogStatus] = useState(false)
@@ -332,6 +335,14 @@ export function OrdemDetalhePage() {
                                     </IconButton>
                                   </Tooltip>
                                 )}
+                                {c.registrado && tem('CONSUMO_ESTORNAR') && (
+                                  <Tooltip title="Estornar consumo">
+                                    <IconButton size="small" color="error" onClick={() => setConsumoAEstornar(c)}
+                                      aria-label={`Estornar consumo de ${nomeDoMaterial(c.materialId)}`}>
+                                      <UndoIcon sx={{ fontSize: 16 }} />
+                                    </IconButton>
+                                  </Tooltip>
+                                )}
                               </TableCell>
                             )}
                           </TableRow>
@@ -390,6 +401,15 @@ export function OrdemDetalhePage() {
         onFechar={() => setConsumoSelecionado(null)}
         onSucesso={invalidar}
       />
+
+      {consumoAEstornar && (
+        <EstornarConsumoDialog
+          consumo={consumoAEstornar}
+          nomeDoMaterial={nomeDoMaterial(consumoAEstornar.materialId)}
+          ordemId={ordem.id}
+          onFechar={() => setConsumoAEstornar(null)}
+        />
+      )}
 
       {/* Dialog: Concluir ordem */}
       <ConcluirOrdemDialog

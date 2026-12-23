@@ -1,7 +1,8 @@
 import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { consultarEventosAuditoria } from '../api/auditoria'
-import { listarConsumosPorOrdem } from '../api/consumos'
+import { listarConsumosPorOrdem, listarLotesDoConsumo } from '../api/consumos'
 import { buscarListaTecnicaPorId } from '../api/listasTecnicas'
 import { listarLotesPorOrdem } from '../api/lotes'
 import { buscarMaterialPorId, listarMateriais } from '../api/materiais'
@@ -12,7 +13,7 @@ import type { ConsumoMaterial, Permissao } from '../types'
 import { OrdemDetalhePage } from './OrdemDetalhePage'
 
 vi.mock('../api/ordens', () => ({ buscarOrdemPorId: vi.fn(), concluirOrdem: vi.fn(), atualizarStatus: vi.fn() }))
-vi.mock('../api/consumos', () => ({ listarConsumosPorOrdem: vi.fn(), registrarConsumo: vi.fn() }))
+vi.mock('../api/consumos', () => ({ listarConsumosPorOrdem: vi.fn(), registrarConsumo: vi.fn(), estornarConsumo: vi.fn(), listarLotesDoConsumo: vi.fn() }))
 vi.mock('../api/lotes', () => ({ listarLotesPorOrdem: vi.fn() }))
 vi.mock('../api/listasTecnicas', () => ({ buscarListaTecnicaPorId: vi.fn() }))
 vi.mock('../api/materiais', () => ({ buscarMaterialPorId: vi.fn(), listarMateriais: vi.fn() }))
@@ -133,6 +134,48 @@ describe('OrdemDetalhePage: o que cada perfil pode fazer', () => {
     expect(screen.queryByRole('button', { name: 'Alterar status' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Concluir ordem' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Registrar consumo de / })).not.toBeInTheDocument()
+  })
+})
+
+describe('OrdemDetalhePage: estorno de consumo (ADR-0041)', () => {
+  const BOTAO = /^Estornar consumo de /
+
+  beforeEach(() => {
+    vi.mocked(buscarOrdemPorId).mockReset().mockResolvedValue(ordem({ id: 'o-1', codigo: 'OP-1', status: 'EM_PRODUCAO' }))
+    consumosMock.mockReset().mockResolvedValue([consumo()])
+    vi.mocked(listarLotesDoConsumo).mockReset().mockResolvedValue([])
+  })
+
+  it('CA-15: na linha registrada, o botão abre a confirmação do material certo', async () => {
+    montar()
+
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Estornar consumo de 110.000.001 Aço' }))
+
+    expect(await screen.findByRole('dialog', { name: 'Estornar o consumo de 110.000.001 Aço?' })).toBeInTheDocument()
+    expect(listarLotesDoConsumo).toHaveBeenCalledWith('o-1', 'c-1')
+  })
+
+  it('CA-15: a linha pendente não tem o que estornar', async () => {
+    consumosMock.mockResolvedValue([consumo({ registrado: false })])
+    montar()
+    await screen.findByRole('button', { name: /^Registrar consumo de / })
+
+    expect(screen.queryByRole('button', { name: BOTAO })).not.toBeInTheDocument()
+  })
+
+  it('CA-15: sem CONSUMO_ESTORNAR o botão não aparece, mesmo com CONSUMO_REGISTRAR', async () => {
+    montar(TODAS_AS_PERMISSOES.filter((p) => p !== 'CONSUMO_ESTORNAR'))
+    await screen.findByText('Tudo registrado')
+
+    expect(screen.queryByRole('button', { name: BOTAO })).not.toBeInTheDocument()
+  })
+
+  it.each(['CONCLUIDA', 'CANCELADA'] as const)('CA-15: ordem %s não oferece estorno', async (status) => {
+    vi.mocked(buscarOrdemPorId).mockResolvedValue(ordem({ id: 'o-1', codigo: 'OP-1', status }))
+    montar()
+    await screen.findByText('Tudo registrado')
+
+    expect(screen.queryByRole('button', { name: BOTAO })).not.toBeInTheDocument()
   })
 })
 

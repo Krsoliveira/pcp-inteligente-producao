@@ -1,5 +1,5 @@
 import { apiClient } from './client'
-import type { ConsumoMaterial, LancarConsumoRequest, RegistrarConsumoRequest } from '../types'
+import type { ConsumoMaterial, LancarConsumoRequest, LoteDoConsumo, RegistrarConsumoRequest } from '../types'
 
 export const listarConsumosPorOrdem = async (ordemId: string): Promise<ConsumoMaterial[]> => {
   const { data } = await apiClient.get<ConsumoMaterial[]>(
@@ -24,4 +24,15 @@ export const registrarConsumo = async (
 export const lancarConsumo = async (ordemId: string, payload: LancarConsumoRequest): Promise<ConsumoMaterial[]> => {
   const { data } = await apiClient.post<ConsumoMaterial[]>(`/v1/ordens-producao/${ordemId}/consumos/lancamento`, payload)
   return data
+}
+
+/** De quais lotes saiu o consumo e quanto volta a cada um no estorno. */
+export const listarLotesDoConsumo = async (ordemId: string, consumoId: string): Promise<LoteDoConsumo[]> => {
+  const { data } = await apiClient.get<LoteDoConsumo[]>(`/v1/ordens-producao/${ordemId}/consumos/${consumoId}/lotes`)
+  return data
+}
+
+/** Desfaz um consumo registrado: devolve o saldo aos lotes e deixa a linha pendente (ADR-0041). */
+export const estornarConsumo = async (ordemId: string, consumoId: string, motivo: string): Promise<void> => {
+  await apiClient.post(`/v1/ordens-producao/${ordemId}/consumos/${consumoId}/estorno`, { motivo })
 }

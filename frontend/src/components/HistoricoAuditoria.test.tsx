@@ -108,3 +108,27 @@ describe('HistoricoAuditoria', () => {
     expect(item).toHaveAttribute('data-tom', tom)
   })
 })
+
+describe('HistoricoAuditoria: estorno de consumo (ADR-0041)', () => {
+  it('CA-15: na ordem mostra o que foi estornado, o motivo e a justificativa anterior', async () => {
+    const [item] = await montarCom(evento('CONSUMO_ESTORNADO', {
+      material: '110000001', quantidadeEstornada: '80.5', unidadeDeMedida: 'kg', motivo: 'Lote trocado',
+      justificativaAnterior: 'Perda no corte', lotes: 'L1: 80.5',
+    }))
+
+    expect(item).toHaveTextContent('Consumo estornado')
+    expect(item).toHaveTextContent('Estornado80,5 kg')
+    expect(item).toHaveTextContent('MotivoLote trocado')
+    expect(item).toHaveTextContent('Justificativa anteriorPerda no corte')
+    expect(within(item).getByText('Lote L1 · 80,5 kg')).toBeInTheDocument()
+  })
+
+  it('CA-15: no lote mostra o saldo antes e depois', async () => {
+    const [item] = await montarCom(evento('LOTE_ESTORNADO', {
+      ordemProducao: 'OP-1', quantidade: '80', unidadeDeMedida: 'kg', motivo: 'Lote trocado', saldo: { de: '0', para: '80' },
+    }, 'LOTE'))
+
+    expect(item).toHaveTextContent('Saldo devolvido por estorno')
+    expect(item).toHaveTextContent('Saldo0 kg → 80 kg')
+  })
+})
