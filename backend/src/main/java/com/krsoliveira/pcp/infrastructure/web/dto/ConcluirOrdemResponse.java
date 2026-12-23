@@ -13,6 +13,6 @@ public record ConcluirOrdemResponse(OrdemProducaoResponse ordem,
     public static ConcluirOrdemResponse de(ConcluirOrdemProducao.Resultado resultado, LocalDate hoje) {
         return new ConcluirOrdemResponse(
                 OrdemProducaoResponse.de(resultado.ordem(), hoje),
-                LoteResponse.de(resultado.lote()));
+                LoteResponse.de(resultado.lote(), hoje));
     }
 }

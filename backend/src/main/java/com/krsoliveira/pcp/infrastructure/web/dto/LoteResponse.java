@@ -33,14 +33,18 @@ public record LoteResponse(UUID id,
                            @Schema(description = "Só na pesquisa de lotes; nas demais respostas vem nulo.")
                            String materialCodigo,
                            @Schema(description = "Só na pesquisa de lotes; nas demais respostas vem nulo.")
-                           String materialDescricao) {
+                           String materialDescricao,
+                           @Schema(description = "A validade é anterior a hoje, seja qual for o status. O lote bloqueado "
+                                   + "que passa da validade continua BLOQUEADO; é este campo que avisa.")
+                           boolean validadeExpirada) {
 
-    public static LoteResponse de(Lote lote) {
-        return de(lote, null);
+    /** @param hoje dia usado para decidir se o lote está vencido */
+    public static LoteResponse de(Lote lote, LocalDate hoje) {
+        return de(lote, null, hoje);
     }
 
     /** @param material o material do lote, para quem lista lotes de vários materiais; {@code null} não o descreve */
-    public static LoteResponse de(Lote lote, Material material) {
+    public static LoteResponse de(Lote lote, Material material, LocalDate hoje) {
         return new LoteResponse(
                 lote.getId(),
                 lote.getNumeroLote(),
@@ -53,7 +57,7 @@ public record LoteResponse(UUID id,
                 lote.getUnidadeDeMedida(),
                 lote.getDataFabricacao(),
                 lote.getDataValidade(),
-                lote.getStatus(),
+                lote.statusEm(hoje),
                 lote.getCriadoEm(),
                 lote.getOrigemCompra() == null ? null : lote.getOrigemCompra().dataEmissaoNf(),
                 lote.getOrigemCompra() == null ? null : lote.getOrigemCompra().dataRecebimento(),
@@ -63,6 +67,7 @@ public record LoteResponse(UUID id,
                 lote.getSaldo(),
                 lote.getNotaFiscalId(),
                 material == null ? null : material.getCodigo(),
-                material == null ? null : material.getDescricao());
+                material == null ? null : material.getDescricao(),
+                lote.passouDaValidade(hoje));
     }
 }

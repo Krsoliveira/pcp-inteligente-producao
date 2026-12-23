@@ -7,12 +7,13 @@ import java.util.UUID;
  * Critérios de pesquisa de lotes. Todos são opcionais.
  *
  * @param busca      trecho do número do lote
- * @param status     somente lotes neste status
+ * @param status     somente lotes com este status no dia {@code hoje} (ver {@link Lote#statusEm})
  * @param materialId somente lotes deste material
- * @param vencendoEm quando informado, somente lotes que pedem atenção neste dia: disponíveis, com saldo e vencendo
- *                   nos próximos {@value #DIAS_ALERTA_DE_VENCIMENTO} dias; os já vencidos ficam de fora
+ * @param vencendo   somente lotes que pedem atenção: disponíveis, com saldo e vencendo nos próximos
+ *                   {@value #DIAS_ALERTA_DE_VENCIMENTO} dias; os já vencidos ficam de fora
+ * @param hoje       dia usado para decidir o que está vencido ou vencendo
  */
-public record FiltroLotes(String busca, StatusLote status, UUID materialId, LocalDate vencendoEm) {
+public record FiltroLotes(String busca, StatusLote status, UUID materialId, boolean vencendo, LocalDate hoje) {
 
     /** Prazo do alerta de vencimento, o mesmo no estoque e no painel de atenção. */
     public static final int DIAS_ALERTA_DE_VENCIMENTO = 30;
@@ -30,8 +31,8 @@ public record FiltroLotes(String busca, StatusLote status, UUID materialId, Loca
         }
     }
 
-    /** Último dia de validade que entra no alerta; {@code null} quando não se filtra por vencimento. */
+    /** Último dia de validade que entra no alerta. */
     public LocalDate vencendoAte() {
-        return vencendoEm == null ? null : vencendoEm.plusDays(DIAS_ALERTA_DE_VENCIMENTO);
+        return hoje.plusDays(DIAS_ALERTA_DE_VENCIMENTO);
     }
 }

@@ -37,7 +37,7 @@ import { InfoRow } from '../components/InfoRow'
 import { HistoricoAuditoria } from '../components/HistoricoAuditoria'
 import { EtiquetaDoLoteDialog } from '../components/lotes/EtiquetaDoLote'
 import { StatusLoteBadge, StatusOrdemBadge } from '../components/StatusBadge'
-import { diasAte, formatarCodigoMaterial, formatarData, formatarDataHora, formatarQuantidade } from '../utils/formatacao'
+import { avisoDeValidade, formatarCodigoMaterial, formatarData, formatarDataHora, formatarQuantidade } from '../utils/formatacao'
 import type { ConsumoMaterial, LoteOrigem, Lote, Material, RastreabilidadeLote } from '../types'
 import { mensagemDeErroAoCarregar } from '../utils/mensagensDeErro'
 
@@ -148,8 +148,7 @@ function CardSecao({ titulo, icone, children }: { titulo: string; icone: ReactNo
 }
 
 function IdentificacaoCard({ lote, material }: { lote: Lote; material?: Material }) {
-  const dias = diasAte(lote.dataValidade)
-  const alertaValidade = lote.status === 'DISPONIVEL' && dias <= 30
+  const aviso = avisoDeValidade(lote)
 
   return (
     <CardSecao titulo="Identificação" icone={<InventoryIcon color="action" fontSize="small" />}>
@@ -173,11 +172,11 @@ function IdentificacaoCard({ lote, material }: { lote: Lote; material?: Material
         <InfoRow label="Validade">
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap' }}>
             <Typography variant="body2">{formatarData(lote.dataValidade)}</Typography>
-            {alertaValidade && (
+            {aviso && (
               <Chip
                 size="small"
-                color={dias < 0 ? 'error' : 'warning'}
-                label={dias < 0 ? `Vencido há ${-dias} dias` : `Vence em ${dias} dias`}
+                color={aviso.vencido ? 'error' : 'warning'}
+                label={aviso.texto}
                 sx={{ height: 18, fontSize: '0.65rem' }}
               />
             )}

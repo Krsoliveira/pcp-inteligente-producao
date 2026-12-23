@@ -20,10 +20,11 @@ public record NotaFiscalResponse(UUID id,
                                  int quantidadeItens,
                                  List<LoteResponse> itens) {
 
-    public static NotaFiscalResponse de(NotaFiscalEntrada nota, List<Lote> lotes) {
+    public static NotaFiscalResponse de(NotaFiscalEntrada nota, List<Lote> lotes, LocalDate hoje) {
         return new NotaFiscalResponse(nota.getId(), nota.getFornecedor(), nota.getNumero(),
                 nota.getDataEmissao(), nota.getDataRecebimento(), nota.getAssinatura().criadoPor(),
                 nota.getRegistradaEm(), lotes.size(),
-                lotes.stream().sorted(Comparator.comparing(Lote::getNumeroLote)).map(LoteResponse::de).toList());
+                lotes.stream().sorted(Comparator.comparing(Lote::getNumeroLote))
+                        .map(lote -> LoteResponse.de(lote, hoje)).toList());
     }
 }

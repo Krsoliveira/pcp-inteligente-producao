@@ -75,6 +75,24 @@ class RelogioDoSistemaApiTest {
         assertThat(((Number) resumo.get("ordensAtrasadas")).intValue()).isEqualTo(1);
     }
 
+    @Test
+    @DisplayName("o lote só vence quando o dia no fuso configurado passa da validade")
+    void vencidoPeloDiaNoFuso() {
+        String token = (String) rest.postForEntity("/api/v1/auth/login",
+                new HttpEntity<>(Map.of("email", "admin@pcp.com", "senha", "Senha@123"), json()), Map.class).getBody().get("token");
+        String cola = material(token, "Cola", "MATERIA_PRIMA", "kg");
+
+        Map<String, Object> nota = rest.postForEntity("/api/v1/notas-fiscais", comAuth(token, Map.of("fornecedor", "Fornecedor", "numero", "NF-FUSO",
+                "dataEmissao", "2026-08-01", "dataRecebimento", "2026-08-02",
+                "itens", List.of(lote(cola, "A-HOJE", "2040-01-14"), lote(cola, "B-ONTEM", "2040-01-13")))), Map.class).getBody();
+
+        assertThat((List<Map<String, Object>>) nota.get("itens")).extracting(l -> l.get("status")).containsExactly("DISPONIVEL", "VENCIDO");
+    }
+
+    private static Map<String, Object> lote(String materialId, String numero, String validade) {
+        return Map.of("materialId", materialId, "quantidade", 10, "numeroLote", numero, "dataFabricacao", "2026-07-01", "dataValidade", validade);
+    }
+
     private Map<String, Object> criar(String token, String codigo, String produto, String lista, String fim) {
         return rest.postForEntity("/api/v1/ordens-producao", comAuth(token, Map.of("codigo", codigo, "materialId", produto, "listaTecnicaId", lista,
                 "centroDeTrabalho", "Usinagem CNC", "quantidade", 10, "inicioPlanejado", "2040-01-01", "fimPlanejado", fim)), Map.class).getBody();

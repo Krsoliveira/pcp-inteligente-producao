@@ -72,10 +72,11 @@ class ConsultarResumoProducaoTest {
     }
 
     @Test
-    @DisplayName("conta os lotes disponíveis")
+    @DisplayName("conta os lotes disponíveis, sem os que passaram da validade")
     void contaLotesDisponiveis() {
-        lotes.salvar(lote("L1"));
-        lotes.salvar(lote("L2"));
+        lotes.salvar(lote("L1", HOJE.plusDays(1)));
+        lotes.salvar(lote("L2", HOJE));
+        lotes.salvar(lote("L3", HOJE.minusDays(1)));
 
         assertThat(casoDeUso.executar(HOJE).lotesDisponiveis()).isEqualTo(2);
     }
@@ -85,8 +86,8 @@ class ConsultarResumoProducaoTest {
                 LocalDate.of(2020, 1, 1), fimPlanejado, "teste");
     }
 
-    private static Lote lote(String numero) {
+    private static Lote lote(String numero, LocalDate validade) {
         return Lote.criar(numero, UUID.randomUUID(), UUID.randomUUID(), new BigDecimal("10"), "un",
-                LocalDate.of(2026, 1, 1), LocalDate.of(2027, 1, 1), "teste");
+                LocalDate.of(2026, 1, 1), validade, "teste");
     }
 }

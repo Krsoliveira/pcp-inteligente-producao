@@ -82,3 +82,4 @@ Regras dos ADRs deste projeto:
 | [0041](adr/0041-estorno-de-consumo.md) | Estorno de consumo: a alocação é removida e o fato fica na trilha | Aceito |
 | [0042](adr/0042-codigo-automatico-da-ordem.md) | Código da ordem gerado pela sigla do tipo e por um contador por sigla | Aceito |
 | [0043](adr/0043-centro-de-trabalho-ligado-pelo-nome.md) | Centro de trabalho cadastrado e ligado à ordem pelo nome | Aceito |
+| [0044](adr/0044-vencimento-do-lote-calculado-na-consulta.md) | Vencimento do lote calculado na consulta | Aceito |

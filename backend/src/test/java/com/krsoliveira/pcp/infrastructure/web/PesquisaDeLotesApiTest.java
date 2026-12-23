@@ -42,7 +42,7 @@ class PesquisaDeLotesApiTest {
 
     private static final String PESQUISA = "/api/v1/lotes/pesquisa";
     private static final String SENHA = "Senha@123";
-    private static final int TOTAL_DE_LOTES = 9;
+    private static final int TOTAL_DE_LOTES = 13;
     /** O mesmo fuso do relógio do sistema: "hoje" do teste é o "hoje" do servidor. */
     private static final LocalDate HOJE = LocalDate.now(ZoneId.of("America/Sao_Paulo"));
 
@@ -70,13 +70,19 @@ class PesquisaDeLotesApiTest {
                         item(aco, "ACO-2"),
                         item(cola, "COLA-1"),
                         item(tinta, "TIN-ONTEM", HOJE.minusDays(1)),
+                        item(tinta, "TIN-AMANHA", HOJE.plusDays(1)),
+                        item(tinta, "TIN-BLOQUEADO-ONTEM", HOJE.minusDays(1)),
+                        item(tinta, "TIN-CONSUMIDO-ONTEM", HOJE.minusDays(1)),
+                        item(tinta, "TIN-VENCIDO-GRAVADO", HOJE.minusDays(9)),
                         item(tinta, "TIN-30", HOJE.plusDays(30)),
                         item(tinta, "TIN-HOJE", HOJE),
                         item(tinta, "TIN-31", HOJE.plusDays(31)),
                         item(tinta, "TIN-SEM-SALDO", HOJE.plusDays(5)),
                         item(tinta, "TIN-BLOQUEADO", HOJE.plusDays(5))))), Void.class);
         jdbc.update("UPDATE lote SET saldo = 0 WHERE numero_lote = 'TIN-SEM-SALDO'");
-        jdbc.update("UPDATE lote SET status = 'BLOQUEADO' WHERE numero_lote = 'TIN-BLOQUEADO'");
+        jdbc.update("UPDATE lote SET status = 'BLOQUEADO' WHERE numero_lote LIKE 'TIN-BLOQUEADO%'");
+        jdbc.update("UPDATE lote SET status = 'CONSUMIDO', saldo = 0 WHERE numero_lote = 'TIN-CONSUMIDO-ONTEM'");
+        jdbc.update("UPDATE lote SET status = 'VENCIDO' WHERE numero_lote = 'TIN-VENCIDO-GRAVADO'");
     }
 
     @Test
@@ -84,7 +90,7 @@ class PesquisaDeLotesApiTest {
     void semFiltro() {
         Map<String, Object> pagina = pesquisar("?tamanho=2");
 
-        assertThat(pagina).containsEntry("total", TOTAL_DE_LOTES).containsEntry("tamanho", 2).containsEntry("totalPaginas", 5);
+        assertThat(pagina).containsEntry("total", TOTAL_DE_LOTES).containsEntry("tamanho", 2).containsEntry("totalPaginas", 7);
         assertThat((List<?>) pagina.get("itens")).hasSize(2);
     }
 
@@ -94,7 +100,31 @@ class PesquisaDeLotesApiTest {
         assertThat(numeros(pesquisar("?materialId=" + aco))).containsExactlyInAnyOrder("ACO-1", "ACO-2");
         assertThat(numeros(pesquisar("?busca=cola"))).containsExactly("COLA-1");
         assertThat(numeros(pesquisar("?status=DISPONIVEL&materialId=" + cola))).containsExactly("COLA-1");
-        assertThat(numeros(pesquisar("?status=VENCIDO"))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("o status considera a validade: ontem é vencido, hoje e amanhã não; bloqueado e consumido não mudam")
+    void statusConsideraAValidade() {
+        assertThat(numeros(pesquisar("?status=VENCIDO"))).containsExactlyInAnyOrder("TIN-ONTEM", "TIN-VENCIDO-GRAVADO");
+        assertThat(numeros(pesquisar("?status=DISPONIVEL&materialId=" + tinta)))
+                .containsExactlyInAnyOrder("TIN-HOJE", "TIN-AMANHA", "TIN-30", "TIN-31", "TIN-SEM-SALDO");
+        assertThat(numeros(pesquisar("?status=BLOQUEADO"))).containsExactlyInAnyOrder("TIN-BLOQUEADO", "TIN-BLOQUEADO-ONTEM");
+        assertThat(numeros(pesquisar("?status=CONSUMIDO"))).containsExactly("TIN-CONSUMIDO-ONTEM");
+        assertThat(obter("/api/v1/dashboard/resumo").get("lotesDisponiveis")).isEqualTo(pesquisar("?status=DISPONIVEL").get("total"));
+    }
+
+    @Test
+    @DisplayName("todas as respostas mostram o status calculado, e o bloqueado avisa que a validade passou")
+    void statusNasRespostas() {
+        Map<String, Object> vencido = primeiro("TIN-ONTEM");
+
+        assertThat(vencido).containsEntry("status", "VENCIDO").containsEntry("validadeExpirada", true);
+        assertThat(obter("/api/v1/lotes/" + vencido.get("id"))).containsEntry("status", "VENCIDO").containsEntry("validadeExpirada", true);
+        assertThat(statusDe("TIN-ONTEM", lista("/api/v1/lotes?materialId=" + tinta))).isEqualTo("VENCIDO");
+        assertThat(statusDe("TIN-ONTEM", (List<Map<String, Object>>) obter("/api/v1/notas-fiscais/" + vencido.get("notaFiscalId")).get("itens")))
+                .isEqualTo("VENCIDO");
+        assertThat(primeiro("TIN-BLOQUEADO-ONTEM")).containsEntry("status", "BLOQUEADO").containsEntry("validadeExpirada", true);
+        assertThat(primeiro("TIN-HOJE")).containsEntry("status", "DISPONIVEL").containsEntry("validadeExpirada", false);
     }
 
     @Test
@@ -102,9 +132,9 @@ class PesquisaDeLotesApiTest {
     void vencendo() {
         Map<String, Object> pagina = pesquisar("?vencendo=true");
 
-        assertThat(numeros(pagina)).containsExactly("TIN-HOJE", "TIN-30");
-        assertThat(pagina).containsEntry("total", 2);
-        assertThat(pesquisar("?vencendo=true&tamanho=1")).containsEntry("total", 2);
+        assertThat(numeros(pagina)).containsExactly("TIN-HOJE", "TIN-AMANHA", "TIN-30");
+        assertThat(pagina).containsEntry("total", 3);
+        assertThat(pesquisar("?vencendo=true&tamanho=1")).containsEntry("total", 3);
         assertThat(numeros(pesquisar("?vencendo=true&materialId=" + aco))).isEmpty();
         assertThat(pesquisar("?vencendo=false")).containsEntry("total", TOTAL_DE_LOTES);
     }
@@ -151,6 +181,22 @@ class PesquisaDeLotesApiTest {
         ResponseEntity<Map> resposta = rest.exchange(PESQUISA + parametros, HttpMethod.GET, comToken(token, null), Map.class);
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.OK);
         return resposta.getBody();
+    }
+
+    private Map<String, Object> primeiro(String numero) {
+        return ((List<Map<String, Object>>) pesquisar("?busca=" + numero).get("itens")).get(0);
+    }
+
+    private Map<String, Object> obter(String caminho) {
+        return rest.exchange(caminho, HttpMethod.GET, comToken(token, null), Map.class).getBody();
+    }
+
+    private List<Map<String, Object>> lista(String caminho) {
+        return rest.exchange(caminho, HttpMethod.GET, comToken(token, null), List.class).getBody();
+    }
+
+    private static Object statusDe(String numero, List<Map<String, Object>> lotes) {
+        return lotes.stream().filter(l -> numero.equals(l.get("numeroLote"))).findFirst().orElseThrow().get("status");
     }
 
     private static List<String> numeros(Map<String, Object> pagina) {

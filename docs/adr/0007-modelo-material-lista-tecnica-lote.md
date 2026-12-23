@@ -147,7 +147,8 @@ Lote
 
 **Regra de domínio:** `data_validade >= data_fabricacao`. Lote nasce sempre
 `DISPONIVEL`. A transição para `VENCIDO` é disparada por processo agendado quando
-`data_validade < hoje`.
+`data_validade < hoje` (substituído pelo
+[ADR-0044](0044-vencimento-do-lote-calculado-na-consulta.md): o vencimento é calculado na consulta).
 
 ---
 

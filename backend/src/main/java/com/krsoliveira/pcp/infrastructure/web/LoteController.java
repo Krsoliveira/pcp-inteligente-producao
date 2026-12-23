@@ -63,23 +63,24 @@ public class LoteController {
             @RequestParam(required = false) UUID ordemProducaoId,
             @RequestParam(required = false) UUID materialId,
             @RequestParam(defaultValue = "false") boolean disponiveis) {
+        LocalDate hoje = LocalDate.now(relogio);
         List<Lote> lotes;
         if (ordemProducaoId != null) {
             lotes = consultarLotes.listarPorOrdem(ordemProducaoId);
         } else if (materialId != null && disponiveis) {
-            lotes = consultarLotes.listarDisponiveisParaConsumo(materialId, LocalDate.now(relogio));
+            lotes = consultarLotes.listarDisponiveisParaConsumo(materialId, hoje);
         } else if (materialId != null) {
             lotes = consultarLotes.listarPorMaterial(materialId);
         } else {
             lotes = consultarLotes.listarTodos();
         }
-        return ResponseEntity.ok(lotes.stream().map(LoteResponse::de).toList());
+        return ResponseEntity.ok(lotes.stream().map(lote -> LoteResponse.de(lote, hoje)).toList());
     }
 
     @GetMapping("/pesquisa")
     @Operation(summary = "Pesquisa lotes com filtro e paginação",
             description = "Filtra no servidor por trecho do número do lote (busca), por status e por material, dos mais "
-                    + "recentes para os mais antigos. Com vencendo=true devolve só os disponíveis, com saldo e que vencem nos "
+                    + "recentes para os mais antigos. O disponível que passou da validade conta como VENCIDO. Com vencendo=true devolve só os disponíveis, com saldo e que vencem nos "
                     + "próximos 30 dias, do que vence primeiro para o último. Cada lote traz o código e a descrição do material. "
                     + "Tamanho padrão 25, máximo 100; valores fora desses limites são corrigidos.")
     public PaginaResponse<LoteResponse> pesquisar(
@@ -89,12 +90,12 @@ public class LoteController {
             @RequestParam(required = false) Boolean vencendo,
             @RequestParam(required = false) Integer pagina,
             @RequestParam(required = false) Integer tamanho) {
-        LocalDate vencendoEm = Boolean.TRUE.equals(vencendo) ? LocalDate.now(relogio) : null;
-        var resultado = consultarLotes.pesquisar(new FiltroLotes(busca, status, materialId, vencendoEm),
+        LocalDate hoje = LocalDate.now(relogio);
+        var resultado = consultarLotes.pesquisar(new FiltroLotes(busca, status, materialId, Boolean.TRUE.equals(vencendo), hoje),
                 PedidoDePagina.de(pagina, tamanho));
         Map<UUID, Material> materiais = consultarMateriais.porIds(
                 resultado.itens().stream().map(Lote::getMaterialId).collect(Collectors.toSet()));
-        return PaginaResponse.de(resultado, lote -> LoteResponse.de(lote, materiais.get(lote.getMaterialId())));
+        return PaginaResponse.de(resultado, lote -> LoteResponse.de(lote, materiais.get(lote.getMaterialId()), hoje));
     }
 
     @GetMapping("/{id}/rastreabilidade")
@@ -108,6 +109,6 @@ public class LoteController {
     @GetMapping("/{id}")
     @Operation(summary = "Buscar lote por ID")
     public ResponseEntity<LoteResponse> buscar(@PathVariable UUID id) {
-        return ResponseEntity.ok(LoteResponse.de(consultarLotes.porId(id)));
+        return ResponseEntity.ok(LoteResponse.de(consultarLotes.porId(id), LocalDate.now(relogio)));
     }
 }
