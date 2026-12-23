@@ -50,4 +50,9 @@ public class ConsumoMaterialRepositoryEmMemoria implements ConsumoMaterialReposi
                 .filter(c -> ordemProducaoId.equals(c.getOrdemProducaoId()))
                 .toList();
     }
+
+    @Override
+    public void excluir(UUID id) {
+        dados.remove(id);
+    }
 }

@@ -1,6 +1,7 @@
 package com.krsoliveira.pcp.domain.lote;
 
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
+import com.krsoliveira.pcp.domain.consumo.ConsumoMaterial;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -260,6 +261,55 @@ class LoteTest {
         private OrigemCompra origem(String notaFiscal) {
             return new OrigemCompra("Fornecedor", notaFiscal,
                     LocalDate.of(2026, 9, 2), LocalDate.of(2026, 9, 3));
+        }
+    }
+
+    @Nested
+    @DisplayName("Estorno de alocação")
+    class Estorno {
+
+        @Test
+        @DisplayName("devolve ao lote zerado o que saiu dele e o deixa disponível")
+        void devolveOSaldo() {
+            Lote lote = loteValido();
+            AlocacaoLote alocacao = alocarTudo(lote);
+            assertThat(lote.getStatus()).isEqualTo(StatusLote.CONSUMIDO);
+
+            lote.receberEstorno(alocacao, USUARIO);
+
+            assertThat(lote.getSaldo()).isEqualByComparingTo("100");
+            assertThat(lote.getStatus()).isEqualTo(StatusLote.DISPONIVEL);
+        }
+
+        @Test
+        @DisplayName("recusa a alocação de outro lote, sem mudar o saldo")
+        void recusaAlocacaoDeOutroLote() {
+            AlocacaoLote deOutro = alocarTudo(loteValido());
+            Lote lote = loteValido();
+            alocarTudo(lote);
+
+            assertThatThrownBy(() -> lote.receberEstorno(deOutro, USUARIO))
+                    .isInstanceOf(RegraDeNegocioException.class)
+                    .hasMessageContaining("não é do lote");
+            assertThat(lote.getSaldo()).isEqualByComparingTo("0");
+        }
+
+        @Test
+        @DisplayName("recusa a segunda devolução: o saldo não passa da quantidade inicial")
+        void recusaSaldoAcimaDaQuantidade() {
+            Lote lote = loteValido();
+            AlocacaoLote alocacao = alocarTudo(lote);
+            lote.receberEstorno(alocacao, USUARIO);
+
+            assertThatThrownBy(() -> lote.receberEstorno(alocacao, USUARIO))
+                    .isInstanceOf(RegraDeNegocioException.class)
+                    .hasMessageContaining("maior que a quantidade inicial");
+            assertThat(lote.getSaldo()).isEqualByComparingTo("100");
+        }
+
+        private AlocacaoLote alocarTudo(Lote lote) {
+            ConsumoMaterial consumo = ConsumoMaterial.projetar(ORDEM_ID, MATERIAL_ID, new BigDecimal("100"), "kg", USUARIO);
+            return lote.alocar(consumo, new BigDecimal("100"), FABRICACAO, USUARIO);
         }
     }
 }

@@ -58,4 +58,9 @@ public class ConsumoMaterialRepositoryAdapter implements ConsumoMaterialReposito
                 .map(ConsumoMaterialJpaEntity::paraDominio)
                 .toList();
     }
+
+    @Override
+    public void excluir(UUID id) {
+        springData.deleteById(id);
+    }
 }

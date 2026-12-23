@@ -558,7 +558,8 @@
       "EventoAuditoriaResponse" : {
         "properties" : {
           "acao" : {
-            "enum" : [
+            "type" : "string",
+            "x-extensible-enum" : [
               "CRIADO",
               "ALTERADO",
               "STATUS_ALTERADO",
@@ -566,9 +567,11 @@
               "OBSOLETADA",
               "CONSUMO_REGISTRADO",
               "CONSUMO_ADICIONADO",
+              "CONSUMO_ESTORNADO",
               "ORDEM_CONCLUIDA",
               "LOTE_GERADO",
               "LOTE_ALOCADO",
+              "LOTE_ESTORNADO",
               "ENTRADA_REGISTRADA",
               "USUARIO_REGISTRADO",
               "EXCLUIDO",
@@ -577,8 +580,7 @@
               "SENHA_REDEFINIDA",
               "USUARIO_DESATIVADO",
               "USUARIO_REATIVADO"
-            ],
-            "type" : "string"
+            ]
           },
           "detalhes" : {
             "additionalProperties" : { },
@@ -1406,7 +1408,8 @@
           },
           "permissoes" : {
             "items" : {
-              "enum" : [
+              "type" : "string",
+              "x-extensible-enum" : [
                 "DASHBOARD_VISUALIZAR",
                 "MATERIAL_VISUALIZAR",
                 "MATERIAL_CADASTRAR",
@@ -1433,8 +1436,7 @@
                 "ACESSO_VISUALIZAR",
                 "PERFIL_GERENCIAR",
                 "USUARIO_GERENCIAR"
-              ],
-              "type" : "string"
+              ]
             },
             "type" : "array"
           },
@@ -1747,7 +1749,8 @@
           },
           "permissoes" : {
             "items" : {
-              "enum" : [
+              "type" : "string",
+              "x-extensible-enum" : [
                 "DASHBOARD_VISUALIZAR",
                 "MATERIAL_VISUALIZAR",
                 "MATERIAL_CADASTRAR",
@@ -1774,8 +1777,7 @@
                 "ACESSO_VISUALIZAR",
                 "PERFIL_GERENCIAR",
                 "USUARIO_GERENCIAR"
-              ],
-              "type" : "string"
+              ]
             },
             "type" : "array"
           }
@@ -2295,9 +2297,11 @@
                 "OBSOLETADA",
                 "CONSUMO_REGISTRADO",
                 "CONSUMO_ADICIONADO",
+                "CONSUMO_ESTORNADO",
                 "ORDEM_CONCLUIDA",
                 "LOTE_GERADO",
                 "LOTE_ALOCADO",
+                "LOTE_ESTORNADO",
                 "ENTRADA_REGISTRADA",
                 "USUARIO_REGISTRADO",
                 "EXCLUIDO",

@@ -107,5 +107,7 @@ jobs:
           git show "origin/${BASE_REF}:${contrato}" > "${RUNNER_TEMP}/contrato-base.json"
           # docs/api/oasdiff-niveis.txt eleva a erro a remoção de campo de resposta: o springdoc não marca os campos
           # das respostas como obrigatórios, e por padrão o oasdiff trata essa remoção como simples informação.
+          # docs/api/oasdiff-excecoes.md aceita quebras decididas em ADR, uma por linha (método, rota e mudança).
           ./oasdiff breaking "${RUNNER_TEMP}/contrato-base.json" "$contrato" \
-            --fail-on ERR --severity-levels docs/api/oasdiff-niveis.txt
+            --fail-on ERR --severity-levels docs/api/oasdiff-niveis.txt \
+            --err-ignore docs/api/oasdiff-excecoes.md

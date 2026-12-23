@@ -220,6 +220,26 @@ public class Lote {
         return AlocacaoLote.registrar(consumo.getId(), id, quantidade, usuario, alterada.alteradoEm());
     }
 
+    /**
+     * Recebe de volta o que a {@code alocacao} retirou (ADR-0041). Um lote CONSUMIDO volta a DISPONIVEL; o bloqueado
+     * ou vencido recebe o saldo, mas mantém o status: o estorno não libera um lote retido.
+     */
+    public void receberEstorno(AlocacaoLote alocacao, String usuario) {
+        if (!id.equals(alocacao.getLoteId())) {
+            throw new RegraDeNegocioException("A alocação não é do lote %s.".formatted(numeroLote));
+        }
+        BigDecimal novoSaldo = saldo.add(alocacao.getQuantidade());
+        if (novoSaldo.compareTo(quantidade) > 0) {
+            throw new RegraDeNegocioException(
+                    "O estorno deixaria o lote %s com saldo maior que a quantidade inicial.".formatted(numeroLote));
+        }
+        this.assinatura = assinatura.alterada(usuario);
+        this.saldo = novoSaldo;
+        if (status == StatusLote.CONSUMIDO) {
+            this.status = StatusLote.DISPONIVEL;
+        }
+    }
+
     /** O lote veio de compra (entrada de material) e não de uma ordem de produção? */
     public boolean ehDeCompra() {
         return origemCompra != null;

@@ -35,4 +35,9 @@ public class AlocacaoLoteRepositoryAdapter implements AlocacaoLoteRepository {
         return springData.findByLoteIdOrderByCriadoEmDesc(loteId).stream()
                 .map(AlocacaoLoteJpaEntity::paraDominio).toList();
     }
+
+    @Override
+    public void excluirPorConsumo(UUID consumoMaterialId) {
+        springData.deleteByConsumoMaterialId(consumoMaterialId);
+    }
 }

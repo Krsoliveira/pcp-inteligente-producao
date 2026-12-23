@@ -3,10 +3,15 @@ package com.krsoliveira.pcp.infrastructure.config;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * Metadados exibidos no Swagger UI ({@code /swagger-ui.html}).
@@ -15,6 +20,14 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 public class ConfiguracaoOpenApi {
+
+    private static final String LISTA_EXTENSIVEL = "x-extensible-enum";
+
+    /** Respostas cuja lista de valores cresce a cada funcionalidade: ações da trilha e permissões. */
+    private static final Map<String, String> CAMPOS_QUE_CRESCEM = Map.of(
+            "EventoAuditoriaResponse", "acao",
+            "PerfilAcessoResponse", "permissoes",
+            "UsuarioLogadoResponse", "permissoes");
 
     @Bean
     OpenAPI openApi() {
@@ -30,5 +43,21 @@ public class ConfiguracaoOpenApi {
                                 .scheme("bearer")
                                 .bearerFormat("JWT")
                                 .description("Token obtido em POST /api/v1/auth/login")));
+    }
+
+    /**
+     * Nas respostas, as ações da trilha e as permissões são listas extensíveis: quem usa a API precisa aceitar um
+     * valor que ainda não conhece (ADR-0041). Na entrada, a lista continua fechada.
+     */
+    @Bean
+    OpenApiCustomizer listasExtensiveisNasRespostas() {
+        return openApi -> CAMPOS_QUE_CRESCEM.forEach((resposta, campo) ->
+                tornarExtensivel((Schema<?>) openApi.getComponents().getSchemas().get(resposta).getProperties().get(campo)));
+    }
+
+    private static void tornarExtensivel(Schema<?> campo) {
+        Schema<?> valor = campo.getItems() == null ? campo : campo.getItems();
+        valor.addExtension(LISTA_EXTENSIVEL, List.copyOf(valor.getEnum()));
+        valor.setEnum(null);
     }
 }

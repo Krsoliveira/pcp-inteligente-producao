@@ -9,7 +9,8 @@ import java.util.UUID;
  *
  * Com ele se rastreia para trás (produto acabado → lotes consumidos → nota fiscal do
  * fornecedor) e para frente (lote de matéria-prima → ordens e lotes que o usaram).
- * É um fato: nasce em {@link Lote#alocar} e nunca muda.
+ * Nasce em {@link Lote#alocar} e nunca é alterada; só deixa de existir quando o consumo é estornado, e o fato fica
+ * na trilha de auditoria (ADR-0041).
  */
 public final class AlocacaoLote {
 
