@@ -24,10 +24,10 @@ Conferir depois de cada deploy:
 ## Release para a produção (quando ela for religada)
 
 1. Religar a produção (abaixo) e conferir que ela responde.
-2. Branch `release/AAAA-MM-DD` a partir da `develop`; PR para a `main` com o título `release: AAAA-MM-DD (resumo)`; merge commit depois do CI verde (o "apagar branch ao mergear" está ligado: por isso a branch de release, e não a `develop`).
+2. Branch `release/AAAA-MM-DD` a partir da `develop`; PR para a `main` com o título `release: AAAA-MM-DD (resumo)` e a label `ignore-for-release`, para ele não aparecer nas notas; merge commit depois do CI verde (o "apagar branch ao mergear" está ligado: por isso a branch de release, e não a `develop`).
 3. Trazer a `main` de volta para a `develop` (`git merge --ff-only origin/main` e push, se a `develop` não andou).
 4. Se a release tem migração: backup manual do Postgres da produção **antes** do merge.
-5. Tag de versão semântica no commit de merge da `main` (a primeira é `v1.0.0`): `git tag -a vX.Y.Z -m "vX.Y.Z" origin/main && git push origin vX.Y.Z`. O workflow `Release` confere que a tag está na `main`, monta as imagens, barra HIGH/CRITICAL com correção e cria a GitHub Release com as notas dos PRs e três SBOMs (CycloneDX) anexadas: imagem do backend, imagem do frontend e dependências do frontend.
+5. Tag de versão semântica no commit de merge da `main` (a primeira é `v1.0.0`): `git tag -a vX.Y.Z -m "vX.Y.Z" origin/main && git push origin vX.Y.Z`. O workflow `Release` confere que a tag está na `main`, monta as imagens, barra HIGH/CRITICAL com correção e cria a GitHub Release com as notas dos PRs, agrupadas pela label de tipo (`.github/release.yml`), e três SBOMs (CycloneDX) anexadas: imagem do backend, imagem do frontend e dependências do frontend.
    - Ensaio sem publicar: *Actions* → `Release` → *Run workflow*; as SBOMs ficam como artefato da execução.
    - A cada segunda-feira o CI varre de novo as SBOMs da última release (job `Varredura da SBOM`), para pegar CVE publicada depois dela. Enquanto não há release, varre as do último CI verde da `develop`, guardadas por 90 dias; sem nenhuma das duas, o job falha.
 
