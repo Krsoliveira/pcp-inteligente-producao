@@ -37,6 +37,11 @@ public class TipoOrdemRepositoryAdapter implements TipoOrdemRepository {
     }
 
     @Override
+    public Optional<TipoOrdem> buscarPorIdParaUso(UUID id) {
+        return springData.buscarParaUso(id).map(TipoOrdemJpaEntity::paraDominio);
+    }
+
+    @Override
     public List<TipoOrdem> listarTodos() {
         return springData.findAll().stream()
                 .map(TipoOrdemJpaEntity::paraDominio)

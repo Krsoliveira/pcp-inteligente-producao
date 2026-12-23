@@ -17,6 +17,11 @@ public interface TipoOrdemSpringDataRepository extends JpaRepository<TipoOrdemJp
     @Query("SELECT t FROM TipoOrdemJpaEntity t WHERE t.id = :id")
     Optional<TipoOrdemJpaEntity> buscarParaAtualizar(@Param("id") UUID id);
 
+    /** SELECT ... FOR SHARE: outras criações passam; quem quer alterar o tipo espera o fim da transação. */
+    @Lock(LockModeType.PESSIMISTIC_READ)
+    @Query("SELECT t FROM TipoOrdemJpaEntity t WHERE t.id = :id")
+    Optional<TipoOrdemJpaEntity> buscarParaUso(@Param("id") UUID id);
+
     boolean existsByNomeIgnoreCase(String nome);
 
     boolean existsBySigla(String sigla);

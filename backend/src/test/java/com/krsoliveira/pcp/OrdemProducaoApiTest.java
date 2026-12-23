@@ -223,7 +223,8 @@ class OrdemProducaoApiTest {
 
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         Map<String, Object> erros = (Map<String, Object>) resposta.getBody().get("erros");
-        assertThat(erros).containsKeys("codigo", "quantidade");
+        assertThat(erros).containsKeys("materialId", "quantidade")
+                .as("código é opcional: sem ele, é gerado (ADR-0042)").doesNotContainKey("codigo");
     }
 
     @Test

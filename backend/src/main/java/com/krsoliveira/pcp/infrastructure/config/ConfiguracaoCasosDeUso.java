@@ -56,6 +56,7 @@ import com.krsoliveira.pcp.domain.lote.AlocacaoLoteRepository;
 import com.krsoliveira.pcp.domain.lote.LoteRepository;
 import com.krsoliveira.pcp.domain.material.MaterialRepository;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducaoRepository;
+import com.krsoliveira.pcp.domain.ordem.SequenciaDeCodigoDaOrdem;
 import com.krsoliveira.pcp.domain.ordem.TipoOrdemRepository;
 import com.krsoliveira.pcp.domain.usuario.CodificadorDeSenha;
 import com.krsoliveira.pcp.domain.usuario.UsuarioRepository;
@@ -195,9 +196,10 @@ public class ConfiguracaoCasosDeUso {
                                           MaterialRepository materialRepository,
                                           ListaTecnicaRepository listaTecnicaRepository,
                                           TipoOrdemRepository tipoOrdemRepository,
+                                          SequenciaDeCodigoDaOrdem sequencia,
                                           ExecucaoAuditada execucao) {
         return new CriarOrdemProducao(ordemRepository, projetarConsumoMaterial, materialRepository,
-                listaTecnicaRepository, tipoOrdemRepository, execucao);
+                listaTecnicaRepository, tipoOrdemRepository, sequencia, execucao);
     }
 
     @Bean

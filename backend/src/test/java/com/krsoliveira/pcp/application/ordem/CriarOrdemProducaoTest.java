@@ -21,7 +21,9 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria.USUARIO_TESTE;
@@ -45,6 +47,7 @@ class CriarOrdemProducaoTest {
     private static final UUID ACABADO_COMPONENTE_ID = UUID.randomUUID();
     private UUID listaTecnicaId;
     private TipoOrdemRepositoryEmMemoria tipoRepositorio;
+    private final Map<String, Long> contadores = new HashMap<>();
 
     @BeforeEach
     void setUp() {
@@ -62,7 +65,8 @@ class CriarOrdemProducaoTest {
         materiais.salvar(material(SEMIACABADO_ID, "105000001", TipoMaterial.SEMIACABADO));
         materiais.salvar(material(ACABADO_COMPONENTE_ID, "103000009", TipoMaterial.PRODUTO_ACABADO));
         casoDeUso = new CriarOrdemProducao(repositorio, projetar, materiais,
-                listaTecnicaRepositorio, tipoRepositorio, trilha.execucao());
+                listaTecnicaRepositorio, tipoRepositorio, sigla -> contadores.merge(sigla, 1L, Long::sum),
+                trilha.execucao());
 
         // Pré-cadastrar lista técnica com um componente
         ListaTecnica lista = ListaTecnica.criar(MATERIAL_ID, 1L, "v1",
@@ -230,6 +234,48 @@ class CriarOrdemProducaoTest {
                 MATERIAL_ID, UUID.randomUUID(), null, "Usinagem CNC", 5,
                 LocalDate.of(2026, 8, 10), LocalDate.of(2026, 8, 20))))
                 .isInstanceOf(com.krsoliveira.pcp.application.lista.ListaTecnicaNaoEncontradaException.class);
+    }
+
+    private String codigoGerado(UUID tipoOrdemId) {
+        return casoDeUso.executar(new CriarOrdemProducao.Comando(null, MATERIAL_ID, listaTecnicaId, tipoOrdemId,
+                "Usinagem CNC", 50, LocalDate.of(2026, 8, 10), LocalDate.of(2026, 8, 20))).getCodigo();
+    }
+
+    private UUID tipoComSigla(String nome, String sigla) {
+        return tipoRepositorio.salvar(TipoOrdem.criar(nome, null, "#1565c0", sigla, USUARIO_TESTE)).getId();
+    }
+
+    @Test
+    @DisplayName("CA-01 e CA-02: sem código, a ordem recebe a sigla do tipo e o próximo número daquela sigla")
+    void geraCodigoPorSigla() {
+        UUID producao = tipoComSigla("Produção", "PRD");
+        UUID retrabalho = tipoComSigla("Retrabalho", "RET");
+
+        assertThat(List.of(codigoGerado(producao), codigoGerado(producao), codigoGerado(retrabalho)))
+                .containsExactly("PRD-000001", "PRD-000002", "RET-000001");
+    }
+
+    @Test
+    @DisplayName("CA-05: ordem sem tipo, ou de tipo sem sigla, usa a sigla reservada OP; código em branco vale como ausente")
+    void siglaReservada() {
+        assertThat(codigoGerado(null)).isEqualTo("OP-000001");
+        assertThat(codigoGerado(tipoComSigla("Antigo", null))).isEqualTo("OP-000002");
+        assertThat(casoDeUso.executar(comandoValido("  ")).getCodigo()).isEqualTo("OP-000003");
+    }
+
+    @Test
+    @DisplayName("CA-09: pula o número cujo código já foi digitado")
+    void pulaCodigoExistente() {
+        casoDeUso.executar(comandoValido("PRD-000001"));
+
+        assertThat(codigoGerado(tipoComSigla("Produção", "PRD"))).isEqualTo("PRD-000002");
+    }
+
+    @Test
+    @DisplayName("CA-11: código enviado é respeitado e não gasta número")
+    void codigoEnviado() {
+        assertThat(casoDeUso.executar(comandoValido("MEU-1")).getCodigo()).isEqualTo("MEU-1");
+        assertThat(contadores).isEmpty();
     }
 
     @Test

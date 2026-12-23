@@ -34,6 +34,11 @@ public class TipoOrdemRepositoryEmMemoria implements TipoOrdemRepository {
     }
 
     @Override
+    public Optional<TipoOrdem> buscarPorIdParaUso(UUID id) {
+        return buscarPorId(id);
+    }
+
+    @Override
     public List<TipoOrdem> listarTodos() {
         return new ArrayList<>(dados.values());
     }
