@@ -11,8 +11,14 @@ Ambiente temporário para demonstrar o PCP no Google Cloud. A decisão, a ficha 
 ## Antes do primeiro `apply`
 
 1. Projeto no GCP com faturamento ativo e `gcloud auth application-default login`.
-2. Conferir os custos marcados como não verificados no ADR-0039.
-3. Criar, uma única vez, o bucket do estado. Ele fica fora do Terraform porque precisa existir antes dele:
+2. Ligar a API que o Terraform usa para ler o projeto; sem ela, o primeiro `plan` falha com `SERVICE_DISABLED`:
+
+   ```bash
+   gcloud services enable cloudresourcemanager.googleapis.com --project=<projeto>
+   ```
+
+3. Conferir os custos marcados como não verificados no ADR-0039.
+4. Criar, uma única vez, o bucket do estado. Ele fica fora do Terraform porque precisa existir antes dele:
 
 ```bash
 gcloud storage buckets create gs://<bucket> --project=<projeto> --location=us-central1 \
@@ -54,8 +60,10 @@ local, que o Git ignora.
    terraform apply plano.tfplan
    ```
 
-3. Abrir o `endereco` da saída, com `admin@pcp.local` e a senha gravada. A primeira subida leva alguns minutos: instala o
-   Docker, baixa as imagens, emite o certificado e carrega os dados sintéticos.
+3. Abrir o `endereco` da saída, com `admin@pcp.local` e a senha gravada. A subida leva cerca de 10 minutos na `e2-micro`:
+   instala o Docker, baixa as imagens, emite o certificado e carrega os dados sintéticos. Enquanto o backend não sobe, a
+   página abre e a API responde 502. O primeiro login também é lento (18 s na medição de 2026-12-22; depois, de 2 a 4 s):
+   para apresentar, suba com folga e navegue um pouco antes.
 4. Ao terminar, `terraform destroy` **só em `demonstracao/`**.
 
 Mudar a versão ou os arquivos de `demonstracao/arquivos/` recria a instância e os dados.
