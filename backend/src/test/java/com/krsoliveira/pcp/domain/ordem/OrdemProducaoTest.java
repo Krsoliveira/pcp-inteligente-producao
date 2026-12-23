@@ -107,6 +107,17 @@ class OrdemProducaoTest {
     class MaquinaDeEstados {
 
         @Test
+        @DisplayName("cada alteração soma 1 à versão")
+        void somaVersao() {
+            OrdemProducao ordem = ordemValida();
+            ordem.editar(LISTA_ID, " Pintura ", 50, INICIO, FIM, USUARIO);
+            ordem.alterarStatusPara(StatusOrdemProducao.LIBERADA, USUARIO);
+
+            assertThat(ordem.getVersao()).isEqualTo(2);
+            assertThat(ordem.getCentroDeTrabalho()).isEqualTo("Pintura");
+        }
+
+        @Test
         @DisplayName("segue o fluxo normal até EM_PRODUCAO via alterarStatusPara")
         void fluxoNormalAteEmProducao() {
             OrdemProducao ordem = ordemValida();

@@ -347,7 +347,7 @@ public class DataLoader implements CommandLineRunner {
                     material.getId(), lista.getId(), tipo.getId(), linha.get("centro_de_trabalho"),
                     Integer.parseInt(linha.get("quantidade")),
                     produzida.isBlank() ? null : new BigDecimal(produzida),
-                    inicio, fim, status, assinatura(criadaEm, ultimaAlteracao));
+                    inicio, fim, status, assinatura(criadaEm, ultimaAlteracao), 0);
             ordens.put(ordem.getCodigo(), ordemRepository.salvar(ordem));
         }
         return ordens;

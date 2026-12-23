@@ -63,4 +63,9 @@ public class ConsumoMaterialRepositoryAdapter implements ConsumoMaterialReposito
     public void excluir(UUID id) {
         springData.deleteById(id);
     }
+
+    @Override
+    public void excluirDaOrdem(UUID ordemProducaoId) {
+        springData.excluirDaOrdem(ordemProducaoId);
+    }
 }

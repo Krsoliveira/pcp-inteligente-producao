@@ -35,7 +35,7 @@ class ConsultarEntregasPorMesTest {
     private OrdemProducao salvar(String codigo, StatusOrdemProducao status, LocalDate fim, Instant alteradaEm) {
         Assinatura assinatura = new Assinatura("ana", Instant.parse("2026-01-01T12:00:00Z"), "ana", alteradaEm);
         return ordens.salvar(OrdemProducao.reconstituir(UUID.randomUUID(), codigo, UUID.randomUUID(), UUID.randomUUID(),
-                null, "Usinagem", 10, BigDecimal.TEN, fim.minusDays(5), fim, status, assinatura));
+                null, "Usinagem", 10, BigDecimal.TEN, fim.minusDays(5), fim, status, assinatura, 0));
     }
 
     private EntregasDoMes mes(List<EntregasDoMes> serie, String anoMes) {

@@ -55,4 +55,9 @@ public class ConsumoMaterialRepositoryEmMemoria implements ConsumoMaterialReposi
     public void excluir(UUID id) {
         dados.remove(id);
     }
+
+    @Override
+    public void excluirDaOrdem(UUID ordemProducaoId) {
+        dados.values().removeIf(c -> ordemProducaoId.equals(c.getOrdemProducaoId()));
+    }
 }

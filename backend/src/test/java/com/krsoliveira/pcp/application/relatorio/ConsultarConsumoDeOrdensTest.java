@@ -57,7 +57,7 @@ class ConsultarConsumoDeOrdensTest {
     private OrdemProducao ordem(String codigo, StatusOrdemProducao status, LocalDate fim) {
         Assinatura assinatura = new Assinatura("ana", Instant.parse("2026-01-01T12:00:00Z"), "ana", Instant.parse("2026-09-05T12:00:00Z"));
         return ordens.salvar(OrdemProducao.reconstituir(UUID.randomUUID(), codigo, produto.getId(), UUID.randomUUID(), null,
-                "Usinagem", 10, BigDecimal.TEN, fim.minusDays(5), fim, status, assinatura));
+                "Usinagem", 10, BigDecimal.TEN, fim.minusDays(5), fim, status, assinatura, 0));
     }
 
     private void consumo(OrdemProducao ordem, Material componente, String planejado, String consumido) {

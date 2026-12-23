@@ -31,21 +31,23 @@ public class OrdemProducao {
     private final UUID id;
     private final String codigo;
     private final UUID materialId;
-    private final UUID listaTecnicaId;
+    private UUID listaTecnicaId;
     private final UUID tipoOrdemId;
-    private final String centroDeTrabalho;
-    private final int quantidade;
+    private String centroDeTrabalho;
+    private int quantidade;
     private BigDecimal quantidadeProduzida;
-    private final LocalDate inicioPlanejado;
-    private final LocalDate fimPlanejado;
+    private LocalDate inicioPlanejado;
+    private LocalDate fimPlanejado;
     private StatusOrdemProducao status;
     private Assinatura assinatura;
+    /** Soma 1 a cada alteração; a edição sobre uma versão antiga é recusada (ADR-0034). */
+    private long versao;
 
     private OrdemProducao(UUID id, String codigo, UUID materialId, UUID listaTecnicaId,
                           UUID tipoOrdemId, String centroDeTrabalho, int quantidade,
                           BigDecimal quantidadeProduzida,
                           LocalDate inicioPlanejado, LocalDate fimPlanejado,
-                          StatusOrdemProducao status, Assinatura assinatura) {
+                          StatusOrdemProducao status, Assinatura assinatura, long versao) {
         this.id = id;
         this.codigo = codigo;
         this.materialId = materialId;
@@ -58,6 +60,7 @@ public class OrdemProducao {
         this.fimPlanejado = fimPlanejado;
         this.status = status;
         this.assinatura = assinatura;
+        this.versao = versao;
     }
 
     /**
@@ -76,6 +79,14 @@ public class OrdemProducao {
         if (materialId == null) {
             throw new RegraDeNegocioException("O material da ordem é obrigatório.");
         }
+        validarPlanejamento(listaTecnicaId, centroDeTrabalho, quantidade, inicioPlanejado, fimPlanejado);
+        return new OrdemProducao(UUID.randomUUID(), codigo.trim(), materialId, listaTecnicaId,
+                tipoOrdemId, centroDeTrabalho.trim(), quantidade, null,
+                inicioPlanejado, fimPlanejado, StatusOrdemProducao.PLANEJADA, Assinatura.nova(usuario), 0);
+    }
+
+    private static void validarPlanejamento(UUID listaTecnicaId, String centroDeTrabalho, int quantidade,
+                                            LocalDate inicioPlanejado, LocalDate fimPlanejado) {
         if (listaTecnicaId == null) {
             throw new RegraDeNegocioException("A lista técnica da ordem é obrigatória.");
         }
@@ -92,9 +103,6 @@ public class OrdemProducao {
             throw new RegraDeNegocioException(
                     "A data de fim planejada não pode ser anterior à de início.");
         }
-        return new OrdemProducao(UUID.randomUUID(), codigo.trim(), materialId, listaTecnicaId,
-                tipoOrdemId, centroDeTrabalho.trim(), quantidade, null,
-                inicioPlanejado, fimPlanejado, StatusOrdemProducao.PLANEJADA, Assinatura.nova(usuario));
     }
 
     /**
@@ -106,10 +114,38 @@ public class OrdemProducao {
                                              String centroDeTrabalho, int quantidade,
                                              BigDecimal quantidadeProduzida,
                                              LocalDate inicioPlanejado, LocalDate fimPlanejado,
-                                             StatusOrdemProducao status, Assinatura assinatura) {
+                                             StatusOrdemProducao status, Assinatura assinatura,
+                                             long versao) {
         return new OrdemProducao(id, codigo, materialId, listaTecnicaId, tipoOrdemId,
                 centroDeTrabalho, quantidade, quantidadeProduzida,
-                inicioPlanejado, fimPlanejado, status, assinatura);
+                inicioPlanejado, fimPlanejado, status, assinatura, versao);
+    }
+
+    /**
+     * Altera o planejamento da ordem. Código, material e tipo não mudam. Se a lista ou a quantidade mudar, o consumo
+     * planejado precisa ser refeito: é responsabilidade do caso de uso {@code EditarOrdemProducao}.
+     */
+    public void editar(UUID listaTecnicaId, String centroDeTrabalho, int quantidade,
+                       LocalDate inicioPlanejado, LocalDate fimPlanejado, String usuario) {
+        exigirEmPlanejamento();
+        validarPlanejamento(listaTecnicaId, centroDeTrabalho, quantidade, inicioPlanejado, fimPlanejado);
+        registrarAlteracao(assinatura.alterada(usuario));
+        this.listaTecnicaId = listaTecnicaId;
+        this.centroDeTrabalho = centroDeTrabalho.trim();
+        this.quantidade = quantidade;
+        this.inicioPlanejado = inicioPlanejado;
+        this.fimPlanejado = fimPlanejado;
+    }
+
+    public void exigirEmPlanejamento() {
+        if (status != StatusOrdemProducao.PLANEJADA) {
+            throw new RegraDeNegocioException("Só é possível editar uma ordem em planejamento.");
+        }
+    }
+
+    private void registrarAlteracao(Assinatura alterada) {
+        this.assinatura = alterada;
+        this.versao++;
     }
 
     /**
@@ -123,7 +159,7 @@ public class OrdemProducao {
                     "Transição de status inválida: %s -> %s.".formatted(status, novoStatus));
         }
         this.status = novoStatus;
-        this.assinatura = alterada;
+        registrarAlteracao(alterada);
     }
 
     /**
@@ -143,7 +179,7 @@ public class OrdemProducao {
         PrecisaoDeQuantidade.exigir(quantidadeProduzida, "A quantidade produzida");
         this.quantidadeProduzida = quantidadeProduzida;
         this.status = StatusOrdemProducao.CONCLUIDA;
-        this.assinatura = alterada;
+        registrarAlteracao(alterada);
     }
 
     /** Recusa a operação se a ordem não está em produção; {@code operacao} completa a frase, como "lançar o consumo". */
@@ -183,6 +219,7 @@ public class OrdemProducao {
     public LocalDate getInicioPlanejado() { return inicioPlanejado; }
     public LocalDate getFimPlanejado() { return fimPlanejado; }
     public StatusOrdemProducao getStatus() { return status; }
+    public long getVersao() { return versao; }
     public Assinatura getAssinatura() { return assinatura; }
     public Instant getCriadaEm() { return assinatura.criadoEm(); }
     public Instant getAtualizadaEm() { return assinatura.alteradoEm(); }
