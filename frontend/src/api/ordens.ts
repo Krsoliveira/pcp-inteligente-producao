@@ -15,7 +15,7 @@ interface ConcluirOrdemResponse {
   lote: Lote
 }
 
-/** Uma página de ordens, já filtrada pelo servidor (das mais recentes para as mais antigas). */
+/** Uma página de ordens, já filtrada pelo servidor (das mais recentes para as mais antigas, salvo `ordenacao`). */
 export const pesquisarOrdens = async (filtro: FiltroOrdens): Promise<PaginaDe<OrdemProducao>> => {
   const { data } = await apiClient.get<PaginaDe<OrdemProducao>>('/v1/ordens-producao/pesquisa', { params: filtro })
   return data

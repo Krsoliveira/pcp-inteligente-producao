@@ -26,7 +26,6 @@ import type { OrdemProducao } from '../types'
 interface OrdemTableProps {
   ordens: OrdemProducao[]
   onAtualizarStatus: (ordem: OrdemProducao) => void
-  mostrarAcoes?: boolean
   /** Quando informado, o cabeçalho ordena e filtra por coluna (tela de resultados). */
   controle?: ControleDaTabela<OrdemProducao>
 }
@@ -43,7 +42,7 @@ export const colunasDeOrdens: Coluna<OrdemProducao>[] = [
   { chave: 'status', rotulo: 'Status', valor: (o) => rotuloDoStatusDeOrdem(o.status) },
 ]
 
-export function OrdemTable({ ordens, onAtualizarStatus, mostrarAcoes = true, controle }: OrdemTableProps) {
+export function OrdemTable({ ordens, onAtualizarStatus, controle }: OrdemTableProps) {
   const navigate = useNavigate()
   const { tem } = usePermissoes()
 
@@ -69,7 +68,7 @@ export function OrdemTable({ ordens, onAtualizarStatus, mostrarAcoes = true, con
             <CelulaDeCabecalho chave="fim" rotulo="Fim" controle={controle} />
             <CelulaDeCabecalho chave="status" rotulo="Status" controle={controle} />
             <TableCell align="center" sx={{ width: 40, position: 'relative' }}><Box component="span" sx={SO_PARA_LEITOR_DE_TELA}>Atraso</Box></TableCell>
-            {mostrarAcoes && <TableCell align="right" sx={{ width: 80 }}>Ações</TableCell>}
+            <TableCell align="right" sx={{ width: 80 }}>Ações</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -109,7 +108,6 @@ export function OrdemTable({ ordens, onAtualizarStatus, mostrarAcoes = true, con
                   </Tooltip>
                 )}
               </TableCell>
-              {mostrarAcoes && (
               <TableCell align="right" onClick={(e) => e.stopPropagation()}>
                 <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end' }}>
                   {ordem.status === 'EM_PRODUCAO' && tem('CONSUMO_REGISTRAR') && (
@@ -144,7 +142,6 @@ export function OrdemTable({ ordens, onAtualizarStatus, mostrarAcoes = true, con
                   </Tooltip>
                 </Box>
               </TableCell>
-              )}
             </TableRow>
           ))}
         </TableBody>

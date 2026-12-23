@@ -16,7 +16,7 @@ consumo real × planejado e base de dados preparada para análise com IA.
 ![Terraform](https://img.shields.io/badge/Terraform-1.17-844FBA?logo=terraform&logoColor=white)
 ![Google Cloud](https://img.shields.io/badge/Google_Cloud-Compute_Engine-4285F4?logo=googlecloud&logoColor=white)
 
-<img src="docs/imagens/dashboard-2026-10.png" alt="Dashboard com indicadores clicáveis, fila de produção e entregas por mês" width="900">
+<img src="docs/imagens/dashboard-2026-12.png" alt="Dashboard com indicadores clicáveis e o painel Precisa de atenção: ordens atrasadas, lotes vencendo e consumos com desvio" width="900">
 
 </div>
 
@@ -78,7 +78,8 @@ fornecedor até o lote do produto acabado. É a base de dados sobre a qual o mó
   nos resultados, filtro e ordenação por coluna no cabeçalho, como numa planilha; paginação "página X de Y".
 - **Dashboard acionável** — cada número abre a lista de ordens que o originou; aderência ao prazo
   (pelo instante em que a ordem foi concluída no sistema), fila de produção, entregas por mês e atrasos
-  por centro de trabalho.
+  por centro de trabalho. O painel **Precisa de atenção** traz as ordens mais atrasadas, os lotes que
+  vencem em até 30 dias e os consumos com desvio de 5% ou mais, cada um com o total e a lista completa.
 - **Relatório de consumo de ordens** — por período do fim planejado: cada ordem concluída com seus
   componentes, planejado, consumido e desvio, com filtro e ordenação por coluna.
 - **Controle de acesso** — cada usuário tem um perfil, e o perfil é um conjunto de permissões por área.
