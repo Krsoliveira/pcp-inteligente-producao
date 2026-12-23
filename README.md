@@ -13,6 +13,8 @@ consumo real × planejado e base de dados preparada para análise com IA.
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white)
+![Terraform](https://img.shields.io/badge/Terraform-1.17-844FBA?logo=terraform&logoColor=white)
+![Google Cloud](https://img.shields.io/badge/Google_Cloud-Compute_Engine-4285F4?logo=googlecloud&logoColor=white)
 
 <img src="docs/imagens/dashboard-2026-10.png" alt="Dashboard com indicadores clicáveis, fila de produção e entregas por mês" width="900">
 
@@ -143,6 +145,33 @@ erDiagram
 
 Detalhes em [docs/arquitetura.md](docs/arquitetura.md).
 
+## Deploy no GCP com Terraform
+
+A aplicação completa sobe no Google Cloud a partir do código em [`infra/terraform`](infra/terraform/README.md). É um
+ambiente **sob demanda**: criado para demonstrar e destruído em seguida, com custo perto de zero.
+**[Evidências da subida de 22/12/2026](docs/demonstracao-gcp.md)**, com telas, recursos criados e verificações.
+
+```mermaid
+flowchart LR
+    GH[GitHub Actions<br/>build + varredura] -->|credencial temporária,<br/>sem chave| AR[(Artifact Registry)]
+    U((Usuário)) -->|HTTPS| C
+    subgraph GCP["Google Cloud, criado pelo Terraform"]
+        AR --> VM
+        SM[Secret Manager] -->|senha do administrador| VM
+        subgraph VM["Compute Engine e2-micro"]
+            C[Caddy] --> N[Nginx + React] --> B[Spring Boot] --> D[(PostgreSQL)]
+        end
+    end
+```
+
+- **Segredos fora do Terraform:** nenhum valor passa pelo estado nem pelos metadados da instância.
+- **Exposição mínima:** só 80 e 443 abertas ao público; SSH pelo IAP, com login do Google.
+- **Infraestrutura testada:** formato, validação, `terraform test` e varredura de configuração em cada PR.
+- **Custo sob controle:** instância do nível gratuito e alerta de orçamento, com a decisão no
+  [ADR-0039](docs/adr/0039-demonstracao-no-gcp-com-terraform.md).
+
+<img src="docs/imagens/gcp-dashboard-2026-12.png" alt="Dashboard do PCP aberto no endereço da instância do GCP" width="800">
+
 ## Stack
 
 | Camada | Tecnologias |
@@ -151,7 +180,7 @@ Detalhes em [docs/arquitetura.md](docs/arquitetura.md).
 | **Frontend** | React 19, TypeScript, Vite, Material UI 9, TanStack Query, Zustand, ECharts |
 | **Dados** | PostgreSQL 18, gerador Python (biblioteca padrão) |
 | **Testes** | JUnit 5, AssertJ, Testcontainers (backend); Vitest, Testing Library (frontend) |
-| **DevOps** | Docker Compose, GitHub Actions, Dependabot |
+| **DevOps** | Docker Compose, GitHub Actions, Dependabot, Terraform, Google Cloud |
 
 ## Como rodar
 
