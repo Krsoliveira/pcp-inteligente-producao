@@ -1,6 +1,8 @@
 package com.krsoliveira.pcp.infrastructure.web.dto;
 
 import com.krsoliveira.pcp.application.ordem.AtualizarTipoOrdem;
+import com.krsoliveira.pcp.domain.ordem.TipoOrdem;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -27,10 +29,14 @@ public record AtualizarTipoOrdemRequest(
         @Pattern(regexp = "^#[0-9A-Fa-f]{6}$", message = "cor deve ser um código hex válido (ex.: #1565c0)")
         String cor,
 
+        @Pattern(regexp = TipoOrdem.FORMATO_DA_SIGLA, message = "sigla deve ter de 2 a 4 letras, sem acento")
+        @Schema(description = "Nova sigla; ausente mantém a atual. Não muda depois que o tipo tem ordens.", example = "PRD")
+        String sigla,
+
         @PositiveOrZero(message = "versão inválida")
         Long versao) {
 
     public AtualizarTipoOrdem.Comando paraComando(UUID id) {
-        return new AtualizarTipoOrdem.Comando(id, nome, descricao, cor, versao);
+        return new AtualizarTipoOrdem.Comando(id, nome, descricao, cor, sigla, versao);
     }
 }

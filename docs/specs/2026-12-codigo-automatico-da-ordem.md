@@ -1,9 +1,9 @@
 # Spec: Código automático da ordem de produção
 
-- **Status**: Aprovada (2026-12-23)
+- **Status**: Em implementação (aprovada em 2026-12-23)
 - **Data**: 2026-12-23
 - **Issue**: [#222](https://github.com/Krsoliveira/pcp-inteligente-producao/issues/222)
-- **ADRs relacionados**: [0024](../adr/0024-tipo-de-ordem-conversao.md) (tipo Conversão), [0034](../adr/0034-bloqueio-otimista-na-edicao.md) (edição concorrente), 0042 (esta decisão, a escrever)
+- **ADRs relacionados**: [0024](../adr/0024-tipo-de-ordem-conversao.md) (tipo Conversão), [0034](../adr/0034-bloqueio-otimista-na-edicao.md) (edição concorrente), [0042](../adr/0042-codigo-automatico-da-ordem.md) (esta decisão)
 - **Risco**: Alto (migração de banco e contrato público da API)
 
 ## Problema
@@ -83,10 +83,17 @@ Nenhuma permissão nova.
 
 | # | Tarefa (um PR) | Critérios | Status | PR |
 |---|---|---|---|---|
-| T1 | V24, ADR-0042 e sigla no tipo de ordem (domínio, API, trilha, carga) | CA-06, CA-07, CA-10, CA-12 | A fazer | |
+| T1 | V24, ADR-0042 e sigla no tipo de ordem (domínio, API, trilha, carga) | CA-06, CA-07, CA-10, CA-12 | Em revisão | |
 | T2 | Geração do código na criação da ordem | CA-01 a CA-05, CA-08, CA-09, CA-11 | A fazer | |
 | T3 | Telas: sigla nos tipos e nova ordem sem o campo de código | CA-13, CA-14 | A fazer | |
 
 ## Rastreabilidade
 
-Preenchida em cada PR, com o teste de cada critério.
+Completada em cada PR.
+
+| Critério | Teste |
+|---|---|
+| CA-06 | `TipoOrdemTest.Sigla`, `AtualizarTipoOrdemTest.siglaRepetida`, `TipoOrdemConversaoApiTest.siglaInvalida`, `SiglaDoTipoDeOrdemMigracaoTest.bancoRecusaSiglaInvalida` |
+| CA-07 | `AtualizarTipoOrdemTest.siglaComOrdens` e `.siglaSemOrdens`, `TipoOrdemConversaoApiTest.siglaDepoisDaOrdem` |
+| CA-10 | `SiglaDoTipoDeOrdemMigracaoTest.preservaOQueExiste`, `TipoOrdemConversaoApiTest.siglaDaConversao` |
+| CA-12 | `AtualizarTipoOrdemTest.siglaNaTrilha` |

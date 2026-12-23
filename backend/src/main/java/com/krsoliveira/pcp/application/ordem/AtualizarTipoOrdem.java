@@ -27,8 +27,11 @@ public class AtualizarTipoOrdem {
         this.execucao = execucao;
     }
 
-    /** @param versao versão do tipo quando a tela abriu a edição; {@code null} dispensa a conferência */
-    public record Comando(UUID id, String nome, String descricao, String cor, Long versao) {}
+    /**
+     * @param sigla  nova sigla; {@code null} mantém a atual
+     * @param versao versão do tipo quando a tela abriu a edição; {@code null} dispensa a conferência
+     */
+    public record Comando(UUID id, String nome, String descricao, String cor, String sigla, Long versao) {}
 
     public TipoOrdem executar(Comando comando) {
         return execucao.executar(ctx -> {
@@ -43,11 +46,19 @@ public class AtualizarTipoOrdem {
                 throw new NomeTipoOrdemJaUtilizadoException(comando.nome());
             }
 
+            String novaSigla = TipoOrdem.normalizarSigla(comando.sigla());
+            boolean mudaSigla = novaSigla != null && !novaSigla.equals(tipo.getSigla());
+            if (mudaSigla && tipoOrdemRepository.existePorSigla(novaSigla)) {
+                throw new SiglaJaUtilizadaException(novaSigla);
+            }
+
             String nomeAntes = tipo.getNome();
             String descricaoAntes = tipo.getDescricao();
             String corAntes = tipo.getCor();
+            String siglaAntes = tipo.getSigla();
 
-            tipo.atualizar(comando.nome(), comando.descricao(), comando.cor(), ctx.usuario());
+            tipo.atualizar(comando.nome(), comando.descricao(), comando.cor(), novaSigla,
+                    tipoOrdemRepository.temOrdens(tipo.getId()), ctx.usuario());
             TipoOrdem salvo = tipoOrdemRepository.salvar(tipo);
 
             Detalhes detalhes = Detalhes.com("nome", salvo.getNome());
@@ -59,6 +70,9 @@ public class AtualizarTipoOrdem {
             }
             if (!Objects.equals(corAntes, salvo.getCor())) {
                 detalhes.mudanca("cor", corAntes, salvo.getCor());
+            }
+            if (mudaSigla) {
+                detalhes.mudanca("sigla", siglaAntes, salvo.getSigla());
             }
             ctx.registrar(TipoEntidade.TIPO_ORDEM, salvo.getId(), salvo.getNome(),
                     AcaoAuditoria.ALTERADO, detalhes);

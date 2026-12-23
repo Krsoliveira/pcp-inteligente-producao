@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -45,5 +46,20 @@ public class TipoOrdemRepositoryAdapter implements TipoOrdemRepository {
     @Override
     public boolean existePorNome(String nome) {
         return springData.existsByNomeIgnoreCase(nome);
+    }
+
+    @Override
+    public boolean existePorSigla(String sigla) {
+        return springData.existsBySigla(sigla);
+    }
+
+    @Override
+    public boolean temOrdens(UUID id) {
+        return springData.temOrdens(id);
+    }
+
+    @Override
+    public Set<UUID> idsComOrdens() {
+        return springData.idsComOrdens();
     }
 }

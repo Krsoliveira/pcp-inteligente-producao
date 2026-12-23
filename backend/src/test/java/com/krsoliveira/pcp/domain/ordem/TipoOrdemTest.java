@@ -4,6 +4,8 @@ import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -17,7 +19,7 @@ class TipoOrdemTest {
     class Conversao {
 
         private TipoOrdem conversao() {
-            return TipoOrdem.reconstituir(java.util.UUID.randomUUID(), "Conversão", "Acabado em semiacabado", "#6a1b9a", true,
+            return TipoOrdem.reconstituir(java.util.UUID.randomUUID(), "Conversão", "Acabado em semiacabado", "#6a1b9a", "CNV", true,
                     new com.krsoliveira.pcp.domain.auditoria.Assinatura("sistema", java.time.Instant.now(), "sistema", java.time.Instant.now()), 0);
         }
 
@@ -86,6 +88,40 @@ class TipoOrdemTest {
             assertThatThrownBy(() -> TipoOrdem.criar("Teste", null, "  ", USUARIO))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("cor");
+        }
+    }
+
+    @Nested
+    @DisplayName("Sigla")
+    class Sigla {
+
+        @Test
+        @DisplayName("CA-06: é guardada em maiúsculas e pode faltar")
+        void normaliza() {
+            assertThat(TipoOrdem.criar("Produção", null, "#1565c0", "prd", USUARIO).getSigla()).isEqualTo("PRD");
+            assertThat(TipoOrdem.criar("Produção", null, "#1565c0", USUARIO).getSigla()).isNull();
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"", "P", "PRODU", "P1", "PÇA", "PR ", "OP", "op"})
+        @DisplayName("CA-06: fora de 2 a 4 letras, ou a reservada OP, é recusada")
+        void recusaInvalida(String sigla) {
+            assertThatThrownBy(() -> TipoOrdem.criar("Produção", null, "#1565c0", sigla, USUARIO))
+                    .isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("sigla");
+        }
+
+        @Test
+        @DisplayName("CA-07: sigla presa a ordens não muda, e nenhum outro campo muda junto")
+        void presaAsOrdens() {
+            TipoOrdem tipo = TipoOrdem.criar("Produção", null, "#1565c0", "PRD", USUARIO);
+
+            assertThatThrownBy(() -> tipo.atualizar("Outro", null, "#000000", "OUT", true, USUARIO))
+                    .isInstanceOf(RegraDeNegocioException.class);
+
+            assertThat(tipo.getNome()).isEqualTo("Produção");
+            assertThat(tipo.getSigla()).isEqualTo("PRD");
+            assertThat(tipo.podeAlterarSigla(true)).isFalse();
+            assertThat(tipo.podeAlterarSigla(false)).isTrue();
         }
     }
 

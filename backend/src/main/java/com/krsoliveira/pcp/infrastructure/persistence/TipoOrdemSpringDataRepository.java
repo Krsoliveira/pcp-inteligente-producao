@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public interface TipoOrdemSpringDataRepository extends JpaRepository<TipoOrdemJpaEntity, UUID> {
@@ -17,4 +18,15 @@ public interface TipoOrdemSpringDataRepository extends JpaRepository<TipoOrdemJp
     Optional<TipoOrdemJpaEntity> buscarParaAtualizar(@Param("id") UUID id);
 
     boolean existsByNomeIgnoreCase(String nome);
+
+    boolean existsBySigla(String sigla);
+
+    @Query("SELECT COUNT(o) > 0 FROM OrdemProducaoJpaEntity o WHERE o.tipoOrdemId = :id")
+    boolean temOrdens(@Param("id") UUID id);
+
+    @Query("""
+            SELECT t.id FROM TipoOrdemJpaEntity t
+            WHERE EXISTS (SELECT 1 FROM OrdemProducaoJpaEntity o WHERE o.tipoOrdemId = t.id)
+            """)
+    Set<UUID> idsComOrdens();
 }

@@ -18,19 +18,24 @@ public class CadastrarTipoOrdem {
         this.execucao = execucao;
     }
 
-    public record Comando(String nome, String descricao, String cor) {}
+    public record Comando(String nome, String descricao, String cor, String sigla) {}
 
     public TipoOrdem executar(Comando comando) {
         return execucao.executar(ctx -> {
             if (tipoOrdemRepository.existePorNome(comando.nome().trim())) {
                 throw new NomeTipoOrdemJaUtilizadoException(comando.nome());
             }
-            TipoOrdem tipo = tipoOrdemRepository.salvar(
-                    TipoOrdem.criar(comando.nome(), comando.descricao(), comando.cor(), ctx.usuario()));
+            TipoOrdem novo = TipoOrdem.criar(comando.nome(), comando.descricao(), comando.cor(), comando.sigla(),
+                    ctx.usuario());
+            if (novo.getSigla() != null && tipoOrdemRepository.existePorSigla(novo.getSigla())) {
+                throw new SiglaJaUtilizadaException(novo.getSigla());
+            }
+            TipoOrdem tipo = tipoOrdemRepository.salvar(novo);
             ctx.registrar(TipoEntidade.TIPO_ORDEM, tipo.getId(), tipo.getNome(), AcaoAuditoria.CRIADO,
                     Detalhes.com("nome", tipo.getNome())
                             .e("descricao", tipo.getDescricao())
-                            .e("cor", tipo.getCor()));
+                            .e("cor", tipo.getCor())
+                            .e("sigla", tipo.getSigla()));
             return tipo;
         });
     }

@@ -223,15 +223,16 @@ public class DataLoader implements CommandLineRunner {
         Map<String, TipoOrdem> tipos = new LinkedHashMap<>();
         for (var linha : LeitorCsv.ler(DIRETORIO + "tipos_ordem.csv")) {
             TipoOrdem criado = TipoOrdem.criar(linha.get("nome"), linha.get("descricao"),
-                    linha.get("cor"), RESPONSAVEL);
+                    linha.get("cor"), linha.get("sigla"), RESPONSAVEL);
             TipoOrdem tipo = tipoOrdemRepository.salvar(TipoOrdem.reconstituir(criado.getId(),
-                    criado.getNome(), criado.getDescricao(), criado.getCor(),
-                    assinatura(cadastradoEm, cadastradoEm)));
+                    criado.getNome(), criado.getDescricao(), criado.getCor(), criado.getSigla(), false,
+                    assinatura(cadastradoEm, cadastradoEm), criado.getVersao()));
             registrar(TipoEntidade.TIPO_ORDEM, tipo.getId(), tipo.getNome(), AcaoAuditoria.CRIADO,
                     RESPONSAVEL, cadastradoEm,
                     Detalhes.com("nome", tipo.getNome())
                             .e("descricao", tipo.getDescricao())
-                            .e("cor", tipo.getCor()));
+                            .e("cor", tipo.getCor())
+                            .e("sigla", tipo.getSigla()));
             tipos.put(tipo.getNome(), tipo);
         }
         return tipos;

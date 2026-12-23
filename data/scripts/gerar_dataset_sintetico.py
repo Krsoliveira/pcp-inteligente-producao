@@ -157,11 +157,11 @@ LISTAS_TECNICAS: list[tuple[str, str, str, list[tuple[str, str]]]] = [
 ]
 DATA_TROCA_BOM = DATA_REFERENCIA - timedelta(days=150)
 
-TIPOS_ORDEM: list[tuple[str, str, str]] = [
-    ("Produção Normal", "Ordem planejada pelo MRP para atender a demanda prevista.", "#1565c0"),
-    ("Reposição de Estoque", "Reposição de semiacabados para o estoque intermediário.", "#2e7d32"),
-    ("Pedido Urgente", "Ordem encaixada fora do plano para atender cliente prioritário.", "#ef6c00"),
-    ("Retrabalho", "Correção de peças reprovadas pela inspeção de qualidade.", "#c62828"),
+TIPOS_ORDEM: list[tuple[str, str, str, str]] = [
+    ("Produção Normal", "Ordem planejada pelo MRP para atender a demanda prevista.", "#1565c0", "PRD"),
+    ("Reposição de Estoque", "Reposição de semiacabados para o estoque intermediário.", "#2e7d32", "REP"),
+    ("Pedido Urgente", "Ordem encaixada fora do plano para atender cliente prioritário.", "#ef6c00", "URG"),
+    ("Retrabalho", "Correção de peças reprovadas pela inspeção de qualidade.", "#c62828", "RET"),
 ]
 
 
@@ -705,7 +705,7 @@ def export_csvs(ordens: list[Ordem], lotes: list[LoteSim], alocacoes: list[dict]
         "materiais.csv": _csv(
             ["codigo", "descricao", "tipo", "unidade_de_medida"],
             [[CODIGO[m.codigo], m.descricao, m.tipo, m.unidade] for m in MATERIAIS]),
-        "tipos_ordem.csv": _csv(["nome", "descricao", "cor"], [list(t) for t in TIPOS_ORDEM]),
+        "tipos_ordem.csv": _csv(["nome", "descricao", "cor", "sigla"], [list(t) for t in TIPOS_ORDEM]),
         "listas_tecnicas.csv": _csv(
             ["material_codigo", "versao", "status"],
             [[CODIGO[m], v, s] for m, v, s, _i in LISTAS_TECNICAS]),

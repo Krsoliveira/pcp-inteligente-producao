@@ -2,6 +2,7 @@ package com.krsoliveira.pcp.application.ordem;
 
 import com.krsoliveira.pcp.application.comum.EdicaoConcorrenteException;
 import com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria;
+import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
 import com.krsoliveira.pcp.domain.ordem.TipoOrdem;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,7 +32,7 @@ class AtualizarTipoOrdemTest {
     }
 
     private TipoOrdem editar(String descricao, String cor, Long versao) {
-        return atualizar.executar(new AtualizarTipoOrdem.Comando(manutencao.getId(), "Manutenção", descricao, cor, versao));
+        return atualizar.executar(new AtualizarTipoOrdem.Comando(manutencao.getId(), "Manutenção", descricao, cor, null, versao));
     }
 
     @Test
@@ -69,5 +70,51 @@ class AtualizarTipoOrdemTest {
 
         assertThat(salvo.getDescricao()).isEqualTo("Preventiva");
         assertThat(salvo.getVersao()).isEqualTo(2);
+    }
+
+    private TipoOrdem definirSigla(String sigla) {
+        return atualizar.executar(new AtualizarTipoOrdem.Comando(manutencao.getId(), "Manutenção", null, AZUL, sigla, null));
+    }
+
+    @Test
+    @DisplayName("CA-07: tipo com ordens e sem sigla recebe a sigla uma vez; depois disso ela não muda")
+    void siglaComOrdens() {
+        tipos.marcarComOrdens(manutencao.getId());
+
+        assertThat(definirSigla("man").getSigla()).isEqualTo("MAN");
+        assertThatThrownBy(() -> definirSigla("MNT"))
+                .isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("já existem ordens");
+
+        assertThat(tipos.buscarPorId(manutencao.getId()).orElseThrow().getSigla()).isEqualTo("MAN");
+        assertThat(trilha.eventos(AcaoAuditoria.ALTERADO)).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("CA-07: sem ordens, a sigla pode ser trocada; sem sigla no pedido, a atual fica")
+    void siglaSemOrdens() {
+        definirSigla("MAN");
+
+        assertThat(definirSigla("MNT").getSigla()).isEqualTo("MNT");
+        assertThat(definirSigla(null).getSigla()).isEqualTo("MNT");
+    }
+
+    @Test
+    @DisplayName("CA-06: sigla de outro tipo é recusada; repetir a própria sigla não é conflito")
+    void siglaRepetida() {
+        tipos.salvar(TipoOrdem.criar("Produção", null, AZUL, "PRD", "sistema"));
+        definirSigla("MAN");
+
+        assertThatThrownBy(() -> definirSigla("prd")).isInstanceOf(SiglaJaUtilizadaException.class);
+        assertThat(definirSigla("MAN").getSigla()).isEqualTo("MAN");
+    }
+
+    @Test
+    @DisplayName("CA-12: a trilha mostra a sigla antes e depois")
+    void siglaNaTrilha() {
+        definirSigla("MAN");
+        definirSigla("MNT");
+
+        assertThat(trilha.eventos(AcaoAuditoria.ALTERADO)).last()
+                .satisfies(e -> assertThat(e.getDetalhes().toString()).contains("sigla", "MAN", "MNT"));
     }
 }

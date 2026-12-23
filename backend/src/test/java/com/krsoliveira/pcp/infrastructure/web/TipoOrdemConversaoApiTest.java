@@ -113,7 +113,53 @@ class TipoOrdemConversaoApiTest {
         assertThat(criarOrdem("OP-CV-4", acabado, lista, null).getStatusCode()).isEqualTo(HttpStatus.CREATED);
     }
 
+    @Test
+    @DisplayName("CA-06: sigla fora do formato responde 400; a reservada OP, 422; a repetida, 409")
+    void siglaInvalida() {
+        ResponseEntity<Map> criado = tipoComSigla("Sigla base", "bas");
+        assertThat(criado.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(criado.getBody()).containsEntry("sigla", "BAS").containsEntry("siglaEditavel", true);
+
+        assertThat(tipoComSigla("Sigla longa", "LONGA").getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(tipoComSigla("Sigla reservada", "op").getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(tipoComSigla("Sigla repetida", "BAS").getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+    }
+
+    @Test
+    @DisplayName("CA-07: tipo com ordem e sem sigla a recebe uma vez; a troca seguinte responde 422")
+    void siglaDepoisDaOrdem() {
+        String tipo = (String) rest.postForEntity(TIPOS, comAuth(Map.of("nome", "Com ordem", "cor", "#c62828")), Map.class)
+                .getBody().get("id");
+        String lista = idDe(listaComComponente(semiacabado, materiaPrima, "v3"));
+        rest.exchange("/api/v1/listas-tecnicas/" + lista + "/ativar", HttpMethod.PATCH, comAuth(null), Void.class);
+        assertThat(criarOrdem("OP-SG-1", semiacabado, lista, tipo).getStatusCode()).isEqualTo(HttpStatus.CREATED);
+
+        ResponseEntity<Map> definida = alterarSigla(tipo, "ORD");
+        assertThat(definida.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(definida.getBody()).containsEntry("sigla", "ORD").containsEntry("siglaEditavel", false);
+        assertThat(alterarSigla(tipo, "OUT").getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+
+        assertThat(tipos()).anySatisfy(t -> assertThat(t).containsEntry("id", tipo).containsEntry("sigla", "ORD")
+                .containsEntry("siglaEditavel", false));
+    }
+
+    @Test
+    @DisplayName("CA-10: o tipo Conversão nasce com a sigla fixa CNV")
+    void siglaDaConversao() {
+        assertThat(tipos()).anySatisfy(t -> assertThat(t).containsEntry("id", idDaConversao)
+                .containsEntry("sigla", "CNV").containsEntry("siglaEditavel", false));
+    }
+
     // ------------------------------------------------------------------ apoio
+
+    private ResponseEntity<Map> tipoComSigla(String nome, String sigla) {
+        return rest.postForEntity(TIPOS, comAuth(Map.of("nome", nome, "cor", "#c62828", "sigla", sigla)), Map.class);
+    }
+
+    private ResponseEntity<Map> alterarSigla(String id, String sigla) {
+        return rest.exchange(TIPOS + "/" + id, HttpMethod.PUT,
+                comAuth(Map.of("nome", "Com ordem", "cor", "#c62828", "sigla", sigla)), Map.class);
+    }
 
     private List<Map<String, Object>> tipos() {
         return rest.exchange(TIPOS, HttpMethod.GET, comAuth(null), List.class).getBody();

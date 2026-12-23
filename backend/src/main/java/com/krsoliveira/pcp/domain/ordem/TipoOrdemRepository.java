@@ -2,6 +2,7 @@ package com.krsoliveira.pcp.domain.ordem;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -20,4 +21,12 @@ public interface TipoOrdemRepository {
     List<TipoOrdem> listarTodos();
 
     boolean existePorNome(String nome);
+
+    /** @param sigla já em maiúsculas */
+    boolean existePorSigla(String sigla);
+
+    boolean temOrdens(UUID id);
+
+    /** Tipos que já têm ao menos uma ordem, em uma consulta só (para a listagem). */
+    Set<UUID> idsComOrdens();
 }
