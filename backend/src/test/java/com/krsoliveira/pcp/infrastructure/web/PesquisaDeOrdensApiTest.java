@@ -147,11 +147,12 @@ class PesquisaDeOrdensApiTest {
     @Test
     @DisplayName("filtra pelo centro de trabalho (nome exato) e pelo período do fim planejado")
     void filtroPorCentroEFim() {
-        assertThat(pesquisar("?centro=Usinagem").getBody()).containsEntry("total", 7);
+        assertThat(pesquisar("?centro=Usinagem CNC").getBody()).containsEntry("total", 7);
         assertThat(pesquisar("?centro=Soldagem").getBody()).containsEntry("total", 0);
-        assertThat(pesquisar("?centro=usinagem").getBody()).containsEntry("total", 0); // nome exato, não "contém"
+        assertThat(pesquisar("?centro=usinagem cnc").getBody()).containsEntry("total", 0);
+        assertThat(pesquisar("?centro=Usinagem").getBody()).containsEntry("total", 0); // nome exato, não "contém"
         assertThat(pesquisar("?centro=").getBody()).containsEntry("total", 7); // em branco não filtra
-        assertThat(pesquisar("?centro=Usinagem&atrasadas=true").getBody()).containsEntry("total", 5);
+        assertThat(pesquisar("?centro=Usinagem CNC&atrasadas=true").getBody()).containsEntry("total", 5);
         assertThat(pesquisar("?fimDe=2999-01-10").getBody()).containsEntry("total", 2);
         assertThat(pesquisar("?fimAte=2020-01-09").getBody()).containsEntry("total", 0);
         assertThat(pesquisar("?fimDe=2020-01-01&fimAte=2020-01-31").getBody()).containsEntry("total", 5);
@@ -167,7 +168,7 @@ class PesquisaDeOrdensApiTest {
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.OK);
         List<Map<String, Object>> centros = resposta.getBody();
         assertThat(centros).hasSize(1);
-        assertThat(centros.get(0)).containsEntry("centroDeTrabalho", "Usinagem").containsEntry("ordensAtrasadas", 5);
+        assertThat(centros.get(0)).containsEntry("centroDeTrabalho", "Usinagem CNC").containsEntry("ordensAtrasadas", 5);
         assertThat(((Number) centros.get(0).get("diasDeAtrasoDaMaisAntiga")).longValue()).isGreaterThan(365);
     }
 
@@ -266,7 +267,7 @@ class PesquisaDeOrdensApiTest {
     private ResponseEntity<Map> criarOrdem(String codigo, String materialId, String listaId, String inicio, String fim) {
         ResponseEntity<Map> resposta = rest.postForEntity(ORDENS, comAuth(Map.of(
                 "codigo", codigo, "materialId", materialId, "listaTecnicaId", listaId,
-                "centroDeTrabalho", "Usinagem", "quantidade", 10,
+                "centroDeTrabalho", "Usinagem CNC", "quantidade", 10,
                 "inicioPlanejado", inicio, "fimPlanejado", fim)), Map.class);
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         return resposta;

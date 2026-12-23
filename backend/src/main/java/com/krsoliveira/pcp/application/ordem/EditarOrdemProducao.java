@@ -8,6 +8,7 @@ import com.krsoliveira.pcp.application.lista.ListaTecnicaNaoEncontradaException;
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
 import com.krsoliveira.pcp.domain.auditoria.TipoEntidade;
+import com.krsoliveira.pcp.domain.centro.CentroDeTrabalhoRepository;
 import com.krsoliveira.pcp.domain.consumo.ConsumoMaterial;
 import com.krsoliveira.pcp.domain.consumo.ConsumoMaterialRepository;
 import com.krsoliveira.pcp.domain.lista.ListaTecnica;
@@ -37,6 +38,7 @@ public class EditarOrdemProducao {
     private final ListaTecnicaRepository listaTecnicaRepository;
     private final TipoOrdemRepository tipoOrdemRepository;
     private final RegrasDaListaNaOrdem regrasDaLista;
+    private final RegraDoCentroNaOrdem regraDoCentro;
     private final ExecucaoAuditada execucao;
 
     public EditarOrdemProducao(OrdemProducaoRepository ordemRepository,
@@ -45,6 +47,7 @@ public class EditarOrdemProducao {
                                MaterialRepository materialRepository,
                                ListaTecnicaRepository listaTecnicaRepository,
                                TipoOrdemRepository tipoOrdemRepository,
+                               CentroDeTrabalhoRepository centroRepository,
                                ExecucaoAuditada execucao) {
         this.ordemRepository = ordemRepository;
         this.consumoRepository = consumoRepository;
@@ -52,6 +55,7 @@ public class EditarOrdemProducao {
         this.listaTecnicaRepository = listaTecnicaRepository;
         this.tipoOrdemRepository = tipoOrdemRepository;
         this.regrasDaLista = new RegrasDaListaNaOrdem(listaTecnicaRepository, materialRepository);
+        this.regraDoCentro = new RegraDoCentroNaOrdem(centroRepository);
         this.execucao = execucao;
     }
 
@@ -80,6 +84,10 @@ public class EditarOrdemProducao {
             }
 
             String centroAntes = ordem.getCentroDeTrabalho();
+            // A ordem pode manter o centro que já tem, mesmo desativado depois.
+            if (comando.centroDeTrabalho() == null || !centroAntes.equals(comando.centroDeTrabalho().trim())) {
+                regraDoCentro.exigirCentroAtivo(comando.centroDeTrabalho());
+            }
             int quantidadeAntes = ordem.getQuantidade();
             LocalDate inicioAntes = ordem.getInicioPlanejado();
             LocalDate fimAntes = ordem.getFimPlanejado();

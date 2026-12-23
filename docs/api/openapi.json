@@ -3561,7 +3561,7 @@
         ]
       },
       "post" : {
-        "description" : "A ordem nasce com status PLANEJADA. O código deve ser único.",
+        "description" : "A ordem nasce com status PLANEJADA. O código deve ser único. O centro de trabalho precisa estar cadastrado e ativo (422).",
         "operationId" : "criar",
         "requestBody" : {
           "content" : {
@@ -3740,7 +3740,7 @@
         ]
       },
       "put" : {
-        "description" : "Altera a versão da lista técnica, o centro de trabalho, a quantidade e as datas. Se a lista ou a quantidade mudar, o consumo planejado é refeito. Uma lista nova precisa ser do mesmo material e estar ativa. Fora do planejamento devolve 422; se a versão enviada não for a atual, 409 com o código EDICAO_CONCORRENTE.",
+        "description" : "Altera a versão da lista técnica, o centro de trabalho, a quantidade e as datas. Se a lista ou a quantidade mudar, o consumo planejado é refeito. Uma lista nova precisa ser do mesmo material e estar ativa, e um centro novo precisa estar cadastrado e ativo. Fora do planejamento devolve 422; se a versão enviada não for a atual, 409 com o código EDICAO_CONCORRENTE.",
         "operationId" : "editar",
         "parameters" : [
           {

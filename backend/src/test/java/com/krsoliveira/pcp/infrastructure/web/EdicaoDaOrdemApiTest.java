@@ -15,6 +15,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -25,8 +27,11 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** Edição da ordem em planejamento pela API, com PostgreSQL real: permissão, contrato, transação e corrida. */
 @SpringBootTest(
@@ -49,6 +54,12 @@ class EdicaoDaOrdemApiTest {
 
     @Autowired
     private TestRestTemplate rest;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @Autowired
+    private TransactionTemplate transacao;
 
     private String token;
     private String produto;
@@ -148,7 +159,52 @@ class EdicaoDaOrdemApiTest {
         assertThat(planejado(ordem)).isEqualTo(editou ? 50.0 : 25.0);
     }
 
+    @Test
+    @DisplayName("CA-02, CA-03, CA-04: a API recusa centro desativado ou não cadastrado, e a ordem pode manter o que já tem")
+    void centroDaOrdem() {
+        String ordem = idDe(criarNoCentro("Estamparia"));
+        jdbc.update("UPDATE centro_de_trabalho SET ativo = FALSE WHERE nome = 'Estamparia'");
+
+        assertThat(criarNoCentro("Estamparia").getStatusCode().value()).isEqualTo(422);
+        assertThat(criarNoCentro("estamparia").getStatusCode().value()).isEqualTo(422);
+        assertThat(editarNoCentro(ordem, "Corte", 0)).isEqualTo(422);
+        assertThat(buscar(ordem)).containsEntry("versao", 0).containsEntry("centroDeTrabalho", "Estamparia");
+        assertThat(editarNoCentro(ordem, "Estamparia", 0)).isEqualTo(200);
+        assertThat(editarNoCentro(ordem, "Montagem", 1)).isEqualTo(200);
+        assertThat(editarNoCentro(ordem, "Estamparia", 2)).isEqualTo(422);
+    }
+
+    @Test
+    @DisplayName("CA-06: a criação espera quem está desativando o centro e é recusada, sem erro 500")
+    void criacaoEsperaADesativacao() throws Exception {
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try {
+            Future<Integer> criacao = transacao.execute(status -> {
+                jdbc.update("UPDATE centro_de_trabalho SET ativo = FALSE WHERE nome = 'Tratamento Térmico'");
+                Future<Integer> pedido = pool.submit(() -> criarNoCentro("Tratamento Térmico").getStatusCode().value());
+                assertThatThrownBy(() -> pedido.get(1, TimeUnit.SECONDS)).isInstanceOf(TimeoutException.class);
+                return pedido;
+            });
+
+            assertThat(criacao.get(10, TimeUnit.SECONDS)).isEqualTo(422);
+        } finally {
+            pool.shutdown();
+        }
+    }
+
     // ------------------------------------------------------------------ apoio
+
+    private ResponseEntity<Map> criarNoCentro(String centro) {
+        return rest.postForEntity(ORDENS, comAuth(token, Map.of("materialId", produto, "listaTecnicaId", lista,
+                "centroDeTrabalho", centro, "quantidade", 10, "inicioPlanejado", "2026-09-01", "fimPlanejado", "2026-09-10")),
+                Map.class);
+    }
+
+    private int editarNoCentro(String ordem, String centro, int versao) {
+        Map<String, Object> corpo = pedido(lista, 10, versao);
+        corpo.put("centroDeTrabalho", centro);
+        return rest.exchange(ORDENS + "/" + ordem, HttpMethod.PUT, comAuth(token, corpo), Map.class).getStatusCode().value();
+    }
 
     private List<Integer> emParalelo(Callable<Integer> primeira, Callable<Integer> segunda) throws Exception {
         ExecutorService pool = Executors.newFixedThreadPool(2);
@@ -173,7 +229,7 @@ class EdicaoDaOrdemApiTest {
     }
 
     private static Map<String, Object> pedido(String listaTecnica, int quantidade, Integer versao) {
-        Map<String, Object> corpo = new HashMap<>(Map.of("listaTecnicaId", listaTecnica, "centroDeTrabalho", "Usinagem",
+        Map<String, Object> corpo = new HashMap<>(Map.of("listaTecnicaId", listaTecnica, "centroDeTrabalho", "Usinagem CNC",
                 "quantidade", quantidade, "inicioPlanejado", "2026-09-01", "fimPlanejado", "2026-09-10"));
         corpo.put("versao", versao);
         return corpo;
@@ -198,7 +254,7 @@ class EdicaoDaOrdemApiTest {
 
     private String novaOrdem() {
         return (String) rest.postForEntity(ORDENS, comAuth(token, Map.of("materialId", produto, "listaTecnicaId", lista,
-                "centroDeTrabalho", "Usinagem", "quantidade", 10, "inicioPlanejado", "2026-09-01", "fimPlanejado", "2026-09-10")),
+                "centroDeTrabalho", "Usinagem CNC", "quantidade", 10, "inicioPlanejado", "2026-09-01", "fimPlanejado", "2026-09-10")),
                 Map.class).getBody().get("id");
     }
 

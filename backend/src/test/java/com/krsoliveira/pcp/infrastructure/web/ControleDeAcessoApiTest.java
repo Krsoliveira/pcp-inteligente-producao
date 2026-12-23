@@ -132,7 +132,7 @@ class ControleDeAcessoApiTest {
         Map<String, Map<String, Object>> proibidos = Map.of(
                 "POST /api/v1/materiais", Map.of("descricao", "X", "tipo", "MATERIA_PRIMA", "unidadeDeMedida", "kg"),
                 "POST /api/v1/ordens-producao", Map.of("codigo", "OP-X", "materialId", UUID0, "listaTecnicaId", UUID0,
-                        "centroDeTrabalho", "Usinagem", "quantidade", 1, "inicioPlanejado", "2999-01-01", "fimPlanejado", "2999-01-02"),
+                        "centroDeTrabalho", "Usinagem CNC", "quantidade", 1, "inicioPlanejado", "2999-01-01", "fimPlanejado", "2999-01-02"),
                 "POST /api/v1/tipos-ordem", Map.of("nome", "X", "cor", "#112233"),
                 "POST /api/v1/listas-tecnicas", Map.of("materialId", UUID0, "versao", "v1", "itens",
                         List.of(Map.of("materialComponenteId", UUID0, "quantidadePlanejada", 1.0, "unidadeDeMedida", "kg"))),

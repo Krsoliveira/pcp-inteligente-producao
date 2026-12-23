@@ -125,7 +125,7 @@ class ConcorrenciaDaListaTecnicaApiTest {
 
     private int criarOrdem(String lista) {
         Map<String, Object> corpo = Map.of("codigo", "OP-LT-" + (++sequencia), "materialId", produto, "listaTecnicaId", lista,
-                "centroDeTrabalho", "Usinagem", "quantidade", 10, "inicioPlanejado", LocalDate.now().toString(),
+                "centroDeTrabalho", "Usinagem CNC", "quantidade", 10, "inicioPlanejado", LocalDate.now().toString(),
                 "fimPlanejado", LocalDate.now().plusDays(10).toString());
         return rest.postForEntity("/api/v1/ordens-producao", comAuth(corpo), String.class).getStatusCode().value();
     }

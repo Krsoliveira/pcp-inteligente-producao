@@ -81,3 +81,4 @@ Regras dos ADRs deste projeto:
 | [0040](adr/0040-dast-com-zap-em-ambiente-descartavel.md) | DAST com o ZAP em ambiente descartável no CI | Aceito |
 | [0041](adr/0041-estorno-de-consumo.md) | Estorno de consumo: a alocação é removida e o fato fica na trilha | Aceito |
 | [0042](adr/0042-codigo-automatico-da-ordem.md) | Código da ordem gerado pela sigla do tipo e por um contador por sigla | Aceito |
+| [0043](adr/0043-centro-de-trabalho-ligado-pelo-nome.md) | Centro de trabalho cadastrado e ligado à ordem pelo nome | Aceito |

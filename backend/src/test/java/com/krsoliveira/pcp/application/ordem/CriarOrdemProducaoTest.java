@@ -65,7 +65,8 @@ class CriarOrdemProducaoTest {
         materiais.salvar(material(SEMIACABADO_ID, "105000001", TipoMaterial.SEMIACABADO));
         materiais.salvar(material(ACABADO_COMPONENTE_ID, "103000009", TipoMaterial.PRODUTO_ACABADO));
         casoDeUso = new CriarOrdemProducao(repositorio, projetar, materiais,
-                listaTecnicaRepositorio, tipoRepositorio, sigla -> contadores.merge(sigla, 1L, Long::sum),
+                listaTecnicaRepositorio, tipoRepositorio,
+                new CentroDeTrabalhoRepositoryEmMemoria().com("Usinagem CNC", true).com("Estamparia", false), sigla -> contadores.merge(sigla, 1L, Long::sum),
                 trilha.execucao());
 
         // Pré-cadastrar lista técnica com um componente
@@ -143,6 +144,30 @@ class CriarOrdemProducaoTest {
         assertThatThrownBy(() -> casoDeUso.executar(new CriarOrdemProducao.Comando("OP-C5", MATERIAL_ID, listaTecnicaId,
                 UUID.randomUUID(), "Usinagem CNC", 5, LocalDate.of(2026, 8, 10), LocalDate.of(2026, 8, 20))))
                 .isInstanceOf(TipoOrdemNaoEncontradoException.class);
+    }
+
+    @Test
+    @DisplayName("CA-02, CA-03: centro desativado, não cadastrado ou em branco é recusado e nada é gravado")
+    void centroInvalido() {
+        assertThatThrownBy(() -> casoDeUso.executar(comandoNoCentro("Estamparia")))
+                .isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("\"Estamparia\" está desativado");
+        assertThatThrownBy(() -> casoDeUso.executar(comandoNoCentro("Corte")))
+                .isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("\"Corte\" não está cadastrado");
+        assertThatThrownBy(() -> casoDeUso.executar(comandoNoCentro(" ")))
+                .isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("obrigatório");
+        assertThat(repositorio.listarTodas()).isEmpty();
+        assertThat(contadores).isEmpty();
+    }
+
+    @Test
+    @DisplayName("espaços em volta do nome do centro não impedem o uso")
+    void centroComEspacos() {
+        assertThat(casoDeUso.executar(comandoNoCentro(" Usinagem CNC ")).getCentroDeTrabalho()).isEqualTo("Usinagem CNC");
+    }
+
+    private CriarOrdemProducao.Comando comandoNoCentro(String centro) {
+        return new CriarOrdemProducao.Comando(null, MATERIAL_ID, listaTecnicaId, null, centro, 50,
+                LocalDate.of(2026, 8, 10), LocalDate.of(2026, 8, 20));
     }
 
     private CriarOrdemProducao.Comando comandoValido(String codigo) {

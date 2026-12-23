@@ -187,7 +187,7 @@ class AdicionarItemAoConsumoApiTest {
 
     private String criarOrdem(String codigo) {
         ResponseEntity<Map> resposta = rest.postForEntity(ORDENS, comAuth(Map.of(
-                "codigo", codigo, "materialId", produto, "listaTecnicaId", lista, "centroDeTrabalho", "Usinagem", "quantidade", 10,
+                "codigo", codigo, "materialId", produto, "listaTecnicaId", lista, "centroDeTrabalho", "Usinagem CNC", "quantidade", 10,
                 "inicioPlanejado", LocalDate.now().toString(), "fimPlanejado", LocalDate.now().plusDays(10).toString())), Map.class);
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         return (String) resposta.getBody().get("id");
