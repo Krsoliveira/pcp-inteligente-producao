@@ -113,15 +113,22 @@ export function StatusLoteBadge({ status }: { status: StatusLote }) {
   )
 }
 
-// ---- Situação do usuário ----
+// ---- Situação de usuário e de centro de trabalho ----
 
-const SITUACAO_USUARIO_CONFIG: Record<'ATIVO' | 'DESATIVADO', { label: string; dot: string; bg: string; color: string }> = {
+type Situacao = 'ATIVO' | 'INATIVO' | 'DESATIVADO'
+
+const SITUACAO_CONFIG: Record<Situacao, { label: string; dot: string; bg: string; color: string }> = {
   ATIVO:      { label: 'Ativo',      dot: TOM_VIVO.sucesso, bg: 'rgba(5,150,105,0.10)',   color: '#047857' },
+  INATIVO:    { label: 'Inativo',    dot: TOM_VIVO.neutro,  bg: 'rgba(148,163,184,0.12)', color: '#475569' },
   DESATIVADO: { label: 'Desativado', dot: TOM_VIVO.neutro,  bg: 'rgba(148,163,184,0.12)', color: '#475569' },
 }
 
-export function SituacaoUsuarioBadge({ ativo }: { ativo: boolean }) {
-  const cfg = SITUACAO_USUARIO_CONFIG[ativo ? 'ATIVO' : 'DESATIVADO']
+export const SituacaoUsuarioBadge = ({ ativo }: { ativo: boolean }) => <SituacaoBadge situacao={ativo ? 'ATIVO' : 'DESATIVADO'} />
+
+export const SituacaoCentroBadge = ({ ativo }: { ativo: boolean }) => <SituacaoBadge situacao={ativo ? 'ATIVO' : 'INATIVO'} />
+
+function SituacaoBadge({ situacao }: { situacao: Situacao }) {
+  const cfg = SITUACAO_CONFIG[situacao]
   return (
     <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6, px: 1, py: 0.25, borderRadius: 99,
       bgcolor: cfg.bg, color: cfg.color, fontSize: '0.7rem', fontWeight: 600, whiteSpace: 'nowrap' }}>

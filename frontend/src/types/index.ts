@@ -411,6 +411,7 @@ export type TipoEntidade =
   | 'NOTA_FISCAL'
   | 'USUARIO'
   | 'PERFIL_ACESSO'
+  | 'CENTRO_DE_TRABALHO'
 
 export type AcaoAuditoria =
   | 'CRIADO'
@@ -593,6 +594,37 @@ export interface ResumoEstoque {
   materiasPrimasSemSaldo: number
 }
 
+// ---- Centros de trabalho (ADR-0043) ----
+
+export interface CentroDeTrabalho {
+  id: string
+  nome: string
+  descricao: string | null
+  ativo: boolean
+  criadoEm: string
+  atualizadoEm: string
+  criadoPor: string
+  atualizadoPor: string
+  /** Soma 1 a cada alteração; vai de volta no PUT para recusar a edição sobre dados antigos (ADR-0034). */
+  versao: number
+}
+
+export interface CadastrarCentroRequest {
+  nome: string
+  descricao?: string
+}
+
+export interface EditarCentroRequest extends CadastrarCentroRequest {
+  versao: number
+}
+
+export interface FiltroCentros {
+  busca?: string
+  ativo?: boolean
+  pagina?: number
+  tamanho?: number
+}
+
 // ---- Controle de acesso (ADR-0020) ----
 
 /** Capacidades que um perfil pode ter; os nomes são os do catálogo do servidor. */
@@ -604,6 +636,7 @@ export type Permissao =
   | 'ORDEM_VISUALIZAR' | 'ORDEM_CRIAR' | 'ORDEM_EDITAR' | 'ORDEM_ATUALIZAR_STATUS' | 'ORDEM_CONCLUIR'
   | 'CONSUMO_VISUALIZAR' | 'CONSUMO_REGISTRAR' | 'CONSUMO_ADICIONAR_ITEM' | 'CONSUMO_ESTORNAR'
   | 'TIPO_ORDEM_VISUALIZAR' | 'TIPO_ORDEM_GERENCIAR'
+  | 'CENTRO_VISUALIZAR' | 'CENTRO_CADASTRAR' | 'CENTRO_EDITAR' | 'CENTRO_DESATIVAR'
   | 'NOTA_FISCAL_VISUALIZAR' | 'NOTA_FISCAL_REGISTRAR'
   | 'ESTOQUE_VISUALIZAR'
   | 'AUDITORIA_VISUALIZAR'

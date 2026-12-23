@@ -94,8 +94,8 @@ As quatro permissões nascem só no Administrador, como manda o ADR-0020. A últ
 | # | Tarefa (um PR) | Critérios | Status | PR |
 |---|---|---|---|---|
 | T1 | V26, ADR-0043 e validação do centro ao criar e editar a ordem | CA-02 (API), CA-03, CA-04, CA-06 (desativação), CA-09, CA-10 | Concluída | [#303](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/303) |
-| T2 | Cadastro no backend, em dois PRs: casos de uso, persistência e trilha; depois, endpoints e permissões | CA-01, CA-05 a CA-08, CA-11 (API), CA-12 | Em andamento | [#304](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/304) |
-| T3 | Tela de centros de trabalho | CA-11 (tela), CA-13 | Pendente | |
+| T2 | Cadastro no backend, em dois PRs: casos de uso, persistência e trilha; depois, endpoints e permissões | CA-01, CA-05 a CA-08, CA-11 (API), CA-12 | Concluída | [#304](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/304), [#305](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/305) |
+| T3 | Tela de centros de trabalho | CA-11 (tela), CA-13 | Em andamento | |
 | T4 | Criar e editar ordem com os centros do cadastro | CA-02 (tela), CA-14 | Pendente | |
 
 Os testes de integração que usam nomes fora da lista, como `Usinagem`, são ajustados na T1.
@@ -117,4 +117,6 @@ Completada em cada PR.
 | CA-09 | `CentroDeTrabalhoMigracaoTest.preservaOQueExiste` |
 | CA-10 | `CentroDeTrabalhoMigracaoTest.bancoVazio` |
 | CA-11 (API) | `CentrosDeTrabalhoApiTest.permissoes` |
+| CA-11 (tela) | `CentrosDeTrabalhoPage.test.tsx` (permissões), `navegacao.test.tsx` |
 | CA-12 | `CadastroDeCentrosTest.edita`, `CadastroDeCentrosTest.situacao`, `CentrosDeTrabalhoApiTest.renomear` |
+| CA-13 | `CentrosDeTrabalhoPage.test.tsx` (consulta); 360 px conferido no navegador |

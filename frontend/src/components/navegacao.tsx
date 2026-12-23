@@ -6,6 +6,7 @@ import AccountTreeIcon from '@mui/icons-material/AccountTreeOutlined'
 import LabelOutlinedIcon from '@mui/icons-material/LabelOutlined'
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLongOutlined'
 import WarehouseIcon from '@mui/icons-material/WarehouseOutlined'
+import PrecisionManufacturingIcon from '@mui/icons-material/PrecisionManufacturingOutlined'
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettingsOutlined'
 import GroupsIcon from '@mui/icons-material/GroupsOutlined'
 import AssessmentIcon from '@mui/icons-material/AssessmentOutlined'
@@ -42,6 +43,10 @@ export const NAV_SECTIONS: NavSection[] = [
         permissoes: ['LISTA_VISUALIZAR_ATIVAS', 'LISTA_VISUALIZAR_TODAS'],
       },
       { label: 'Tipos de ordem', icon: <LabelOutlinedIcon fontSize="small" />, rota: '/tipos-ordem', permissoes: ['TIPO_ORDEM_VISUALIZAR'] },
+      {
+        label: 'Centros de trabalho', icon: <PrecisionManufacturingIcon fontSize="small" />, rota: '/centros-de-trabalho',
+        permissoes: ['CENTRO_VISUALIZAR'],
+      },
     ],
   },
   {

@@ -1,4 +1,4 @@
-import type { ListaTecnica, Lote, Material, NotaFiscal, OrdemProducao, PaginaDe, Permissao, PosicaoEstoque, UsuarioLogado } from '../types'
+import type { CentroDeTrabalho, ListaTecnica, Lote, Material, NotaFiscal, OrdemProducao, PaginaDe, Permissao, PosicaoEstoque, UsuarioLogado } from '../types'
 
 /** Todas as permissões do catálogo: o usuário de teste padrão (administrador) pode tudo. */
 export const TODAS_AS_PERMISSOES: Permissao[] = [
@@ -8,6 +8,7 @@ export const TODAS_AS_PERMISSOES: Permissao[] = [
   'ORDEM_VISUALIZAR', 'ORDEM_CRIAR', 'ORDEM_EDITAR', 'ORDEM_ATUALIZAR_STATUS', 'ORDEM_CONCLUIR',
   'CONSUMO_VISUALIZAR', 'CONSUMO_REGISTRAR', 'CONSUMO_ADICIONAR_ITEM', 'CONSUMO_ESTORNAR',
   'TIPO_ORDEM_VISUALIZAR', 'TIPO_ORDEM_GERENCIAR',
+  'CENTRO_VISUALIZAR', 'CENTRO_CADASTRAR', 'CENTRO_EDITAR', 'CENTRO_DESATIVAR',
   'NOTA_FISCAL_VISUALIZAR', 'NOTA_FISCAL_REGISTRAR',
   'ESTOQUE_VISUALIZAR',
   'AUDITORIA_VISUALIZAR',
@@ -45,6 +46,21 @@ export function ordem(sobrescritas: Partial<OrdemProducao> = {}): OrdemProducao 
     atualizadaEm: '2026-10-01T10:00:00Z',
     criadaPor: 'teste@pcp.com',
     atualizadaPor: 'teste@pcp.com',
+    ...sobrescritas,
+  }
+}
+
+export function centroDeTrabalho(sobrescritas: Partial<CentroDeTrabalho> = {}): CentroDeTrabalho {
+  return {
+    id: 'c-1',
+    nome: 'Montagem',
+    descricao: 'Bancadas 1 a 4',
+    ativo: true,
+    criadoEm: '2026-12-01T10:00:00Z',
+    atualizadoEm: '2026-12-01T10:00:00Z',
+    criadoPor: 'teste@pcp.com',
+    atualizadoPor: 'teste@pcp.com',
+    versao: 0,
     ...sobrescritas,
   }
 }
