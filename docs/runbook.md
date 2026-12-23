@@ -67,6 +67,7 @@ O CI roda toda segunda-feira, mesmo sem código novo, para pegar vulnerabilidade
 | Container scan | CVE nova no pacote da imagem base | O build já aplica `apk upgrade`; rodar o CI de novo pega a correção. Se não houver correção, esperar ou trocar a base |
 | Dependency scan / OWASP | CVE nova numa dependência | PR do Dependabot (atualização de segurança automática está ligada) |
 | Backend | Teste instável ou mudança externa | Ver o log; reproduzir local com `mvn -B verify` |
+| DAST passivo | Cabeçalho de segurança perdido ou resposta que expõe detalhe interno | O log diz o alerta e a rota; o relatório completo está no artefato `relatorio-dast`. Corrigir, ou registrar a exceção com motivo |
 
 ## Dependabot
 
