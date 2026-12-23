@@ -5,11 +5,18 @@ import { pesquisarOrdens } from '../api/ordens'
 import { erroDeRede } from '../test/erros'
 import { ordem, pagina } from '../test/fabricas'
 import { renderizarTela } from '../test/renderizar'
+import type { OrdemProducao } from '../types'
 import { OrdensPage } from './OrdensPage'
 
 vi.mock('../api/ordens', async (importarOriginal) => ({
   ...(await importarOriginal<typeof import('../api/ordens')>()),
   pesquisarOrdens: vi.fn(),
+}))
+
+// O formulário tem os próprios testes; aqui interessa o aviso depois de criar.
+vi.mock('../components/CriarOrdemDialog', () => ({
+  CriarOrdemDialog: ({ aberto, onCriada }: { aberto: boolean; onCriada: (o: OrdemProducao) => void }) =>
+    aberto ? <button onClick={() => onCriada(ordem({ id: 'o-9', codigo: 'PRD-000001' }))}>simular criação</button> : null,
 }))
 
 const pesquisarMock = vi.mocked(pesquisarOrdens)
@@ -100,6 +107,17 @@ describe('OrdensPage (consulta)', () => {
 
     expect(screen.getByLabelText('Código da ordem')).toHaveValue('')
     expect(screen.getByTestId('rota')).toHaveTextContent(/^\/ordens$/)
+  })
+
+  it('CA-13: depois de criar, mostra o código gerado e leva à ordem', async () => {
+    montar()
+    await userEvent.click(screen.getByRole('button', { name: 'Nova ordem' }))
+    await userEvent.click(screen.getByRole('button', { name: 'simular criação' }))
+
+    expect(await screen.findByText('Ordem PRD-000001 criada.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Ver ordem' }))
+
+    expect(screen.getByTestId('rota')).toHaveTextContent('/ordens/o-9')
   })
 
   it('oferece criar a primeira ordem quando não há nenhuma', async () => {

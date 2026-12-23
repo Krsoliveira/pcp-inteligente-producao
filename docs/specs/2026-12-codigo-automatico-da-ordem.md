@@ -1,6 +1,6 @@
 # Spec: Código automático da ordem de produção
 
-- **Status**: Em implementação (aprovada em 2026-12-23)
+- **Status**: Implementada (aprovada em 2026-12-23)
 - **Data**: 2026-12-23
 - **Issue**: [#222](https://github.com/Krsoliveira/pcp-inteligente-producao/issues/222)
 - **ADRs relacionados**: [0024](../adr/0024-tipo-de-ordem-conversao.md) (tipo Conversão), [0034](../adr/0034-bloqueio-otimista-na-edicao.md) (edição concorrente), [0042](../adr/0042-codigo-automatico-da-ordem.md) (esta decisão)
@@ -85,7 +85,7 @@ Nenhuma permissão nova.
 |---|---|---|---|---|
 | T1 | V24, ADR-0042 e sigla no tipo de ordem (domínio, API, trilha, carga) | CA-06, CA-07, CA-10, CA-12 | Entregue | [#296](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/296) |
 | T2 | Geração do código na criação da ordem | CA-01 a CA-05, CA-08, CA-09, CA-11 | Entregue | [#297](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/297) |
-| T3 | Telas: sigla nos tipos e nova ordem sem o campo de código | CA-13, CA-14 | A fazer | |
+| T3 | Telas: sigla nos tipos e nova ordem sem o campo de código | CA-13, CA-14 | Entregue | [#298](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/298) |
 
 ## Rastreabilidade
 
@@ -105,3 +105,5 @@ Completada em cada PR.
 | CA-10 | `SiglaDoTipoDeOrdemMigracaoTest.preservaOQueExiste`, `TipoOrdemConversaoApiTest.siglaDaConversao` |
 | CA-11 | `CriarOrdemProducaoTest.codigoEnviado`, `CodigoDaOrdemApiTest.codigoEnviado` |
 | CA-12 | `AtualizarTipoOrdemTest.siglaNaTrilha` |
+| CA-13 | `CriarOrdemDialog.test.tsx` e `OrdensPage.test.tsx` (casos "CA-13") |
+| CA-14 | `TiposOrdemPage.test.tsx` (casos "CA-14") |

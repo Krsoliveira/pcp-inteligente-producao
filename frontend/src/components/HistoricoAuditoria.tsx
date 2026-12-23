@@ -89,6 +89,7 @@ const CAMPO_LABEL: Record<string, string> = {
   dataValidade: 'Validade',
   nome: 'Nome',
   cor: 'Cor',
+  sigla: 'Sigla',
   perfil: 'Perfil',
   motivo: 'Motivo',
   email: 'E-mail',

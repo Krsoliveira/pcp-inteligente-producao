@@ -6,6 +6,7 @@ import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Skeleton from '@mui/material/Skeleton'
+import Snackbar from '@mui/material/Snackbar'
 import AddIcon from '@mui/icons-material/Add'
 import ListAltIcon from '@mui/icons-material/ListAlt'
 import { useQuery } from '@tanstack/react-query'
@@ -29,6 +30,7 @@ export function OrdensPage() {
   const { tem } = usePermissoes()
   const navigate = useNavigate()
   const [dialogCriarAberto, setDialogCriarAberto] = useState(false)
+  const [criada, setCriada] = useState<OrdemProducao | null>(null)
   const [ordemSelecionada, setOrdemSelecionada] = useState<OrdemProducao | null>(null)
   const [busca, setBusca] = useState('')
   const [status, setStatus] = useState<StatusOrdem | 'TODAS'>('TODAS')
@@ -85,7 +87,20 @@ export function OrdensPage() {
         )}
       </CartaoDeRecentes>
 
-      <CriarOrdemDialog aberto={dialogCriarAberto} onFechar={() => setDialogCriarAberto(false)} />
+      <CriarOrdemDialog aberto={dialogCriarAberto} onFechar={() => setDialogCriarAberto(false)} onCriada={setCriada} />
+      <Snackbar
+        open={!!criada}
+        autoHideDuration={6000}
+        onClose={() => setCriada(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert severity="success" variant="filled" onClose={() => setCriada(null)}
+          action={criada && (
+            <Button color="inherit" size="small" onClick={() => navigate(`/ordens/${criada.id}`)}>Ver ordem</Button>
+          )}>
+          Ordem {criada?.codigo} criada.
+        </Alert>
+      </Snackbar>
       <AtualizarStatusDialog ordem={ordemSelecionada} onFechar={() => setOrdemSelecionada(null)} />
     </Box>
   )
