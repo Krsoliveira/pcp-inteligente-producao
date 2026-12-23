@@ -24,6 +24,10 @@ Como funciona (`.github/scripts/dast.sh passivo|ativo`):
   varre também o frontend;
 - **reprova se não conseguiu entrar logado**: só com respostas 401, um resultado limpo não provaria nada;
 - exceção só em `.github/dast/excecoes.json`, pelo alerta específico (`10055-6`, e não a regra `10055` inteira) e com motivo;
+- a regra 10062 (cartão na resposta) confunde o fim de alguns UUIDs com número de cartão. Ela não tem exceção:
+  `gancho_zap.py` lê a resposta e só considera falso o número cujas aparições estão **todas** dentro de um UUID. Uma
+  ocorrência sem prova reprova (#313). A decisão usa a lista interna do ZAP, porque o relatório às vezes omite ocorrências
+  desta regra. Os casos estão em `testar_filtro.py`, que roda antes da varredura do PR;
 - no ativo, o **detalhe dos alertas não é público**: o log mostra só a contagem, não há artefato, e o resultado vai para o
   Code Scanning, visível a quem tem escrita no repositório;
 - só no ativo, o limite de tentativas de login é aumentado, para o ataque medir o login e não o limitador;
