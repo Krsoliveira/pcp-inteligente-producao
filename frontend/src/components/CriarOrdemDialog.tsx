@@ -19,6 +19,7 @@ import { criarOrdem } from '../api/ordens'
 import { listarMateriais } from '../api/materiais'
 import { listarListasTecnicas } from '../api/listasTecnicas'
 import { listarTiposOrdem } from '../api/tiposOrdem'
+import { CENTROS_DE_TRABALHO, apenasDigitosSemZeroAEsquerda } from '../utils/camposDaOrdem'
 import { formatarCodigoMaterial } from '../utils/formatacao'
 import type { CriarOrdemRequest, OrdemProducao } from '../types'
 import { SIGLA_RESERVADA } from '../utils/siglaDoTipo'
@@ -32,17 +33,6 @@ interface CriarOrdemDialogProps {
   onCriada?: (ordem: OrdemProducao) => void
 }
 
-const CENTROS_DE_TRABALHO = [
-  'Usinagem CNC',
-  'Montagem',
-  'Soldagem MIG/TIG',
-  'Pintura Industrial',
-  'Inspeção de Qualidade',
-  'Fundição Sob Pressão',
-  'Estamparia',
-  'Tratamento Térmico',
-]
-
 const VAZIO: CriarOrdemRequest = {
   materialId: '',
   listaTecnicaId: '',
@@ -51,11 +41,6 @@ const VAZIO: CriarOrdemRequest = {
   quantidade: 0, // o valor digitado fica em `quantidadeTexto`; este só completa o tipo do pedido
   inicioPlanejado: '',
   fimPlanejado: '',
-}
-
-/** Mantém só os dígitos e tira os zeros à esquerda ("080" vira "80"). */
-function apenasDigitosSemZeroAEsquerda(texto: string): string {
-  return texto.replace(/\D/g, '').replace(/^0+(?=\d)/, '')
 }
 
 export function CriarOrdemDialog({ aberto, onFechar, onCriada }: CriarOrdemDialogProps) {

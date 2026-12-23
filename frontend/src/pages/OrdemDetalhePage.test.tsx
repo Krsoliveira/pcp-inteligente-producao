@@ -12,10 +12,10 @@ import { renderizarTela } from '../test/renderizar'
 import type { ConsumoMaterial, Permissao } from '../types'
 import { OrdemDetalhePage } from './OrdemDetalhePage'
 
-vi.mock('../api/ordens', () => ({ buscarOrdemPorId: vi.fn(), concluirOrdem: vi.fn(), atualizarStatus: vi.fn() }))
+vi.mock('../api/ordens', () => ({ buscarOrdemPorId: vi.fn(), concluirOrdem: vi.fn(), editarOrdem: vi.fn(), atualizarStatus: vi.fn() }))
 vi.mock('../api/consumos', () => ({ listarConsumosPorOrdem: vi.fn(), registrarConsumo: vi.fn(), estornarConsumo: vi.fn(), listarLotesDoConsumo: vi.fn() }))
 vi.mock('../api/lotes', () => ({ listarLotesPorOrdem: vi.fn() }))
-vi.mock('../api/listasTecnicas', () => ({ buscarListaTecnicaPorId: vi.fn() }))
+vi.mock('../api/listasTecnicas', () => ({ buscarListaTecnicaPorId: vi.fn(), listarListasTecnicas: vi.fn().mockResolvedValue([]) }))
 vi.mock('../api/materiais', () => ({ buscarMaterialPorId: vi.fn(), listarMateriais: vi.fn() }))
 vi.mock('../api/auditoria', () => ({ consultarEventosAuditoria: vi.fn() }))
 
@@ -66,6 +66,23 @@ describe('OrdemDetalhePage: o que cada perfil pode fazer', () => {
     montar()
 
     expect(await screen.findByRole('button', { name: 'Concluir ordem' })).toBeInTheDocument()
+  })
+
+  it('"Editar" só aparece em planejamento e com ORDEM_EDITAR', async () => {
+    const { unmount } = montar()
+    await screen.findByRole('button', { name: 'Alterar status' })
+    expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument()
+    unmount()
+
+    vi.mocked(buscarOrdemPorId).mockResolvedValue(ordem({ id: 'o-1', codigo: 'OP-1', status: 'PLANEJADA' }))
+    const planejada = montar()
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar' }))
+    expect(await screen.findByRole('dialog', { name: 'Editar ordem OP-1' })).toBeInTheDocument()
+    planejada.unmount()
+
+    montar(TODAS_AS_PERMISSOES.filter((p) => p !== 'ORDEM_EDITAR'))
+    await screen.findByRole('button', { name: 'Alterar status' })
+    expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument()
   })
 
   it('sem ORDEM_ATUALIZAR_STATUS não mostra "Alterar status"', async () => {

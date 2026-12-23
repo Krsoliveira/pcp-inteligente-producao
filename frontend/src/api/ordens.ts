@@ -2,6 +2,7 @@ import { apiClient } from './client'
 import type {
   OrdemProducao,
   CriarOrdemRequest,
+  EditarOrdemRequest,
   ConcluirOrdemRequest,
   StatusOrdem,
   Lote,
@@ -27,6 +28,12 @@ export const buscarOrdemPorId = async (id: string): Promise<OrdemProducao> => {
 
 export const criarOrdem = async (payload: CriarOrdemRequest): Promise<OrdemProducao> => {
   const { data } = await apiClient.post<OrdemProducao>('/v1/ordens-producao', payload)
+  return data
+}
+
+/** Altera o planejamento da ordem; 409 se outra pessoa a mudou depois da versão enviada (ADR-0034). */
+export const editarOrdem = async (id: string, payload: EditarOrdemRequest): Promise<OrdemProducao> => {
+  const { data } = await apiClient.put<OrdemProducao>(`/v1/ordens-producao/${id}`, payload)
   return data
 }
 
