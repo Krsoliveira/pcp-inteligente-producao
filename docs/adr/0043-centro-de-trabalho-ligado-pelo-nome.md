@@ -23,6 +23,8 @@ A ordem continua guardando o **nome** do centro, agora com chave estrangeira par
   desativá-lo ou renomeá-lo espera.
 - **Carga inicial (V26):** os oito centros que as telas ofereciam e os nomes já usados nas ordens. Nenhuma ordem muda.
 
+- **Permissões:** quatro próprias (`CENTRO_VISUALIZAR`, `CENTRO_CADASTRAR`, `CENTRO_EDITAR`, `CENTRO_DESATIVAR`), só no
+  Administrador de início. Quem tem `ORDEM_CRIAR` ou `ORDEM_EDITAR` também consulta os centros, para escolher um.
 - **Trilha:** os eventos usam a entidade nova `CENTRO_DE_TRABALHO`. Um valor novo em uma lista fechada de resposta quebra
   o contrato, então `tipoEntidade` passa a `x-extensible-enum` na resposta, como as ações no
   [ADR-0041](0041-estorno-de-consumo.md). No filtro da consulta, a lista continua fechada.

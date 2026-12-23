@@ -36,6 +36,11 @@ public enum Permissao {
     TIPO_ORDEM_VISUALIZAR("Tipos de ordem", "Consultar tipos de ordem"),
     TIPO_ORDEM_GERENCIAR("Tipos de ordem", "Criar e alterar tipos de ordem"),
 
+    CENTRO_VISUALIZAR("Centros de trabalho", "Consultar centros de trabalho"),
+    CENTRO_CADASTRAR("Centros de trabalho", "Cadastrar centros de trabalho"),
+    CENTRO_EDITAR("Centros de trabalho", "Mudar nome e descrição (o nome muda também nas ordens)"),
+    CENTRO_DESATIVAR("Centros de trabalho", "Desativar e reativar centros de trabalho"),
+
     NOTA_FISCAL_VISUALIZAR("Notas fiscais", "Consultar notas fiscais de entrada"),
     NOTA_FISCAL_REGISTRAR("Notas fiscais", "Registrar entrada de notas fiscais"),
 

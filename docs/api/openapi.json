@@ -125,6 +125,24 @@
         ],
         "type" : "object"
       },
+      "CadastrarCentroDeTrabalhoRequest" : {
+        "properties" : {
+          "descricao" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nome" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "nome"
+        ],
+        "type" : "object"
+      },
       "CadastrarListaTecnicaRequest" : {
         "properties" : {
           "itens" : {
@@ -211,6 +229,42 @@
           "cor",
           "nome"
         ],
+        "type" : "object"
+      },
+      "CentroDeTrabalhoResponse" : {
+        "properties" : {
+          "ativo" : {
+            "type" : "boolean"
+          },
+          "atualizadoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "atualizadoPor" : {
+            "type" : "string"
+          },
+          "criadoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "criadoPor" : {
+            "type" : "string"
+          },
+          "descricao" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "versao" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
         "type" : "object"
       },
       "ComparacaoDeVersoesResponse" : {
@@ -498,6 +552,30 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "EditarCentroDeTrabalhoRequest" : {
+        "properties" : {
+          "descricao" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nome" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "versao" : {
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        },
+        "required" : [
+          "nome",
+          "versao"
+        ],
         "type" : "object"
       },
       "EditarOrdemProducaoRequest" : {
@@ -1231,6 +1309,33 @@
         },
         "type" : "object"
       },
+      "PaginaResponseCentroDeTrabalhoResponse" : {
+        "properties" : {
+          "itens" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CentroDeTrabalhoResponse"
+            },
+            "type" : "array"
+          },
+          "pagina" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "tamanho" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPaginas" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "PaginaResponseEstoqueResponse" : {
         "properties" : {
           "itens" : {
@@ -1455,6 +1560,10 @@
                 "CONSUMO_ESTORNAR",
                 "TIPO_ORDEM_VISUALIZAR",
                 "TIPO_ORDEM_GERENCIAR",
+                "CENTRO_VISUALIZAR",
+                "CENTRO_CADASTRAR",
+                "CENTRO_EDITAR",
+                "CENTRO_DESATIVAR",
                 "NOTA_FISCAL_VISUALIZAR",
                 "NOTA_FISCAL_REGISTRAR",
                 "ESTOQUE_VISUALIZAR",
@@ -1530,6 +1639,10 @@
                 "CONSUMO_ESTORNAR",
                 "TIPO_ORDEM_VISUALIZAR",
                 "TIPO_ORDEM_GERENCIAR",
+                "CENTRO_VISUALIZAR",
+                "CENTRO_CADASTRAR",
+                "CENTRO_EDITAR",
+                "CENTRO_DESATIVAR",
                 "NOTA_FISCAL_VISUALIZAR",
                 "NOTA_FISCAL_REGISTRAR",
                 "ESTOQUE_VISUALIZAR",
@@ -1879,6 +1992,10 @@
                 "CONSUMO_ESTORNAR",
                 "TIPO_ORDEM_VISUALIZAR",
                 "TIPO_ORDEM_GERENCIAR",
+                "CENTRO_VISUALIZAR",
+                "CENTRO_CADASTRAR",
+                "CENTRO_EDITAR",
+                "CENTRO_DESATIVAR",
                 "NOTA_FISCAL_VISUALIZAR",
                 "NOTA_FISCAL_REGISTRAR",
                 "ESTOQUE_VISUALIZAR",
@@ -2549,6 +2666,233 @@
         "summary" : "Registra um novo usuário com o perfil padrão do autocadastro",
         "tags" : [
           "Autenticação"
+        ]
+      }
+    },
+    "/api/v1/centros-de-trabalho" : {
+      "get" : {
+        "description" : "Filtra por trecho do nome e pela situação, em ordem alfabética. Tamanho padrão 25, máximo 100.",
+        "operationId" : "pesquisarCentros",
+        "parameters" : [
+          {
+            "in" : "query",
+            "name" : "busca",
+            "required" : false,
+            "schema" : {
+              "type" : "string"
+            }
+          },
+          {
+            "in" : "query",
+            "name" : "ativo",
+            "required" : false,
+            "schema" : {
+              "type" : "boolean"
+            }
+          },
+          {
+            "in" : "query",
+            "name" : "pagina",
+            "required" : false,
+            "schema" : {
+              "format" : "int32",
+              "type" : "integer"
+            }
+          },
+          {
+            "in" : "query",
+            "name" : "tamanho",
+            "required" : false,
+            "schema" : {
+              "format" : "int32",
+              "type" : "integer"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginaResponseCentroDeTrabalhoResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Pesquisar centros de trabalho",
+        "tags" : [
+          "Centros de trabalho"
+        ]
+      },
+      "post" : {
+        "description" : "Nasce ativo. O nome não se repete, sem diferenciar maiúsculas, nem com o de um desativado (409).",
+        "operationId" : "cadastrarCentro",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CadastrarCentroDeTrabalhoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CentroDeTrabalhoResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cadastrar centro de trabalho",
+        "tags" : [
+          "Centros de trabalho"
+        ]
+      }
+    },
+    "/api/v1/centros-de-trabalho/{id}" : {
+      "get" : {
+        "operationId" : "buscarCentro",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CentroDeTrabalhoResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Buscar centro de trabalho por ID",
+        "tags" : [
+          "Centros de trabalho"
+        ]
+      },
+      "put" : {
+        "description" : "O nome novo vale para todas as ordens do centro, inclusive as antigas. Se a versão enviada não for a atual, 409 com o código EDICAO_CONCORRENTE.",
+        "operationId" : "editarCentro",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EditarCentroDeTrabalhoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CentroDeTrabalhoResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Editar centro de trabalho",
+        "tags" : [
+          "Centros de trabalho"
+        ]
+      }
+    },
+    "/api/v1/centros-de-trabalho/{id}/desativar" : {
+      "post" : {
+        "description" : "Deixa de aceitar ordens novas. As ordens que já o usam não mudam. Já desativado devolve 422.",
+        "operationId" : "desativarCentro",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CentroDeTrabalhoResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Desativar centro de trabalho",
+        "tags" : [
+          "Centros de trabalho"
+        ]
+      }
+    },
+    "/api/v1/centros-de-trabalho/{id}/reativar" : {
+      "post" : {
+        "description" : "Volta a aceitar ordens novas. Já ativo devolve 422.",
+        "operationId" : "reativarCentro",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CentroDeTrabalhoResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Reativar centro de trabalho",
+        "tags" : [
+          "Centros de trabalho"
         ]
       }
     },
@@ -4357,6 +4701,10 @@
     {
       "description" : "Gestão de BOM (Bill of Materials) versionada",
       "name" : "Listas Técnicas"
+    },
+    {
+      "description" : "Postos e linhas de produção que executam as ordens",
+      "name" : "Centros de trabalho"
     },
     {
       "description" : "Categorias de ordem de produção definidas pelo usuário",
