@@ -36,9 +36,18 @@ jobs:
             exit 1
           fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Sem o ~/.m2 do CI, o build baixaria tudo do Maven Central e poderia levar 429. Só restaura; quem salva é o ci.yml.
+      - name: Cache do Maven
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-v3-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: |
+            maven-v3-
+            maven-
       - name: Construir as imagens
         run: |
-          docker build -t "$IMAGENS/pcp-backend:$GITHUB_SHA" backend
+          bash .github/scripts/construir-imagem-backend.sh "$IMAGENS/pcp-backend:$GITHUB_SHA" "$HOME/.m2"
           docker build -t "$IMAGENS/pcp-frontend:$GITHUB_SHA" frontend
       # A mesma barreira da release: imagem com HIGH/CRITICAL corrigível não é publicada.
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
