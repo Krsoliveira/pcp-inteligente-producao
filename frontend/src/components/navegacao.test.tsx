@@ -38,6 +38,11 @@ describe('menu por permissão', () => {
     expect(rotas(com('PERFIL_GERENCIAR'))).toEqual([])
   })
 
+  it('CA-11: Centros de trabalho exige a permissão de visualizar; criar ordem não abre a tela', () => {
+    expect(rotas(com('CENTRO_VISUALIZAR'))).toEqual(['/centros-de-trabalho'])
+    expect(rotas(com('ORDEM_CRIAR', 'CENTRO_CADASTRAR'))).toEqual([])
+  })
+
   it('a primeira tela permitida segue a ordem do menu', () => {
     expect(primeiraRotaPermitida(com('ORDEM_VISUALIZAR', 'MATERIAL_VISUALIZAR'))).toBe('/materiais')
     expect(primeiraRotaPermitida(com('DASHBOARD_VISUALIZAR', 'ORDEM_VISUALIZAR'))).toBe('/dashboard')

@@ -12,7 +12,7 @@ import HistoryIcon from '@mui/icons-material/History'
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { consultarEventosAuditoria } from '../api/auditoria'
 import { formatarCodigoMaterial, formatarDataHora, formatarQuantidade } from '../utils/formatacao'
-import { ROTULOS_DE_STATUS, StatusListaBadge, StatusLoteBadge, StatusOrdemBadge } from './StatusBadge'
+import { ROTULOS_DE_STATUS, SituacaoCentroBadge, StatusListaBadge, StatusLoteBadge, StatusOrdemBadge } from './StatusBadge'
 import { TOM_VIVO } from './tonsDosGraficos'
 import ArrowIcon from '@mui/icons-material/ArrowRightAltOutlined'
 import {
@@ -153,6 +153,7 @@ const TOM_DO_STATUS: Record<string, Tom> = {
   PLANEJADA: 'neutro', LIBERADA: 'informacao', EM_PRODUCAO: 'atencao', CONCLUIDA: 'sucesso', CANCELADA: 'erro',
   EM_REVISAO: 'atencao', ATIVA: 'sucesso', OBSOLETA: 'neutro',
   DISPONIVEL: 'sucesso', BLOQUEADO: 'atencao', CONSUMIDO: 'neutro', VENCIDO: 'erro',
+  ATIVO: 'sucesso', INATIVO: 'neutro',
 }
 
 const STATUS_DE_ORDEM = new Set<string>(['PLANEJADA', 'LIBERADA', 'EM_PRODUCAO', 'CONCLUIDA', 'CANCELADA'])
@@ -204,6 +205,7 @@ function SeloDeStatus({ valor }: { valor: string }) {
   if (STATUS_DE_ORDEM.has(valor)) return <StatusOrdemBadge status={valor as StatusOrdem} />
   if (STATUS_DE_LISTA.has(valor)) return <StatusListaBadge status={valor as StatusListaTecnica} />
   if (STATUS_DE_LOTE.has(valor)) return <StatusLoteBadge status={valor as StatusLote} />
+  if (valor === 'ATIVO' || valor === 'INATIVO') return <SituacaoCentroBadge ativo={valor === 'ATIVO'} />
   return <>{formatarValor('status', valor)}</>
 }
 
