@@ -9,6 +9,9 @@ map $http_x_forwarded_proto $protocolo_original {
     ""      $scheme;
 }
 
+# Guarda só a última resposta de /actuator/health.
+proxy_cache_path /tmp/saude keys_zone=saude:64k max_size=1m;
+
 server {
     listen ${PORT};
     listen [::]:${PORT};
@@ -35,7 +38,8 @@ server {
     gzip_min_length 1024;
     gzip_types text/css application/javascript application/json image/svg+xml;
 
-    # Verificação de vida da plataforma: só diz que o Nginx responde, sem depender da API.
+    # Verificação de vida da plataforma: só diz que o Nginx responde, sem depender da API. Um
+    # monitor de queda usa /actuator/health.
     location = /saude {
         access_log off;
         default_type text/plain;
@@ -56,6 +60,26 @@ server {
         proxy_connect_timeout 5s;
         proxy_send_timeout 60s;
         proxy_read_timeout 60s;
+    }
+
+    # Saúde da API e do banco, para um monitor externo: 200 no ar; 502, 503 ou 504 fora dele. É pública e consulta o
+    # banco, então a resposta vale por 5 s, e nada do que o cliente manda (parâmetros, cabeçalhos) fura esse limite.
+    location = /actuator/health {
+        limit_except GET { deny all; }
+        set $api http://${BACKEND_ENDERECO};
+        proxy_pass $api/actuator/health;
+        proxy_pass_request_headers off;
+        proxy_connect_timeout 2s;
+        # Sem banco, a API leva 5 s para responder 503.
+        proxy_read_timeout 8s;
+        proxy_cache saude;
+        proxy_cache_key saude;
+        proxy_cache_valid 200 503 5s;
+        proxy_ignore_headers Cache-Control Expires Vary;
+        # Uma consulta por vez à API; as demais esperam a resposta dela.
+        proxy_cache_lock on;
+        proxy_cache_lock_age 10s;
+        proxy_cache_lock_timeout 10s;
     }
 
     # Arquivos gerados pelo Vite levam o hash do conteúdo no nome: podem ficar em cache por um ano.

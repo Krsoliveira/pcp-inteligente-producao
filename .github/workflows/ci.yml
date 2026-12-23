@@ -288,6 +288,9 @@ jobs:
       - name: Construir a imagem do frontend
         if: matrix.imagem == 'frontend'
         run: docker build -t pcp-frontend:ci frontend
+      - name: Testar o Nginx do frontend
+        if: matrix.imagem == 'frontend'
+        run: bash .github/scripts/testar-imagem-frontend.sh pcp-frontend:ci
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         env:
           # O JAR do Spring Boot traz os pom.properties: sem consultar o Maven Central (que devolve 429 ao CI).

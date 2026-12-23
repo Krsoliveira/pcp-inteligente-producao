@@ -24,6 +24,7 @@ docker compose -f docker-compose.prod.yml down -v
 
 O que conferir:
 
+- `/actuator/health` responde `"status":"UP"` e, com o backend parado, dá erro `502` ou `504`;
 - `/saude` responde `ok`, e recarregar `/ordens` abre a tela;
 - o login funciona;
 - o console do navegador fica sem erro de CSP;
@@ -107,6 +108,8 @@ Sem `JWT_SECRET` ou `DB_PASSWORD`, o perfil `prod` não sobe, e isso é proposit
 | `BACKEND_ENDERECO` | `${{backend.RAILWAY_PRIVATE_DOMAIN}}:8080`; com ela, o frontend também espera o backend subir |
 | `BORDA_CONFIAVEL` | `100.64.0.0/10`: a faixa interna da borda do Railway, medida (passo 4) |
 | `CABECALHO_DO_CLIENTE` | `X-Real-IP`: o cabeçalho em que a borda põe o IP do cliente |
+
+**Monitor de queda:** aponte para `https://<domínio>/actuator/health`, com tempo limite de 10 s. Responde `200` com a API e o banco no ar e `502`, `503` ou `504` fora disso. O `/saude` não serve para isso: ele só diz que o Nginx está de pé.
 
 O `PORT` do frontend é o Railway quem informa, e o Nginx escuta nele.
 

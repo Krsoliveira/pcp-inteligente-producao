@@ -16,6 +16,9 @@ RUN npm run build
 FROM nginxinc/nginx-unprivileged:1.31-alpine-slim
 USER root
 RUN apk upgrade --no-cache
+# O padrão (auto) abre um processo por núcleo do servidor, e não do contêiner: eram 32 numa máquina de 1 vCPU.
+RUN sed -i 's/^worker_processes .*/worker_processes 2;/' /etc/nginx/nginx.conf \
+    && grep -qx 'worker_processes 2;' /etc/nginx/nginx.conf
 USER 101
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY nginx/cabecalhos-de-seguranca.conf /etc/nginx/snippets/cabecalhos-de-seguranca.conf
