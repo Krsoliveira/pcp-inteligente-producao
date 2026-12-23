@@ -94,7 +94,7 @@ As quatro permissões nascem só no Administrador, como manda o ADR-0020. A últ
 | # | Tarefa (um PR) | Critérios | Status | PR |
 |---|---|---|---|---|
 | T1 | V26, ADR-0043 e validação do centro ao criar e editar a ordem | CA-02 (API), CA-03, CA-04, CA-06 (desativação), CA-09, CA-10 | Concluída | [#303](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/303) |
-| T2 | Cadastro no backend, em dois PRs: casos de uso, persistência e trilha; depois, endpoints e permissões | CA-01, CA-05 a CA-08, CA-11 (API), CA-12 | Em andamento | |
+| T2 | Cadastro no backend, em dois PRs: casos de uso, persistência e trilha; depois, endpoints e permissões | CA-01, CA-05 a CA-08, CA-11 (API), CA-12 | Em andamento | [#304](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/304) |
 | T3 | Tela de centros de trabalho | CA-11 (tela), CA-13 | Pendente | |
 | T4 | Criar e editar ordem com os centros do cadastro | CA-02 (tela), CA-14 | Pendente | |
 
@@ -106,13 +106,15 @@ Completada em cada PR.
 
 | Critério | Teste |
 |---|---|
-| CA-01 | `CadastroDeCentrosTest.nomeInvalido` |
+| CA-01 | `CadastroDeCentrosTest.nomeInvalido`, `CentrosDeTrabalhoApiTest.validacao`, `CentrosDeTrabalhoApiTest.cadastroSimultaneo` |
 | CA-02 | `CriarOrdemProducaoTest.centroInvalido`, `EdicaoDaOrdemApiTest.centroDaOrdem` |
 | CA-03 | `CriarOrdemProducaoTest.centroInvalido`, `EdicaoDaOrdemApiTest.centroDaOrdem` |
 | CA-04 | `EditarOrdemProducaoTest.centroDesativado`, `EdicaoDaOrdemApiTest.centroDaOrdem` |
-| CA-06 | `EdicaoDaOrdemApiTest.criacaoEsperaADesativacao` |
-| CA-07 | `CadastroDeCentrosTest.edita` |
-| CA-08 | `CadastroDeCentrosTest.versaoAntiga` |
+| CA-05 | `CentrosDeTrabalhoApiTest.desativar` |
+| CA-06 | `EdicaoDaOrdemApiTest.criacaoEsperaADesativacao`, `CentrosDeTrabalhoApiTest.ordemDuranteAMudanca` |
+| CA-07 | `CadastroDeCentrosTest.edita`, `CentrosDeTrabalhoApiTest.renomear` |
+| CA-08 | `CadastroDeCentrosTest.versaoAntiga`, `CentrosDeTrabalhoApiTest.edicaoSimultanea` |
 | CA-09 | `CentroDeTrabalhoMigracaoTest.preservaOQueExiste` |
 | CA-10 | `CentroDeTrabalhoMigracaoTest.bancoVazio` |
-| CA-12 | `CadastroDeCentrosTest.edita`, `CadastroDeCentrosTest.situacao` |
+| CA-11 (API) | `CentrosDeTrabalhoApiTest.permissoes` |
+| CA-12 | `CadastroDeCentrosTest.edita`, `CadastroDeCentrosTest.situacao`, `CentrosDeTrabalhoApiTest.renomear` |

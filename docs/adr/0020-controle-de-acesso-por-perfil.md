@@ -46,6 +46,7 @@ O Administrador cria o perfil Gerente (e o que mais precisar); o gerente cria o 
 | Ordens | `ORDEM_VISUALIZAR`, `ORDEM_CRIAR`, `ORDEM_EDITAR`, `ORDEM_ATUALIZAR_STATUS`, `ORDEM_CONCLUIR` |
 | Consumos | `CONSUMO_VISUALIZAR`, `CONSUMO_REGISTRAR` |
 | Tipos de ordem | `TIPO_ORDEM_VISUALIZAR`, `TIPO_ORDEM_GERENCIAR` |
+| Centros de trabalho | `CENTRO_VISUALIZAR`, `CENTRO_CADASTRAR`, `CENTRO_EDITAR`, `CENTRO_DESATIVAR` ([ADR-0043](0043-centro-de-trabalho-ligado-pelo-nome.md)) |
 | Notas fiscais | `NOTA_FISCAL_VISUALIZAR`, `NOTA_FISCAL_REGISTRAR` |
 | Estoque e lotes | `ESTOQUE_VISUALIZAR` (estoque, lotes e rastreabilidade) |
 | Auditoria | `AUDITORIA_VISUALIZAR` |
