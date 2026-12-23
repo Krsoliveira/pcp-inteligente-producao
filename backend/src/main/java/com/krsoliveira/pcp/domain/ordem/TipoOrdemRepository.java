@@ -18,6 +18,9 @@ public interface TipoOrdemRepository {
     /** Busca travando o registro até o fim da transação (SELECT ... FOR UPDATE), para editar sem corrida. */
     Optional<TipoOrdem> buscarPorIdParaAtualizar(UUID id);
 
+    /** Busca para gerar o código da ordem (SELECT ... FOR SHARE): a sigla não muda até o fim da transação. */
+    Optional<TipoOrdem> buscarPorIdParaUso(UUID id);
+
     List<TipoOrdem> listarTodos();
 
     boolean existePorNome(String nome);

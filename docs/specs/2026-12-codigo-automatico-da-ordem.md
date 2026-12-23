@@ -30,7 +30,7 @@ Nenhuma permissão nova.
 - **RN-07** Duas criações simultâneas nunca recebem o mesmo número. Se a criação falha, o número não é gasto.
 - **RN-08** Se o próximo código já existe (digitado no passado), o sistema pula para o seguinte.
 - **RN-09** As ordens existentes mantêm o código.
-- **RN-10** `codigo` no `POST` passa a ser opcional e obsoleto. Se vier preenchido, é respeitado como hoje, inclusive com 409 se já existir. (P3)
+- **RN-10** `codigo` no `POST` passa a ser opcional e obsoleto. Se vier preenchido, é respeitado como hoje, inclusive com 409 se já existir; em branco, vale como ausente. (P3)
 - **RN-11** A trilha registra a sigla na criação e na alteração do tipo.
 
 ## Critérios de aceite
@@ -76,7 +76,7 @@ Nenhuma permissão nova.
 ## Riscos e rollback
 
 - **Criações do mesmo tipo passam a esperar umas pelas outras** durante a transação. É aceitável para criação manual; uma carga em massa sentiria o efeito.
-- **Código digitado igual ao gerado, no mesmo instante:** a restrição única do banco impede a repetição. A resposta desse caso deve ser 409, e não erro interno.
+- **Código digitado igual ao gerado, no mesmo instante:** a restrição única do banco impede a repetição. A segunda criação responde 409, como já acontecia com dois códigos digitados iguais.
 - **Rollback:** a V24 só acrescenta uma coluna opcional e uma tabela, então a versão anterior roda sobre ela. Fazer backup antes de aplicar em ambiente com dados reais.
 
 ## Tarefas
@@ -84,7 +84,7 @@ Nenhuma permissão nova.
 | # | Tarefa (um PR) | Critérios | Status | PR |
 |---|---|---|---|---|
 | T1 | V24, ADR-0042 e sigla no tipo de ordem (domínio, API, trilha, carga) | CA-06, CA-07, CA-10, CA-12 | Entregue | [#296](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/296) |
-| T2 | Geração do código na criação da ordem | CA-01 a CA-05, CA-08, CA-09, CA-11 | A fazer | |
+| T2 | Geração do código na criação da ordem | CA-01 a CA-05, CA-08, CA-09, CA-11 | Entregue | [#297](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/297) |
 | T3 | Telas: sigla nos tipos e nova ordem sem o campo de código | CA-13, CA-14 | A fazer | |
 
 ## Rastreabilidade
@@ -93,7 +93,15 @@ Completada em cada PR.
 
 | Critério | Teste |
 |---|---|
+| CA-01 | `CodigoDaOrdemTest.formato`, `CriarOrdemProducaoTest.geraCodigoPorSigla` |
+| CA-02 | `CriarOrdemProducaoTest.geraCodigoPorSigla` |
+| CA-03 | `CodigoDaOrdemApiTest.criacoesSimultaneas` |
+| CA-04 | `CodigoDaOrdemApiTest.falhaNaoGastaNumero` |
+| CA-05 | `CriarOrdemProducaoTest.siglaReservada` |
 | CA-06 | `TipoOrdemTest.Sigla`, `AtualizarTipoOrdemTest.siglaRepetida`, `TipoOrdemConversaoApiTest.siglaInvalida`, `SiglaDoTipoDeOrdemMigracaoTest.bancoRecusaSiglaInvalida` |
 | CA-07 | `AtualizarTipoOrdemTest.siglaComOrdens` e `.siglaSemOrdens`, `TipoOrdemConversaoApiTest.siglaDepoisDaOrdem` |
+| CA-08 | `CodigoDaOrdemApiTest.trocaDaSiglaContraCriacao` |
+| CA-09 | `CriarOrdemProducaoTest.pulaCodigoExistente` |
 | CA-10 | `SiglaDoTipoDeOrdemMigracaoTest.preservaOQueExiste`, `TipoOrdemConversaoApiTest.siglaDaConversao` |
+| CA-11 | `CriarOrdemProducaoTest.codigoEnviado`, `CodigoDaOrdemApiTest.codigoEnviado` |
 | CA-12 | `AtualizarTipoOrdemTest.siglaNaTrilha` |

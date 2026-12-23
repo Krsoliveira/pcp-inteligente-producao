@@ -377,6 +377,8 @@
             "type" : "string"
           },
           "codigo" : {
+            "deprecated" : true,
+            "description" : "Obsoleto: deixe vazio e o código é gerado pela sigla do tipo (ex.: PRD-000001). Se enviado, é respeitado.",
             "maxLength" : 30,
             "minLength" : 0,
             "type" : "string"
@@ -409,7 +411,6 @@
         },
         "required" : [
           "centroDeTrabalho",
-          "codigo",
           "fimPlanejado",
           "inicioPlanejado",
           "listaTecnicaId",

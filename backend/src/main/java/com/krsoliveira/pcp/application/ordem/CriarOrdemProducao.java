@@ -15,8 +15,10 @@ import com.krsoliveira.pcp.domain.lista.StatusListaTecnica;
 import com.krsoliveira.pcp.domain.lista.ListaTecnicaRepository;
 import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.domain.material.MaterialRepository;
+import com.krsoliveira.pcp.domain.ordem.CodigoDaOrdem;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducaoRepository;
+import com.krsoliveira.pcp.domain.ordem.SequenciaDeCodigoDaOrdem;
 import com.krsoliveira.pcp.domain.ordem.TipoOrdem;
 import com.krsoliveira.pcp.domain.ordem.TipoOrdemRepository;
 
@@ -35,6 +37,7 @@ public class CriarOrdemProducao {
     private final MaterialRepository materialRepository;
     private final ListaTecnicaRepository listaTecnicaRepository;
     private final TipoOrdemRepository tipoOrdemRepository;
+    private final SequenciaDeCodigoDaOrdem sequencia;
     private final ExecucaoAuditada execucao;
 
     public CriarOrdemProducao(OrdemProducaoRepository repositorio,
@@ -42,24 +45,28 @@ public class CriarOrdemProducao {
                               MaterialRepository materialRepository,
                               ListaTecnicaRepository listaTecnicaRepository,
                               TipoOrdemRepository tipoOrdemRepository,
+                              SequenciaDeCodigoDaOrdem sequencia,
                               ExecucaoAuditada execucao) {
         this.repositorio = repositorio;
         this.projetarConsumoMaterial = projetarConsumoMaterial;
         this.materialRepository = materialRepository;
         this.listaTecnicaRepository = listaTecnicaRepository;
         this.tipoOrdemRepository = tipoOrdemRepository;
+        this.sequencia = sequencia;
         this.execucao = execucao;
     }
 
     public OrdemProducao executar(Comando comando) {
         return execucao.executar(ctx -> {
-            if (repositorio.existePorCodigo(comando.codigo())) {
+            boolean codigoInformado = comando.codigo() != null && !comando.codigo().isBlank();
+            if (codigoInformado && repositorio.existePorCodigo(comando.codigo())) {
                 throw new CodigoJaUtilizadoException(comando.codigo());
             }
             ListaTecnica lista = validarVersaoDaLista(comando);
-            validarConsumoDeProdutoAcabado(comando, lista);
+            TipoOrdem tipo = buscarTipo(comando.tipoOrdemId());
+            validarConsumoDeProdutoAcabado(comando, lista, tipo);
             OrdemProducao ordem = OrdemProducao.criar(
-                    comando.codigo(),
+                    codigoInformado ? comando.codigo() : gerarCodigo(tipo),
                     comando.materialId(),
                     comando.listaTecnicaId(),
                     comando.tipoOrdemId(),
@@ -93,19 +100,35 @@ public class CriarOrdemProducao {
         });
     }
 
+    private TipoOrdem buscarTipo(UUID tipoOrdemId) {
+        return tipoOrdemId == null ? null : tipoOrdemRepository.buscarPorIdParaUso(tipoOrdemId)
+                .orElseThrow(() -> new TipoOrdemNaoEncontradoException(tipoOrdemId));
+    }
+
+    /**
+     * Pula os códigos já digitados no passado. O laço termina porque o contador só cresce; em geral dá uma volta, e
+     * cada volta a mais é um código antigo no mesmo formato.
+     */
+    private String gerarCodigo(TipoOrdem tipo) {
+        String sigla = CodigoDaOrdem.siglaPara(tipo);
+        String codigo;
+        do {
+            codigo = CodigoDaOrdem.de(sigla, sequencia.proximoNumero(sigla));
+        } while (repositorio.existePorCodigo(codigo));
+        return codigo;
+    }
+
     /**
      * Regra inegociável (ADR-0024): produto acabado só é consumido em ordem do tipo Conversão, que só produz
      * semiacabado.
      */
-    private void validarConsumoDeProdutoAcabado(Comando comando, ListaTecnica lista) {
+    private void validarConsumoDeProdutoAcabado(Comando comando, ListaTecnica lista, TipoOrdem tipo) {
         Material produzido = materialRepository.buscarPorId(comando.materialId())
                 .orElseThrow(() -> new MaterialNaoEncontradoException(comando.materialId()));
         List<Material> componentes = lista.getItens().stream()
                 .map(i -> materialRepository.buscarPorId(i.getMaterialComponenteId())
                         .orElseThrow(() -> new MaterialNaoEncontradoException(i.getMaterialComponenteId())))
                 .toList();
-        TipoOrdem tipo = comando.tipoOrdemId() == null ? null : tipoOrdemRepository.buscarPorId(comando.tipoOrdemId())
-                .orElseThrow(() -> new TipoOrdemNaoEncontradoException(comando.tipoOrdemId()));
         PoliticaDeComponentes.validarOrdem(produzido, componentes, tipo);
     }
 
@@ -129,6 +152,7 @@ public class CriarOrdemProducao {
 
     /**
      * Dados de entrada do caso de uso, desacoplados do formato HTTP.
+     * @param codigo      opcional e obsoleto (ADR-0042); sem ele, o código é gerado pela sigla do tipo
      * @param tipoOrdemId categorização opcional da ordem (pode ser {@code null})
      */
     public record Comando(String codigo,

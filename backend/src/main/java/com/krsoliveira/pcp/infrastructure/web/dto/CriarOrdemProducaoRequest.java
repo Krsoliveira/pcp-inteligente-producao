@@ -1,6 +1,7 @@
 package com.krsoliveira.pcp.infrastructure.web.dto;
 
 import com.krsoliveira.pcp.application.ordem.CriarOrdemProducao;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -20,7 +21,8 @@ import java.util.UUID;
  */
 public record CriarOrdemProducaoRequest(
 
-        @NotBlank(message = "codigo é obrigatório")
+        @Schema(deprecated = true, description = "Obsoleto: deixe vazio e o código é gerado pela sigla do tipo "
+                + "(ex.: PRD-000001). Se enviado, é respeitado.")
         @Size(max = 30, message = "codigo deve ter no máximo 30 caracteres")
         String codigo,
 
