@@ -24,6 +24,8 @@ O ADR-0013 escolheu o Railway antes de existir qualquer artefato de deploy. Desd
 | `frontend` | `frontend/Dockerfile`: Vite gera os arquivos; Nginx sem root os serve | Público, em `pcp.krsoliveira.com.br` |
 
 - **Mesmo endereço para tela e API.** O Nginx serve a aplicação e encaminha `/api/` ao backend pela rede privada, então não há CORS entre domínios. Recarregar uma rota da aplicação devolve o `index.html`.
+- **Saúde pública em `/actuator/health`** *(2026-12-23, #234)*. O Nginx encaminha só essa rota do Actuator, em leitura, e guarda a resposta por 5 s, para a rota pública não sobrecarregar o banco. Antes, ela devolvia a página da aplicação com 200 mesmo com a API parada. O health check do deploy do frontend continua em `/saude`, que não depende da API.
+- **Dois processos no Nginx** *(2026-12-23, #234)*. O padrão abre um por núcleo do servidor (32 no Railway). O ajuste automático da imagem depende de a plataforma informar o limite de CPU ao contêiner, então o número é fixo.
 - **O Nginx consulta o DNS de novo a cada 10 s.** O resolvedor vem do próprio contêiner (`NGINX_ENTRYPOINT_LOCAL_RESOLVERS`), porque o backend muda de IP a cada deploy.
 - **O Nginx decide quem é o cliente, e o backend confia só no Nginx.**
   - O módulo `realip` lê o IP do cliente de um cabeçalho (`CABECALHO_DO_CLIENTE`) e só o aceita da faixa da borda (`BORDA_CONFIAVEL`). Por padrão, de ninguém.

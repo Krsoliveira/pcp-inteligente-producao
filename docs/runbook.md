@@ -95,5 +95,5 @@ O dono do repositório (ver `.github/CODEOWNERS`): decisões de release, de cust
 
 ## Dívida registrada
 
-- Não há alerta de queda (monitor externo): o `/actuator/health` público devolve a página do frontend, então um monitor apontado para ele daria falso verde.
+- Não há alerta de queda: falta contratar um monitor externo e apontá-lo para `/actuator/health` ([deploy](deploy.md)).
 - Restauração de backup não ensaiada.
