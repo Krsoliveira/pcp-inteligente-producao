@@ -140,24 +140,27 @@ class LoteTest {
         }
 
         @Test
-        @DisplayName("marca lote disponível como vencido")
-        void venceDisponivel() {
+        @DisplayName("disponível vira VENCIDO no dia seguinte à validade; no dia da validade ainda serve")
+        void venceNoDiaSeguinte() {
             Lote lote = loteValido();
 
-            lote.marcarComoVencido(USUARIO);
-
-            assertThat(lote.getStatus()).isEqualTo(StatusLote.VENCIDO);
+            assertThat(lote.statusEm(VALIDADE)).isEqualTo(StatusLote.DISPONIVEL);
+            assertThat(lote.passouDaValidade(VALIDADE)).isFalse();
+            assertThat(lote.statusEm(VALIDADE.plusDays(1))).isEqualTo(StatusLote.VENCIDO);
+            assertThat(lote.passouDaValidade(VALIDADE.plusDays(1))).isTrue();
         }
 
         @Test
-        @DisplayName("marca lote bloqueado como vencido")
-        void venceBloqueado() {
-            Lote lote = loteValido();
-            lote.bloquear(USUARIO);
+        @DisplayName("bloqueado e consumido mantêm o status depois da validade")
+        void retidoOuConsumidoNaoVence() {
+            Lote bloqueado = loteValido();
+            bloqueado.bloquear(USUARIO);
+            Lote consumido = loteValido();
+            consumido.marcarComoConsumido(USUARIO);
 
-            lote.marcarComoVencido(USUARIO);
-
-            assertThat(lote.getStatus()).isEqualTo(StatusLote.VENCIDO);
+            assertThat(bloqueado.statusEm(VALIDADE.plusDays(1))).isEqualTo(StatusLote.BLOQUEADO);
+            assertThat(bloqueado.passouDaValidade(VALIDADE.plusDays(1))).isTrue();
+            assertThat(consumido.statusEm(VALIDADE.plusDays(1))).isEqualTo(StatusLote.CONSUMIDO);
         }
 
         @Test

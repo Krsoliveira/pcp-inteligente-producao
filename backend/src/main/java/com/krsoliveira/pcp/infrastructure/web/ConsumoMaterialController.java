@@ -27,6 +27,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -46,19 +48,22 @@ public class ConsumoMaterialController {
     private final LancarConsumoDaOrdem lancarConsumoDaOrdem;
     private final EstornarConsumoMaterial estornarConsumoMaterial;
     private final ConsultarLotesDoConsumo consultarLotesDoConsumo;
+    private final Clock relogio;
 
     public ConsumoMaterialController(ConsultarConsumoMaterial consultarConsumoMaterial,
                                      RegistrarConsumoMaterial registrarConsumoMaterial,
                                      AdicionarConsumoMaterial adicionarConsumoMaterial,
                                      LancarConsumoDaOrdem lancarConsumoDaOrdem,
                                      EstornarConsumoMaterial estornarConsumoMaterial,
-                                     ConsultarLotesDoConsumo consultarLotesDoConsumo) {
+                                     ConsultarLotesDoConsumo consultarLotesDoConsumo,
+                                     Clock relogio) {
         this.consultarConsumoMaterial = consultarConsumoMaterial;
         this.registrarConsumoMaterial = registrarConsumoMaterial;
         this.adicionarConsumoMaterial = adicionarConsumoMaterial;
         this.lancarConsumoDaOrdem = lancarConsumoDaOrdem;
         this.estornarConsumoMaterial = estornarConsumoMaterial;
         this.consultarLotesDoConsumo = consultarLotesDoConsumo;
+        this.relogio = relogio;
     }
 
     @PreAuthorize("hasAuthority('CONSUMO_VISUALIZAR')")
@@ -122,7 +127,9 @@ public class ConsumoMaterialController {
             description = "Diz de quais lotes saiu o consumo e quanto de cada um: é o que volta a eles no estorno. "
                     + "Linha pendente: lista vazia.")
     public List<LoteDoConsumoResponse> listarLotes(@PathVariable UUID ordemId, @PathVariable UUID consumoId) {
-        return consultarLotesDoConsumo.executar(ordemId, consumoId).stream().map(LoteDoConsumoResponse::de).toList();
+        LocalDate hoje = LocalDate.now(relogio);
+        return consultarLotesDoConsumo.executar(ordemId, consumoId).stream()
+                .map(lote -> LoteDoConsumoResponse.de(lote, hoje)).toList();
     }
 
     @PreAuthorize("hasAuthority('CONSUMO_ESTORNAR')")

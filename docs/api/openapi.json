@@ -1132,6 +1132,10 @@
           },
           "unidadeDeMedida" : {
             "type" : "string"
+          },
+          "validadeExpirada" : {
+            "description" : "A validade é anterior a hoje, seja qual for o status. O lote bloqueado que passa da validade continua BLOQUEADO; é este campo que avisa.",
+            "type" : "boolean"
           }
         },
         "type" : "object"
@@ -3410,7 +3414,7 @@
     },
     "/api/v1/lotes/pesquisa" : {
       "get" : {
-        "description" : "Filtra no servidor por trecho do número do lote (busca), por status e por material, dos mais recentes para os mais antigos. Com vencendo=true devolve só os disponíveis, com saldo e que vencem nos próximos 30 dias, do que vence primeiro para o último. Cada lote traz o código e a descrição do material. Tamanho padrão 25, máximo 100; valores fora desses limites são corrigidos.",
+        "description" : "Filtra no servidor por trecho do número do lote (busca), por status e por material, dos mais recentes para os mais antigos. O disponível que passou da validade conta como VENCIDO. Com vencendo=true devolve só os disponíveis, com saldo e que vencem nos próximos 30 dias, do que vence primeiro para o último. Cada lote traz o código e a descrição do material. Tamanho padrão 25, máximo 100; valores fora desses limites são corrigidos.",
         "operationId" : "pesquisar_3",
         "parameters" : [
           {

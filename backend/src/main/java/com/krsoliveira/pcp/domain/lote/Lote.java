@@ -200,7 +200,7 @@ public class Lote {
             throw new RegraDeNegocioException(
                     "O lote %s não está disponível (status: %s).".formatted(numeroLote, status));
         }
-        if (dataValidade.isBefore(data)) {
+        if (passouDaValidade(data)) {
             throw new RegraDeNegocioException(
                     "O lote %s venceu em %s.".formatted(numeroLote, dataValidade));
         }
@@ -259,19 +259,17 @@ public class Lote {
         this.assinatura = alterada;
     }
 
+    /** A validade é anterior a {@code hoje}? No próprio dia da validade o lote ainda serve. */
+    public boolean passouDaValidade(LocalDate hoje) {
+        return dataValidade.isBefore(hoje);
+    }
+
     /**
-     * Marca o lote como vencido. Chamado por processo agendado
-     * quando {@code dataValidade < hoje}.
+     * Status do lote no dia {@code hoje} (ADR-0044): o disponível que passou da validade é VENCIDO. O bloqueado
+     * continua BLOQUEADO, porque o bloqueio foi decisão de alguém. É este, e não o gravado, que se mostra ao usuário.
      */
-    public void marcarComoVencido(String usuario) {
-        Assinatura alterada = assinatura.alterada(usuario);
-        if (this.status != StatusLote.DISPONIVEL && this.status != StatusLote.BLOQUEADO) {
-            throw new RegraDeNegocioException(
-                    "Lotes já consumidos ou vencidos não podem ser marcados como vencidos. Status atual: %s."
-                            .formatted(status));
-        }
-        this.status = StatusLote.VENCIDO;
-        this.assinatura = alterada;
+    public StatusLote statusEm(LocalDate hoje) {
+        return status == StatusLote.DISPONIVEL && passouDaValidade(hoje) ? StatusLote.VENCIDO : status;
     }
 
     /**
@@ -302,6 +300,7 @@ public class Lote {
     public String getUnidadeDeMedida() { return unidadeDeMedida; }
     public LocalDate getDataFabricacao() { return dataFabricacao; }
     public LocalDate getDataValidade() { return dataValidade; }
+    /** Status gravado, que não considera a validade; para mostrar, use {@link #statusEm}. */
     public StatusLote getStatus() { return status; }
     public Assinatura getAssinatura() { return assinatura; }
     public Instant getCriadoEm() { return assinatura.criadoEm(); }

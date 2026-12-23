@@ -12,7 +12,7 @@ import WarningAmberIcon from '@mui/icons-material/WarningAmber'
 import { LinkDaLinha } from '../consulta/LinkDaLinha'
 import { CelulaDeCabecalho, type Coluna, type ControleDaTabela } from '../consulta/TabelaInterativa'
 import { StatusLoteBadge, rotuloDoStatusDeLote } from '../StatusBadge'
-import { diasAte, formatarCodigoMaterial, formatarData, formatarQuantidade, prazoDeValidade } from '../../utils/formatacao'
+import { avisoDeValidade, formatarCodigoMaterial, formatarData, formatarQuantidade } from '../../utils/formatacao'
 import type { Lote, Material } from '../../types'
 
 interface TabelaLotesProps {
@@ -60,8 +60,8 @@ export function TabelaLotes({ lotes, coluna, materialPorId, controle }: TabelaLo
         </TableHead>
         <TableBody>
           {lotes.map((lote) => {
-            const dias = diasAte(lote.dataValidade)
-            const vencendo = lote.status === 'DISPONIVEL' && dias >= 0 && dias <= 30
+            const aviso = avisoDeValidade(lote)
+            const corDoAviso = aviso?.vencido ? 'error.main' : 'warning.main'
             const material = materialPorId?.get(lote.materialId)
             const codigo = lote.materialCodigo ?? material?.codigo
             const descricao = lote.materialDescricao ?? material?.descricao
@@ -97,12 +97,12 @@ export function TabelaLotes({ lotes, coluna, materialPorId, controle }: TabelaLo
                 </TableCell>
                 <TableCell>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                    <Typography variant="body2" sx={{ color: vencendo ? 'warning.main' : 'text.secondary', fontWeight: vencendo ? 600 : 400 }}>
+                    <Typography variant="body2" sx={{ color: aviso ? corDoAviso : 'text.secondary', fontWeight: aviso ? 600 : 400 }}>
                       {formatarData(lote.dataValidade)}
                     </Typography>
-                    {vencendo && (
-                      <Tooltip title={prazoDeValidade(dias)}>
-                        <WarningAmberIcon sx={{ fontSize: 14, color: 'warning.main' }} />
+                    {aviso && (
+                      <Tooltip title={aviso.texto}>
+                        <WarningAmberIcon sx={{ fontSize: 14, color: corDoAviso }} />
                       </Tooltip>
                     )}
                   </Box>

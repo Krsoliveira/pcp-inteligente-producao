@@ -23,7 +23,7 @@ public class ConsultarResumoProducao {
         this.lotes = lotes;
     }
 
-    /** @param hoje dia usado para decidir o que está atrasado (parâmetro para o resultado ser testável) */
+    /** @param hoje dia usado para decidir o que está atrasado ou vencido (parâmetro para o resultado ser testável) */
     public ResumoProducao executar(LocalDate hoje) {
         Map<StatusOrdemProducao, Long> contagem = new EnumMap<>(StatusOrdemProducao.class);
         for (StatusOrdemProducao status : StatusOrdemProducao.values()) {
@@ -33,6 +33,6 @@ public class ConsultarResumoProducao {
 
         long total = contagem.values().stream().mapToLong(Long::longValue).sum();
         return new ResumoProducao(total, contagem, ordens.contarAtrasadas(hoje),
-                lotes.contarPorStatus(StatusLote.DISPONIVEL));
+                lotes.contarPorStatus(StatusLote.DISPONIVEL, hoje));
     }
 }

@@ -60,18 +60,18 @@ public class LoteRepositoryEmMemoria implements LoteRepository {
     }
 
     @Override
-    public long contarPorStatus(StatusLote status) {
-        return dados.values().stream().filter(l -> l.getStatus() == status).count();
+    public long contarPorStatus(StatusLote status, LocalDate hoje) {
+        return dados.values().stream().filter(l -> l.statusEm(hoje) == status).count();
     }
 
     @Override
     public Pagina<Lote> pesquisar(FiltroLotes filtro, PedidoDePagina pedido) {
         List<Lote> filtrados = listarTodos().stream()
-                .filter(l -> filtro.status() == null || l.getStatus() == filtro.status())
+                .filter(l -> filtro.status() == null || l.statusEm(filtro.hoje()) == filtro.status())
                 .filter(l -> filtro.materialId() == null || filtro.materialId().equals(l.getMaterialId()))
                 .filter(l -> filtro.busca() == null || l.getNumeroLote().toLowerCase().contains(filtro.busca().toLowerCase()))
-                .filter(l -> filtro.vencendoEm() == null || (l.getStatus() == StatusLote.DISPONIVEL && l.getSaldo().signum() > 0
-                        && !l.getDataValidade().isBefore(filtro.vencendoEm()) && !l.getDataValidade().isAfter(filtro.vencendoAte())))
+                .filter(l -> !filtro.vencendo() || (l.statusEm(filtro.hoje()) == StatusLote.DISPONIVEL && l.getSaldo().signum() > 0
+                        && !l.getDataValidade().isAfter(filtro.vencendoAte())))
                 .toList();
         int de = (int) Math.min(pedido.deslocamento(), filtrados.size());
         int ate = Math.min(de + pedido.tamanho(), filtrados.size());

@@ -218,7 +218,10 @@ export interface Lote {
   materialDescricao?: string | null
   dataFabricacao: string
   dataValidade: string
+  /** Já considera a validade: o disponível que passou dela vem como VENCIDO. */
   status: StatusLote
+  /** A validade passou, seja qual for o status; no lote bloqueado, é o que avisa. */
+  validadeExpirada: boolean
   /** Quantidade ainda disponível (quantidade − alocações a consumos). */
   saldo: number
   /** Datas da nota fiscal — apenas lotes de compra. */

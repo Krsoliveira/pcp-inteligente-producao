@@ -5,7 +5,9 @@ import java.util.ArrayList;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Page;
+import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
 import com.krsoliveira.pcp.domain.lote.FiltroLotes;
 import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
 import com.krsoliveira.pcp.domain.auditoria.Pagina;
@@ -70,8 +72,19 @@ public class LoteRepositoryAdapter implements LoteRepository {
     }
 
     @Override
-    public long contarPorStatus(StatusLote status) {
-        return springData.countByStatus(status);
+    public long contarPorStatus(StatusLote status, LocalDate hoje) {
+        return springData.count((lote, consulta, cb) -> comStatusEm(lote, cb, status, hoje));
+    }
+
+    /** A regra de {@link Lote#statusEm} em SQL: vale igual para a pesquisa e para a contagem. */
+    private static Predicate comStatusEm(Root<LoteJpaEntity> lote, CriteriaBuilder cb, StatusLote status, LocalDate hoje) {
+        Predicate gravado = cb.equal(lote.get("status"), status);
+        Predicate disponivel = cb.equal(lote.get("status"), StatusLote.DISPONIVEL);
+        return switch (status) {
+            case DISPONIVEL -> cb.and(gravado, cb.greaterThanOrEqualTo(lote.get("dataValidade"), hoje));
+            case VENCIDO -> cb.or(gravado, cb.and(disponivel, cb.lessThan(lote.get("dataValidade"), hoje)));
+            case BLOQUEADO, CONSUMIDO -> gravado;
+        };
     }
 
     @Override
@@ -79,22 +92,22 @@ public class LoteRepositoryAdapter implements LoteRepository {
         Specification<LoteJpaEntity> criterios = (lote, consulta, cb) -> {
             List<Predicate> condicoes = new ArrayList<>();
             if (filtro.status() != null) {
-                condicoes.add(cb.equal(lote.get("status"), filtro.status()));
+                condicoes.add(comStatusEm(lote, cb, filtro.status(), filtro.hoje()));
             }
             if (filtro.materialId() != null) {
                 condicoes.add(cb.equal(lote.get("materialId"), filtro.materialId()));
             }
-            if (filtro.vencendoEm() != null) {
+            if (filtro.vencendo()) {
                 condicoes.add(cb.equal(lote.get("status"), StatusLote.DISPONIVEL));
                 condicoes.add(cb.greaterThan(lote.get("saldo"), BigDecimal.ZERO));
-                condicoes.add(cb.between(lote.get("dataValidade"), filtro.vencendoEm(), filtro.vencendoAte()));
+                condicoes.add(cb.between(lote.get("dataValidade"), filtro.hoje(), filtro.vencendoAte()));
             }
             if (filtro.busca() != null) {
                 condicoes.add(cb.like(cb.lower(lote.get("numeroLote")), PesquisaJpa.contem(filtro.busca()), PesquisaJpa.ESCAPE));
             }
             return cb.and(condicoes.toArray(new Predicate[0]));
         };
-        Sort ordenacao = filtro.vencendoEm() != null
+        Sort ordenacao = filtro.vencendo()
                 ? Sort.by(Sort.Order.asc("dataValidade"), Sort.Order.asc("numeroLote"))
                 : Sort.by(Sort.Order.desc("criadoEm"), Sort.Order.desc("numeroLote"));
         Page<LoteJpaEntity> pagina = springData.findAll(criterios, PesquisaJpa.pagina(pedido.pagina(), pedido.tamanho(), ordenacao));

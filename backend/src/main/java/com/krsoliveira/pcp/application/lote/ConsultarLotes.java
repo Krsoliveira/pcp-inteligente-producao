@@ -51,7 +51,7 @@ public class ConsultarLotes {
      */
     public List<Lote> listarDisponiveisParaConsumo(UUID materialId, LocalDate hoje) {
         return loteRepository.listarDisponiveisPorMaterial(materialId).stream()
-                .filter(l -> !l.getDataValidade().isBefore(hoje))
+                .filter(l -> !l.passouDaValidade(hoje))
                 .toList();
     }
 }

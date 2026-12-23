@@ -99,12 +99,19 @@ class EstornarConsumoMaterialTest {
     void naoLiberaLoteRetido(StatusLote status) {
         registrarConsumo("80", null, de(loteB, "80"));
         if (status == StatusLote.BLOQUEADO) loteB.bloquear(USUARIO_TESTE);
-        else loteB.marcarComoVencido(USUARIO_TESTE);
+        else loteB = lotes.salvar(gravadoComoVencido(loteB));
 
         estornarConsumo(MOTIVO);
 
         assertThat(loteB.getSaldo()).isEqualByComparingTo("100");
         assertThat(loteB.getStatus()).isEqualTo(status);
+    }
+
+    /** O sistema não grava VENCIDO (ADR-0044), mas há lotes antigos com ele. */
+    private static Lote gravadoComoVencido(Lote lote) {
+        return Lote.reconstituir(lote.getId(), lote.getNumeroLote(), lote.getMaterialId(), lote.getOrdemProducaoId(),
+                lote.getOrigemCompra(), lote.getNotaFiscalId(), lote.getQuantidade(), lote.getSaldo(), lote.getUnidadeDeMedida(),
+                lote.getDataFabricacao(), lote.getDataValidade(), StatusLote.VENCIDO, lote.getAssinatura());
     }
 
     @Test

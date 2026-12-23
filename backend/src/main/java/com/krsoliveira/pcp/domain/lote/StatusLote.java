@@ -6,7 +6,7 @@ package com.krsoliveira.pcp.domain.lote;
  * DISPONIVEL  — lote recém-gerado, pronto para uso ou expedição.
  * BLOQUEADO   — retido por qualidade, aguardando liberação.
  * CONSUMIDO   — totalmente utilizado como insumo de outra ordem.
- * VENCIDO     — data de validade expirada (transição por processo agendado).
+ * VENCIDO     — data de validade expirada (calculado na consulta: ver {@link Lote#statusEm}).
  */
 public enum StatusLote {
 

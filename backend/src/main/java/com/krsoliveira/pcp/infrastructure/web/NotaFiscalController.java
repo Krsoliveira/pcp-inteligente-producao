@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -38,11 +39,13 @@ public class NotaFiscalController {
 
     private final RegistrarEntradaNotaFiscal registrarEntrada;
     private final ConsultarNotasFiscais consultarNotas;
+    private final Clock relogio;
 
     public NotaFiscalController(RegistrarEntradaNotaFiscal registrarEntrada,
-                                ConsultarNotasFiscais consultarNotas) {
+                                ConsultarNotasFiscais consultarNotas, Clock relogio) {
         this.registrarEntrada = registrarEntrada;
         this.consultarNotas = consultarNotas;
+        this.relogio = relogio;
     }
 
     @PreAuthorize("hasAuthority('NOTA_FISCAL_REGISTRAR')")
@@ -55,7 +58,7 @@ public class NotaFiscalController {
         RegistrarEntradaNotaFiscal.Resultado resultado = registrarEntrada.executar(request.paraComando());
         URI local = ServletUriComponentsBuilder.fromCurrentContextPath()
                 .path("/api/v1/notas-fiscais/{id}").buildAndExpand(resultado.nota().getId()).toUri();
-        return ResponseEntity.created(local).body(NotaFiscalResponse.de(resultado.nota(), resultado.lotes()));
+        return ResponseEntity.created(local).body(NotaFiscalResponse.de(resultado.nota(), resultado.lotes(), LocalDate.now(relogio)));
     }
 
     @PreAuthorize("hasAuthority('NOTA_FISCAL_VISUALIZAR')")
@@ -65,8 +68,9 @@ public class NotaFiscalController {
     public ResponseEntity<List<NotaFiscalResponse>> listar(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate de,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate ate) {
+        LocalDate hoje = LocalDate.now(relogio);
         return ResponseEntity.ok(consultarNotas.listar(de, ate).stream()
-                .map(n -> NotaFiscalResponse.de(n.nota(), n.itens())).toList());
+                .map(n -> NotaFiscalResponse.de(n.nota(), n.itens(), hoje)).toList());
     }
 
     @PreAuthorize("hasAuthority('NOTA_FISCAL_VISUALIZAR')")
@@ -83,7 +87,8 @@ public class NotaFiscalController {
             @RequestParam(required = false) Integer tamanho) {
         var resultado = consultarNotas.pesquisar(
                 new FiltroNotasFiscais(busca, de, ate), PedidoDePagina.de(pagina, tamanho));
-        return PaginaResponse.de(resultado, n -> NotaFiscalResponse.de(n.nota(), n.itens()));
+        LocalDate hoje = LocalDate.now(relogio);
+        return PaginaResponse.de(resultado, n -> NotaFiscalResponse.de(n.nota(), n.itens(), hoje));
     }
 
     @PreAuthorize("hasAuthority('NOTA_FISCAL_VISUALIZAR')")
@@ -91,6 +96,6 @@ public class NotaFiscalController {
     @Operation(summary = "Buscar nota fiscal com seus itens")
     public ResponseEntity<NotaFiscalResponse> buscar(@PathVariable UUID id) {
         ConsultarNotasFiscais.NotaComItens nota = consultarNotas.porId(id);
-        return ResponseEntity.ok(NotaFiscalResponse.de(nota.nota(), nota.itens()));
+        return ResponseEntity.ok(NotaFiscalResponse.de(nota.nota(), nota.itens(), LocalDate.now(relogio)));
     }
 }

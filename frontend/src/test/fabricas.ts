@@ -117,6 +117,7 @@ export function lote(sobrescritas: Partial<Lote> = {}): Lote {
     dataFabricacao: '2026-08-01',
     dataValidade: '2031-08-01',
     status: 'DISPONIVEL',
+    validadeExpirada: false,
     saldo: 250,
     dataEmissaoNf: '2026-09-01',
     dataRecebimento: '2026-09-02',
