@@ -14,6 +14,7 @@ Este diretório concentra toda a documentação do projeto. A regra é simples:
 | [`roteiro-de-testes.md`](roteiro-de-testes.md) | Roteiro de testes manuais: segurança, fluxo completo, desktop e celular, clareza e desempenho | Antes de uma entrega e nas rodadas de aceite |
 | [`deploy.md`](deploy.md) | Montagem do Railway: serviços, variáveis, domínio | Ao criar ou recriar um ambiente |
 | [`runbook.md`](runbook.md) | Operação: ambientes, deploy, release, rollback, backup, CI agendado | Ao publicar, desfazer ou investigar falha |
+| [`demonstracao-gcp.md`](demonstracao-gcp.md) | Evidências da subida no GCP com Terraform | Ao mostrar o projeto |
 | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) | Fluxo de branches, issues, PR e checks do CI | Antes do primeiro PR |
 | [`adr/`](adr/) | ADRs — registros de decisões de arquitetura | Quando quiser saber *por que* algo é como é |
 
