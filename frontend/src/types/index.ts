@@ -29,8 +29,8 @@ export interface OrdemProducao {
   materialDescricao?: string | null
 }
 
+/** Sem código: o servidor o gera pela sigla do tipo (ADR-0042). */
 export interface CriarOrdemRequest {
-  codigo: string
   materialId: string
   listaTecnicaId: string
   tipoOrdemId?: string | null
@@ -53,6 +53,10 @@ export interface TipoOrdem {
   nome: string
   descricao: string | null
   cor: string
+  /** Início do código das ordens (PRD-000001); nula enquanto ninguém a definiu. */
+  sigla: string | null
+  /** Falso quando já há ordens com a sigla, ou no tipo de sistema. */
+  siglaEditavel: boolean
   /** Tipo de sistema Conversão: o único que pode consumir produto acabado (e só produz semiacabado). */
   conversao: boolean
   criadoEm: string
@@ -67,6 +71,8 @@ export interface CadastrarTipoOrdemRequest {
   nome: string
   descricao?: string
   cor: string
+  /** Ausente na edição mantém a atual. */
+  sigla?: string
 }
 
 export interface AtualizarTipoOrdemRequest extends CadastrarTipoOrdemRequest {

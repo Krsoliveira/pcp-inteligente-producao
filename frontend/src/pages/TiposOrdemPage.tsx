@@ -32,6 +32,7 @@ import { PageHeader } from '../components/PageHeader'
 import { EmptyState } from '../components/EmptyState'
 import { TipoOrdemBadge } from '../components/StatusBadge'
 import type { TipoOrdem, CadastrarTipoOrdemRequest } from '../types'
+import { erroDaSigla, limparSigla } from '../utils/siglaDoTipo'
 import { ehEdicaoConcorrente, mensagemDeErroDaApi, mensagemDeErroAoCarregar } from '../utils/mensagensDeErro'
 
 const CORES_SUGERIDAS = [
@@ -86,6 +87,7 @@ export function TiposOrdemPage() {
                 <TableHead>
                   <TableRow>
                     <TableCell>Nome</TableCell>
+                    <TableCell>Sigla</TableCell>
                     <TableCell>Descrição</TableCell>
                     <TableCell>Cor</TableCell>
                     <TableCell align="center" sx={{ width: 60 }}>Ações</TableCell>
@@ -100,6 +102,7 @@ export function TiposOrdemPage() {
                           {t.conversao && <Chip size="small" variant="outlined" label="Sistema" />}
                         </Box>
                       </TableCell>
+                      <TableCell>{t.sigla ?? '—'}</TableCell>
                       <TableCell>
                         <Typography variant="body2" sx={{ color: 'text.secondary' }}>{t.descricao ?? '—'}</Typography>
                       </TableCell>
@@ -149,9 +152,11 @@ interface TipoOrdemDialogProps {
 }
 
 const COR_PADRAO = '#4F46E5'
+const TIPO_VAZIO = { nome: '', descricao: '', cor: COR_PADRAO, sigla: '' }
 
 function TipoOrdemDialog({ aberto, tipoExistente, onFechar }: TipoOrdemDialogProps) {
-  const [form, setForm] = useState<CadastrarTipoOrdemRequest>({ nome: '', descricao: '', cor: COR_PADRAO })
+  const [form, setForm] = useState(TIPO_VAZIO)
+  const [siglaEditavel, setSiglaEditavel] = useState(true)
   const [erro, setErro] = useState<string | null>(null)
   /** Versão lida ao abrir; o servidor recusa (409) se outra pessoa salvou depois (ADR-0034). */
   const [versao, setVersao] = useState<number | undefined>(undefined)
@@ -163,8 +168,9 @@ function TipoOrdemDialog({ aberto, tipoExistente, onFechar }: TipoOrdemDialogPro
     setErro(null)
     setConflito(false)
     setForm(origem
-      ? { nome: origem.nome, descricao: origem.descricao ?? '', cor: origem.cor }
-      : { nome: '', descricao: '', cor: COR_PADRAO })
+      ? { nome: origem.nome, descricao: origem.descricao ?? '', cor: origem.cor, sigla: origem.sigla ?? '' }
+      : TIPO_VAZIO)
+    setSiglaEditavel(origem?.siglaEditavel ?? true)
     setVersao(origem?.versao)
   }
 
@@ -209,8 +215,14 @@ function TipoOrdemDialog({ aberto, tipoExistente, onFechar }: TipoOrdemDialogPro
 
   const handleSubmit = () => {
     if (!form.nome || !form.cor) { setErro('Nome e cor são obrigatórios.'); return }
-    if (tipoExistente) editar(form)
-    else criar(form)
+    // Tipo antigo pode continuar sem sigla; tipo novo precisa dela.
+    const siglaObrigatoria = !tipoExistente || form.sigla !== ''
+    const erroNaSigla = siglaEditavel && siglaObrigatoria ? erroDaSigla(form.sigla) : null
+    if (erroNaSigla) { setErro(erroNaSigla); return }
+    const { sigla, ...dados } = form
+    const pedido: CadastrarTipoOrdemRequest = siglaEditavel && sigla ? { ...dados, sigla } : dados
+    if (tipoExistente) editar(pedido)
+    else criar(pedido)
   }
 
   return (
@@ -230,6 +242,15 @@ function TipoOrdemDialog({ aberto, tipoExistente, onFechar }: TipoOrdemDialogPro
         <Grid container spacing={2} sx={{ mt: 0 }}>
           <Grid size={12}>
             <TextField label="Nome *" value={form.nome} onChange={(e) => setForm(p => ({ ...p, nome: e.target.value }))} fullWidth placeholder="Ex.: Produção Normal" slotProps={{ htmlInput: { maxLength: 60 } }} />
+          </Grid>
+          <Grid size={12}>
+            <TextField label={tipoExistente ? 'Sigla' : 'Sigla *'} value={form.sigla} disabled={!siglaEditavel}
+              onChange={(e) => setForm(p => ({ ...p, sigla: limparSigla(e.target.value) }))} fullWidth placeholder="Ex.: PRD"
+              helperText={siglaEditavel
+                ? `De 2 a 4 letras. Inicia o código das ordens (ex.: ${form.sigla || 'PRD'}-000001) e não muda depois que o tipo tem ordens.`
+                : 'Não pode mudar: já existem ordens com esta sigla.'}
+              // O motivo do bloqueio precisa ser legível; o padrão o apaga junto com o campo.
+              slotProps={{ formHelperText: { sx: { '&.Mui-disabled': { color: 'text.secondary' } } } }} />
           </Grid>
           <Grid size={12}>
             <TextField label="Descrição" value={form.descricao} onChange={(e) => setForm(p => ({ ...p, descricao: e.target.value }))} fullWidth multiline rows={2} slotProps={{ htmlInput: { maxLength: 200 } }} />

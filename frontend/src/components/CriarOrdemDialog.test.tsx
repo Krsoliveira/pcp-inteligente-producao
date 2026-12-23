@@ -5,10 +5,10 @@ import { criarOrdem } from '../api/ordens'
 import { listarListasTecnicas } from '../api/listasTecnicas'
 import { listarMateriais } from '../api/materiais'
 import { listarTiposOrdem } from '../api/tiposOrdem'
-import { listaTecnica, material } from '../test/fabricas'
+import { listaTecnica, material, ordem } from '../test/fabricas'
 import { renderizarTela } from '../test/renderizar'
 import { TODAS_AS_PERMISSOES } from '../test/fabricas'
-import type { Permissao } from '../types'
+import type { OrdemProducao, Permissao } from '../types'
 import { CriarOrdemDialog } from './CriarOrdemDialog'
 
 vi.mock('../api/ordens', () => ({ criarOrdem: vi.fn() }))
@@ -19,8 +19,8 @@ vi.mock('../api/tiposOrdem', () => ({ listarTiposOrdem: vi.fn() }))
 const listasMock = vi.mocked(listarListasTecnicas)
 const criarMock = vi.mocked(criarOrdem)
 
-function montar(permissoes?: Permissao[]) {
-  return renderizarTela(<CriarOrdemDialog aberto onFechar={() => {}} />, { permissoes })
+function montar(permissoes?: Permissao[], onCriada?: (ordem: OrdemProducao) => void) {
+  return renderizarTela(<CriarOrdemDialog aberto onFechar={() => {}} onCriada={onCriada} />, { permissoes })
 }
 
 async function escolherMaterial() {
@@ -29,7 +29,6 @@ async function escolherMaterial() {
 }
 
 async function preencherSemQuantidade() {
-  await userEvent.type(screen.getByLabelText(/^Código/), 'OP-0001')
   await userEvent.click(screen.getByRole('combobox', { name: /^Centro de trabalho/ }))
   await userEvent.click(await screen.findByRole('option', { name: 'Montagem' }))
   await userEvent.type(screen.getByLabelText(/^Início planejado/), '2026-11-01')
@@ -146,7 +145,7 @@ describe('CriarOrdemDialog: versão da lista técnica', () => {
 
 describe('CriarOrdemDialog: tipo Conversão (ADR-0024)', () => {
   const tipo = (extras: Record<string, unknown>) => ({
-    id: 't-1', nome: 'Produção Normal', descricao: null, cor: '#1565c0', conversao: false,
+    id: 't-1', nome: 'Produção Normal', descricao: null, cor: '#1565c0', sigla: 'PRD', siglaEditavel: false, conversao: false,
     criadoEm: '', atualizadoEm: '', criadoPor: '', atualizadoPor: '', ...extras,
   })
 
@@ -179,6 +178,13 @@ describe('CriarOrdemDialog: tipo Conversão (ADR-0024)', () => {
     expect(opcoes).toHaveLength(2)
     expect(opcoes.join(' ')).toContain('Viga pronta')
     expect(opcoes.join(' ')).toContain('Viga cortada')
+  })
+
+  it('CA-13: avisa com que sigla o código vai começar, conforme o tipo', async () => {
+    montar()
+    await escolherTipo('Produção Normal')
+
+    expect(screen.getByText(/O código é gerado/)).toHaveTextContent('começa com PRD.')
   })
 
   it('com o tipo Conversão, só semiacabado aparece como material (a conversão produz semiacabado)', async () => {
@@ -262,6 +268,21 @@ describe('CriarOrdemDialog: quantidade', () => {
 
     expect(await screen.findByText(/Informe a quantidade/)).toBeInTheDocument()
     expect(criarMock).not.toHaveBeenCalled()
+  })
+
+  it('CA-13: não há campo de código, e a ordem criada volta com o código gerado', async () => {
+    criarMock.mockResolvedValue(ordem({ codigo: 'OP-000001' }))
+    const onCriada = vi.fn()
+    montar(undefined, onCriada)
+    await escolherMaterial()
+    expect(screen.queryByLabelText(/^Código/)).not.toBeInTheDocument()
+    expect(screen.getByText(/O código é gerado/)).toHaveTextContent('começa com OP.')
+    await preencherOrdem()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Criar ordem' }))
+
+    await waitFor(() => expect(onCriada).toHaveBeenCalledWith(expect.objectContaining({ codigo: 'OP-000001' })))
+    expect(criarMock.mock.calls[0][0]).not.toHaveProperty('codigo')
   })
 
   it('envia a quantidade como número', async () => {

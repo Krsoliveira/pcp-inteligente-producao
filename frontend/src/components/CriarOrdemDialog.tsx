@@ -20,13 +20,16 @@ import { listarMateriais } from '../api/materiais'
 import { listarListasTecnicas } from '../api/listasTecnicas'
 import { listarTiposOrdem } from '../api/tiposOrdem'
 import { formatarCodigoMaterial } from '../utils/formatacao'
-import type { CriarOrdemRequest } from '../types'
+import type { CriarOrdemRequest, OrdemProducao } from '../types'
+import { SIGLA_RESERVADA } from '../utils/siglaDoTipo'
 import { mensagemDeErroDaApi } from '../utils/mensagensDeErro'
 import { useSincronizarAoMudar } from '../hooks/useSincronizarAoMudar'
 
 interface CriarOrdemDialogProps {
   aberto: boolean
   onFechar: () => void
+  /** Recebe a ordem criada, já com o código gerado. */
+  onCriada?: (ordem: OrdemProducao) => void
 }
 
 const CENTROS_DE_TRABALHO = [
@@ -41,7 +44,6 @@ const CENTROS_DE_TRABALHO = [
 ]
 
 const VAZIO: CriarOrdemRequest = {
-  codigo: '',
   materialId: '',
   listaTecnicaId: '',
   tipoOrdemId: null,
@@ -56,7 +58,7 @@ function apenasDigitosSemZeroAEsquerda(texto: string): string {
   return texto.replace(/\D/g, '').replace(/^0+(?=\d)/, '')
 }
 
-export function CriarOrdemDialog({ aberto, onFechar }: CriarOrdemDialogProps) {
+export function CriarOrdemDialog({ aberto, onFechar, onCriada }: CriarOrdemDialogProps) {
   const [form, setForm] = useState<CriarOrdemRequest>(VAZIO)
   // Texto, não número: com `Number('')` o campo mostrava "0" ao ser apagado e o próximo dígito formava "080".
   const [quantidadeTexto, setQuantidadeTexto] = useState('')
@@ -104,8 +106,9 @@ export function CriarOrdemDialog({ aberto, onFechar }: CriarOrdemDialogProps) {
 
   const { mutate, isPending } = useMutation({
     mutationFn: criarOrdem,
-    onSuccess: () => {
+    onSuccess: (ordem) => {
       queryClient.invalidateQueries({ queryKey: ['ordens'] })
+      onCriada?.(ordem)
       setForm(VAZIO)
       setQuantidadeTexto('')
       setErro(null)
@@ -136,7 +139,7 @@ export function CriarOrdemDialog({ aberto, onFechar }: CriarOrdemDialogProps) {
       setErro('Este material tem mais de uma versão da lista técnica em uso: escolha qual usar nesta ordem.')
       return
     }
-    if (!form.codigo || !form.materialId || !form.listaTecnicaId ||
+    if (!form.materialId || !form.listaTecnicaId ||
         !form.centroDeTrabalho || !form.inicioPlanejado || !form.fimPlanejado) {
       setErro('Preencha todos os campos obrigatórios.')
       return
@@ -170,8 +173,11 @@ export function CriarOrdemDialog({ aberto, onFechar }: CriarOrdemDialogProps) {
               Identificação
             </Typography>
           </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField label="Código *" value={form.codigo} onChange={set('codigo')} fullWidth placeholder="OP-0001" slotProps={{ htmlInput: { maxLength: 30 } }} />
+          <Grid size={12}>
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+              O código é gerado ao criar a ordem e começa com{' '}
+              <Box component="strong" sx={{ color: 'text.primary' }}>{tipoSelecionado?.sigla ?? SIGLA_RESERVADA}</Box>.
+            </Typography>
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField label="Quantidade *" value={quantidadeTexto} onChange={alterarQuantidade} fullWidth
