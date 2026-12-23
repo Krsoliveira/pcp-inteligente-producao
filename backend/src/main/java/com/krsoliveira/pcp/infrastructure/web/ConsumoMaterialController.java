@@ -3,10 +3,12 @@ package com.krsoliveira.pcp.infrastructure.web;
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.krsoliveira.pcp.application.consumo.AdicionarConsumoMaterial;
 import com.krsoliveira.pcp.application.consumo.ConsultarConsumoMaterial;
+import com.krsoliveira.pcp.application.consumo.EstornarConsumoMaterial;
 import com.krsoliveira.pcp.application.consumo.LancarConsumoDaOrdem;
 import com.krsoliveira.pcp.application.consumo.RegistrarConsumoMaterial;
 import com.krsoliveira.pcp.infrastructure.web.dto.AdicionarConsumoRequest;
 import com.krsoliveira.pcp.infrastructure.web.dto.ConsumoMaterialResponse;
+import com.krsoliveira.pcp.infrastructure.web.dto.EstornarConsumoRequest;
 import com.krsoliveira.pcp.infrastructure.web.dto.LancarConsumoRequest;
 import com.krsoliveira.pcp.infrastructure.web.dto.RegistrarConsumoRequest;
 import io.swagger.v3.oas.annotations.Operation;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -39,15 +42,18 @@ public class ConsumoMaterialController {
     private final RegistrarConsumoMaterial registrarConsumoMaterial;
     private final AdicionarConsumoMaterial adicionarConsumoMaterial;
     private final LancarConsumoDaOrdem lancarConsumoDaOrdem;
+    private final EstornarConsumoMaterial estornarConsumoMaterial;
 
     public ConsumoMaterialController(ConsultarConsumoMaterial consultarConsumoMaterial,
                                      RegistrarConsumoMaterial registrarConsumoMaterial,
                                      AdicionarConsumoMaterial adicionarConsumoMaterial,
-                                     LancarConsumoDaOrdem lancarConsumoDaOrdem) {
+                                     LancarConsumoDaOrdem lancarConsumoDaOrdem,
+                                     EstornarConsumoMaterial estornarConsumoMaterial) {
         this.consultarConsumoMaterial = consultarConsumoMaterial;
         this.registrarConsumoMaterial = registrarConsumoMaterial;
         this.adicionarConsumoMaterial = adicionarConsumoMaterial;
         this.lancarConsumoDaOrdem = lancarConsumoDaOrdem;
+        this.estornarConsumoMaterial = estornarConsumoMaterial;
     }
 
     @PreAuthorize("hasAuthority('CONSUMO_VISUALIZAR')")
@@ -103,5 +109,18 @@ public class ConsumoMaterialController {
         return ResponseEntity.ok(
                 ConsumoMaterialResponse.de(
                         registrarConsumoMaterial.executar(ordemId, request.paraComando(consumoId))));
+    }
+
+    @PreAuthorize("hasAuthority('CONSUMO_ESTORNAR')")
+    @PostMapping("/{consumoId}/estorno")
+    @Operation(summary = "Estornar consumo registrado",
+            description = "Desfaz um consumo lançado errado: devolve a cada lote o que saiu dele e deixa a linha pendente, "
+                    + "para ser relançada. O item que não está na lista técnica sai da ordem. Só em ordem em produção e "
+                    + "com motivo. Consumo não registrado ou já estornado: 422.")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void estornar(@PathVariable UUID ordemId,
+                         @PathVariable UUID consumoId,
+                         @RequestBody @Valid EstornarConsumoRequest request) {
+        estornarConsumoMaterial.executar(request.paraComando(ordemId, consumoId));
     }
 }

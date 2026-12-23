@@ -18,6 +18,7 @@ import com.krsoliveira.pcp.application.comum.Transacao;
 import com.krsoliveira.pcp.application.comum.UsuarioAtual;
 import com.krsoliveira.pcp.application.consumo.AdicionarConsumoMaterial;
 import com.krsoliveira.pcp.application.consumo.ConsultarConsumoMaterial;
+import com.krsoliveira.pcp.application.consumo.EstornarConsumoMaterial;
 import com.krsoliveira.pcp.application.consumo.LancarConsumoDaOrdem;
 import com.krsoliveira.pcp.application.consumo.ProjetarConsumoMaterial;
 import com.krsoliveira.pcp.application.consumo.RegistrarConsumoMaterial;
@@ -103,6 +104,17 @@ public class ConfiguracaoCasosDeUso {
                                                       Clock relogio) {
         return new RegistrarConsumoMaterial(consumoRepository, ordemRepository, materialRepository,
                 loteRepository, alocacaoRepository, execucao, relogio);
+    }
+
+    @Bean
+    EstornarConsumoMaterial estornarConsumoMaterial(ConsumoMaterialRepository consumoRepository,
+                                                    OrdemProducaoRepository ordemRepository,
+                                                    MaterialRepository materialRepository,
+                                                    LoteRepository loteRepository,
+                                                    AlocacaoLoteRepository alocacaoRepository,
+                                                    ExecucaoAuditada execucao) {
+        return new EstornarConsumoMaterial(consumoRepository, ordemRepository, materialRepository,
+                loteRepository, alocacaoRepository, execucao);
     }
 
     @Bean

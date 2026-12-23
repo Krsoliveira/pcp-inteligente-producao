@@ -555,6 +555,19 @@
         },
         "type" : "object"
       },
+      "EstornarConsumoRequest" : {
+        "properties" : {
+          "motivo" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "motivo"
+        ],
+        "type" : "object"
+      },
       "EventoAuditoriaResponse" : {
         "properties" : {
           "acao" : {
@@ -1353,6 +1366,7 @@
                 "CONSUMO_VISUALIZAR",
                 "CONSUMO_REGISTRAR",
                 "CONSUMO_ADICIONAR_ITEM",
+                "CONSUMO_ESTORNAR",
                 "TIPO_ORDEM_VISUALIZAR",
                 "TIPO_ORDEM_GERENCIAR",
                 "NOTA_FISCAL_VISUALIZAR",
@@ -1426,6 +1440,7 @@
                 "CONSUMO_VISUALIZAR",
                 "CONSUMO_REGISTRAR",
                 "CONSUMO_ADICIONAR_ITEM",
+                "CONSUMO_ESTORNAR",
                 "TIPO_ORDEM_VISUALIZAR",
                 "TIPO_ORDEM_GERENCIAR",
                 "NOTA_FISCAL_VISUALIZAR",
@@ -1767,6 +1782,7 @@
                 "CONSUMO_VISUALIZAR",
                 "CONSUMO_REGISTRAR",
                 "CONSUMO_ADICIONAR_ITEM",
+                "CONSUMO_ESTORNAR",
                 "TIPO_ORDEM_VISUALIZAR",
                 "TIPO_ORDEM_GERENCIAR",
                 "NOTA_FISCAL_VISUALIZAR",
@@ -3887,6 +3903,51 @@
           }
         },
         "summary" : "Registrar consumo real",
+        "tags" : [
+          "Consumo de Materiais"
+        ]
+      }
+    },
+    "/api/v1/ordens-producao/{ordemId}/consumos/{consumoId}/estorno" : {
+      "post" : {
+        "description" : "Desfaz um consumo lançado errado: devolve a cada lote o que saiu dele e deixa a linha pendente, para ser relançada. O item que não está na lista técnica sai da ordem. Só em ordem em produção e com motivo. Consumo não registrado ou já estornado: 422.",
+        "operationId" : "estornar",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "ordemId",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          },
+          {
+            "in" : "path",
+            "name" : "consumoId",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EstornarConsumoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Estornar consumo registrado",
         "tags" : [
           "Consumo de Materiais"
         ]
