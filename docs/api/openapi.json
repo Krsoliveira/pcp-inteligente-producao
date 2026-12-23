@@ -853,6 +853,33 @@
         ],
         "type" : "object"
       },
+      "LoteDoConsumoResponse" : {
+        "properties" : {
+          "loteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "numeroLote" : {
+            "type" : "string"
+          },
+          "quantidade" : {
+            "type" : "number"
+          },
+          "status" : {
+            "enum" : [
+              "DISPONIVEL",
+              "BLOQUEADO",
+              "CONSUMIDO",
+              "VENCIDO"
+            ],
+            "type" : "string"
+          },
+          "unidadeDeMedida" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "LoteOrigem" : {
         "properties" : {
           "alocadoEm" : {
@@ -3948,6 +3975,51 @@
           }
         },
         "summary" : "Estornar consumo registrado",
+        "tags" : [
+          "Consumo de Materiais"
+        ]
+      }
+    },
+    "/api/v1/ordens-producao/{ordemId}/consumos/{consumoId}/lotes" : {
+      "get" : {
+        "description" : "Diz de quais lotes saiu o consumo e quanto de cada um: é o que volta a eles no estorno. Linha pendente: lista vazia.",
+        "operationId" : "listarLotes",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "ordemId",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          },
+          {
+            "in" : "path",
+            "name" : "consumoId",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/LoteDoConsumoResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Listar os lotes de um consumo",
         "tags" : [
           "Consumo de Materiais"
         ]

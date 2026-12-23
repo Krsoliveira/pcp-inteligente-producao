@@ -3,6 +3,7 @@ package com.krsoliveira.pcp.infrastructure.web;
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.krsoliveira.pcp.application.consumo.AdicionarConsumoMaterial;
 import com.krsoliveira.pcp.application.consumo.ConsultarConsumoMaterial;
+import com.krsoliveira.pcp.application.consumo.ConsultarLotesDoConsumo;
 import com.krsoliveira.pcp.application.consumo.EstornarConsumoMaterial;
 import com.krsoliveira.pcp.application.consumo.LancarConsumoDaOrdem;
 import com.krsoliveira.pcp.application.consumo.RegistrarConsumoMaterial;
@@ -10,6 +11,7 @@ import com.krsoliveira.pcp.infrastructure.web.dto.AdicionarConsumoRequest;
 import com.krsoliveira.pcp.infrastructure.web.dto.ConsumoMaterialResponse;
 import com.krsoliveira.pcp.infrastructure.web.dto.EstornarConsumoRequest;
 import com.krsoliveira.pcp.infrastructure.web.dto.LancarConsumoRequest;
+import com.krsoliveira.pcp.infrastructure.web.dto.LoteDoConsumoResponse;
 import com.krsoliveira.pcp.infrastructure.web.dto.RegistrarConsumoRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -43,17 +45,20 @@ public class ConsumoMaterialController {
     private final AdicionarConsumoMaterial adicionarConsumoMaterial;
     private final LancarConsumoDaOrdem lancarConsumoDaOrdem;
     private final EstornarConsumoMaterial estornarConsumoMaterial;
+    private final ConsultarLotesDoConsumo consultarLotesDoConsumo;
 
     public ConsumoMaterialController(ConsultarConsumoMaterial consultarConsumoMaterial,
                                      RegistrarConsumoMaterial registrarConsumoMaterial,
                                      AdicionarConsumoMaterial adicionarConsumoMaterial,
                                      LancarConsumoDaOrdem lancarConsumoDaOrdem,
-                                     EstornarConsumoMaterial estornarConsumoMaterial) {
+                                     EstornarConsumoMaterial estornarConsumoMaterial,
+                                     ConsultarLotesDoConsumo consultarLotesDoConsumo) {
         this.consultarConsumoMaterial = consultarConsumoMaterial;
         this.registrarConsumoMaterial = registrarConsumoMaterial;
         this.adicionarConsumoMaterial = adicionarConsumoMaterial;
         this.lancarConsumoDaOrdem = lancarConsumoDaOrdem;
         this.estornarConsumoMaterial = estornarConsumoMaterial;
+        this.consultarLotesDoConsumo = consultarLotesDoConsumo;
     }
 
     @PreAuthorize("hasAuthority('CONSUMO_VISUALIZAR')")
@@ -109,6 +114,15 @@ public class ConsumoMaterialController {
         return ResponseEntity.ok(
                 ConsumoMaterialResponse.de(
                         registrarConsumoMaterial.executar(ordemId, request.paraComando(consumoId))));
+    }
+
+    @PreAuthorize("hasAuthority('CONSUMO_ESTORNAR')")
+    @GetMapping("/{consumoId}/lotes")
+    @Operation(summary = "Listar os lotes de um consumo",
+            description = "Diz de quais lotes saiu o consumo e quanto de cada um: é o que volta a eles no estorno. "
+                    + "Linha pendente: lista vazia.")
+    public List<LoteDoConsumoResponse> listarLotes(@PathVariable UUID ordemId, @PathVariable UUID consumoId) {
+        return consultarLotesDoConsumo.executar(ordemId, consumoId).stream().map(LoteDoConsumoResponse::de).toList();
     }
 
     @PreAuthorize("hasAuthority('CONSUMO_ESTORNAR')")
