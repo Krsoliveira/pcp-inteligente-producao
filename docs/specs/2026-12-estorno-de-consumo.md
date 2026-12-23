@@ -56,6 +56,7 @@ Consumo registrado como zero também pode ser estornado; não há lote a devolve
 ## Contrato e dados
 
 - **Endpoint novo**: `POST /api/v1/ordens-producao/{ordemId}/consumos/{consumoId}/estorno`, com corpo `{ "motivo": "..." }`. Responde **204**, porque a linha do item não planejado deixa de existir. A issue dizia 200.
+- **Consulta nova** (acrescentada na T3, em 2026-12-23): `GET /api/v1/ordens-producao/{ordemId}/consumos/{consumoId}/lotes`, com lote, quantidade e status. A tela precisa dela para o CA-15, e nenhuma consulta existente trazia esse dado. Exige `CONSUMO_ESTORNAR`; quem estorna sem acesso ao estoque vê só os lotes daquele consumo.
 - **Valores novos**: permissão `CONSUMO_ESTORNAR`; ações de auditoria `CONSUMO_ESTORNADO` e `LOTE_ESTORNADO`.
 - **Migração**: nenhuma (decisão P4). As ações e as permissões não têm `CHECK` no banco.
 - **O que não muda**: os endpoints e os campos atuais, o registro único do consumo e a trilha imutável.
@@ -104,8 +105,9 @@ A trilha tem gatilho no banco que impede alterar e apagar, então a opção A n�
 | # | Tarefa (um PR) | Critérios | Status | PR |
 |---|---|---|---|---|
 | T1 | Backend, regra: domínio, caso de uso, persistência e ADR-0041 | CA-01 a CA-03, CA-07 a CA-10 (unitários) | Entregue | [#291](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/291) |
-| T2 | Backend, API: endpoint, permissão, contrato e testes com PostgreSQL real | CA-01 a CA-14 | Em revisão | |
-| T3 | Frontend: botão, confirmação com motivo e rótulos no histórico | CA-15 | A fazer | |
+| T2 | Backend, API: endpoint, permissão, contrato e testes com PostgreSQL real | CA-01 a CA-14 | Entregue | [#292](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/292) |
+| T3 | Backend, API: consulta dos lotes do consumo, para a confirmação da tela | CA-15 (API) | Em revisão | |
+| T4 | Frontend: botão, confirmação com lotes e motivo, rótulos no histórico | CA-15 | A fazer | |
 
 ## Rastreabilidade
 
@@ -127,4 +129,4 @@ A trilha tem gatilho no banco que impede alterar e apagar, então a opção A n�
 | CA-12 | `API.estornosSimultaneos` |
 | CA-13 | `API.permissoes` |
 | CA-14 | `API.rastreabilidade` |
-| CA-15 | na T3 |
+| CA-15 | `API.lotesDoConsumo`, `API.permissoesDosLotes`; tela na T4 |

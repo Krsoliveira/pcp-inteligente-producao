@@ -263,7 +263,47 @@ class EstornoDeConsumoApiTest {
         assertThat(destinos(lote)).isEmpty();
     }
 
+    @Test
+    @DisplayName("CA-15: lista os lotes do consumo e quanto volta a cada um; pendente vem vazia, e outra ordem responde 404")
+    void lotesDoConsumo() {
+        String primeiro = novoLote(aco, 30);
+        String segundo = novoLote(aco, 100);
+        String ordem = ordemEmProducao();
+        String consumo = consumoDe(ordem, aco);
+        assertThat(lotesDo(token, ordem, consumo, List.class).getBody()).isEmpty();
+        registrar(ordem, consumo, Map.of(primeiro, 30, segundo, 50));
+
+        List<Map<String, Object>> lotes = lotesDo(token, ordem, consumo, List.class).getBody();
+
+        assertThat(lotes).extracting(l -> l.get("loteId") + " " + ((Number) l.get("quantidade")).intValue() + " "
+                        + l.get("unidadeDeMedida") + " " + l.get("status"))
+                .containsExactlyInAnyOrder(primeiro + " 30 KG CONSUMIDO", segundo + " 50 KG DISPONIVEL");
+        assertThat(lotesDo(token, ordemEmProducao(), consumo, Map.class).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    @DisplayName("CA-15: os lotes do consumo exigem login e CONSUMO_ESTORNAR")
+    void permissoesDosLotes() {
+        String ordem = ordemEmProducao();
+        String consumo = consumoDe(ordem, aco);
+
+        assertThat(rest.exchange(caminhoDosLotes(ordem, consumo), HttpMethod.GET, new HttpEntity<>(jsonSemAuth()), Map.class)
+                .getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        String consulta = usuarioComPerfil("consulta-lotes@pcp.com", perfil("Consulta sem estorno", "CONSUMO_VISUALIZAR"));
+        assertThat(lotesDo(consulta, ordem, consumo, Map.class).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        String estorna = usuarioComPerfil("estorna-lotes@pcp.com", perfil("Estorna e vê lotes", "CONSUMO_ESTORNAR"));
+        assertThat(lotesDo(estorna, ordem, consumo, List.class).getStatusCode()).isEqualTo(HttpStatus.OK);
+    }
+
     // ------------------------------------------------------------------ apoio
+
+    private static String caminhoDosLotes(String ordem, String consumo) {
+        return ORDENS + "/" + ordem + "/consumos/" + consumo + "/lotes";
+    }
+
+    private <R> ResponseEntity<R> lotesDo(String tokenDoUsuario, String ordem, String consumo, Class<R> tipo) {
+        return rest.exchange(caminhoDosLotes(ordem, consumo), HttpMethod.GET, comToken(tokenDoUsuario, null), tipo);
+    }
 
     private ResponseEntity<Map> estornar(String tokenDoUsuario, String ordem, String consumo, String motivo) {
         return rest.exchange(ORDENS + "/" + ordem + "/consumos/" + consumo + "/estorno", HttpMethod.POST,

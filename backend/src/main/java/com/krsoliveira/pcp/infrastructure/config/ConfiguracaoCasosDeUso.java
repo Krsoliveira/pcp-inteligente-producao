@@ -18,6 +18,7 @@ import com.krsoliveira.pcp.application.comum.Transacao;
 import com.krsoliveira.pcp.application.comum.UsuarioAtual;
 import com.krsoliveira.pcp.application.consumo.AdicionarConsumoMaterial;
 import com.krsoliveira.pcp.application.consumo.ConsultarConsumoMaterial;
+import com.krsoliveira.pcp.application.consumo.ConsultarLotesDoConsumo;
 import com.krsoliveira.pcp.application.consumo.EstornarConsumoMaterial;
 import com.krsoliveira.pcp.application.consumo.LancarConsumoDaOrdem;
 import com.krsoliveira.pcp.application.consumo.ProjetarConsumoMaterial;
@@ -137,6 +138,13 @@ public class ConfiguracaoCasosDeUso {
                                               ExecucaoAuditada execucao) {
         return new LancarConsumoDaOrdem(ordemRepository, consumoRepository, materialRepository,
                 registrarConsumoMaterial, adicionarConsumoMaterial, execucao);
+    }
+
+    @Bean
+    ConsultarLotesDoConsumo consultarLotesDoConsumo(ConsumoMaterialRepository consumoRepository,
+                                                    AlocacaoLoteRepository alocacaoRepository,
+                                                    LoteRepository loteRepository) {
+        return new ConsultarLotesDoConsumo(consumoRepository, alocacaoRepository, loteRepository);
     }
 
     @Bean
