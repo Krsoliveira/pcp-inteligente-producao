@@ -208,6 +208,71 @@ describe('RelatorioConsumoOrdensPage', () => {
     expect(await screen.findByText('O relatório passa de 5000 linhas; reduza o período.')).toBeInTheDocument()
   })
 
+  describe('em páginas', () => {
+    const TOTAL = 60
+    const desvioDaLinha = (i: number) => (i === TOTAL ? 99 : 0)
+    const muitasLinhas = Array.from({ length: TOTAL }, (_, i) => linha({
+      ordemId: `o${i + 1}`, ordemCodigo: `FA-${String(i + 1).padStart(3, '0')}`, desvio: desvioDaLinha(i + 1), desvioPercentual: desvioDaLinha(i + 1),
+    }))
+    const ordensNaTela = () => screen.getAllByRole('row').slice(1).map((r) => within(r).getAllByRole('cell')[0].textContent)
+    const abrir = async () => {
+      consultarMock.mockResolvedValue({ ...RELATORIO, totalDeOrdens: TOTAL, linhas: muitasLinhas })
+      montar(`${ROTA}?de=2026-09-01&ate=2026-09-30`)
+      await screen.findByText('FA-001')
+    }
+    const irParaAUltima = async () => {
+      await userEvent.click(screen.getByRole('button', { name: 'Última página' }))
+      expect(ordensNaTela()).toHaveLength(10)
+    }
+
+    it('desenha só 25 linhas e mantém os totais do período', async () => {
+      await abrir()
+
+      expect(ordensNaTela()).toHaveLength(25)
+      expect(screen.getByText('60 linhas de 60 ordens concluídas')).toBeInTheDocument()
+      expect(screen.getByText(/^60 linhas no relatório/)).toBeInTheDocument()
+      expect(screen.getByText('1–25 de 60 · página 1 de 3')).toBeInTheDocument()
+    })
+
+    it('ordenar vale para o relatório inteiro e volta à primeira página', async () => {
+      await abrir()
+      await irParaAUltima()
+
+      await userEvent.click(screen.getByRole('button', { name: 'Ordenar Desvio' }))
+      expect(ordensNaTela()[0]).toBe('FA-001')
+      await irParaAUltima()
+      await userEvent.click(screen.getByRole('button', { name: 'Ordenar Desvio' }))
+
+      expect(ordensNaTela()).toHaveLength(25)
+      expect(ordensNaTela()[0]).toBe('FA-060') // estava na última página
+    })
+
+    it('filtrar por coluna procura em todas as páginas, e limpar volta à primeira', async () => {
+      await abrir()
+      await irParaAUltima()
+
+      await userEvent.click(screen.getByRole('button', { name: 'Filtrar Ordem' }))
+      await userEvent.type(screen.getByLabelText('Texto do filtro de Ordem'), 'FA-03')
+      await userEvent.keyboard('{Escape}')
+
+      expect(await screen.findByText(/^Mostrando 10 de 60 linhas do relatório/)).toBeInTheDocument()
+      expect(screen.getByText('FA-030')).toBeInTheDocument()
+      await userEvent.click(screen.getByRole('button', { name: 'Limpar filtros das colunas' }))
+      expect(screen.getByText('1–25 de 60 · página 1 de 3')).toBeInTheDocument()
+    })
+
+    it('uma nova pesquisa volta à primeira página', async () => {
+      await abrir()
+      await irParaAUltima()
+
+      await userEvent.type(screen.getByLabelText('Desvio mínimo (%)'), '0')
+      await userEvent.click(screen.getByRole('button', { name: 'Pesquisar' }))
+
+      await waitFor(() => expect(consultarMock).toHaveBeenLastCalledWith('2026-09-01', '2026-09-30', 0))
+      expect(await screen.findByText('1–25 de 60 · página 1 de 3')).toBeInTheDocument()
+    })
+  })
+
   it('Limpar tira o período da URL e volta ao pedido de escolha', async () => {
     montar(`${ROTA}?de=2026-09-01&ate=2026-09-30`)
     await screen.findByText('Chapa de aço')

@@ -19,9 +19,11 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { consultarConsumoDeOrdens } from '../api/relatorios'
 import { EmptyState } from '../components/EmptyState'
 import { PageHeader } from '../components/PageHeader'
+import { PaginacaoTabela } from '../components/PaginacaoTabela'
 import { PainelDeConsulta } from '../components/consulta/PainelDeConsulta'
 import { CamposDePeriodo, ehDataIso, periodoInvertido } from '../components/consulta/CamposDePeriodo'
 import { CelulaDeCabecalho, ResumoDaTabela, useTabelaInterativa, type Coluna } from '../components/consulta/TabelaInterativa'
+import { usePaginacaoLocal } from '../hooks/usePaginacaoLocal'
 import { useParametrosDaUrl } from '../hooks/useParametrosDaUrl'
 import { usePermissoes } from '../hooks/usePermissoes'
 import { formatarCodigoMaterial, formatarData, formatarQuantidade } from '../utils/formatacao'
@@ -82,6 +84,10 @@ export function RelatorioConsumoOrdensPage() {
   const linhas = data?.linhas ?? []
   const falhouSemDados = isError && !data
   const tabela = useTabelaInterativa(linhas, colunas)
+  // Ordena e filtra o relatório inteiro e só então divide: desenhar milhares de linhas de uma vez trava a tela.
+  const paginacao = usePaginacaoLocal(tabela.linhas)
+  const { filtros, chaveOrdenada, crescente } = tabela.controle
+  useSincronizarAoMudar([deAplicado, ateAplicado, minimoAplicado, filtros, chaveOrdenada, crescente], () => paginacao.setPagina(0))
 
   const mensagemDoRascunho = periodoInvertido(de, ate)
     ? 'O fim do período não pode ser anterior ao início.'
@@ -146,7 +152,7 @@ export function RelatorioConsumoOrdensPage() {
             />
           ) : (
             <Box sx={{ opacity: isPlaceholderData ? 0.6 : 1, transition: 'opacity 150ms' }}>
-              <ResumoDaTabela exibidas={tabela.linhas.length} naPagina={linhas.length} filtrando={tabela.controle.filtrando} onLimpar={tabela.controle.limparFiltros} />
+              <ResumoDaTabela exibidas={tabela.linhas.length} naPagina={linhas.length} filtrando={tabela.controle.filtrando} onLimpar={tabela.controle.limparFiltros} relatorioInteiro />
               <TableContainer>
                 <Table size="small">
                   <TableHead sx={{ '& th': { whiteSpace: 'nowrap' } }}>
@@ -162,7 +168,7 @@ export function RelatorioConsumoOrdensPage() {
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    {tabela.linhas.map((l) => (
+                    {paginacao.visiveis.map((l) => (
                       <TableRow key={`${l.ordemId}-${l.componenteCodigo}`} hover>
                         <TableCell>
                           {tem('ORDEM_VISUALIZAR') ? (
@@ -192,6 +198,8 @@ export function RelatorioConsumoOrdensPage() {
                   </TableBody>
                 </Table>
               </TableContainer>
+              <PaginacaoTabela total={paginacao.total} pagina={paginacao.pagina} tamanho={paginacao.tamanho}
+                onPagina={paginacao.setPagina} onTamanho={paginacao.setTamanho} />
               <Typography
                 variant="caption"
                 sx={{ color: 'text.secondary', display: 'block', p: 2 }}>
