@@ -558,7 +558,8 @@
       "EventoAuditoriaResponse" : {
         "properties" : {
           "acao" : {
-            "enum" : [
+            "type" : "string",
+            "x-extensible-enum" : [
               "CRIADO",
               "ALTERADO",
               "STATUS_ALTERADO",
@@ -579,8 +580,7 @@
               "SENHA_REDEFINIDA",
               "USUARIO_DESATIVADO",
               "USUARIO_REATIVADO"
-            ],
-            "type" : "string"
+            ]
           },
           "detalhes" : {
             "additionalProperties" : { },
@@ -1408,7 +1408,8 @@
           },
           "permissoes" : {
             "items" : {
-              "enum" : [
+              "type" : "string",
+              "x-extensible-enum" : [
                 "DASHBOARD_VISUALIZAR",
                 "MATERIAL_VISUALIZAR",
                 "MATERIAL_CADASTRAR",
@@ -1435,8 +1436,7 @@
                 "ACESSO_VISUALIZAR",
                 "PERFIL_GERENCIAR",
                 "USUARIO_GERENCIAR"
-              ],
-              "type" : "string"
+              ]
             },
             "type" : "array"
           },
@@ -1749,7 +1749,8 @@
           },
           "permissoes" : {
             "items" : {
-              "enum" : [
+              "type" : "string",
+              "x-extensible-enum" : [
                 "DASHBOARD_VISUALIZAR",
                 "MATERIAL_VISUALIZAR",
                 "MATERIAL_CADASTRAR",
@@ -1776,8 +1777,7 @@
                 "ACESSO_VISUALIZAR",
                 "PERFIL_GERENCIAR",
                 "USUARIO_GERENCIAR"
-              ],
-              "type" : "string"
+              ]
             },
             "type" : "array"
           }

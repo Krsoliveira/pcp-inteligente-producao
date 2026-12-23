@@ -23,12 +23,22 @@ Muda um ponto do ADR-0011: a alocação continua sem ser alterada, mas deixa de 
 - A linha da lista técnica volta a pendente; a do item não planejado é removida.
 - A ordem é bloqueada antes da leitura do consumo, como no registro, e os lotes são bloqueados por ordem de id.
 
+### Contrato da API: ações e permissões são listas extensíveis
+
+Uma ação nova na trilha ou uma permissão nova quebraria o contrato, porque as respostas prometiam uma lista fechada de
+valores. Nas respostas, as duas passam a `x-extensible-enum`: a lista pode crescer, e **quem usa a API precisa aceitar um
+valor que ainda não conhece**. Na entrada, a lista continua fechada, e as demais listas da API não mudam.
+
+A troca é, ela mesma, uma quebra para o oasdiff. As seis operações afetadas estão em
+[`oasdiff-excecoes.md`](../api/oasdiff-excecoes.md), que vale só para esta transição.
+
 ## Alternativas consideradas
 
 | Alternativa | Por que foi descartada |
 |---|---|
 | Manter a alocação, marcada como estornada | Exige migração e um filtro em toda leitura; um esquecido mostraria genealogia errada |
 | Lançamento negativo (contrapartida) | Quebra `CHECK (quantidade > 0)` e a unicidade por consumo e lote, e toda leitura teria de somar |
+| Rebaixar a regra do oasdiff para aviso | Deixaria qualquer lista da API crescer sem barreira, inclusive as de status |
 | Permitir sobrescrever o consumo | Perde o que foi desfeito e por quê |
 
 ## Consequências
