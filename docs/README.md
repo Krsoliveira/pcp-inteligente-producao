@@ -79,3 +79,4 @@ Regras dos ADRs deste projeto:
 | [0038](adr/0038-fluxo-de-git-e-ci.md) | Fluxo de Git, barreiras do CI e ambientes | Aceito |
 | [0039](adr/0039-demonstracao-no-gcp-com-terraform.md) | Ambiente de demonstração no GCP com Terraform | Aceito |
 | [0040](adr/0040-dast-com-zap-em-ambiente-descartavel.md) | DAST com o ZAP em ambiente descartável no CI | Aceito |
+| [0041](adr/0041-estorno-de-consumo.md) | Estorno de consumo: a alocação é removida e o fato fica na trilha | Aceito |

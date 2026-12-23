@@ -1,9 +1,9 @@
 # Spec: Estorno de consumo de material
 
-- **Status**: Aprovada (2026-12-23)
+- **Status**: Em implementação (aprovada em 2026-12-23)
 - **Data**: 2026-12-23
 - **Issue**: [#224](https://github.com/Krsoliveira/pcp-inteligente-producao/issues/224)
-- **ADRs relacionados**: [0011](../adr/0011-rastreabilidade-e-auditoria.md) (genealogia e trilha), [0020](../adr/0020-controle-de-acesso-por-perfil.md) (permissões), [0025](../adr/0025-item-adicionado-ao-consumo.md) (item não planejado), [0026](../adr/0026-lancamento-de-consumo-por-ordem.md) (lançamento por ordem)
+- **ADRs relacionados**: [0011](../adr/0011-rastreabilidade-e-auditoria.md) (genealogia e trilha), [0020](../adr/0020-controle-de-acesso-por-perfil.md) (permissões), [0025](../adr/0025-item-adicionado-ao-consumo.md) (item não planejado), [0026](../adr/0026-lancamento-de-consumo-por-ordem.md) (lançamento por ordem), [0041](../adr/0041-estorno-de-consumo.md) (esta decisão)
 - **Risco**: Alto (mexe em saldo de estoque, genealogia e autorização)
 
 ## Problema
@@ -103,9 +103,28 @@ A trilha tem gatilho no banco que impede alterar e apagar, então a opção A n�
 
 | # | Tarefa (um PR) | Critérios | Status | PR |
 |---|---|---|---|---|
-| T1 | Backend: domínio, caso de uso, endpoint, permissão, contrato OpenAPI e ADR-0041 (muda um ponto do ADR-0011) | CA-01 a CA-14 | A fazer | |
-| T2 | Frontend: botão, confirmação com motivo e rótulos no histórico | CA-15 | A fazer | |
+| T1 | Backend, regra: domínio, caso de uso, persistência e ADR-0041 | CA-01 a CA-03, CA-07 a CA-10 (unitários) | Em revisão | |
+| T2 | Backend, API: endpoint, permissão, contrato e testes com PostgreSQL real | CA-01 a CA-14 | A fazer | |
+| T3 | Frontend: botão, confirmação com motivo e rótulos no histórico | CA-15 | A fazer | |
 
 ## Rastreabilidade
 
-Cada teste leva o id do critério no nome. A tabela critério → teste entra no PR de cada tarefa.
+`Unit` é `EstornarConsumoMaterialTest`. Os testes de API entram na T2.
+
+| Critério | Teste |
+|---|---|
+| CA-01 | `Unit.linhaVoltaAPendente` |
+| CA-02 | `Unit.devolveACadaLote` |
+| CA-03 | `Unit.devolveACadaLote`, `Unit.naoLiberaLoteRetido` |
+| CA-04 | na T2 |
+| CA-05 | na T2 |
+| CA-06 | na T2 |
+| CA-07 | `Unit.linhaPendente`, `Unit.ordemForaDeProducao` |
+| CA-08 | `Unit.consumoDeOutraOrdem` |
+| CA-09 | `Unit.motivoObrigatorio`, `Unit.motivoNoLimite` |
+| CA-10 | `Unit.trilhaDeAuditoria` |
+| CA-11 | na T2 |
+| CA-12 | na T2 |
+| CA-13 | na T2 |
+| CA-14 | na T2 |
+| CA-15 | na T3 |

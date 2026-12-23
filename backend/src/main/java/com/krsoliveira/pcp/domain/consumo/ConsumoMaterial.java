@@ -116,7 +116,7 @@ public class ConsumoMaterial {
      * registra — não um nome digitado.
      *
      * O registro é único: o consumo já baixou saldo dos lotes alocados, e sobrescrevê-lo
-     * deixaria a genealogia inconsistente. Correções exigirão estorno.
+     * deixaria a genealogia inconsistente. A correção é o {@link #estornar estorno}.
      */
     public void registrarConsumo(BigDecimal quantidadeConsumida, String justificativa, String usuario) {
         if (this.quantidadeConsumida != null) {
@@ -148,6 +148,21 @@ public class ConsumoMaterial {
             this.justificadoEm = null;
         }
         this.assinatura = novaAssinatura;
+    }
+
+    /**
+     * Desfaz o registro: a linha volta a pendente e pode ser registrada de novo (ADR-0041). A devolução do saldo
+     * aos lotes é responsabilidade de {@link com.krsoliveira.pcp.domain.lote.Lote#receberEstorno}.
+     */
+    public void estornar(String usuario) {
+        if (!estaRegistrado()) {
+            throw new RegraDeNegocioException("Só é possível estornar um consumo já registrado.");
+        }
+        this.assinatura = assinatura.alterada(usuario);
+        this.quantidadeConsumida = null;
+        this.justificativa = null;
+        this.justificadoPor = null;
+        this.justificadoEm = null;
     }
 
     /**

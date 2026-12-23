@@ -11,4 +11,6 @@ public interface AlocacaoLoteSpringDataRepository extends JpaRepository<Alocacao
     List<AlocacaoLoteJpaEntity> findByConsumoMaterialIdIn(Collection<UUID> consumoMaterialIds);
 
     List<AlocacaoLoteJpaEntity> findByLoteIdOrderByCriadoEmDesc(UUID loteId);
+
+    void deleteByConsumoMaterialId(UUID consumoMaterialId);
 }

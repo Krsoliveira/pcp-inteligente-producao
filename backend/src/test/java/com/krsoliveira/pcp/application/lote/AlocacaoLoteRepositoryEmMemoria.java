@@ -32,4 +32,9 @@ public class AlocacaoLoteRepositoryEmMemoria implements AlocacaoLoteRepository {
     public List<AlocacaoLote> todas() {
         return List.copyOf(dados);
     }
+
+    @Override
+    public void excluirPorConsumo(UUID consumoMaterialId) {
+        dados.removeIf(a -> a.getConsumoMaterialId().equals(consumoMaterialId));
+    }
 }
