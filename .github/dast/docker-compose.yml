@@ -1,0 +1,16 @@
+# Ambiente descartável do DAST (ADR-0040), por cima do docker-compose.prod.yml: usa as imagens já construídas e carrega os
+# dados sintéticos. Quem usa é .github/scripts/dast.sh, que apaga tudo no fim.
+name: pcp-dast
+
+services:
+  backend:
+    image: pcp-backend:ci
+    build: !reset null
+    environment:
+      SPRING_PROFILES_ACTIVE: prod,seed
+
+  frontend:
+    image: pcp-frontend:ci
+    build: !reset null
+    ports: !override
+      - "127.0.0.1:8089:8080"

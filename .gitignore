@@ -39,3 +39,6 @@ Thumbs.db
 *.tfstate.*
 *.tfvars
 *.tfplan
+
+# Relatórios do DAST gerados na execução local.
+relatorios-dast/

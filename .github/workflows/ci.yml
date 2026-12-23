@@ -315,6 +315,39 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+  # Aplicação rodando (ADR-0040): as imagens de produção em ambiente descartável, analisadas pelo ZAP sem ataque.
+  dast-passivo:
+    name: DAST passivo (ZAP)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Só restaura o ~/.m2; quem salva é o job backend (ver o comentário lá).
+      - name: Cache do Maven
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-v3-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: |
+            maven-v3-
+            maven-
+      - name: Construir as imagens
+        run: |
+          bash .github/scripts/construir-imagem-backend.sh pcp-backend:ci "$HOME/.m2"
+          docker build -t pcp-frontend:ci frontend
+      - name: Varrer a aplicação
+        run: bash .github/scripts/dast.sh relatorios-dast
+      - name: Guardar o relatório
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: relatorio-dast
+          path: |
+            relatorios-dast/frontend.*
+            relatorios-dast/api.*
+          if-no-files-found: ignore
+          retention-days: 14
+
   # Só confere o código: não tem credencial do GCP. O apply é manual (ADR-0039).
   iac:
     name: IaC (Terraform)
