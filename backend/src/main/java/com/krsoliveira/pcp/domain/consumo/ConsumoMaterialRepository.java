@@ -26,4 +26,7 @@ public interface ConsumoMaterialRepository {
 
     /** Remove a linha de um item não planejado que foi estornado (ADR-0041). */
     void excluir(UUID id);
+
+    /** Remove o consumo planejado da ordem, para refazê-lo quando a quantidade ou a lista técnica muda. */
+    void excluirDaOrdem(UUID ordemProducaoId);
 }

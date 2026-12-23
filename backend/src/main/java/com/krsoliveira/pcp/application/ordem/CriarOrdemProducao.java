@@ -6,12 +6,7 @@ import com.krsoliveira.pcp.application.consumo.ProjetarConsumoMaterial;
 import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
 import com.krsoliveira.pcp.domain.auditoria.TipoEntidade;
 import com.krsoliveira.pcp.domain.consumo.ConsumoMaterial;
-import com.krsoliveira.pcp.application.lista.ListaTecnicaNaoEncontradaException;
-import com.krsoliveira.pcp.domain.RegraDeNegocioException;
-import com.krsoliveira.pcp.application.material.MaterialNaoEncontradoException;
 import com.krsoliveira.pcp.domain.lista.ListaTecnica;
-import com.krsoliveira.pcp.domain.lista.PoliticaDeComponentes;
-import com.krsoliveira.pcp.domain.lista.StatusListaTecnica;
 import com.krsoliveira.pcp.domain.lista.ListaTecnicaRepository;
 import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.domain.material.MaterialRepository;
@@ -35,7 +30,7 @@ public class CriarOrdemProducao {
     private final OrdemProducaoRepository repositorio;
     private final ProjetarConsumoMaterial projetarConsumoMaterial;
     private final MaterialRepository materialRepository;
-    private final ListaTecnicaRepository listaTecnicaRepository;
+    private final RegrasDaListaNaOrdem regrasDaLista;
     private final TipoOrdemRepository tipoOrdemRepository;
     private final SequenciaDeCodigoDaOrdem sequencia;
     private final ExecucaoAuditada execucao;
@@ -50,7 +45,7 @@ public class CriarOrdemProducao {
         this.repositorio = repositorio;
         this.projetarConsumoMaterial = projetarConsumoMaterial;
         this.materialRepository = materialRepository;
-        this.listaTecnicaRepository = listaTecnicaRepository;
+        this.regrasDaLista = new RegrasDaListaNaOrdem(listaTecnicaRepository, materialRepository);
         this.tipoOrdemRepository = tipoOrdemRepository;
         this.sequencia = sequencia;
         this.execucao = execucao;
@@ -62,9 +57,9 @@ public class CriarOrdemProducao {
             if (codigoInformado && repositorio.existePorCodigo(comando.codigo())) {
                 throw new CodigoJaUtilizadoException(comando.codigo());
             }
-            ListaTecnica lista = validarVersaoDaLista(comando);
+            ListaTecnica lista = regrasDaLista.exigirVersaoEmUso(comando.listaTecnicaId(), comando.materialId());
             TipoOrdem tipo = buscarTipo(comando.tipoOrdemId());
-            validarConsumoDeProdutoAcabado(comando, lista, tipo);
+            regrasDaLista.validarConsumoDeProdutoAcabado(lista, tipo);
             OrdemProducao ordem = OrdemProducao.criar(
                     codigoInformado ? comando.codigo() : gerarCodigo(tipo),
                     comando.materialId(),
@@ -116,38 +111,6 @@ public class CriarOrdemProducao {
             codigo = CodigoDaOrdem.de(sigla, sequencia.proximoNumero(sigla));
         } while (repositorio.existePorCodigo(codigo));
         return codigo;
-    }
-
-    /**
-     * Regra inegociável (ADR-0024): produto acabado só é consumido em ordem do tipo Conversão, que só produz
-     * semiacabado.
-     */
-    private void validarConsumoDeProdutoAcabado(Comando comando, ListaTecnica lista, TipoOrdem tipo) {
-        Material produzido = materialRepository.buscarPorId(comando.materialId())
-                .orElseThrow(() -> new MaterialNaoEncontradoException(comando.materialId()));
-        List<Material> componentes = lista.getItens().stream()
-                .map(i -> materialRepository.buscarPorId(i.getMaterialComponenteId())
-                        .orElseThrow(() -> new MaterialNaoEncontradoException(i.getMaterialComponenteId())))
-                .toList();
-        PoliticaDeComponentes.validarOrdem(produzido, componentes, tipo);
-    }
-
-    /**
-     * A versão escolhida precisa ser do material da ordem e estar em uso (ATIVA). Como várias
-     * versões podem estar ativas ao mesmo tempo (ADR-0019), a escolha é explícita e validada aqui.
-     */
-    private ListaTecnica validarVersaoDaLista(Comando comando) {
-        ListaTecnica lista = listaTecnicaRepository.buscarPorIdParaUso(comando.listaTecnicaId())
-                .orElseThrow(() -> new ListaTecnicaNaoEncontradaException(comando.listaTecnicaId()));
-        if (!lista.getMaterialId().equals(comando.materialId())) {
-            throw new RegraDeNegocioException("A versão da lista técnica escolhida não é do material da ordem.");
-        }
-        if (lista.getStatus() != StatusListaTecnica.ATIVA) {
-            throw new RegraDeNegocioException(
-                    "Só versões ativas da lista técnica podem ser usadas em uma ordem. A versão %s está %s."
-                            .formatted(lista.getVersao(), lista.getStatus()));
-        }
-        return lista;
     }
 
     /**

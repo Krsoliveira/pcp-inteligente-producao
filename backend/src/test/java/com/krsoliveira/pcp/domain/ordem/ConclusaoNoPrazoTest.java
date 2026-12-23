@@ -21,7 +21,7 @@ class ConclusaoNoPrazoTest {
     private static OrdemProducao ordem(StatusOrdemProducao status, Instant alteradaEm) {
         Assinatura assinatura = new Assinatura("ana", Instant.parse("2026-03-01T12:00:00Z"), "ana", alteradaEm);
         return OrdemProducao.reconstituir(UUID.randomUUID(), "OP-1", UUID.randomUUID(), UUID.randomUUID(), null,
-                "Usinagem", 10, BigDecimal.TEN, LocalDate.of(2026, 3, 1), FIM, status, assinatura);
+                "Usinagem", 10, BigDecimal.TEN, LocalDate.of(2026, 3, 1), FIM, status, assinatura, 0);
     }
 
     @Test
