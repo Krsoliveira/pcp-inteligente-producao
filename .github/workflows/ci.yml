@@ -58,16 +58,17 @@ jobs:
 
   # A API da NVD não terminava em 30 min (~415 mil registros, recomeçando do zero a cada execução). O espelho mantido
   # pelo próprio projeto baixa tudo em minutos, então não precisa de chave nem de cache. Roda semanalmente e sob demanda,
-  # sem bloquear merge: quem bloqueia PR é o Trivy. Ele complementa o Trivy porque olha também o JavaScript dentro dos jars.
+  # fora dos PRs, porque depende do espelho: quem bloqueia PR é o Trivy. Ele complementa o Trivy porque olha também o
+  # JavaScript dentro dos jars. Reprova vulnerabilidade alta ou crítica; exceções, com validade, em .github/owasp/excecoes.xml.
   dependency-check:
     name: OWASP Dependency-Check
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    continue-on-error: true
     env:
       NVD_ESPELHO: https://dependency-check.github.io/DependencyCheck_Builder/nvd_cache/nvdcve-{0}.json.gz
       DIAS_MAXIMOS_DO_ESPELHO: 7
+      NOTA_QUE_REPROVA: 7
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up JDK 21
@@ -90,10 +91,13 @@ jobs:
           mvn -B -ntp org.owasp:dependency-check-maven:13.0.0:check \
             -DnvdDatafeedUrl="$NVD_ESPELHO" \
             -DossindexAnalyzerEnabled=false \
+            -DfailBuildOnCVSS="$NOTA_QUE_REPROVA" \
+            -DsuppressionFiles="$GITHUB_WORKSPACE/.github/owasp/excecoes.xml" \
             -Dformats=HTML,JSON \
             -Dodc.outputDirectory=relatorio-owasp
       # O espelho é atualizado no "melhor esforço": base velha não pode passar como se estivesse em dia.
       - name: Resumir o resultado e conferir a idade da base
+        if: always() && hashFiles('backend/relatorio-owasp/dependency-check-report.json') != ''
         working-directory: backend/relatorio-owasp
         run: |
           atualizada_em=$(jq -r '.scanInfo.dataSource[] | select(.name == "NVD Cache Last Modified") | .timestamp' dependency-check-report.json)
