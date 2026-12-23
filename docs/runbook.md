@@ -65,9 +65,13 @@ O CI roda toda segunda-feira, mesmo sem código novo, para pegar vulnerabilidade
 | Check | Causa comum | O que fazer |
 |---|---|---|
 | Container scan | CVE nova no pacote da imagem base | O build já aplica `apk upgrade`; rodar o CI de novo pega a correção. Se não houver correção, esperar ou trocar a base |
-| Dependency scan / OWASP | CVE nova numa dependência | PR do Dependabot (atualização de segurança automática está ligada) |
+| Dependency scan (Trivy) | CVE nova numa dependência | PR do Dependabot (atualização de segurança automática está ligada) |
+| OWASP Dependency-Check | CVE alta ou crítica, inclusive em JavaScript dentro de um jar; exceção vencida; ou o espelho da base fora do ar ou velho | O resumo da execução lista as CVEs. Atualizar a dependência. Sem versão corrigida: issue `tipo:seguranca` e exceção com motivo e validade em `.github/owasp/excecoes.xml`. Se foi o espelho, rodar de novo mais tarde |
 | Backend | Teste instável ou mudança externa | Ver o log; reproduzir local com `mvn -B verify` |
 | DAST passivo | Cabeçalho de segurança perdido ou resposta que expõe detalhe interno | O log diz o alerta e a rota; o relatório completo está no artefato `relatorio-dast`. Corrigir, ou registrar a exceção com motivo |
+
+O OWASP Dependency-Check não roda em PR. **Antes de cada release**, rode o CI à mão (Actions → *CI* → *Run workflow*, na
+`develop`) e só siga com ele verde.
 
 ## DAST ativo
 
