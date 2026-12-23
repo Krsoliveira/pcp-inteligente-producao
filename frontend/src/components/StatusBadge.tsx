@@ -168,6 +168,9 @@ export function TipoOrdemBadge({ nome, cor }: TipoOrdemBadgeProps) {
   )
 }
 
+/** Status aceitos na URL da pesquisa de lotes; qualquer outro valor é ignorado. */
+export const STATUS_DE_LOTE_VALIDOS = Object.keys(LOTE_CONFIG) as StatusLote[]
+
 /** Rótulo de qualquer status pela constante que vem do servidor. */
 export const ROTULOS_DE_STATUS: Record<string, string> = Object.fromEntries(
   [ORDEM_CONFIG, LISTA_CONFIG, LOTE_CONFIG].flatMap((config) => Object.entries(config).map(([status, { label }]) => [status, label])),
@@ -175,4 +178,5 @@ export const ROTULOS_DE_STATUS: Record<string, string> = Object.fromEntries(
 
 /** Texto do status como aparece na tela (usado pelo filtro por coluna). */
 export const rotuloDoStatusDeOrdem = (status: StatusOrdem) => ORDEM_CONFIG[status].label
+export const rotuloDoStatusDeLote = (status: StatusLote) => LOTE_CONFIG[status].label
 export const rotuloDoStatusDeLista = (status: StatusLista) => LISTA_CONFIG[status].label

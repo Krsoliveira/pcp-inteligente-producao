@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
 import Skeleton from '@mui/material/Skeleton'
 import WarehouseIcon from '@mui/icons-material/WarehouseOutlined'
 import { useQuery } from '@tanstack/react-query'
@@ -51,6 +52,7 @@ export function EstoquePage() {
         titulo="Estoque"
         subtitulo="Pesquise por código, descrição ou tipo, ou veja as últimas entradas · saldo calculado a partir dos lotes"
         breadcrumbs={[{ label: 'Suprimentos' }, { label: 'Estoque' }]}
+        action={<Button component={RouterLink} to="/lotes/resultados" variant="outlined">Ver lotes</Button>}
       />
 
       <AlertaDeEstoque />

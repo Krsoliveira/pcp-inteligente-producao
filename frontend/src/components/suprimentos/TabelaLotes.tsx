@@ -10,16 +10,32 @@ import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import WarningAmberIcon from '@mui/icons-material/WarningAmber'
 import { LinkDaLinha } from '../consulta/LinkDaLinha'
-import { StatusLoteBadge } from '../StatusBadge'
-import { diasAte, formatarCodigoMaterial, formatarData, formatarQuantidade } from '../../utils/formatacao'
+import { CelulaDeCabecalho, type Coluna, type ControleDaTabela } from '../consulta/TabelaInterativa'
+import { StatusLoteBadge, rotuloDoStatusDeLote } from '../StatusBadge'
+import { contagem, diasAte, formatarCodigoMaterial, formatarData, formatarQuantidade } from '../../utils/formatacao'
 import type { Lote, Material } from '../../types'
 
 interface TabelaLotesProps {
   lotes: Lote[]
   /** Mostra a coluna de material (itens de uma nota) ou a de origem (lotes de um material). */
   coluna: 'material' | 'origem'
+  /** De onde vem o nome do material quando o próprio lote não o traz. */
   materialPorId?: Map<string, Material>
+  /** Quando informado, o cabeçalho ordena e filtra por coluna (tela de resultados). */
+  controle?: ControleDaTabela<Lote>
 }
+
+/** Colunas que a tela de resultados ordena e filtra; o texto é o que aparece na célula. */
+export const colunasDeLotes: Coluna<Lote>[] = [
+  { chave: 'lote', rotulo: 'Lote', valor: (l) => l.numeroLote },
+  { chave: 'material', rotulo: 'Material', valor: (l) => l.materialCodigo, texto: (l) => `${formatarCodigoMaterial(l.materialCodigo)} · ${l.materialDescricao ?? ''}` },
+  { chave: 'saldo', rotulo: 'Saldo / Qtd', valor: (l) => l.saldo, texto: (l) => `${formatarQuantidade(l.saldo)} / ${formatarQuantidade(l.quantidade, l.unidadeDeMedida)}` },
+  { chave: 'fabricacao', rotulo: 'Fabricação', valor: (l) => l.dataFabricacao, texto: (l) => formatarData(l.dataFabricacao) },
+  { chave: 'validade', rotulo: 'Validade', valor: (l) => l.dataValidade, texto: (l) => formatarData(l.dataValidade) },
+  { chave: 'status', rotulo: 'Status', valor: (l) => rotuloDoStatusDeLote(l.status) },
+]
+
+const prazoDeValidade = (dias: number) => (dias === 0 ? 'Vence hoje' : `Vence em ${contagem(dias, 'dia', 'dias')}`)
 
 /**
  * Seis colunas dentro do cartão de 8/12 da nota fiscal: a 1280 px, com o espaçamento lateral padrão e a descrição em
@@ -29,19 +45,19 @@ interface TabelaLotesProps {
 const LARGURA_MINIMA_DO_MATERIAL = 100
 
 /** Lotes clicáveis (→ detalhe do lote), com saldo, validade e status. */
-export function TabelaLotes({ lotes, coluna, materialPorId }: TabelaLotesProps) {
+export function TabelaLotes({ lotes, coluna, materialPorId, controle }: TabelaLotesProps) {
   const navigate = useNavigate()
   return (
     <TableContainer>
       <Table size="small" sx={{ '& th': { whiteSpace: 'nowrap' }, '& th, & td': { px: 1.5 } }}>
         <TableHead>
           <TableRow>
-            <TableCell>Lote</TableCell>
-            <TableCell>{coluna === 'material' ? 'Material' : 'Origem'}</TableCell>
-            <TableCell align="right">Saldo / Qtd</TableCell>
-            <TableCell>Fabricação</TableCell>
-            <TableCell>Validade</TableCell>
-            <TableCell>Status</TableCell>
+            <CelulaDeCabecalho chave="lote" rotulo="Lote" controle={controle} />
+            <CelulaDeCabecalho chave={coluna} rotulo={coluna === 'material' ? 'Material' : 'Origem'} controle={controle} />
+            <CelulaDeCabecalho chave="saldo" rotulo="Saldo / Qtd" controle={controle} align="right" />
+            <CelulaDeCabecalho chave="fabricacao" rotulo="Fabricação" controle={controle} />
+            <CelulaDeCabecalho chave="validade" rotulo="Validade" controle={controle} />
+            <CelulaDeCabecalho chave="status" rotulo="Status" controle={controle} />
           </TableRow>
         </TableHead>
         <TableBody>
@@ -49,6 +65,8 @@ export function TabelaLotes({ lotes, coluna, materialPorId }: TabelaLotesProps) 
             const dias = diasAte(lote.dataValidade)
             const vencendo = lote.status === 'DISPONIVEL' && dias >= 0 && dias <= 30
             const material = materialPorId?.get(lote.materialId)
+            const codigo = lote.materialCodigo ?? material?.codigo
+            const descricao = lote.materialDescricao ?? material?.descricao
             return (
               <TableRow key={lote.id} hover onClick={() => navigate(`/lotes/${lote.id}`)} sx={{ cursor: 'pointer' }}>
                 <TableCell>
@@ -57,9 +75,9 @@ export function TabelaLotes({ lotes, coluna, materialPorId }: TabelaLotesProps) 
                 <TableCell>
                   {coluna === 'material' ? (
                     <Typography variant="body2" sx={{ overflowWrap: 'anywhere', minWidth: LARGURA_MINIMA_DO_MATERIAL }}>
-                      {formatarCodigoMaterial(material?.codigo)}
+                      {formatarCodigoMaterial(codigo)}
                       <Typography component="span" variant="caption" sx={{ color: 'text.secondary' }}>
-                        {material ? ` · ${material.descricao}` : ''}
+                        {descricao ? ` · ${descricao}` : ''}
                       </Typography>
                     </Typography>
                   ) : lote.origem === 'COMPRA' ? (
@@ -85,7 +103,7 @@ export function TabelaLotes({ lotes, coluna, materialPorId }: TabelaLotesProps) 
                       {formatarData(lote.dataValidade)}
                     </Typography>
                     {vencendo && (
-                      <Tooltip title={`Vence em ${dias} dias`}>
+                      <Tooltip title={prazoDeValidade(dias)}>
                         <WarningAmberIcon sx={{ fontSize: 14, color: 'warning.main' }} />
                       </Tooltip>
                     )}

@@ -1,8 +1,14 @@
 import { apiClient } from './client'
-import type { Lote, RastreabilidadeLote } from '../types'
+import type { FiltroLotes, Lote, PaginaDe, RastreabilidadeLote } from '../types'
 
 export const buscarLotePorId = async (id: string): Promise<Lote> => {
   const { data } = await apiClient.get<Lote>(`/v1/lotes/${id}`)
+  return data
+}
+
+/** Uma página de lotes, já filtrada pelo servidor. */
+export const pesquisarLotes = async (filtro: FiltroLotes): Promise<PaginaDe<Lote>> => {
+  const { data } = await apiClient.get<PaginaDe<Lote>>('/v1/lotes/pesquisa', { params: filtro })
   return data
 }
 

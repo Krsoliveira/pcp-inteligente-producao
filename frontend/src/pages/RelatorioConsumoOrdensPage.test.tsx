@@ -17,7 +17,7 @@ const linha = (extras: Partial<LinhaDeConsumoDeOrdem>): LinhaDeConsumoDeOrdem =>
   ordemId: 'o1', ordemCodigo: 'OP-2026-0001', fimPlanejado: '2026-09-10',
   produtoCodigo: '103000002', produtoDescricao: 'Redutor de velocidade R50',
   componenteCodigo: '105000004', componenteDescricao: 'Carcaça usinada', unidadeDeMedida: 'un',
-  quantidadePlanejada: 20, quantidadeConsumida: 20, desvio: 0, ...extras,
+  quantidadePlanejada: 20, quantidadeConsumida: 20, desvio: 0, desvioPercentual: 0, ...extras,
 })
 
 // A ordem 1 tem 3 componentes (a ordem se repete); a ordem 2 tem 1.
@@ -25,8 +25,8 @@ const RELATORIO: RelatorioConsumoDeOrdens = {
   de: '2026-09-01', ate: '2026-09-30', totalDeOrdens: 2,
   linhas: [
     linha({}),
-    linha({ componenteCodigo: '110000002', componenteDescricao: 'Chapa de aço', unidadeDeMedida: 'kg', quantidadePlanejada: 25, quantidadeConsumida: 26, desvio: 1 }),
-    linha({ componenteCodigo: '110000007', componenteDescricao: 'Parafuso M8', quantidadePlanejada: 40, quantidadeConsumida: 38, desvio: -2 }),
+    linha({ componenteCodigo: '110000002', componenteDescricao: 'Chapa de aço', unidadeDeMedida: 'kg', quantidadePlanejada: 25, quantidadeConsumida: 26, desvio: 1, desvioPercentual: 4 }),
+    linha({ componenteCodigo: '110000007', componenteDescricao: 'Parafuso M8', quantidadePlanejada: 40, quantidadeConsumida: 38, desvio: -2, desvioPercentual: -5 }),
     linha({ ordemId: 'o2', ordemCodigo: 'OP-2026-0002', fimPlanejado: '2026-09-20' }),
   ],
 }
@@ -61,7 +61,7 @@ describe('RelatorioConsumoOrdensPage', () => {
 
     await screen.findByText('Chapa de aço')
 
-    expect(consultarMock).toHaveBeenCalledWith('2026-09-01', '2026-09-30')
+    expect(consultarMock).toHaveBeenCalledWith('2026-09-01', '2026-09-30', undefined)
     expect(screen.getAllByText('OP-2026-0001')).toHaveLength(3) // ordem 1: três componentes, três linhas
     expect(screen.getAllByText('OP-2026-0002')).toHaveLength(1)
     expect(screen.getByText('4 linhas de 2 ordens concluídas')).toBeInTheDocument()
@@ -113,7 +113,7 @@ describe('RelatorioConsumoOrdensPage', () => {
 
     await screen.findByText('Chapa de aço')
     expect(screen.getByTestId('rota')).toHaveTextContent('de=2026-09-01&ate=2026-09-30')
-    expect(consultarMock).toHaveBeenCalledWith('2026-09-01', '2026-09-30')
+    expect(consultarMock).toHaveBeenCalledWith('2026-09-01', '2026-09-30', undefined)
   })
 
   it('período invertido avisa e não consulta', async () => {
@@ -143,6 +143,55 @@ describe('RelatorioConsumoOrdensPage', () => {
 
     expect(screen.getByText('Escolha o período')).toBeInTheDocument()
     expect(consultarMock).not.toHaveBeenCalled()
+  })
+
+  it('mostra o desvio em % com sinal, e o item sem planejado por extenso', async () => {
+    consultarMock.mockResolvedValue({ ...RELATORIO, linhas: [...RELATORIO.linhas,
+      linha({ componenteCodigo: '110000009', componenteDescricao: 'Graxa', quantidadePlanejada: 0, quantidadeConsumida: 3, desvio: 3, desvioPercentual: null })] })
+    montar(`${ROTA}?de=2026-09-01&ate=2026-09-30`)
+    const linhaDe = (texto: string) => within(screen.getByText(texto).closest('tr') as HTMLElement)
+    await screen.findByText('Graxa')
+
+    expect(linhaDe('Chapa de aço').getByText('+4%')).toBeInTheDocument()
+    expect(linhaDe('Parafuso M8').getByText('-5%')).toBeInTheDocument()
+    expect(linhaDe('Graxa').getByText('Não planejado')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Ordenar Desvio' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Ordenar Desvio' }))
+    const primeiras = screen.getAllByRole('row').slice(1, 3).map((r) => r.textContent)
+    expect(primeiras[0]).toContain('Graxa') // decrescente: o não planejado é o maior desvio
+    expect(primeiras[1]).toContain('Chapa de aço')
+  })
+
+  it('o desvio mínimo digitado com vírgula vai para a URL e para o servidor', async () => {
+    montar(`${ROTA}?de=2026-09-01&ate=2026-09-30`)
+    await screen.findByText('Chapa de aço')
+
+    await userEvent.type(screen.getByLabelText('Desvio mínimo (%)'), '7,5')
+    await userEvent.click(screen.getByRole('button', { name: 'Pesquisar' }))
+
+    await waitFor(() => expect(consultarMock).toHaveBeenLastCalledWith('2026-09-01', '2026-09-30', 7.5))
+    expect(screen.getByTestId('rota')).toHaveTextContent('desvioMinimo=7.5')
+    expect(screen.getByLabelText('Desvio mínimo (%)')).toHaveValue('7,5')
+  })
+
+  it('desvio mínimo inválido avisa no campo e não consulta', async () => {
+    montar(`${ROTA}?de=2026-09-01&ate=2026-09-30`)
+    await screen.findByText('Chapa de aço')
+    consultarMock.mockClear()
+
+    await userEvent.type(screen.getByLabelText('Desvio mínimo (%)'), '1.000')
+    await userEvent.click(screen.getByRole('button', { name: 'Pesquisar' }))
+
+    expect(screen.getByText('Use um número de 0 a 1000, como 7,5.')).toBeInTheDocument()
+    expect(consultarMock).not.toHaveBeenCalled()
+  })
+
+  it('sem desvio do tamanho pedido, a mensagem fala do desvio, não de falta de ordens', async () => {
+    consultarMock.mockResolvedValue({ de: '2026-09-01', ate: '2026-09-30', totalDeOrdens: 0, linhas: [] })
+    montar(`${ROTA}?de=2026-09-01&ate=2026-09-30&desvioMinimo=5`)
+
+    expect(await screen.findByText('Nenhum desvio deste tamanho no período')).toBeInTheDocument()
   })
 
   it('período sem ordens concluídas explica em vez de mostrar uma tabela vazia', async () => {
