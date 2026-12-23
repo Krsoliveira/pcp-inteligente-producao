@@ -11,6 +11,7 @@ import TableCell from '@mui/material/TableCell'
 import TableContainer from '@mui/material/TableContainer'
 import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
+import TextField from '@mui/material/TextField'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import AssessmentIcon from '@mui/icons-material/AssessmentOutlined'
@@ -25,6 +26,7 @@ import { useParametrosDaUrl } from '../hooks/useParametrosDaUrl'
 import { usePermissoes } from '../hooks/usePermissoes'
 import { formatarCodigoMaterial, formatarData, formatarQuantidade } from '../utils/formatacao'
 import { mensagemDeErroAoCarregar } from '../utils/mensagensDeErro'
+import { formatarPercentual, lerPercentual } from '../utils/percentual'
 import type { LinhaDeConsumoDeOrdem } from '../types'
 import { useSincronizarAoMudar } from '../hooks/useSincronizarAoMudar'
 
@@ -34,6 +36,15 @@ const DIA_EM_MS = 24 * 60 * 60 * 1000
 
 export const periodoLongoDemais = (de: string, ate: string) =>
   ehDataIso(de) && ehDataIso(ate) && (Date.parse(ate) - Date.parse(de)) / DIA_EM_MS >= MAXIMO_DE_DIAS
+
+/** Sem percentual, o item não tem consumo ou foi consumido sem estar planejado. */
+const textoDoPercentual = (l: LinhaDeConsumoDeOrdem) => {
+  if (l.desvioPercentual != null) return formatarPercentual(l.desvioPercentual, true)
+  return l.desvio ? 'Não planejado' : ''
+}
+
+/** Ordena pelo percentual, que se compara entre kg e peças; o não planejado é o maior desvio de todos. */
+const tamanhoDoDesvio = (l: LinhaDeConsumoDeOrdem) => l.desvioPercentual ?? (l.desvio ? Number.MAX_VALUE : null)
 
 const colunas: Coluna<LinhaDeConsumoDeOrdem>[] = [
   { chave: 'ordem', rotulo: 'Ordem', valor: (l) => l.ordemCodigo },
@@ -46,7 +57,7 @@ const colunas: Coluna<LinhaDeConsumoDeOrdem>[] = [
   { chave: 'descricao', rotulo: 'Descrição', valor: (l) => l.componenteDescricao },
   { chave: 'planejado', rotulo: 'Planejado', valor: (l) => l.quantidadePlanejada, texto: (l) => formatarQuantidade(l.quantidadePlanejada, l.unidadeDeMedida) },
   { chave: 'consumido', rotulo: 'Consumido', valor: (l) => l.quantidadeConsumida, texto: (l) => formatarQuantidade(l.quantidadeConsumida, l.unidadeDeMedida) },
-  { chave: 'desvio', rotulo: 'Desvio', valor: (l) => l.desvio, texto: (l) => formatarQuantidade(l.desvio, l.unidadeDeMedida) },
+  { chave: 'desvio', rotulo: 'Desvio', valor: tamanhoDoDesvio, texto: (l) => `${formatarQuantidade(l.desvio, l.unidadeDeMedida)} ${textoDoPercentual(l)}` },
 ]
 
 /**
@@ -58,17 +69,21 @@ export function RelatorioConsumoOrdensPage() {
   const { tem } = usePermissoes()
   const deAplicado = ehDataIso(url.texto('de')) ? url.texto('de') : ''
   const ateAplicado = ehDataIso(url.texto('ate')) ? url.texto('ate') : ''
+  const minimoDaUrl = lerPercentual(url.texto('desvioMinimo'))
+  const minimoAplicado = minimoDaUrl === null || Number.isNaN(minimoDaUrl) ? undefined : minimoDaUrl
+  const textoDoMinimo = minimoAplicado === undefined ? '' : String(minimoAplicado).replace('.', ',')
   const periodoCompleto = deAplicado !== '' && ateAplicado !== ''
   const periodoValido = periodoCompleto && !periodoInvertido(deAplicado, ateAplicado) && !periodoLongoDemais(deAplicado, ateAplicado)
 
   // Os campos editam um rascunho; o relatório só muda ao clicar em Pesquisar.
   const [de, setDe] = useState(deAplicado)
   const [ate, setAte] = useState(ateAplicado)
-  useSincronizarAoMudar([deAplicado, ateAplicado], () => { setDe(deAplicado); setAte(ateAplicado) })
+  const [minimo, setMinimo] = useState(textoDoMinimo)
+  useSincronizarAoMudar([deAplicado, ateAplicado, textoDoMinimo], () => { setDe(deAplicado); setAte(ateAplicado); setMinimo(textoDoMinimo) })
 
   const { data, isLoading, isError, error, isPlaceholderData } = useQuery({
-    queryKey: ['relatorios', 'consumo-de-ordens', deAplicado, ateAplicado],
-    queryFn: () => consultarConsumoDeOrdens(deAplicado, ateAplicado),
+    queryKey: ['relatorios', 'consumo-de-ordens', deAplicado, ateAplicado, minimoAplicado],
+    queryFn: () => consultarConsumoDeOrdens(deAplicado, ateAplicado, minimoAplicado),
     enabled: periodoValido,
     placeholderData: keepPreviousData,
   })
@@ -79,11 +94,16 @@ export function RelatorioConsumoOrdensPage() {
   const mensagemDoRascunho = periodoInvertido(de, ate)
     ? 'O fim do período não pode ser anterior ao início.'
     : periodoLongoDemais(de, ate) ? `O período pode ter no máximo ${MAXIMO_DE_DIAS} dias.` : null
+  const minimoDigitado = lerPercentual(minimo)
+  const minimoInvalido = Number.isNaN(minimoDigitado)
   const pesquisar = () => {
-    if (!de || !ate || mensagemDoRascunho) return
-    url.atualizar({ de, ate })
+    if (!de || !ate || mensagemDoRascunho || minimoInvalido) return
+    url.atualizar({ de, ate, desvioMinimo: minimoDigitado })
   }
-  const limpar = () => { setDe(''); setAte(''); url.atualizar({ de: undefined, ate: undefined }) }
+  const limpar = () => {
+    setDe(''); setAte(''); setMinimo('')
+    url.atualizar({ de: undefined, ate: undefined, desvioMinimo: undefined })
+  }
 
   return (
     <Box>
@@ -95,8 +115,17 @@ export function RelatorioConsumoOrdensPage() {
         breadcrumbs={[{ label: 'Relatórios' }, { label: 'Consumo de ordens' }]}
       />
 
-      <PainelDeConsulta titulo="Período" onPesquisar={pesquisar} onLimpar={limpar}>
+      <PainelDeConsulta titulo="Período e desvio" onPesquisar={pesquisar} onLimpar={limpar}>
         <CamposDePeriodo rotuloDe="Fim planejado de" de={de} onDe={setDe} ate={ate} onAte={setAte} />
+        <TextField
+          label="Desvio mínimo (%)"
+          value={minimo}
+          onChange={(e) => setMinimo(e.target.value)}
+          error={minimoInvalido}
+          helperText={minimoInvalido ? 'Use um número de 0 a 1000, como 7,5.' : 'Para mais ou para menos.'}
+          slotProps={{ htmlInput: { inputMode: 'decimal' } }}
+          sx={{ width: 200 }}
+        />
       </PainelDeConsulta>
 
       {mensagemDoRascunho && <Alert severity="warning" sx={{ mb: 2 }}>{mensagemDoRascunho}</Alert>}
@@ -118,8 +147,10 @@ export function RelatorioConsumoOrdensPage() {
           ) : linhas.length === 0 ? (
             <EmptyState
               Icone={AssessmentIcon}
-              titulo="Nenhuma ordem concluída neste período"
-              descricao="Só entram ordens concluídas com o fim planejado entre as datas escolhidas."
+              titulo={minimoAplicado === undefined ? 'Nenhuma ordem concluída neste período' : 'Nenhum desvio deste tamanho no período'}
+              descricao={minimoAplicado === undefined
+                ? 'Só entram ordens concluídas com o fim planejado entre as datas escolhidas.'
+                : `Nenhum consumo ficou ${formatarPercentual(minimoAplicado)} ou mais acima ou abaixo do planejado. Diminua o desvio mínimo ou mude o período.`}
             />
           ) : (
             <Box sx={{ opacity: isPlaceholderData ? 0.6 : 1, transition: 'opacity 150ms' }}>
@@ -162,6 +193,7 @@ export function RelatorioConsumoOrdensPage() {
                         <TableCell align="right"><Typography variant="body2" sx={{ fontWeight: 600 }}>{formatarQuantidade(l.quantidadeConsumida, l.unidadeDeMedida)}</Typography></TableCell>
                         <TableCell align="right">
                           <Typography variant="body2" sx={{ color: corDoDesvio(l.desvio) }}>{formatarQuantidade(l.desvio, l.unidadeDeMedida)}</Typography>
+                          {l.desvio ? <Typography variant="caption" noWrap sx={{ color: corDoDesvio(l.desvio), display: 'block' }}>{textoDoPercentual(l)}</Typography> : null}
                         </TableCell>
                       </TableRow>
                     ))}

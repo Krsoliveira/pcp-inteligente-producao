@@ -213,6 +213,9 @@ export interface Lote {
   notaFiscal: string | null
   quantidade: number
   unidadeDeMedida: string
+  /** Só a pesquisa de lotes diz o material; nas demais respostas vem nulo. */
+  materialCodigo?: string | null
+  materialDescricao?: string | null
   dataFabricacao: string
   dataValidade: string
   status: StatusLote
@@ -519,6 +522,8 @@ export interface LinhaDeConsumoDeOrdem {
   quantidadePlanejada: number
   quantidadeConsumida: number | null
   desvio: number | null
+  /** Desvio em % do planejado; nulo quando o item não estava planejado. */
+  desvioPercentual: number | null
 }
 
 /** Relatório de consumo de ordens concluídas com fim planejado entre `de` e `ate`. */
@@ -574,6 +579,16 @@ export interface FiltroNotasFiscais {
   /** Recebida a partir desta data ("YYYY-MM-DD", inclusive). */
   de?: string
   ate?: string
+  pagina?: number
+  tamanho?: number
+}
+
+export interface FiltroLotes {
+  /** Trecho do número do lote. */
+  busca?: string
+  status?: StatusLote
+  /** Disponíveis, com saldo e que vencem nos próximos 30 dias, do que vence primeiro ao último. */
+  vencendo?: boolean
   pagina?: number
   tamanho?: number
 }

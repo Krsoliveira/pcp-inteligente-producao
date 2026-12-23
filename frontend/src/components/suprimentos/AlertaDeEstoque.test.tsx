@@ -27,6 +27,7 @@ describe('AlertaDeEstoque', () => {
 
     expect(alerta).toHaveTextContent('3 materiais têm lotes vencendo em até 30 dias.')
     expect(alerta).toHaveTextContent('2 matérias-primas estão sem saldo disponível.')
+    expect(screen.getByRole('link', { name: 'Ver lotes vencendo' })).toHaveAttribute('href', '/lotes/resultados?vencendo=true')
   })
 
   it('usa o singular quando há um só', async () => {

@@ -67,7 +67,8 @@ fornecedor até o lote do produto acabado. É a base de dados sobre a qual o mó
 - **Estoque** — posição por material calculada a partir dos lotes (disponível, indisponível,
   próximo vencimento), com os lotes de cada material e alerta de vencimento.
 - **Lotes rastreáveis** — de compra (lote do fornecedor, ligado à nota) ou de produção
-  (`AAMMDD` + sequência do dia, ex.: `2610030001`), com saldo e validade.
+  (`AAMMDD` + sequência do dia, ex.: `2610030001`), com saldo e validade;
+  a lista de lotes filtra os que vencem em até 30 dias.
 - **Genealogia de lotes** — todo consumo informa de quais lotes saiu (sugestão FEFO); do
   produto acabado chega-se à nota fiscal da matéria-prima e, do lote comprado, a todas as
   ordens e lotes que o usaram. Consumos simultâneos não ultrapassam o saldo (bloqueio de linha).

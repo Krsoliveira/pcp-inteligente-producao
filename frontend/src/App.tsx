@@ -20,6 +20,7 @@ const ListaTecnicaComparacaoPage = lazy(() => import('./pages/ListaTecnicaCompar
 const TiposOrdemPage = lazy(() => import('./pages/TiposOrdemPage').then((m) => ({ default: m.TiposOrdemPage })))
 const CentrosDeTrabalhoPage = lazy(() => import('./pages/CentrosDeTrabalhoPage').then((m) => ({ default: m.CentrosDeTrabalhoPage })))
 const LoteDetalhePage = lazy(() => import('./pages/LoteDetalhePage').then((m) => ({ default: m.LoteDetalhePage })))
+const LotesResultadosPage = lazy(() => import('./pages/LotesResultadosPage').then((m) => ({ default: m.LotesResultadosPage })))
 const NotasFiscaisPage = lazy(() => import('./pages/NotasFiscaisPage').then((m) => ({ default: m.NotasFiscaisPage })))
 const NotasFiscaisResultadosPage = lazy(() => import('./pages/NotasFiscaisResultadosPage').then((m) => ({ default: m.NotasFiscaisResultadosPage })))
 const NotaFiscalDetalhePage = lazy(() => import('./pages/NotaFiscalDetalhePage').then((m) => ({ default: m.NotaFiscalDetalhePage })))
@@ -83,8 +84,9 @@ const router = createBrowserRouter([
               { path: '/estoque', element: <EstoquePage /> },
               { path: '/estoque/resultados', element: <EstoqueResultadosPage /> },
               { path: '/estoque/:materialId', element: <EstoqueMaterialPage /> },
+              { path: '/lotes/resultados', element: <LotesResultadosPage /> },
               { path: '/lotes/:id', element: <LoteDetalhePage /> },
-              // A lista de lotes virou o estoque por material.
+              // A entrada continua sendo o estoque por material; a lista de lotes abre a partir dele.
               { path: '/lotes', element: <Navigate to="/estoque" replace /> },
             ],
           },

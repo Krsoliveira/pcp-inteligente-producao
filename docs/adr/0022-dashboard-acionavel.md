@@ -72,6 +72,8 @@ três fases, cada uma em seu PR:
   `desvioPercentual`. O painel usa 5%, para mais ou para menos, nas ordens concluídas com fim planejado nos últimos
   30 dias. Item consumido sem estar planejado sempre entra. Na carga de exemplo, 5% separa 3 de 7 desvios do último
   mês; nenhum chega a 10%. Regras decididas com o responsável pelo produto.
+- **Listas de destino:** a de lotes é nova (`/lotes/resultados`), aberta também pela tela de Estoque; o relatório de
+  consumo ganhou o campo de desvio mínimo e o percentual na coluna Desvio, que passa a ordenar por ele.
 - **Permissões:** cada bloco só aparece para quem pode abrir a lista dele (`ORDEM_VISUALIZAR`, `ESTOQUE_VISUALIZAR`,
   `RELATORIO_CONSUMO_VISUALIZAR`), e o servidor já exige a mesma permissão na consulta.
 
