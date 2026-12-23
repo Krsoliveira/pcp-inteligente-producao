@@ -27,6 +27,18 @@ export interface OrdemProducao {
   /** Vêm na resposta: quem só vê listas não precisa consultar o catálogo de materiais. */
   materialCodigo?: string | null
   materialDescricao?: string | null
+  /** Soma 1 a cada alteração; a edição devolve a que leu (ADR-0034). */
+  versao: number
+}
+
+/** O que muda em uma ordem em planejamento; código, material e tipo não mudam. */
+export interface EditarOrdemRequest {
+  listaTecnicaId: string
+  centroDeTrabalho: string
+  quantidade: number
+  inicioPlanejado: string
+  fimPlanejado: string
+  versao: number
 }
 
 /** Sem código: o servidor o gera pela sigla do tipo (ADR-0042). */
@@ -589,7 +601,7 @@ export type Permissao =
   | 'MATERIAL_VISUALIZAR' | 'MATERIAL_CADASTRAR'
   | 'LISTA_VISUALIZAR_ATIVAS' | 'LISTA_VISUALIZAR_TODAS' | 'LISTA_COMPARAR' | 'LISTA_CADASTRAR'
   | 'LISTA_ATIVAR' | 'LISTA_RETIRAR_DE_USO'
-  | 'ORDEM_VISUALIZAR' | 'ORDEM_CRIAR' | 'ORDEM_ATUALIZAR_STATUS' | 'ORDEM_CONCLUIR'
+  | 'ORDEM_VISUALIZAR' | 'ORDEM_CRIAR' | 'ORDEM_EDITAR' | 'ORDEM_ATUALIZAR_STATUS' | 'ORDEM_CONCLUIR'
   | 'CONSUMO_VISUALIZAR' | 'CONSUMO_REGISTRAR' | 'CONSUMO_ADICIONAR_ITEM' | 'CONSUMO_ESTORNAR'
   | 'TIPO_ORDEM_VISUALIZAR' | 'TIPO_ORDEM_GERENCIAR'
   | 'NOTA_FISCAL_VISUALIZAR' | 'NOTA_FISCAL_REGISTRAR'

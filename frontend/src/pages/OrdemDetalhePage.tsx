@@ -44,6 +44,7 @@ import { AtualizarStatusDialog } from '../components/AtualizarStatusDialog'
 import { InfoRow } from '../components/InfoRow'
 import { RegistrarConsumoDialog } from '../components/consumo/RegistrarConsumoDialog'
 import { EstornarConsumoDialog } from '../components/consumo/EstornarConsumoDialog'
+import { EditarOrdemDialog } from '../components/ordens/EditarOrdemDialog'
 import { HistoricoAuditoria } from '../components/HistoricoAuditoria'
 import { invalidarDadosDaOrdem } from '../api/invalidacao'
 import { formatarCodigoMaterial, formatarData, formatarDataHora, formatarQuantidade, hojeIso } from '../utils/formatacao'
@@ -59,6 +60,7 @@ export function OrdemDetalhePage() {
   const { tem } = usePermissoes()
   const [dialogConcluir, setDialogConcluir] = useState(false)
   const [dialogStatus, setDialogStatus] = useState(false)
+  const [editando, setEditando] = useState(false)
 
   const ordemQuery = useQuery({
     queryKey: ['ordem', id],
@@ -148,6 +150,11 @@ export function OrdemDetalhePage() {
         ]}
         action={
           <Box sx={{ display: 'flex', gap: 1 }}>
+            {ordem.status === 'PLANEJADA' && tem('ORDEM_EDITAR') && (
+              <Button variant="outlined" startIcon={<EditIcon />} onClick={() => setEditando(true)}>
+                Editar
+              </Button>
+            )}
             {!['CONCLUIDA', 'CANCELADA'].includes(ordem.status) && tem('ORDEM_ATUALIZAR_STATUS') && (
               <Button variant="outlined" onClick={() => setDialogStatus(true)}>
                 Alterar status
@@ -408,6 +415,15 @@ export function OrdemDetalhePage() {
           nomeDoMaterial={nomeDoMaterial(consumoAEstornar.materialId)}
           ordemId={ordem.id}
           onFechar={() => setConsumoAEstornar(null)}
+        />
+      )}
+
+      {editando && (
+        <EditarOrdemDialog
+          ordem={ordem}
+          versaoDaListaAtual={listaTecnica?.versao}
+          unidadeDeMedida={material?.unidadeDeMedida}
+          onFechar={() => setEditando(false)}
         />
       )}
 
