@@ -1,1 +1,5 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Vulnerabilidade de segurança
+    url: https://github.com/Krsoliveira/pcp-inteligente-producao/security/advisories/new
+    about: Relate em privado, nunca em issue pública. Veja o SECURITY.md.

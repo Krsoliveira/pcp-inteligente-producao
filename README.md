@@ -292,6 +292,7 @@ Compose, ainda sem consumidores). Backlog nas [issues do GitHub](https://github.
 - [Design system](docs/design-system.md) — tokens, componentes e padrões de interface
 - [ADRs](docs/README.md#índice-de-adrs) — registro das decisões de arquitetura
 - [Dados](data/README.md) — como o dataset sintético é gerado
+- [Política de segurança](SECURITY.md) — como relatar uma vulnerabilidade em privado
 
 ---
 
