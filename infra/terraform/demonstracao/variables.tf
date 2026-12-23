@@ -13,3 +13,19 @@ variable "regiao" {
     error_message = "Use us-west1, us-central1 ou us-east1: fora delas a instância é cobrada."
   }
 }
+
+variable "tipo_da_instancia" {
+  description = "Tipo da instância. Só a e2-micro está no nível gratuito."
+  type        = string
+  default     = "e2-micro"
+}
+
+variable "versao" {
+  description = "Commit publicado pelo workflow de imagens (SHA completo)."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[0-9a-f]{40}$", var.versao))
+    error_message = "Use o SHA completo do commit, com 40 caracteres."
+  }
+}
