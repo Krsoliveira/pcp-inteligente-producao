@@ -6,6 +6,7 @@ import com.krsoliveira.pcp.domain.ordem.AtrasoPorCentro;
 import com.krsoliveira.pcp.domain.ordem.FiltroOrdens;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducaoRepository;
+import com.krsoliveira.pcp.domain.ordem.OrdenacaoDeOrdens;
 import com.krsoliveira.pcp.domain.ordem.StatusOrdemProducao;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
@@ -65,7 +66,7 @@ public class OrdemProducaoRepositoryAdapter implements OrdemProducaoRepository {
     }
 
     @Override
-    public Pagina<OrdemProducao> pesquisar(FiltroOrdens filtro, PedidoDePagina pedido) {
+    public Pagina<OrdemProducao> pesquisar(FiltroOrdens filtro, OrdenacaoDeOrdens ordenacao, PedidoDePagina pedido) {
         Specification<OrdemProducaoJpaEntity> criterios = (ordem, consulta, cb) -> {
             List<Predicate> condicoes = new ArrayList<>();
             if (filtro.status() != null) {
@@ -96,10 +97,13 @@ public class OrdemProducaoRepositoryAdapter implements OrdemProducaoRepository {
             }
             return cb.and(condicoes.toArray(new Predicate[0]));
         };
-        Sort ordenacao = Sort.by(Sort.Order.desc("criadaEm"), Sort.Order.desc("codigo"));
+        Sort sequencia = switch (ordenacao) {
+            case MAIS_RECENTES -> Sort.by(Sort.Order.desc("criadaEm"), Sort.Order.desc("codigo"));
+            case FIM_PLANEJADO -> Sort.by(Sort.Order.asc("fimPlanejado"), Sort.Order.asc("codigo"));
+        };
 
         Page<OrdemProducaoJpaEntity> pagina = springData.findAll(criterios,
-                PesquisaJpa.pagina(pedido.pagina(), pedido.tamanho(), ordenacao));
+                PesquisaJpa.pagina(pedido.pagina(), pedido.tamanho(), sequencia));
 
         return new Pagina<>(pagina.getContent().stream().map(OrdemProducaoJpaEntity::paraDominio).toList(),
                 pedido.pagina(), pedido.tamanho(), pagina.getTotalElements());

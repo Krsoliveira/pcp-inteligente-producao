@@ -5,6 +5,7 @@ import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
 import com.krsoliveira.pcp.domain.ordem.FiltroOrdens;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducaoRepository;
+import com.krsoliveira.pcp.domain.ordem.OrdenacaoDeOrdens;
 
 import java.util.List;
 import java.util.UUID;
@@ -29,8 +30,13 @@ public class ConsultarOrdensProducao {
         return repositorio.listarTodas();
     }
 
-    /** Uma página de ordens, já filtrada pelo servidor (ver {@link PedidoDePagina} para os limites). */
+    /** Uma página das ordens mais recentes para as mais antigas. */
     public Pagina<OrdemProducao> pesquisar(FiltroOrdens filtro, PedidoDePagina pedido) {
-        return repositorio.pesquisar(filtro, pedido);
+        return pesquisar(filtro, OrdenacaoDeOrdens.MAIS_RECENTES, pedido);
+    }
+
+    /** Uma página de ordens, já filtrada pelo servidor (ver {@link PedidoDePagina} para os limites). */
+    public Pagina<OrdemProducao> pesquisar(FiltroOrdens filtro, OrdenacaoDeOrdens ordenacao, PedidoDePagina pedido) {
+        return repositorio.pesquisar(filtro, ordenacao, pedido);
     }
 }

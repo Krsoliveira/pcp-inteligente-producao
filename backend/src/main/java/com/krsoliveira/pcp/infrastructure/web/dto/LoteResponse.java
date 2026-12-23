@@ -2,6 +2,8 @@ package com.krsoliveira.pcp.infrastructure.web.dto;
 
 import com.krsoliveira.pcp.domain.lote.Lote;
 import com.krsoliveira.pcp.domain.lote.StatusLote;
+import com.krsoliveira.pcp.domain.material.Material;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -27,9 +29,18 @@ public record LoteResponse(UUID id,
                            Instant atualizadoEm,
                            String atualizadoPor,
                            BigDecimal saldo,
-                           UUID notaFiscalId) {
+                           UUID notaFiscalId,
+                           @Schema(description = "Só na pesquisa de lotes; nas demais respostas vem nulo.")
+                           String materialCodigo,
+                           @Schema(description = "Só na pesquisa de lotes; nas demais respostas vem nulo.")
+                           String materialDescricao) {
 
     public static LoteResponse de(Lote lote) {
+        return de(lote, null);
+    }
+
+    /** @param material o material do lote, para quem lista lotes de vários materiais; {@code null} não o descreve */
+    public static LoteResponse de(Lote lote, Material material) {
         return new LoteResponse(
                 lote.getId(),
                 lote.getNumeroLote(),
@@ -50,6 +61,8 @@ public record LoteResponse(UUID id,
                 lote.getAssinatura().alteradoEm(),
                 lote.getAssinatura().alteradoPor(),
                 lote.getSaldo(),
-                lote.getNotaFiscalId());
+                lote.getNotaFiscalId(),
+                material == null ? null : material.getCodigo(),
+                material == null ? null : material.getDescricao());
     }
 }

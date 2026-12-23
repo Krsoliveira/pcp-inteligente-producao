@@ -65,7 +65,7 @@ class PesquisaDeOrdensApiTest {
         rest.exchange("/api/v1/listas-tecnicas/" + lista + "/ativar", HttpMethod.PATCH, comAuth(null), Void.class);
 
         for (int i = 1; i <= 5; i++) {
-            criarOrdem("OP-A-00" + i, produto, lista, "2020-01-01", "2020-01-10");
+            criarOrdem("OP-A-00" + i, produto, lista, "2020-01-01", "2020-01-" + (15 - i)); // código maior, fim mais antigo
         }
         String liberada = null;
         for (int i = 1; i <= 2; i++) {
@@ -132,6 +132,21 @@ class PesquisaDeOrdensApiTest {
                 .allSatisfy(ordem -> assertThat(ordem).containsEntry("atrasada", true));
         Map<String, Object> resumo = rest.exchange("/api/v1/dashboard/resumo", HttpMethod.GET, comAuth(null), Map.class).getBody();
         assertThat(corpo.get("total")).isEqualTo(resumo.get("ordensAtrasadas"));
+    }
+
+    @Test
+    @DisplayName("ordenacao=FIM_PLANEJADO traz a mais atrasada primeiro, com o mesmo total; valor desconhecido é 400")
+    @SuppressWarnings("unchecked")
+    void ordenaPeloFimPlanejado() {
+        Map<String, Object> corpo = pesquisar("?atrasadas=true&ordenacao=FIM_PLANEJADO").getBody();
+        List<Map<String, Object>> itens = (List<Map<String, Object>>) corpo.get("itens");
+
+        assertThat(corpo).containsEntry("total", 5);
+        assertThat(itens).extracting(o -> o.get("codigo"))
+                .containsExactly("OP-A-005", "OP-A-004", "OP-A-003", "OP-A-002", "OP-A-001");
+        List<Map<String, Object>> todas = (List<Map<String, Object>>) pesquisar("?ordenacao=FIM_PLANEJADO").getBody().get("itens");
+        assertThat(todas).extracting(o -> o.get("codigo")).endsWith("OP-B-001", "OP-B-002");
+        assertThat(pesquisar("?ordenacao=QUALQUER").getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
     @Test
