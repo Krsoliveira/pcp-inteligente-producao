@@ -54,3 +54,15 @@ As mutações com pré-condição de estado já estão protegidas: ordem, consum
   - a tela que guardar dados velhos de cache recebe 409 sem que ninguém tenha editado. A mensagem e o **Carregar versão atual** cobrem esse caso.
 - **Rollback:** reverter o código basta. O código anterior ignora a coluna `versao`. A V20 não se edita; remover a coluna seria uma migração nova.
 - **Próximo passo:** outros registros editáveis entram no mesmo padrão. Fica registrada a varredura dos CRUDs com edição ou mudança de estado, incluindo a ativação da lista técnica, que ainda não trava o registro.
+
+## Atualização de 2026-12-23: ordem de produção em planejamento
+
+A ordem passou a ser editável enquanto está em planejamento (issue #225) e segue o mesmo padrão, com estas diferenças:
+
+- **`versao` obrigatória** em `PUT /api/v1/ordens-producao/{id}`. O endpoint é novo, então exigir o campo não quebra nenhum cliente e fecha a brecha da versão opcional.
+- **Toda mudança da ordem soma 1**, inclusive a de status e a conclusão (coluna `versao` criada na V25).
+- **O status é conferido antes da versão.** Quem edita uma ordem que acabou de ser liberada recebe 422 com o motivo, e não um 409 que o mandaria tentar de novo.
+- **Consumo planejado:** se a quantidade ou a lista técnica mudar, as linhas são refeitas na mesma transação. Se alguma já tiver consumo registrado, a edição é recusada.
+- **Lista técnica:** a ordem pode manter a versão que já usa, mesmo retirada de uso. Só uma versão nova precisa estar ativa.
+- **Permissão própria:** `ORDEM_EDITAR` não é concedida a nenhum perfil existente; só o Administrador a tem de início.
+- **Rollback:** a V25 não atrapalha o código anterior. A permissão, sim: marcada em um perfil, o código antigo não a reconhece ao ler. Desmarque-a dos perfis antes de reverter, ou mantenha o valor no enum.

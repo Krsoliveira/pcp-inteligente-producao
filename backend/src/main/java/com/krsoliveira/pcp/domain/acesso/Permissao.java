@@ -24,6 +24,7 @@ public enum Permissao {
 
     ORDEM_VISUALIZAR("Ordens de produção", "Consultar ordens"),
     ORDEM_CRIAR("Ordens de produção", "Criar ordens"),
+    ORDEM_EDITAR("Ordens de produção", "Editar ordens em planejamento"),
     ORDEM_ATUALIZAR_STATUS("Ordens de produção", "Liberar, iniciar e cancelar ordens"),
     ORDEM_CONCLUIR("Ordens de produção", "Concluir ordens (gera o lote)"),
 
