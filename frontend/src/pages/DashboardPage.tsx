@@ -1,29 +1,24 @@
 import { useState } from 'react'
 import Grid from '@mui/material/Grid'
 import Box from '@mui/material/Box'
-import Card from '@mui/material/Card'
-import CardContent from '@mui/material/CardContent'
-import Typography from '@mui/material/Typography'
 import Skeleton from '@mui/material/Skeleton'
 import Alert from '@mui/material/Alert'
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { pesquisarOrdens } from '../api/ordens'
 import { consultarAtrasosPorCentro, consultarEntregasPorMes, consultarResumoProducao } from '../api/dashboard'
 import { KpiCard } from '../components/KpiCard'
 import { FilaDeProducaoChart } from '../components/FilaDeProducaoChart'
 import { EntregasPorMesChart } from '../components/EntregasPorMesChart'
 import { AtrasosPorCentroChart } from '../components/AtrasosPorCentroChart'
-import { OrdemTable } from '../components/OrdemTable'
-import { AtualizarStatusDialog } from '../components/AtualizarStatusDialog'
+import { PainelDeAtencao } from '../components/atencao/PainelDeAtencao'
 import { PageHeader } from '../components/PageHeader'
 import { usePermissoes } from '../hooks/usePermissoes'
 import { mensagemDeErroAoCarregar } from '../utils/mensagensDeErro'
 import { intervaloDoMes } from '../utils/periodos'
 import { montarBusca } from '../utils/url'
-import type { EntregasDoMes, OrdemProducao, StatusOrdem } from '../types'
+import type { EntregasDoMes, StatusOrdem } from '../types'
 
 /** Cada indicador abre a listagem já filtrada, mas só para quem pode ver a tela de destino. */
 const PARA_ORDENS = '/ordens/resultados'
@@ -44,16 +39,10 @@ export function DashboardPage() {
   const podeVerEstoque = tem('ESTOQUE_VISUALIZAR')
   const linkDeOrdens = (filtros: Record<string, string> = {}) =>
     podeVerOrdens ? { para: `${PARA_ORDENS}${montarBusca(filtros)}`, rotulo: 'Ver ordens' } : undefined
-  const [ordemSelecionada, setOrdemSelecionada] = useState<OrdemProducao | null>(null)
   const [meses, setMeses] = useState<number>(12)
 
-  // Os totais vêm calculados do servidor; só as 5 ordens mais recentes são baixadas.
+  // Os totais vêm calculados do servidor.
   const resumoQuery = useQuery({ queryKey: ['ordens', 'resumo'], queryFn: consultarResumoProducao, refetchInterval: ATUALIZACAO_EM_MS })
-  const recentesQuery = useQuery({
-    queryKey: ['ordens', 'recentes'],
-    queryFn: () => pesquisarOrdens({ pagina: 0, tamanho: 5 }),
-    refetchInterval: ATUALIZACAO_EM_MS,
-  })
   const entregasQuery = useQuery({
     queryKey: ['dashboard', 'entregas', meses],
     queryFn: () => consultarEntregasPorMes(meses),
@@ -63,13 +52,12 @@ export function DashboardPage() {
 
   const resumo = resumoQuery.data
   const isLoading = resumoQuery.isLoading
-  const erro = resumoQuery.error ?? recentesQuery.error ?? entregasQuery.error ?? atrasosQuery.error
+  const erro = resumoQuery.error ?? entregasQuery.error ?? atrasosQuery.error
   const total = resumo?.totalOrdens ?? 0
   const atrasadas = resumo?.ordensAtrasadas ?? 0
   const emProducao = resumo?.ordensPorStatus.EM_PRODUCAO ?? 0
   const concluidas = resumo?.ordensPorStatus.CONCLUIDA ?? 0
   const lotesDisponiveis = resumo?.lotesDisponiveis ?? 0
-  const recentes = recentesQuery.data?.itens ?? []
   const aderencia = aderenciaAoPrazo(entregasQuery.data ?? [])
 
   const abrirOrdens = (filtros: Record<string, string>) => navigate(`${PARA_ORDENS}${montarBusca(filtros)}`)
@@ -136,6 +124,8 @@ export function DashboardPage() {
         )}
       </Grid>
 
+      <PainelDeAtencao />
+
       {/* Fila e entregas */}
       <Grid container spacing={2} sx={{ mb: 2 }}>
         <Grid size={{ xs: 12, xl: 5 }}>
@@ -164,9 +154,8 @@ export function DashboardPage() {
         </Grid>
       </Grid>
 
-      {/* Atrasos e ordens recentes */}
       <Grid container spacing={2}>
-        <Grid size={{ xs: 12, xl: 5 }}>
+        <Grid size={{ xs: 12 }}>
           {atrasosQuery.isLoading ? (
             <Skeleton variant="rounded" height={260} />
           ) : (
@@ -176,23 +165,7 @@ export function DashboardPage() {
             />
           )}
         </Grid>
-        <Grid size={{ xs: 12, xl: 7 }}>
-          <Card sx={{ height: '100%' }}>
-            <CardContent sx={{ p: 3 }}>
-              <Typography variant="subtitle1" gutterBottom sx={{ fontWeight: 600 }}>
-                Ordens recentes
-              </Typography>
-              {isLoading ? (
-                <Skeleton variant="rounded" height={240} />
-              ) : (
-                <OrdemTable ordens={recentes} onAtualizarStatus={setOrdemSelecionada} mostrarAcoes={false} />
-              )}
-            </CardContent>
-          </Card>
-        </Grid>
       </Grid>
-
-      <AtualizarStatusDialog ordem={ordemSelecionada} onFechar={() => setOrdemSelecionada(null)} />
     </Box>
   )
 }

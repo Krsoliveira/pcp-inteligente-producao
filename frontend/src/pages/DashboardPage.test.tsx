@@ -3,7 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { consultarAtrasosPorCentro, consultarEntregasPorMes, consultarResumoProducao } from '../api/dashboard'
 import { pesquisarOrdens } from '../api/ordens'
-import { ordem, pagina } from '../test/fabricas'
+import { pesquisarLotes } from '../api/lotes'
+import { consultarConsumoDeOrdens } from '../api/relatorios'
+import { pagina } from '../test/fabricas'
 import { renderizarTela } from '../test/renderizar'
 import type { AtrasoDoCentro, EntregasDoMes, Permissao, ResumoProducao } from '../types'
 import { DashboardPage, aderenciaAoPrazo } from './DashboardPage'
@@ -17,6 +19,8 @@ vi.mock('../api/ordens', async (importarOriginal) => ({
   ...(await importarOriginal<typeof import('../api/ordens')>()),
   pesquisarOrdens: vi.fn(),
 }))
+vi.mock('../api/lotes', () => ({ pesquisarLotes: vi.fn() }))
+vi.mock('../api/relatorios', () => ({ consultarConsumoDeOrdens: vi.fn() }))
 
 type OpcaoDoGrafico = { legend?: unknown; xAxis: { data?: string[] }; yAxis: { data?: string[] } }
 // O ECharts desenha em canvas, que o jsdom não tem: um botão por barra (ou por mês) faz o papel do clique no gráfico.
@@ -82,7 +86,9 @@ describe('DashboardPage', () => {
     vi.mocked(consultarResumoProducao).mockReset().mockResolvedValue(RESUMO)
     vi.mocked(consultarEntregasPorMes).mockReset().mockResolvedValue(ENTREGAS)
     vi.mocked(consultarAtrasosPorCentro).mockReset().mockResolvedValue(ATRASOS)
-    vi.mocked(pesquisarOrdens).mockReset().mockResolvedValue(pagina([ordem({ id: '1', codigo: 'OP-2026-0001' })]))
+    vi.mocked(pesquisarOrdens).mockReset().mockResolvedValue(pagina([]))
+    vi.mocked(pesquisarLotes).mockReset().mockResolvedValue(pagina([]))
+    vi.mocked(consultarConsumoDeOrdens).mockReset().mockResolvedValue({ de: '', ate: '', totalDeOrdens: 0, linhas: [] })
   })
 
   it('mostra os totais do servidor', async () => {
@@ -104,6 +110,13 @@ describe('DashboardPage', () => {
     expect(cartao('Em produção')).toHaveAttribute('href', '/ordens/resultados?status=EM_PRODUCAO')
     expect(cartao('Concluídas')).toHaveAttribute('href', '/ordens/resultados?status=CONCLUIDA')
     expect(cartao('Lotes disponíveis')).toHaveAttribute('href', '/estoque')
+  })
+
+  it('mostra o painel de atenção no lugar das ordens recentes', async () => {
+    montar()
+
+    expect(await screen.findByRole('heading', { name: 'Precisa de atenção' })).toBeInTheDocument()
+    expect(screen.queryByText('Ordens recentes')).not.toBeInTheDocument()
   })
 
   it('clicar em Atrasadas abre a tela de ordens com o filtro na URL', async () => {

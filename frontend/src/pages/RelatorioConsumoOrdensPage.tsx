@@ -26,6 +26,7 @@ import { useParametrosDaUrl } from '../hooks/useParametrosDaUrl'
 import { usePermissoes } from '../hooks/usePermissoes'
 import { formatarCodigoMaterial, formatarData, formatarQuantidade } from '../utils/formatacao'
 import { mensagemDeErroAoCarregar } from '../utils/mensagensDeErro'
+import { corDoDesvio, tamanhoDoDesvio, textoDoPercentual } from '../utils/desvio'
 import { formatarPercentual, lerPercentual } from '../utils/percentual'
 import type { LinhaDeConsumoDeOrdem } from '../types'
 import { useSincronizarAoMudar } from '../hooks/useSincronizarAoMudar'
@@ -36,15 +37,6 @@ const DIA_EM_MS = 24 * 60 * 60 * 1000
 
 export const periodoLongoDemais = (de: string, ate: string) =>
   ehDataIso(de) && ehDataIso(ate) && (Date.parse(ate) - Date.parse(de)) / DIA_EM_MS >= MAXIMO_DE_DIAS
-
-/** Sem percentual, o item não tem consumo ou foi consumido sem estar planejado. */
-const textoDoPercentual = (l: LinhaDeConsumoDeOrdem) => {
-  if (l.desvioPercentual != null) return formatarPercentual(l.desvioPercentual, true)
-  return l.desvio ? 'Não planejado' : ''
-}
-
-/** Ordena pelo percentual, que se compara entre kg e peças; o não planejado é o maior desvio de todos. */
-const tamanhoDoDesvio = (l: LinhaDeConsumoDeOrdem) => l.desvioPercentual ?? (l.desvio ? Number.MAX_VALUE : null)
 
 const colunas: Coluna<LinhaDeConsumoDeOrdem>[] = [
   { chave: 'ordem', rotulo: 'Ordem', valor: (l) => l.ordemCodigo },
@@ -211,10 +203,4 @@ export function RelatorioConsumoOrdensPage() {
       )}
     </Box>
   )
-}
-
-/** Gastou mais que o planejado = vermelho; menos = laranja; igual ou sem dado = cor padrão. */
-function corDoDesvio(desvio: number | null) {
-  if (desvio == null || desvio === 0) return 'text.secondary'
-  return desvio > 0 ? 'error.main' : 'warning.main'
 }

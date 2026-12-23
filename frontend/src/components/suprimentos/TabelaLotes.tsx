@@ -12,7 +12,7 @@ import WarningAmberIcon from '@mui/icons-material/WarningAmber'
 import { LinkDaLinha } from '../consulta/LinkDaLinha'
 import { CelulaDeCabecalho, type Coluna, type ControleDaTabela } from '../consulta/TabelaInterativa'
 import { StatusLoteBadge, rotuloDoStatusDeLote } from '../StatusBadge'
-import { contagem, diasAte, formatarCodigoMaterial, formatarData, formatarQuantidade } from '../../utils/formatacao'
+import { diasAte, formatarCodigoMaterial, formatarData, formatarQuantidade, prazoDeValidade } from '../../utils/formatacao'
 import type { Lote, Material } from '../../types'
 
 interface TabelaLotesProps {
@@ -34,8 +34,6 @@ export const colunasDeLotes: Coluna<Lote>[] = [
   { chave: 'validade', rotulo: 'Validade', valor: (l) => l.dataValidade, texto: (l) => formatarData(l.dataValidade) },
   { chave: 'status', rotulo: 'Status', valor: (l) => rotuloDoStatusDeLote(l.status) },
 ]
-
-const prazoDeValidade = (dias: number) => (dias === 0 ? 'Vence hoje' : `Vence em ${contagem(dias, 'dia', 'dias')}`)
 
 /**
  * Seis colunas dentro do cartão de 8/12 da nota fiscal: a 1280 px, com o espaçamento lateral padrão e a descrição em

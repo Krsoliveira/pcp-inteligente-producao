@@ -34,6 +34,16 @@ export function formatarQuantidade(valor: number | null | undefined, unidade?: s
   return unidade ? `${numero} ${unidade}` : numero
 }
 
+/** O dia que fica a tantos dias de hoje (negativo = passado), em "YYYY-MM-DD". */
+export function diaDaquiA(dias: number): string {
+  const dia = new Date()
+  dia.setDate(dia.getDate() + dias)
+  return dataLocalIso(dia.toISOString())
+}
+
+/** "Vence hoje", "Vence em 1 dia", "Vence em 30 dias". */
+export const prazoDeValidade = (dias: number) => (dias === 0 ? 'Vence hoje' : `Vence em ${contagem(dias, 'dia', 'dias')}`)
+
 /** Dias corridos de hoje até a data ("YYYY-MM-DD"); negativo se já passou. */
 export function diasAte(data: string): number {
   const [ano, mes, dia] = data.split('-').map(Number)

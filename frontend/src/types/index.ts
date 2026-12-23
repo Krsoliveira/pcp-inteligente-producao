@@ -505,6 +505,8 @@ export interface FiltroOrdens {
   fimDe?: string
   /** Fim planejado até esta data (AAAA-MM-DD, inclusive). */
   fimAte?: string
+  /** `FIM_PLANEJADO`: a mais atrasada primeiro. Sem informar, as mais recentes. */
+  ordenacao?: 'MAIS_RECENTES' | 'FIM_PLANEJADO'
   pagina?: number
   tamanho?: number
 }
