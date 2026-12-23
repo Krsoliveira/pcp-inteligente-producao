@@ -103,28 +103,28 @@ A trilha tem gatilho no banco que impede alterar e apagar, então a opção A n�
 
 | # | Tarefa (um PR) | Critérios | Status | PR |
 |---|---|---|---|---|
-| T1 | Backend, regra: domínio, caso de uso, persistência e ADR-0041 | CA-01 a CA-03, CA-07 a CA-10 (unitários) | Em revisão | |
-| T2 | Backend, API: endpoint, permissão, contrato e testes com PostgreSQL real | CA-01 a CA-14 | A fazer | |
+| T1 | Backend, regra: domínio, caso de uso, persistência e ADR-0041 | CA-01 a CA-03, CA-07 a CA-10 (unitários) | Entregue | [#291](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/291) |
+| T2 | Backend, API: endpoint, permissão, contrato e testes com PostgreSQL real | CA-01 a CA-14 | Em revisão | |
 | T3 | Frontend: botão, confirmação com motivo e rótulos no histórico | CA-15 | A fazer | |
 
 ## Rastreabilidade
 
-`Unit` é `EstornarConsumoMaterialTest`. Os testes de API entram na T2.
+`Unit` é `EstornarConsumoMaterialTest`; `API` é `EstornoDeConsumoApiTest`, com PostgreSQL real.
 
 | Critério | Teste |
 |---|---|
-| CA-01 | `Unit.linhaVoltaAPendente` |
+| CA-01 | `Unit.linhaVoltaAPendente`, `API.estornaERelanca` |
 | CA-02 | `Unit.devolveACadaLote` |
-| CA-03 | `Unit.devolveACadaLote`, `Unit.naoLiberaLoteRetido` |
-| CA-04 | na T2 |
-| CA-05 | na T2 |
-| CA-06 | na T2 |
-| CA-07 | `Unit.linhaPendente`, `Unit.ordemForaDeProducao` |
-| CA-08 | `Unit.consumoDeOutraOrdem` |
-| CA-09 | `Unit.motivoObrigatorio`, `Unit.motivoNoLimite` |
-| CA-10 | `Unit.trilhaDeAuditoria` |
-| CA-11 | na T2 |
-| CA-12 | na T2 |
-| CA-13 | na T2 |
-| CA-14 | na T2 |
+| CA-03 | `Unit.devolveACadaLote`, `Unit.naoLiberaLoteRetido`, `API.estornaERelanca` |
+| CA-04 | `API.estornaERelanca` |
+| CA-05 | `API.linhaPendente` |
+| CA-06 | `API.itemNaoPlanejado` |
+| CA-07 | `Unit.linhaPendente`, `Unit.ordemForaDeProducao`, `API.linhaPendente`, `API.ordemConcluida` |
+| CA-08 | `Unit.consumoDeOutraOrdem`, `API.naoEncontrado` |
+| CA-09 | `Unit.motivoObrigatorio`, `Unit.motivoNoLimite`, `API.motivoInvalido` |
+| CA-10 | `Unit.trilhaDeAuditoria`, `API.estornaERelanca` |
+| CA-11 | `API.tudoOuNada` |
+| CA-12 | `API.estornosSimultaneos` |
+| CA-13 | `API.permissoes` |
+| CA-14 | `API.rastreabilidade` |
 | CA-15 | na T3 |
