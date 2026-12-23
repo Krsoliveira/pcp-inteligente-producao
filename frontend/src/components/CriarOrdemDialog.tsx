@@ -19,12 +19,13 @@ import { criarOrdem } from '../api/ordens'
 import { listarMateriais } from '../api/materiais'
 import { listarListasTecnicas } from '../api/listasTecnicas'
 import { listarTiposOrdem } from '../api/tiposOrdem'
-import { CENTROS_DE_TRABALHO, apenasDigitosSemZeroAEsquerda } from '../utils/camposDaOrdem'
+import { apenasDigitosSemZeroAEsquerda } from '../utils/camposDaOrdem'
 import { formatarCodigoMaterial } from '../utils/formatacao'
 import type { CriarOrdemRequest, OrdemProducao } from '../types'
 import { SIGLA_RESERVADA } from '../utils/siglaDoTipo'
 import { mensagemDeErroDaApi } from '../utils/mensagensDeErro'
 import { useSincronizarAoMudar } from '../hooks/useSincronizarAoMudar'
+import { CampoCentroDeTrabalho } from './ordens/CampoCentroDeTrabalho'
 
 interface CriarOrdemDialogProps {
   aberto: boolean
@@ -100,6 +101,8 @@ export function CriarOrdemDialog({ aberto, onFechar, onCriada }: CriarOrdemDialo
       onFechar()
     },
     onError: (error: unknown) => {
+      // A recusa pode ser de um centro desativado ou renomeado com a tela aberta: a lista precisa mostrar o atual.
+      queryClient.invalidateQueries({ queryKey: ['centros-de-trabalho'] })
       setErro(mensagemDeErroDaApi(error, 'Não foi possível criar a ordem. Confira os campos e tente novamente.'))
     },
   })
@@ -284,17 +287,8 @@ export function CriarOrdemDialog({ aberto, onFechar, onCriada }: CriarOrdemDialo
             </Typography>
           </Grid>
           <Grid size={12}>
-            <TextField
-              select
-              label="Centro de trabalho *"
-              value={form.centroDeTrabalho}
-              onChange={set('centroDeTrabalho')}
-              fullWidth
-            >
-              {CENTROS_DE_TRABALHO.map((centro) => (
-                <MenuItem key={centro} value={centro}>{centro}</MenuItem>
-              ))}
-            </TextField>
+            <CampoCentroDeTrabalho habilitado={aberto} valor={form.centroDeTrabalho}
+              onChange={(centro) => { setErro(null); setForm((prev) => ({ ...prev, centroDeTrabalho: centro })) }} />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField label="Início planejado *" type="date" value={form.inicioPlanejado} onChange={set('inicioPlanejado')} fullWidth slotProps={{ inputLabel: { shrink: true } }} />

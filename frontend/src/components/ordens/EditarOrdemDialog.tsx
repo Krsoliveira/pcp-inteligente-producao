@@ -16,8 +16,9 @@ import { invalidarDadosDaOrdem } from '../../api/invalidacao'
 import { listarListasTecnicas } from '../../api/listasTecnicas'
 import { buscarOrdemPorId, editarOrdem } from '../../api/ordens'
 import type { OrdemProducao } from '../../types'
-import { CENTROS_DE_TRABALHO, apenasDigitosSemZeroAEsquerda } from '../../utils/camposDaOrdem'
+import { apenasDigitosSemZeroAEsquerda } from '../../utils/camposDaOrdem'
 import { ehEdicaoConcorrente, mensagemDeErroDaApi } from '../../utils/mensagensDeErro'
+import { CampoCentroDeTrabalho } from './CampoCentroDeTrabalho'
 
 interface EditarOrdemDialogProps {
   ordem: OrdemProducao
@@ -64,7 +65,6 @@ export function EditarOrdemDialog({ ordem, versaoDaListaAtual, unidadeDeMedida, 
   const outrasVersoesEmUso = listas.filter((l) => l.status === 'ATIVA' && l.id !== lida.listaTecnicaId)
   const listaLida = listas.find((l) => l.id === lida.listaTecnicaId)
   const nomeDaListaLida = listaLida?.versao ?? (lida.listaTecnicaId === ordem.listaTecnicaId ? versaoDaListaAtual : undefined)
-  const centros = CENTROS_DE_TRABALHO.includes(lida.centroDeTrabalho) ? CENTROS_DE_TRABALHO : [lida.centroDeTrabalho, ...CENTROS_DE_TRABALHO]
   const originais = camposDe(lida)
   const mudou = (Object.keys(originais) as (keyof Campos)[]).some((campo) => campos[campo] !== originais[campo])
   const refazConsumo = campos.listaTecnicaId !== lida.listaTecnicaId || Number(campos.quantidade) !== lida.quantidade
@@ -75,6 +75,8 @@ export function EditarOrdemDialog({ ordem, versaoDaListaAtual, unidadeDeMedida, 
     onError: (err: unknown) => {
       setConflito(ehEdicaoConcorrente(err))
       setErro(mensagemDeErroDaApi(err, 'Não foi possível salvar a ordem. Tente novamente.'))
+      // A recusa pode ser de um centro desativado ou renomeado com a tela aberta: a lista precisa mostrar o atual.
+      queryClient.invalidateQueries({ queryKey: ['centros-de-trabalho'] })
     },
     // Na recusa também: ela costuma vir de mudança feita por outra pessoa.
     onSettled: () => { invalidarDadosDaOrdem(queryClient, ordem.id) },
@@ -151,10 +153,8 @@ export function EditarOrdemDialog({ ordem, versaoDaListaAtual, unidadeDeMedida, 
               </Grid>
             )}
             <Grid size={12}>
-              <TextField select label="Centro de trabalho *" value={campos.centroDeTrabalho} fullWidth
-                onChange={(e) => alterar('centroDeTrabalho', e.target.value)}>
-                {centros.map((centro) => <MenuItem key={centro} value={centro}>{centro}</MenuItem>)}
-              </TextField>
+              <CampoCentroDeTrabalho atual={lida.centroDeTrabalho} valor={campos.centroDeTrabalho}
+                onChange={(centro) => alterar('centroDeTrabalho', centro)} />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <TextField label="Início planejado *" type="date" value={campos.inicioPlanejado} fullWidth

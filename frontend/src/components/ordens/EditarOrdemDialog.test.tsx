@@ -1,15 +1,17 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { pesquisarCentros } from '../../api/centrosDeTrabalho'
 import { listarListasTecnicas } from '../../api/listasTecnicas'
 import { buscarOrdemPorId, editarOrdem } from '../../api/ordens'
 import { erroHttp } from '../../test/erros'
-import { listaTecnica, ordem } from '../../test/fabricas'
+import { centroDeTrabalho, listaTecnica, ordem, pagina } from '../../test/fabricas'
 import { renderizarTela } from '../../test/renderizar'
 import type { OrdemProducao } from '../../types'
 import { EditarOrdemDialog } from './EditarOrdemDialog'
 
 vi.mock('../../api/ordens', () => ({ editarOrdem: vi.fn(), buscarOrdemPorId: vi.fn() }))
+vi.mock('../../api/centrosDeTrabalho', () => ({ pesquisarCentros: vi.fn() }))
 vi.mock('../../api/listasTecnicas', () => ({ listarListasTecnicas: vi.fn() }))
 
 const editarMock = vi.mocked(editarOrdem)
@@ -38,6 +40,7 @@ describe('EditarOrdemDialog', () => {
     onFechar.mockReset()
     editarMock.mockReset().mockResolvedValue(ordem())
     vi.mocked(buscarOrdemPorId).mockReset()
+    vi.mocked(pesquisarCentros).mockReset().mockResolvedValue(pagina([centroDeTrabalho(), centroDeTrabalho({ id: 'c-2', nome: 'Usinagem CNC' })]))
     vi.mocked(listarListasTecnicas).mockReset().mockResolvedValue([
       listaTecnica({ id: 'l-1', versao: 'v1', status: 'OBSOLETA' }),
       listaTecnica({ id: 'l-2', versao: 'v2', status: 'ATIVA' }),
@@ -88,10 +91,32 @@ describe('EditarOrdemDialog', () => {
     expect(screen.getByRole('combobox', { name: /^Versão da lista/ })).toHaveTextContent('v1')
   })
 
-  it('mantém um centro de trabalho que não está entre os sugeridos', () => {
+  it('CA-04, CA-14: oferece os centros ativos e mantém o da ordem, mesmo inativo', async () => {
     montar({ centroDeTrabalho: 'Corte a laser' })
+    const campo = screen.getByRole('combobox', { name: /^Centro de trabalho/ })
+    await waitFor(() => expect(campo).toHaveTextContent('Corte a laser (inativo)'))
 
-    expect(screen.getByRole('combobox', { name: /^Centro de trabalho/ })).toHaveTextContent('Corte a laser')
+    await userEvent.click(campo)
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Corte a laser (inativo)', 'Montagem', 'Usinagem CNC'])
+    await userEvent.click(screen.getByRole('option', { name: 'Montagem' }))
+    await userEvent.click(campo)
+    expect(screen.getByRole('option', { name: 'Corte a laser (inativo)' })).toBeInTheDocument()
+  })
+
+  it('CA-04: com o centro inativo, mudar só a quantidade envia o mesmo centro', async () => {
+    montar({ centroDeTrabalho: 'Corte a laser' })
+    await trocarQuantidade('25')
+    await salvar()
+
+    await waitFor(() => expect(editarMock).toHaveBeenCalledWith('o-1', expect.objectContaining({ centroDeTrabalho: 'Corte a laser', quantidade: 25 })))
+  })
+
+  it('se os centros não carregam, diz e mantém o da ordem, sem chamá-lo de inativo', async () => {
+    vi.mocked(pesquisarCentros).mockRejectedValue(erroHttp(500))
+    montar()
+
+    expect(await screen.findByText(/Não foi possível carregar os centros/)).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: /^Centro de trabalho/ })).toHaveTextContent(/^Usinagem CNC$/)
   })
 
   it('não envia quantidade vazia nem fim antes do início', async () => {
