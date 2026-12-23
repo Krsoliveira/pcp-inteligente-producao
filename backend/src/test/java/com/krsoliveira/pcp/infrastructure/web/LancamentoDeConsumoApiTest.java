@@ -267,7 +267,7 @@ class LancamentoDeConsumoApiTest {
 
     private String criarOrdem() {
         ResponseEntity<Map> resposta = rest.postForEntity(ORDENS, comAuth(Map.of(
-                "codigo", "OP-LC-" + (++sequencia), "materialId", produto, "listaTecnicaId", lista, "centroDeTrabalho", "Usinagem",
+                "codigo", "OP-LC-" + (++sequencia), "materialId", produto, "listaTecnicaId", lista, "centroDeTrabalho", "Usinagem CNC",
                 "quantidade", 10, "inicioPlanejado", LocalDate.now().toString(), "fimPlanejado", LocalDate.now().plusDays(10).toString())), Map.class);
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         return (String) resposta.getBody().get("id");

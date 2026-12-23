@@ -165,7 +165,7 @@ class CodigoDaOrdemApiTest {
 
     private ResponseEntity<Map> criar(String codigo, String tipo, String listaTecnica, int quantidade) {
         Map<String, Object> corpo = new HashMap<>(Map.of("materialId", produto, "listaTecnicaId", listaTecnica,
-                "centroDeTrabalho", "Usinagem", "quantidade", quantidade,
+                "centroDeTrabalho", "Usinagem CNC", "quantidade", quantidade,
                 "inicioPlanejado", "2026-09-01", "fimPlanejado", "2026-09-10"));
         corpo.put("codigo", codigo);
         corpo.put("tipoOrdemId", tipo);

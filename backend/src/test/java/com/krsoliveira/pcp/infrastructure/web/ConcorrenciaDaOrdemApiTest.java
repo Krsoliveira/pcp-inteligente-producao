@@ -154,7 +154,7 @@ class ConcorrenciaDaOrdemApiTest {
     @DisplayName("criar duas ordens com o mesmo código ao mesmo tempo: a segunda recebe conflito, não erro do sistema")
     void cadastroSimultaneoComMesmoCodigo() throws Exception {
         String codigo = "OP-DUP-" + (++sequencia);
-        Map<String, Object> corpo = Map.of("codigo", codigo, "materialId", produto, "listaTecnicaId", lista, "centroDeTrabalho", "Usinagem",
+        Map<String, Object> corpo = Map.of("codigo", codigo, "materialId", produto, "listaTecnicaId", lista, "centroDeTrabalho", "Usinagem CNC",
                 "quantidade", 10, "inicioPlanejado", LocalDate.now().toString(), "fimPlanejado", LocalDate.now().plusDays(10).toString());
         Supplier<Integer> criar = () -> rest.postForEntity(ORDENS, comAuth(corpo), String.class).getStatusCode().value();
 
@@ -208,7 +208,7 @@ class ConcorrenciaDaOrdemApiTest {
 
     private String ordemEmProducao() {
         ResponseEntity<Map> criada = rest.postForEntity(ORDENS, comAuth(Map.of(
-                "codigo", "OP-CC-" + (++sequencia), "materialId", produto, "listaTecnicaId", lista, "centroDeTrabalho", "Usinagem",
+                "codigo", "OP-CC-" + (++sequencia), "materialId", produto, "listaTecnicaId", lista, "centroDeTrabalho", "Usinagem CNC",
                 "quantidade", 10, "inicioPlanejado", LocalDate.now().toString(), "fimPlanejado", LocalDate.now().plusDays(10).toString())), Map.class);
         assertThat(criada.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         String ordem = (String) criada.getBody().get("id");

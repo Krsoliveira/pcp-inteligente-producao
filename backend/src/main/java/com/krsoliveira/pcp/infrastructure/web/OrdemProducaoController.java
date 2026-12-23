@@ -72,7 +72,8 @@ public class OrdemProducaoController {
     @PreAuthorize("hasAuthority('ORDEM_CRIAR')")
     @PostMapping
     @Operation(summary = "Cria uma ordem de produção",
-            description = "A ordem nasce com status PLANEJADA. O código deve ser único.")
+            description = "A ordem nasce com status PLANEJADA. O código deve ser único. O centro de trabalho precisa "
+                    + "estar cadastrado e ativo (422).")
     public ResponseEntity<OrdemProducaoResponse> criar(@Valid @RequestBody CriarOrdemProducaoRequest request,
                                                        UriComponentsBuilder uriBuilder) {
         var ordem = criarOrdemProducao.executar(request.paraComando());
@@ -130,7 +131,8 @@ public class OrdemProducaoController {
     @Operation(summary = "Edita uma ordem em planejamento",
             description = "Altera a versão da lista técnica, o centro de trabalho, a quantidade e as datas. Se a lista ou a "
                     + "quantidade mudar, o consumo planejado é refeito. Uma lista nova precisa ser do mesmo material e estar "
-                    + "ativa. Fora do planejamento devolve 422; se a versão enviada não for a atual, 409 com o código "
+                    + "ativa, e um centro novo precisa estar cadastrado e ativo. Fora do planejamento devolve 422; se a "
+                    + "versão enviada não for a atual, 409 com o código "
                     + "EDICAO_CONCORRENTE.")
     public OrdemProducaoResponse editar(@PathVariable UUID id,
                                         @Valid @RequestBody EditarOrdemProducaoRequest request) {

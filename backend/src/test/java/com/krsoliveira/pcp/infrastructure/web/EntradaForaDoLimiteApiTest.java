@@ -85,7 +85,7 @@ class EntradaForaDoLimiteApiTest {
     @DisplayName("ordem cuja projeção de consumo não cabe na coluna: 400, e a ordem não fica criada pela metade")
     void projecaoAcimaDaColuna() {
         ResponseEntity<Map> resposta = rest.exchange(ORDENS, HttpMethod.POST, comAuth(Map.of(
-                "codigo", "OP-GIGANTE", "materialId", produto, "listaTecnicaId", lista, "centroDeTrabalho", "Usinagem",
+                "codigo", "OP-GIGANTE", "materialId", produto, "listaTecnicaId", lista, "centroDeTrabalho", "Usinagem CNC",
                 "quantidade", 2_000_000_000, "inicioPlanejado", "2026-01-01", "fimPlanejado", "2026-02-01")), Map.class);
 
         assertErroDeEntrada(resposta);
@@ -115,7 +115,7 @@ class EntradaForaDoLimiteApiTest {
     @DisplayName("conflito de dados não é confundido com entrada inválida: código repetido continua 409")
     void conflitoContinuaConflito() {
         Map<String, Object> ordem = Map.of("codigo", "OP-REPETIDA", "materialId", produto, "listaTecnicaId", lista,
-                "centroDeTrabalho", "Usinagem", "quantidade", 10, "inicioPlanejado", "2026-01-01", "fimPlanejado", "2026-02-01");
+                "centroDeTrabalho", "Usinagem CNC", "quantidade", 10, "inicioPlanejado", "2026-01-01", "fimPlanejado", "2026-02-01");
         assertThat(rest.exchange(ORDENS, HttpMethod.POST, comAuth(ordem), Map.class).getStatusCode()).isEqualTo(HttpStatus.CREATED);
 
         assertThat(rest.exchange(ORDENS, HttpMethod.POST, comAuth(ordem), Map.class).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);

@@ -3,7 +3,7 @@
 - **Status**: Aprovada (2026-12-23)
 - **Data**: 2026-12-23
 - **Issue**: [#226](https://github.com/Krsoliveira/pcp-inteligente-producao/issues/226)
-- **ADRs relacionados**: [0020](../adr/0020-controle-de-acesso-por-perfil.md) (permissões), [0022](../adr/0022-dashboard-acionavel.md) (atrasos por centro), [0034](../adr/0034-bloqueio-otimista-na-edicao.md) (edição concorrente); ADR-0043 a criar na T1
+- **ADRs relacionados**: [0020](../adr/0020-controle-de-acesso-por-perfil.md) (permissões), [0022](../adr/0022-dashboard-acionavel.md) (atrasos por centro), [0034](../adr/0034-bloqueio-otimista-na-edicao.md) (edição concorrente), [0043](../adr/0043-centro-de-trabalho-ligado-pelo-nome.md) (esta decisão)
 - **Risco**: Alto (migração de banco, permissões e regra nova em endpoints públicos)
 
 ## Problema
@@ -58,7 +58,7 @@ As quatro permissões nascem só no Administrador, como manda o ADR-0020. A últ
 - **Ordem:** nenhum campo muda. `centroDeTrabalho` continua sendo o nome, na entrada e na saída.
 - **Mudança de comportamento:** `POST` e `PUT` de ordens passam a recusar com 422 um centro não cadastrado, que hoje é aceito. (P2)
 - **Migração V26:** tabela `centro_de_trabalho` (`id`, `nome` único, `descricao`, `ativo`, `versao` e assinatura), carga inicial e chave estrangeira de `ordem_producao.centro_de_trabalho` para `centro_de_trabalho.nome`, com `ON UPDATE CASCADE`.
-- **Por que a chave é o nome, e não o `id`:** a ordem, o filtro por centro, o gráfico de atrasos e a resposta da API já usam o nome. Assim nada disso muda, e o próprio banco propaga a troca de nome. O custo é regravar as ordens do centro ao renomear, o que é raro. Com o `id`, seriam necessárias uma coluna nova, a conversão de todas as ordens e a mudança das consultas. A comparação completa vai para o ADR-0043.
+- **Por que a chave é o nome, e não o `id`:** a ordem, o filtro por centro, o gráfico de atrasos e a resposta da API já usam o nome. Assim nada disso muda, e o próprio banco propaga a troca de nome. O custo é regravar as ordens do centro ao renomear, o que é raro. Com o `id`, seriam necessárias uma coluna nova, a conversão de todas as ordens e a mudança das consultas. A comparação completa está no ADR-0043.
 - **Não muda:** dashboard, relatórios e filtro por centro.
 
 ## Premissas
@@ -92,8 +92,8 @@ As quatro permissões nascem só no Administrador, como manda o ADR-0020. A últ
 
 | # | Tarefa (um PR) | Critérios | Status | PR |
 |---|---|---|---|---|
-| T1 | V26, ADR-0043 e validação do centro ao criar e editar a ordem | CA-03, CA-04, CA-09, CA-10 | Pendente | |
-| T2 | Cadastro no backend: casos de uso, endpoints, permissões e trilha | CA-01, CA-02 (API), CA-05 a CA-08, CA-11 (API), CA-12 | Pendente | |
+| T1 | V26, ADR-0043 e validação do centro ao criar e editar a ordem | CA-02 (API), CA-03, CA-04, CA-06 (desativação), CA-09, CA-10 | Em andamento | |
+| T2 | Cadastro no backend: casos de uso, endpoints, permissões e trilha | CA-01, CA-05 a CA-08, CA-11 (API), CA-12 | Pendente | |
 | T3 | Tela de centros de trabalho | CA-11 (tela), CA-13 | Pendente | |
 | T4 | Criar e editar ordem com os centros do cadastro | CA-02 (tela), CA-14 | Pendente | |
 
@@ -102,3 +102,12 @@ Os testes de integração que usam nomes fora da lista, como `Usinagem`, são aj
 ## Rastreabilidade
 
 Completada em cada PR.
+
+| Critério | Teste |
+|---|---|
+| CA-02 | `CriarOrdemProducaoTest.centroInvalido`, `EdicaoDaOrdemApiTest.centroDaOrdem` |
+| CA-03 | `CriarOrdemProducaoTest.centroInvalido`, `EdicaoDaOrdemApiTest.centroDaOrdem` |
+| CA-04 | `EditarOrdemProducaoTest.centroDesativado`, `EdicaoDaOrdemApiTest.centroDaOrdem` |
+| CA-06 | `EdicaoDaOrdemApiTest.criacaoEsperaADesativacao` |
+| CA-09 | `CentroDeTrabalhoMigracaoTest.preservaOQueExiste` |
+| CA-10 | `CentroDeTrabalhoMigracaoTest.bancoVazio` |

@@ -173,7 +173,7 @@ class TipoOrdemConversaoApiTest {
     private ResponseEntity<Map> criarOrdem(String codigo, String materialId, String listaId, String tipoOrdemId) {
         Map<String, Object> corpo = new java.util.HashMap<>(Map.of(
                 "codigo", codigo, "materialId", materialId, "listaTecnicaId", listaId,
-                "centroDeTrabalho", "Usinagem", "quantidade", 10,
+                "centroDeTrabalho", "Usinagem CNC", "quantidade", 10,
                 "inicioPlanejado", "2026-09-01", "fimPlanejado", "2026-09-10"));
         if (tipoOrdemId != null) corpo.put("tipoOrdemId", tipoOrdemId);
         return rest.postForEntity("/api/v1/ordens-producao", comAuth(corpo), Map.class);

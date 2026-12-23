@@ -172,7 +172,7 @@ class QuantidadeBaseDaListaApiTest {
     private ResponseEntity<Map> criarOrdem(String materialId, String listaId, int quantidade) {
         return rest.postForEntity(ORDENS, comAuth(Map.of(
                 "codigo", "OP-QB-" + sequencia + "-" + (++sequencia), "materialId", materialId, "listaTecnicaId", listaId,
-                "centroDeTrabalho", "Usinagem", "quantidade", quantidade,
+                "centroDeTrabalho", "Usinagem CNC", "quantidade", quantidade,
                 "inicioPlanejado", LocalDate.now().toString(), "fimPlanejado", LocalDate.now().plusDays(10).toString())), Map.class);
     }
 

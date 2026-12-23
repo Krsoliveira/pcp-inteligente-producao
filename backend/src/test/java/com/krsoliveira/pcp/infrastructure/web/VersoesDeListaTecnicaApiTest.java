@@ -269,7 +269,7 @@ class VersoesDeListaTecnicaApiTest {
     private ResponseEntity<Map> criarOrdem(String codigo, String materialId, String listaId) {
         return rest.postForEntity(ORDENS, comAuth(Map.of(
                 "codigo", codigo, "materialId", materialId, "listaTecnicaId", listaId,
-                "centroDeTrabalho", "Usinagem", "quantidade", 10,
+                "centroDeTrabalho", "Usinagem CNC", "quantidade", 10,
                 "inicioPlanejado", "2999-01-01", "fimPlanejado", "2999-01-10")), Map.class);
     }
 

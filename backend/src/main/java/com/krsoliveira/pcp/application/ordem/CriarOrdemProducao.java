@@ -5,6 +5,7 @@ import com.krsoliveira.pcp.application.comum.ExecucaoAuditada;
 import com.krsoliveira.pcp.application.consumo.ProjetarConsumoMaterial;
 import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
 import com.krsoliveira.pcp.domain.auditoria.TipoEntidade;
+import com.krsoliveira.pcp.domain.centro.CentroDeTrabalhoRepository;
 import com.krsoliveira.pcp.domain.consumo.ConsumoMaterial;
 import com.krsoliveira.pcp.domain.lista.ListaTecnica;
 import com.krsoliveira.pcp.domain.lista.ListaTecnicaRepository;
@@ -31,6 +32,7 @@ public class CriarOrdemProducao {
     private final ProjetarConsumoMaterial projetarConsumoMaterial;
     private final MaterialRepository materialRepository;
     private final RegrasDaListaNaOrdem regrasDaLista;
+    private final RegraDoCentroNaOrdem regraDoCentro;
     private final TipoOrdemRepository tipoOrdemRepository;
     private final SequenciaDeCodigoDaOrdem sequencia;
     private final ExecucaoAuditada execucao;
@@ -40,6 +42,7 @@ public class CriarOrdemProducao {
                               MaterialRepository materialRepository,
                               ListaTecnicaRepository listaTecnicaRepository,
                               TipoOrdemRepository tipoOrdemRepository,
+                              CentroDeTrabalhoRepository centroRepository,
                               SequenciaDeCodigoDaOrdem sequencia,
                               ExecucaoAuditada execucao) {
         this.repositorio = repositorio;
@@ -47,6 +50,7 @@ public class CriarOrdemProducao {
         this.materialRepository = materialRepository;
         this.regrasDaLista = new RegrasDaListaNaOrdem(listaTecnicaRepository, materialRepository);
         this.tipoOrdemRepository = tipoOrdemRepository;
+        this.regraDoCentro = new RegraDoCentroNaOrdem(centroRepository);
         this.sequencia = sequencia;
         this.execucao = execucao;
     }
@@ -60,6 +64,7 @@ public class CriarOrdemProducao {
             ListaTecnica lista = regrasDaLista.exigirVersaoEmUso(comando.listaTecnicaId(), comando.materialId());
             TipoOrdem tipo = buscarTipo(comando.tipoOrdemId());
             regrasDaLista.validarConsumoDeProdutoAcabado(lista, tipo);
+            regraDoCentro.exigirCentroAtivo(comando.centroDeTrabalho());
             OrdemProducao ordem = OrdemProducao.criar(
                     codigoInformado ? comando.codigo() : gerarCodigo(tipo),
                     comando.materialId(),

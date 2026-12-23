@@ -48,7 +48,9 @@ class EditarOrdemProducaoTest {
     private final TrilhaDeAuditoriaEmMemoria trilha = new TrilhaDeAuditoriaEmMemoria();
     private final ProjetarConsumoMaterial projetar = new ProjetarConsumoMaterial(consumos, listas);
     private final EditarOrdemProducao casoDeUso = new EditarOrdemProducao(ordens, consumos, projetar, materiais, listas,
-            new TipoOrdemRepositoryEmMemoria(), trilha.execucao());
+            new TipoOrdemRepositoryEmMemoria(),
+            new CentroDeTrabalhoRepositoryEmMemoria().com("Usinagem", false).com("Pintura", true).com("Estamparia", false),
+            trilha.execucao());
 
     private ListaTecnica v1;
     private OrdemProducao ordem;
@@ -134,6 +136,18 @@ class EditarOrdemProducaoTest {
         assertThatThrownBy(() -> editar(v1, "Usinagem", 99, FIM, 0)).isInstanceOf(EdicaoConcorrenteException.class);
         assertThat(ordem.getQuantidade()).isEqualTo(10);
         assertThat(planejado()).isEqualByComparingTo("50");
+    }
+
+    @Test
+    @DisplayName("CA-04: a ordem mantém o centro desativado que já tem, mas só troca para um ativo")
+    void centroDesativado() {
+        assertThatThrownBy(() -> editar(v1, "Estamparia", 10, FIM, 0)).hasMessageContaining("desativado");
+        assertThatThrownBy(() -> editar(v1, "Corte", 10, FIM, 0)).hasMessageContaining("não está cadastrado");
+        assertThatThrownBy(() -> editar(v1, null, 10, FIM, 0)).hasMessageContaining("obrigatório");
+        assertThat(ordens.buscarPorId(ordem.getId()).orElseThrow().getVersao()).isZero();
+
+        assertThat(editar(v1, " Usinagem ", 20, FIM, 0).getCentroDeTrabalho()).isEqualTo("Usinagem");
+        assertThat(editar(v1, "Pintura", 20, FIM, 1).getCentroDeTrabalho()).isEqualTo("Pintura");
     }
 
     @Test

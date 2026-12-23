@@ -77,7 +77,7 @@ class RelogioDoSistemaApiTest {
 
     private Map<String, Object> criar(String token, String codigo, String produto, String lista, String fim) {
         return rest.postForEntity("/api/v1/ordens-producao", comAuth(token, Map.of("codigo", codigo, "materialId", produto, "listaTecnicaId", lista,
-                "centroDeTrabalho", "Usinagem", "quantidade", 10, "inicioPlanejado", "2040-01-01", "fimPlanejado", fim)), Map.class).getBody();
+                "centroDeTrabalho", "Usinagem CNC", "quantidade", 10, "inicioPlanejado", "2040-01-01", "fimPlanejado", fim)), Map.class).getBody();
     }
 
     private String material(String token, String descricao, String tipo, String unidade) {

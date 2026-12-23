@@ -50,6 +50,7 @@ import com.krsoliveira.pcp.application.ordem.ConsultarTiposOrdem;
 import com.krsoliveira.pcp.application.ordem.CriarOrdemProducao;
 import com.krsoliveira.pcp.application.ordem.EditarOrdemProducao;
 import com.krsoliveira.pcp.domain.auditoria.TrilhaDeAuditoria;
+import com.krsoliveira.pcp.domain.centro.CentroDeTrabalhoRepository;
 import com.krsoliveira.pcp.domain.consumo.ConsumoMaterialRepository;
 import com.krsoliveira.pcp.domain.acesso.PerfilAcessoRepository;
 import com.krsoliveira.pcp.domain.lista.ListaTecnicaRepository;
@@ -197,10 +198,11 @@ public class ConfiguracaoCasosDeUso {
                                           MaterialRepository materialRepository,
                                           ListaTecnicaRepository listaTecnicaRepository,
                                           TipoOrdemRepository tipoOrdemRepository,
+                                          CentroDeTrabalhoRepository centroRepository,
                                           SequenciaDeCodigoDaOrdem sequencia,
                                           ExecucaoAuditada execucao) {
         return new CriarOrdemProducao(ordemRepository, projetarConsumoMaterial, materialRepository,
-                listaTecnicaRepository, tipoOrdemRepository, sequencia, execucao);
+                listaTecnicaRepository, tipoOrdemRepository, centroRepository, sequencia, execucao);
     }
 
     @Bean
@@ -210,9 +212,11 @@ public class ConfiguracaoCasosDeUso {
                                             MaterialRepository materialRepository,
                                             ListaTecnicaRepository listaTecnicaRepository,
                                             TipoOrdemRepository tipoOrdemRepository,
+                                            CentroDeTrabalhoRepository centroRepository,
                                             ExecucaoAuditada execucao) {
         return new EditarOrdemProducao(ordemRepository, consumoRepository, projetarConsumoMaterial,
-                materialRepository, listaTecnicaRepository, tipoOrdemRepository, execucao);
+                materialRepository, listaTecnicaRepository, tipoOrdemRepository, centroRepository,
+                execucao);
     }
 
     @Bean
