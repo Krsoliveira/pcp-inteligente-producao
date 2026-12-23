@@ -668,7 +668,8 @@
             "type" : "string"
           },
           "tipoEntidade" : {
-            "enum" : [
+            "type" : "string",
+            "x-extensible-enum" : [
               "MATERIAL",
               "LISTA_TECNICA",
               "ORDEM_PRODUCAO",
@@ -676,9 +677,9 @@
               "TIPO_ORDEM",
               "USUARIO",
               "NOTA_FISCAL",
-              "PERFIL_ACESSO"
-            ],
-            "type" : "string"
+              "PERFIL_ACESSO",
+              "CENTRO_DE_TRABALHO"
+            ]
           },
           "usuario" : {
             "type" : "string"
@@ -2371,7 +2372,8 @@
                 "TIPO_ORDEM",
                 "USUARIO",
                 "NOTA_FISCAL",
-                "PERFIL_ACESSO"
+                "PERFIL_ACESSO",
+                "CENTRO_DE_TRABALHO"
               ],
               "type" : "string"
             }

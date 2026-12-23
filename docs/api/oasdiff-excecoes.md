@@ -14,3 +14,7 @@ Os valores devolvidos não mudam; o contrato deixa de prometer que a lista é fe
 - POST /api/v1/acessos/perfis removed the enum constraint from the `permissoes/items` response property for the response status `200`
 - GET /api/v1/acessos/perfis/{id} removed the enum constraint from the `permissoes/items` response property for the response status `200`
 - PUT /api/v1/acessos/perfis/{id} removed the enum constraint from the `permissoes/items` response property for the response status `200`
+
+## ADR-0043: a entidade do evento da trilha também vira lista extensível na resposta
+
+- GET /api/v1/auditoria/eventos removed the enum constraint from the `itens/items/tipoEntidade` response property for the response status `200`

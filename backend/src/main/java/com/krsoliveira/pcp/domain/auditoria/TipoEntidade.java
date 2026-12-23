@@ -10,5 +10,7 @@ public enum TipoEntidade {
     USUARIO,
     NOTA_FISCAL,
     /** Perfil de acesso (ADR-0020). */
-    PERFIL_ACESSO
+    PERFIL_ACESSO,
+    /** Centro de trabalho (ADR-0043). */
+    CENTRO_DE_TRABALHO
 }

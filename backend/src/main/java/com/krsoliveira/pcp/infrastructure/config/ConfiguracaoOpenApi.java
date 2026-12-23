@@ -23,11 +23,11 @@ public class ConfiguracaoOpenApi {
 
     private static final String LISTA_EXTENSIVEL = "x-extensible-enum";
 
-    /** Respostas cuja lista de valores cresce a cada funcionalidade: ações da trilha e permissões. */
-    private static final Map<String, String> CAMPOS_QUE_CRESCEM = Map.of(
-            "EventoAuditoriaResponse", "acao",
-            "PerfilAcessoResponse", "permissoes",
-            "UsuarioLogadoResponse", "permissoes");
+    /** Respostas cuja lista de valores cresce a cada funcionalidade: entidades e ações da trilha, e permissões. */
+    private static final Map<String, List<String>> CAMPOS_QUE_CRESCEM = Map.of(
+            "EventoAuditoriaResponse", List.of("acao", "tipoEntidade"),
+            "PerfilAcessoResponse", List.of("permissoes"),
+            "UsuarioLogadoResponse", List.of("permissoes"));
 
     @Bean
     OpenAPI openApi() {
@@ -46,13 +46,13 @@ public class ConfiguracaoOpenApi {
     }
 
     /**
-     * Nas respostas, as ações da trilha e as permissões são listas extensíveis: quem usa a API precisa aceitar um
-     * valor que ainda não conhece (ADR-0041). Na entrada, a lista continua fechada.
+     * Nas respostas, as entidades e as ações da trilha e as permissões são listas extensíveis: quem usa a API precisa
+     * aceitar um valor que ainda não conhece (ADR-0041 e ADR-0043). Na entrada, a lista continua fechada.
      */
     @Bean
     OpenApiCustomizer listasExtensiveisNasRespostas() {
-        return openApi -> CAMPOS_QUE_CRESCEM.forEach((resposta, campo) ->
-                tornarExtensivel((Schema<?>) openApi.getComponents().getSchemas().get(resposta).getProperties().get(campo)));
+        return openApi -> CAMPOS_QUE_CRESCEM.forEach((resposta, campos) -> campos.forEach(campo ->
+                tornarExtensivel((Schema<?>) openApi.getComponents().getSchemas().get(resposta).getProperties().get(campo))));
     }
 
     private static void tornarExtensivel(Schema<?> campo) {
