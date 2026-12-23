@@ -83,3 +83,4 @@ Regras dos ADRs deste projeto:
 | [0042](adr/0042-codigo-automatico-da-ordem.md) | Código da ordem gerado pela sigla do tipo e por um contador por sigla | Aceito |
 | [0043](adr/0043-centro-de-trabalho-ligado-pelo-nome.md) | Centro de trabalho cadastrado e ligado à ordem pelo nome | Aceito |
 | [0044](adr/0044-vencimento-do-lote-calculado-na-consulta.md) | Vencimento do lote calculado na consulta | Aceito |
+| [0045](adr/0045-correcao-de-contrato-errado.md) | Corrigir o contrato errado sem criar uma `/v2` | Aceito |

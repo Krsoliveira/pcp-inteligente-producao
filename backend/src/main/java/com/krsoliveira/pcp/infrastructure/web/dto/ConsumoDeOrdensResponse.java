@@ -13,6 +13,7 @@ import java.util.UUID;
 /** Relatório de consumo de ordens concluídas: uma linha por ordem e componente. */
 public record ConsumoDeOrdensResponse(LocalDate de, LocalDate ate, long totalDeOrdens, List<Linha> linhas) {
 
+    @Schema(name = "LinhaDoRelatorioDeConsumo")
     public record Linha(UUID ordemId, String ordemCodigo, LocalDate fimPlanejado,
                         String produtoCodigo, String produtoDescricao,
                         String componenteCodigo, String componenteDescricao, String unidadeDeMedida,

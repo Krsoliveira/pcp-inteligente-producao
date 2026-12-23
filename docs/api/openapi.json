@@ -350,7 +350,7 @@
           },
           "linhas" : {
             "items" : {
-              "$ref" : "#/components/schemas/Linha"
+              "$ref" : "#/components/schemas/LinhaDoRelatorioDeConsumo"
             },
             "type" : "array"
           },
@@ -765,7 +765,7 @@
         },
         "type" : "object"
       },
-      "Item" : {
+      "ItemAdicionalDeConsumo" : {
         "properties" : {
           "alocacoes" : {
             "items" : {
@@ -810,6 +810,39 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "ItemDaNotaFiscal" : {
+        "properties" : {
+          "dataFabricacao" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "dataValidade" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "materialId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "numeroLote" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "quantidade" : {
+            "exclusiveMinimum" : 0.0,
+            "type" : "number"
+          }
+        },
+        "required" : [
+          "dataFabricacao",
+          "dataValidade",
+          "materialId",
+          "numeroLote",
+          "quantidade"
+        ],
         "type" : "object"
       },
       "ItemListaTecnicaRequest" : {
@@ -864,7 +897,7 @@
         "properties" : {
           "consumos" : {
             "items" : {
-              "$ref" : "#/components/schemas/Linha"
+              "$ref" : "#/components/schemas/LinhaDoLancamentoDeConsumo"
             },
             "maxItems" : 200,
             "minItems" : 0,
@@ -872,7 +905,7 @@
           },
           "itensAdicionais" : {
             "items" : {
-              "$ref" : "#/components/schemas/Item"
+              "$ref" : "#/components/schemas/ItemAdicionalDeConsumo"
             },
             "maxItems" : 200,
             "minItems" : 0,
@@ -881,7 +914,7 @@
         },
         "type" : "object"
       },
-      "Linha" : {
+      "LinhaDoLancamentoDeConsumo" : {
         "properties" : {
           "alocacoes" : {
             "items" : {
@@ -905,6 +938,50 @@
           "consumoId",
           "quantidadeConsumida"
         ],
+        "type" : "object"
+      },
+      "LinhaDoRelatorioDeConsumo" : {
+        "properties" : {
+          "componenteCodigo" : {
+            "type" : "string"
+          },
+          "componenteDescricao" : {
+            "type" : "string"
+          },
+          "desvio" : {
+            "type" : "number"
+          },
+          "desvioPercentual" : {
+            "description" : "Desvio em % do planejado, com sinal; nulo quando o item não estava planejado.",
+            "type" : "number"
+          },
+          "fimPlanejado" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "ordemCodigo" : {
+            "type" : "string"
+          },
+          "ordemId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "produtoCodigo" : {
+            "type" : "string"
+          },
+          "produtoDescricao" : {
+            "type" : "string"
+          },
+          "quantidadeConsumida" : {
+            "type" : "number"
+          },
+          "quantidadePlanejada" : {
+            "type" : "number"
+          },
+          "unidadeDeMedida" : {
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "ListaTecnicaResponse" : {
@@ -1779,7 +1856,7 @@
           },
           "itens" : {
             "items" : {
-              "$ref" : "#/components/schemas/Item"
+              "$ref" : "#/components/schemas/ItemDaNotaFiscal"
             },
             "minItems" : 1,
             "type" : "array"
