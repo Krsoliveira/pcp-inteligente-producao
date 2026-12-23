@@ -82,7 +82,8 @@ API toda quarta-feira, em ambiente descartável dentro do CI (ADR-0040).
 - **Falhou com alerta alto:** o detalhe está em *Security → Code scanning*, ferramenta ZAP. Não o copie para issue, PR ou
   commit público antes da correção; se precisar discutir, use um aviso privado em *Security → Advisories*.
 - **Falhou sem alerta:** o log diz o motivo (a aplicação não subiu, ou o ZAP não entrou logado).
-- **Alarme falso:** registre a exceção, com motivo, em `.github/dast/excecoes.json`.
+- **Alarme falso:** registre a exceção, com motivo, em `.github/dast/excecoes.json`. A regra 10062 (cartão) não entra
+  ali: se reprovou, o número não foi comprovado como trecho de UUID, e é preciso olhar a resposta.
 
 ## Dependabot
 

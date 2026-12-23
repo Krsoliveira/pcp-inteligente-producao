@@ -339,6 +339,8 @@ jobs:
         run: |
           bash .github/scripts/construir-imagem-backend.sh pcp-backend:ci "$HOME/.m2"
           docker build -t pcp-frontend:ci frontend
+      - name: Testar o filtro de alertas
+        run: python3 -B .github/dast/testar_filtro.py
       - name: Varrer a aplicação
         run: bash .github/scripts/dast.sh passivo relatorios-dast
       - name: Guardar o relatório

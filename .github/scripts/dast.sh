@@ -133,15 +133,27 @@ conferir_login_da_varredura() {
   fi
 }
 
-# Alertas a partir do risco dado, sem os que têm exceção registrada, um JSON por linha.
+# Alertas a partir do risco dado, um JSON por linha. O que fica de fora, e por quê, está no alertas.jq.
 alertas() {
   local minimo=$1
   shift
-  jq -c --argjson minimo "$minimo" --slurpfile excecoes "$PASTA_DAST/excecoes.json" '
-    .site[].alerts[]
-    | select((.riskcode | tonumber) >= $minimo)
-    | select(.alertRef as $id | $excecoes[0] | any(.alerta == $id) | not)
-  ' "$@"
+  jq -c --argjson minimo "$minimo" --slurpfile excecoes "$PASTA_DAST/excecoes.json" \
+    --slurpfile cartoes "$relatorios/cartoes.json" -f "$PASTA_DAST/alertas.jq" "$@"
+}
+
+# O relatório do ZAP às vezes omite ocorrências da regra 10062: quem decide é a lista completa, conferida pelo gancho.
+julgar_cartoes() {
+  local falsos sem_prova
+  falsos=$(jq '.falsos | length' "$relatorios/cartoes.json")
+  sem_prova=$(jq '.sem_prova | length' "$relatorios/cartoes.json")
+  if [ "$sem_prova" -gt 0 ]; then
+    echo "::error::DAST: $sem_prova número(s) com formato de cartão (regra 10062) sem prova de ser trecho de UUID." >&2
+    if [ "$modo" = passivo ]; then jq -r '.sem_prova[] | "\(.method) \(.uri)"' "$relatorios/cartoes.json" >&2; fi
+    return 1
+  fi
+  if [ "$falsos" -gt 0 ]; then
+    echo "DAST: $falsos alerta(s) de cartão (regra 10062) sem efeito: o número é trecho de um UUID da resposta."
+  fi
 }
 
 julgar_passivo() {
@@ -193,7 +205,14 @@ varrer_api() {
   local antes_2xx antes_401
   antes_2xx=$(respostas_da_api '2[0-9][0-9]')
   antes_401=$(respostas_da_api 401)
-  varrer zap-api-scan.py -t contrato.json -f openapi -T "$MINUTOS_POR_VARREDURA" -J api.json -r api.html "$@"
+  rm -f "$relatorios/cartoes.json"
+  cp "$PASTA_DAST/gancho_zap.py" "$relatorios/"
+  varrer zap-api-scan.py -t contrato.json -f openapi -T "$MINUTOS_POR_VARREDURA" -J api.json -r api.html \
+    --hook /zap/wrk/gancho_zap.py "$@"
+  if [ ! -s "$relatorios/cartoes.json" ]; then
+    echo "::error::O gancho do ZAP não conferiu os números de cartão: o resultado não vale." >&2
+    return 1
+  fi
   conferir_login_da_varredura "$antes_2xx" "$antes_401"
 }
 
@@ -219,11 +238,13 @@ export ZAP_AUTH_HEADER_VALUE="Bearer $token" ZAP_AUTH_HEADER_SITE=frontend
 
 if [ "$modo" = passivo ]; then
   varrer_api -S
+  julgar_cartoes
   julgar_passivo
 else
   # A saída do ZAP lista as rotas com alerta: vai para arquivo, não para o log público.
   varrer_api -z "-config scanner.maxScanDurationInMins=$MINUTOS_DE_ATAQUE" > "$relatorios/zap.log"
   tail -n 2 "$relatorios/zap.log"
   gerar_sarif
+  julgar_cartoes
   julgar_ativo
 fi
