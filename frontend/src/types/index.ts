@@ -296,6 +296,15 @@ export interface LancarConsumoRequest {
   itensAdicionais: Array<{ materialId: string; quantidadeConsumida: number; justificativa: string; alocacoes: AlocacaoLoteRequest[] }>
 }
 
+/** Um lote de onde saiu o consumo; `quantidade` é o que volta a ele no estorno. */
+export interface LoteDoConsumo {
+  loteId: string
+  numeroLote: string
+  quantidade: number
+  unidadeDeMedida: string
+  status: StatusLote
+}
+
 export interface AlocacaoLoteRequest {
   loteId: string
   quantidade: number
@@ -393,9 +402,11 @@ export type AcaoAuditoria =
   | 'OBSOLETADA'
   | 'CONSUMO_REGISTRADO'
   | 'CONSUMO_ADICIONADO'
+  | 'CONSUMO_ESTORNADO'
   | 'ORDEM_CONCLUIDA'
   | 'LOTE_GERADO'
   | 'LOTE_ALOCADO'
+  | 'LOTE_ESTORNADO'
   | 'ENTRADA_REGISTRADA'
   | 'USUARIO_REGISTRADO'
   | 'EXCLUIDO'
@@ -573,7 +584,7 @@ export type Permissao =
   | 'LISTA_VISUALIZAR_ATIVAS' | 'LISTA_VISUALIZAR_TODAS' | 'LISTA_COMPARAR' | 'LISTA_CADASTRAR'
   | 'LISTA_ATIVAR' | 'LISTA_RETIRAR_DE_USO'
   | 'ORDEM_VISUALIZAR' | 'ORDEM_CRIAR' | 'ORDEM_ATUALIZAR_STATUS' | 'ORDEM_CONCLUIR'
-  | 'CONSUMO_VISUALIZAR' | 'CONSUMO_REGISTRAR' | 'CONSUMO_ADICIONAR_ITEM'
+  | 'CONSUMO_VISUALIZAR' | 'CONSUMO_REGISTRAR' | 'CONSUMO_ADICIONAR_ITEM' | 'CONSUMO_ESTORNAR'
   | 'TIPO_ORDEM_VISUALIZAR' | 'TIPO_ORDEM_GERENCIAR'
   | 'NOTA_FISCAL_VISUALIZAR' | 'NOTA_FISCAL_REGISTRAR'
   | 'ESTOQUE_VISUALIZAR'

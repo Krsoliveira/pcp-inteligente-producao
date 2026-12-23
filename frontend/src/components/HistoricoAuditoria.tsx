@@ -35,9 +35,11 @@ const ACAO_LABEL: Record<AcaoAuditoria, string> = {
   OBSOLETADA: 'Versão obsoletada',
   CONSUMO_REGISTRADO: 'Consumo registrado',
   CONSUMO_ADICIONADO: 'Item adicionado ao consumo',
+  CONSUMO_ESTORNADO: 'Consumo estornado',
   ORDEM_CONCLUIDA: 'Ordem concluída',
   LOTE_GERADO: 'Lote gerado',
   LOTE_ALOCADO: 'Lote alocado em consumo',
+  LOTE_ESTORNADO: 'Saldo devolvido por estorno',
   ENTRADA_REGISTRADA: 'Entrada registrada',
   USUARIO_REGISTRADO: 'Usuário registrado',
   EXCLUIDO: 'Excluído',
@@ -64,11 +66,13 @@ const CAMPO_LABEL: Record<string, string> = {
   quantidade: 'Quantidade',
   quantidadePlanejada: 'Planejado',
   quantidadeConsumida: 'Consumido',
+  quantidadeEstornada: 'Estornado',
   quantidadeProduzida: 'Produzido',
   desvio: 'Desvio',
   saldo: 'Saldo',
   lotes: 'Lotes',
   justificativa: 'Justificativa',
+  justificativaAnterior: 'Justificativa anterior',
   inicioPlanejado: 'Início planejado',
   fimPlanejado: 'Fim planejado',
   consumosProjetados: 'Consumos projetados',
@@ -98,7 +102,7 @@ const CAMPO_LABEL: Record<string, string> = {
 const VALOR_LABEL: Record<string, string> = { ...ROTULOS_DE_STATUS, ...TIPO_MATERIAL_LABEL }
 
 /** Campos numéricos: exibidos no padrão brasileiro (vírgula decimal). */
-const CAMPOS_NUMERICOS = new Set(['quantidade', 'quantidadePlanejada', 'quantidadeConsumida', 'quantidadeProduzida', 'desvio', 'saldo'])
+const CAMPOS_NUMERICOS = new Set(['quantidade', 'quantidadePlanejada', 'quantidadeConsumida', 'quantidadeEstornada', 'quantidadeProduzida', 'desvio', 'saldo'])
 
 /** O JSONB do banco não preserva a ordem das chaves: exibe na ordem de CAMPO_LABEL. */
 const ORDEM_CAMPOS = Object.keys(CAMPO_LABEL)
@@ -128,9 +132,11 @@ const TOM_DA_ACAO: Record<AcaoAuditoria, Tom> = {
   OBSOLETADA: 'neutro',
   CONSUMO_REGISTRADO: 'informacao',
   CONSUMO_ADICIONADO: 'atencao',
+  CONSUMO_ESTORNADO: 'atencao',
   ORDEM_CONCLUIDA: 'sucesso',
   LOTE_GERADO: 'sucesso',
   LOTE_ALOCADO: 'informacao',
+  LOTE_ESTORNADO: 'atencao',
   ENTRADA_REGISTRADA: 'sucesso',
   USUARIO_REGISTRADO: 'informacao',
   EXCLUIDO: 'erro',
@@ -153,7 +159,7 @@ const STATUS_DE_LISTA = new Set<string>(['EM_REVISAO', 'ATIVA', 'OBSOLETA'])
 const STATUS_DE_LOTE = new Set<string>(['DISPONIVEL', 'BLOQUEADO', 'CONSUMIDO', 'VENCIDO'])
 
 /** Campos que ocupam a linha inteira: texto longo ou lista de itens. */
-const CAMPOS_DE_LINHA_INTEIRA = new Set(['justificativa', 'lotes', 'permissoes', 'permissoesAdicionadas', 'permissoesRemovidas', 'itens'])
+const CAMPOS_DE_LINHA_INTEIRA = new Set(['motivo', 'justificativa', 'justificativaAnterior', 'lotes', 'permissoes', 'permissoesAdicionadas', 'permissoesRemovidas', 'itens'])
 
 /** "consumosProjetados" (sem rótulo cadastrado) vira "Consumos projetados". */
 const rotuloDoCampo = (campo: string) => {

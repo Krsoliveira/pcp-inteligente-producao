@@ -106,8 +106,8 @@ A trilha tem gatilho no banco que impede alterar e apagar, então a opção A n�
 |---|---|---|---|---|
 | T1 | Backend, regra: domínio, caso de uso, persistência e ADR-0041 | CA-01 a CA-03, CA-07 a CA-10 (unitários) | Entregue | [#291](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/291) |
 | T2 | Backend, API: endpoint, permissão, contrato e testes com PostgreSQL real | CA-01 a CA-14 | Entregue | [#292](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/292) |
-| T3 | Backend, API: consulta dos lotes do consumo, para a confirmação da tela | CA-15 (API) | Em revisão | |
-| T4 | Frontend: botão, confirmação com lotes e motivo, rótulos no histórico | CA-15 | A fazer | |
+| T3 | Backend, API: consulta dos lotes do consumo, para a confirmação da tela | CA-15 (API) | Entregue | [#293](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/293) |
+| T4 | Frontend: botão, confirmação com lotes e motivo, rótulos no histórico | CA-15 | Em revisão | |
 
 ## Rastreabilidade
 
@@ -129,4 +129,4 @@ A trilha tem gatilho no banco que impede alterar e apagar, então a opção A n�
 | CA-12 | `API.estornosSimultaneos` |
 | CA-13 | `API.permissoes` |
 | CA-14 | `API.rastreabilidade` |
-| CA-15 | `API.lotesDoConsumo`, `API.permissoesDosLotes`; tela na T4 |
+| CA-15 | `EstornarConsumoDialog.test.tsx`, `OrdemDetalhePage.test.tsx` e `HistoricoAuditoria.test.tsx` (testes com `CA-15` no nome), `API.lotesDoConsumo`, `API.permissoesDosLotes` |
