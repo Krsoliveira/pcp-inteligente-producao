@@ -48,6 +48,7 @@ import com.krsoliveira.pcp.application.ordem.ConcluirOrdemProducao;
 import com.krsoliveira.pcp.application.ordem.ConsultarOrdensProducao;
 import com.krsoliveira.pcp.application.ordem.ConsultarTiposOrdem;
 import com.krsoliveira.pcp.application.ordem.CriarOrdemProducao;
+import com.krsoliveira.pcp.application.ordem.EditarOrdemProducao;
 import com.krsoliveira.pcp.domain.auditoria.TrilhaDeAuditoria;
 import com.krsoliveira.pcp.domain.consumo.ConsumoMaterialRepository;
 import com.krsoliveira.pcp.domain.acesso.PerfilAcessoRepository;
@@ -200,6 +201,18 @@ public class ConfiguracaoCasosDeUso {
                                           ExecucaoAuditada execucao) {
         return new CriarOrdemProducao(ordemRepository, projetarConsumoMaterial, materialRepository,
                 listaTecnicaRepository, tipoOrdemRepository, sequencia, execucao);
+    }
+
+    @Bean
+    EditarOrdemProducao editarOrdemProducao(OrdemProducaoRepository ordemRepository,
+                                            ConsumoMaterialRepository consumoRepository,
+                                            ProjetarConsumoMaterial projetarConsumoMaterial,
+                                            MaterialRepository materialRepository,
+                                            ListaTecnicaRepository listaTecnicaRepository,
+                                            TipoOrdemRepository tipoOrdemRepository,
+                                            ExecucaoAuditada execucao) {
+        return new EditarOrdemProducao(ordemRepository, consumoRepository, projetarConsumoMaterial,
+                materialRepository, listaTecnicaRepository, tipoOrdemRepository, execucao);
     }
 
     @Bean

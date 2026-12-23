@@ -31,7 +31,8 @@ public record OrdemProducaoResponse(UUID id,
                                     Instant criadaEm,
                                     Instant atualizadaEm,
                                     String criadaPor,
-                                    String atualizadaPor) {
+                                    String atualizadaPor,
+                                    long versao) {
 
     public static OrdemProducaoResponse de(OrdemProducao ordem, LocalDate hoje) {
         return new OrdemProducaoResponse(
@@ -50,6 +51,7 @@ public record OrdemProducaoResponse(UUID id,
                 ordem.getCriadaEm(),
                 ordem.getAtualizadaEm(),
                 ordem.getAssinatura().criadoPor(),
-                ordem.getAssinatura().alteradoPor());
+                ordem.getAssinatura().alteradoPor(),
+                ordem.getVersao());
     }
 }

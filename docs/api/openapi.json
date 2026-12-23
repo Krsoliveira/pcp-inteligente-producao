@@ -500,6 +500,46 @@
         },
         "type" : "object"
       },
+      "EditarOrdemProducaoRequest" : {
+        "properties" : {
+          "centroDeTrabalho" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "fimPlanejado" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "inicioPlanejado" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "listaTecnicaId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "quantidade" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "versao" : {
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        },
+        "required" : [
+          "centroDeTrabalho",
+          "fimPlanejado",
+          "inicioPlanejado",
+          "listaTecnicaId",
+          "quantidade",
+          "versao"
+        ],
+        "type" : "object"
+      },
       "EntregasDoMesResponse" : {
         "properties" : {
           "abertasAtrasadas" : {
@@ -1154,6 +1194,10 @@
           "tipoOrdemId" : {
             "format" : "uuid",
             "type" : "string"
+          },
+          "versao" : {
+            "format" : "int64",
+            "type" : "integer"
           }
         },
         "type" : "object"
@@ -1401,6 +1445,7 @@
                 "LISTA_RETIRAR_DE_USO",
                 "ORDEM_VISUALIZAR",
                 "ORDEM_CRIAR",
+                "ORDEM_EDITAR",
                 "ORDEM_ATUALIZAR_STATUS",
                 "ORDEM_CONCLUIR",
                 "CONSUMO_VISUALIZAR",
@@ -1475,6 +1520,7 @@
                 "LISTA_RETIRAR_DE_USO",
                 "ORDEM_VISUALIZAR",
                 "ORDEM_CRIAR",
+                "ORDEM_EDITAR",
                 "ORDEM_ATUALIZAR_STATUS",
                 "ORDEM_CONCLUIR",
                 "CONSUMO_VISUALIZAR",
@@ -1823,6 +1869,7 @@
                 "LISTA_RETIRAR_DE_USO",
                 "ORDEM_VISUALIZAR",
                 "ORDEM_CRIAR",
+                "ORDEM_EDITAR",
                 "ORDEM_ATUALIZAR_STATUS",
                 "ORDEM_CONCLUIR",
                 "CONSUMO_VISUALIZAR",
@@ -3688,6 +3735,47 @@
           }
         },
         "summary" : "Busca uma ordem de produção pelo id",
+        "tags" : [
+          "Ordens de Produção"
+        ]
+      },
+      "put" : {
+        "description" : "Altera a versão da lista técnica, o centro de trabalho, a quantidade e as datas. Se a lista ou a quantidade mudar, o consumo planejado é refeito. Uma lista nova precisa ser do mesmo material e estar ativa. Fora do planejamento devolve 422; se a versão enviada não for a atual, 409 com o código EDICAO_CONCORRENTE.",
+        "operationId" : "editar",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EditarOrdemProducaoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrdemProducaoResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Edita uma ordem em planejamento",
         "tags" : [
           "Ordens de Produção"
         ]

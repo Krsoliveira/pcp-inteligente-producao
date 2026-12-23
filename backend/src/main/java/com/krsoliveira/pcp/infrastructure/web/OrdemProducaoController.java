@@ -5,6 +5,7 @@ import com.krsoliveira.pcp.application.ordem.AtualizarStatusOrdemProducao;
 import com.krsoliveira.pcp.application.ordem.ConcluirOrdemProducao;
 import com.krsoliveira.pcp.application.ordem.ConsultarOrdensProducao;
 import com.krsoliveira.pcp.application.ordem.CriarOrdemProducao;
+import com.krsoliveira.pcp.application.ordem.EditarOrdemProducao;
 import com.krsoliveira.pcp.infrastructure.web.dto.AtualizarStatusRequest;
 import com.krsoliveira.pcp.infrastructure.web.dto.ConcluirOrdemRequest;
 import com.krsoliveira.pcp.infrastructure.web.dto.ConcluirOrdemResponse;
@@ -12,6 +13,7 @@ import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
 import com.krsoliveira.pcp.domain.ordem.FiltroOrdens;
 import com.krsoliveira.pcp.domain.ordem.StatusOrdemProducao;
 import com.krsoliveira.pcp.infrastructure.web.dto.CriarOrdemProducaoRequest;
+import com.krsoliveira.pcp.infrastructure.web.dto.EditarOrdemProducaoRequest;
 import com.krsoliveira.pcp.infrastructure.web.dto.OrdemProducaoResponse;
 import com.krsoliveira.pcp.infrastructure.web.dto.PaginaResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -23,6 +25,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -46,17 +49,20 @@ import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 public class OrdemProducaoController {
 
     private final CriarOrdemProducao criarOrdemProducao;
+    private final EditarOrdemProducao editarOrdemProducao;
     private final ConsultarOrdensProducao consultarOrdensProducao;
     private final AtualizarStatusOrdemProducao atualizarStatusOrdemProducao;
     private final ConcluirOrdemProducao concluirOrdemProducao;
     private final Clock relogio;
 
     public OrdemProducaoController(CriarOrdemProducao criarOrdemProducao,
+                                   EditarOrdemProducao editarOrdemProducao,
                                    ConsultarOrdensProducao consultarOrdensProducao,
                                    AtualizarStatusOrdemProducao atualizarStatusOrdemProducao,
                                    ConcluirOrdemProducao concluirOrdemProducao,
                                    Clock relogio) {
         this.criarOrdemProducao = criarOrdemProducao;
+        this.editarOrdemProducao = editarOrdemProducao;
         this.consultarOrdensProducao = consultarOrdensProducao;
         this.atualizarStatusOrdemProducao = atualizarStatusOrdemProducao;
         this.concluirOrdemProducao = concluirOrdemProducao;
@@ -117,6 +123,18 @@ public class OrdemProducaoController {
     @Operation(summary = "Busca uma ordem de produção pelo id")
     public OrdemProducaoResponse porId(@PathVariable UUID id) {
         return resposta(consultarOrdensProducao.porId(id));
+    }
+
+    @PreAuthorize("hasAuthority('ORDEM_EDITAR')")
+    @PutMapping("/{id}")
+    @Operation(summary = "Edita uma ordem em planejamento",
+            description = "Altera a versão da lista técnica, o centro de trabalho, a quantidade e as datas. Se a lista ou a "
+                    + "quantidade mudar, o consumo planejado é refeito. Uma lista nova precisa ser do mesmo material e estar "
+                    + "ativa. Fora do planejamento devolve 422; se a versão enviada não for a atual, 409 com o código "
+                    + "EDICAO_CONCORRENTE.")
+    public OrdemProducaoResponse editar(@PathVariable UUID id,
+                                        @Valid @RequestBody EditarOrdemProducaoRequest request) {
+        return resposta(editarOrdemProducao.executar(request.paraComando(id)));
     }
 
     @PreAuthorize("hasAuthority('ORDEM_ATUALIZAR_STATUS')")
