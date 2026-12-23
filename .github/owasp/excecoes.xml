@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Exceções do OWASP Dependency-Check. Cada uma tem motivo, issue e validade (until): vencida, o job volta a reprovar. -->
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+  <suppress until="2027-02-28Z">
+    <notes><![CDATA[
+      #281: DOMPurify 3.4.17 embutido no swagger-ui 5.36.0, que é a versão mais nova. A falha depende da opção
+      SAFE_FOR_TEMPLATES, que o swagger-ui não liga, e o Swagger UI fica desligado em produção.
+    ]]></notes>
+    <packageUrl regex="true">^pkg:javascript/DOMPurify@3\.4\.17$</packageUrl>
+    <vulnerabilityName>CVE-2026-144292</vulnerabilityName>
+    <vulnerabilityName>CVE-2026-140391</vulnerabilityName>
+  </suppress>
+</suppressions>
