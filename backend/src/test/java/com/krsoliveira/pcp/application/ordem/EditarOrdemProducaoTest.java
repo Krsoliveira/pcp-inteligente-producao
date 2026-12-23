@@ -1,5 +1,6 @@
 package com.krsoliveira.pcp.application.ordem;
 
+import com.krsoliveira.pcp.application.centro.CentroDeTrabalhoRepositoryEmMemoria;
 import com.krsoliveira.pcp.application.comum.EdicaoConcorrenteException;
 import com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria;
 import com.krsoliveira.pcp.application.consumo.ConsumoMaterialRepositoryEmMemoria;

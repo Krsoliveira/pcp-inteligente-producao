@@ -56,6 +56,7 @@ As quatro permissões nascem só no Administrador, como manda o ADR-0020. A últ
 
 - **Endpoints novos**, em `/api/v1/centros-de-trabalho`: `GET` (paginado, com `busca` e `ativo`), `GET /{id}`, `POST`, `PUT /{id}` (com `versao` obrigatória), `POST /{id}/desativar` e `POST /{id}/reativar`.
 - **Ordem:** nenhum campo muda. `centroDeTrabalho` continua sendo o nome, na entrada e na saída.
+- **Trilha:** a entidade nova `CENTRO_DE_TRABALHO` torna `tipoEntidade` uma lista extensível na resposta da auditoria (ADR-0043).
 - **Mudança de comportamento:** `POST` e `PUT` de ordens passam a recusar com 422 um centro não cadastrado, que hoje é aceito. (P2)
 - **Migração V26:** tabela `centro_de_trabalho` (`id`, `nome` único, `descricao`, `ativo`, `versao` e assinatura), carga inicial e chave estrangeira de `ordem_producao.centro_de_trabalho` para `centro_de_trabalho.nome`, com `ON UPDATE CASCADE`.
 - **Por que a chave é o nome, e não o `id`:** a ordem, o filtro por centro, o gráfico de atrasos e a resposta da API já usam o nome. Assim nada disso muda, e o próprio banco propaga a troca de nome. O custo é regravar as ordens do centro ao renomear, o que é raro. Com o `id`, seriam necessárias uma coluna nova, a conversão de todas as ordens e a mudança das consultas. A comparação completa está no ADR-0043.
@@ -92,8 +93,8 @@ As quatro permissões nascem só no Administrador, como manda o ADR-0020. A últ
 
 | # | Tarefa (um PR) | Critérios | Status | PR |
 |---|---|---|---|---|
-| T1 | V26, ADR-0043 e validação do centro ao criar e editar a ordem | CA-02 (API), CA-03, CA-04, CA-06 (desativação), CA-09, CA-10 | Em andamento | |
-| T2 | Cadastro no backend: casos de uso, endpoints, permissões e trilha | CA-01, CA-05 a CA-08, CA-11 (API), CA-12 | Pendente | |
+| T1 | V26, ADR-0043 e validação do centro ao criar e editar a ordem | CA-02 (API), CA-03, CA-04, CA-06 (desativação), CA-09, CA-10 | Concluída | [#303](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/303) |
+| T2 | Cadastro no backend, em dois PRs: casos de uso, persistência e trilha; depois, endpoints e permissões | CA-01, CA-05 a CA-08, CA-11 (API), CA-12 | Em andamento | |
 | T3 | Tela de centros de trabalho | CA-11 (tela), CA-13 | Pendente | |
 | T4 | Criar e editar ordem com os centros do cadastro | CA-02 (tela), CA-14 | Pendente | |
 
@@ -105,9 +106,13 @@ Completada em cada PR.
 
 | Critério | Teste |
 |---|---|
+| CA-01 | `CadastroDeCentrosTest.nomeInvalido` |
 | CA-02 | `CriarOrdemProducaoTest.centroInvalido`, `EdicaoDaOrdemApiTest.centroDaOrdem` |
 | CA-03 | `CriarOrdemProducaoTest.centroInvalido`, `EdicaoDaOrdemApiTest.centroDaOrdem` |
 | CA-04 | `EditarOrdemProducaoTest.centroDesativado`, `EdicaoDaOrdemApiTest.centroDaOrdem` |
 | CA-06 | `EdicaoDaOrdemApiTest.criacaoEsperaADesativacao` |
+| CA-07 | `CadastroDeCentrosTest.edita` |
+| CA-08 | `CadastroDeCentrosTest.versaoAntiga` |
 | CA-09 | `CentroDeTrabalhoMigracaoTest.preservaOQueExiste` |
 | CA-10 | `CentroDeTrabalhoMigracaoTest.bancoVazio` |
+| CA-12 | `CadastroDeCentrosTest.edita`, `CadastroDeCentrosTest.situacao` |

@@ -12,6 +12,10 @@ import com.krsoliveira.pcp.application.acesso.DesativacaoDeUsuario;
 import com.krsoliveira.pcp.application.acesso.RedefinirSenhaDoUsuario;
 import com.krsoliveira.pcp.application.acesso.TrocarMinhaSenha;
 import com.krsoliveira.pcp.application.auth.RegistrarUsuario;
+import com.krsoliveira.pcp.application.centro.CadastrarCentroDeTrabalho;
+import com.krsoliveira.pcp.application.centro.ConsultarCentrosDeTrabalho;
+import com.krsoliveira.pcp.application.centro.EditarCentroDeTrabalho;
+import com.krsoliveira.pcp.application.centro.SituacaoDoCentroDeTrabalho;
 import com.krsoliveira.pcp.application.comum.PermissoesDoUsuarioAtual;
 import com.krsoliveira.pcp.application.comum.ExecucaoAuditada;
 import com.krsoliveira.pcp.application.comum.Transacao;
@@ -278,6 +282,28 @@ public class ConfiguracaoCasosDeUso {
     AtualizarTipoOrdem atualizarTipoOrdem(TipoOrdemRepository tipoOrdemRepository,
                                           ExecucaoAuditada execucao) {
         return new AtualizarTipoOrdem(tipoOrdemRepository, execucao);
+    }
+
+    // --- Centros de trabalho ---
+
+    @Bean
+    CadastrarCentroDeTrabalho cadastrarCentroDeTrabalho(CentroDeTrabalhoRepository centros, ExecucaoAuditada execucao) {
+        return new CadastrarCentroDeTrabalho(centros, execucao);
+    }
+
+    @Bean
+    ConsultarCentrosDeTrabalho consultarCentrosDeTrabalho(CentroDeTrabalhoRepository centros) {
+        return new ConsultarCentrosDeTrabalho(centros);
+    }
+
+    @Bean
+    EditarCentroDeTrabalho editarCentroDeTrabalho(CentroDeTrabalhoRepository centros, ExecucaoAuditada execucao) {
+        return new EditarCentroDeTrabalho(centros, execucao);
+    }
+
+    @Bean
+    SituacaoDoCentroDeTrabalho situacaoDoCentroDeTrabalho(CentroDeTrabalhoRepository centros, ExecucaoAuditada execucao) {
+        return new SituacaoDoCentroDeTrabalho(centros, execucao);
     }
 
     // --- Materiais ---
