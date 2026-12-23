@@ -1,6 +1,7 @@
 package com.krsoliveira.pcp.infrastructure.web.dto;
 
 import com.krsoliveira.pcp.application.notafiscal.RegistrarEntradaNotaFiscal;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
@@ -36,6 +37,7 @@ public record RegistrarNotaFiscalRequest(
         @NotEmpty(message = "Informe pelo menos um item.")
         List<@Valid Item> itens) {
 
+    @Schema(name = "ItemDaNotaFiscal")
     public record Item(
             @NotNull(message = "O material é obrigatório.")
             UUID materialId,

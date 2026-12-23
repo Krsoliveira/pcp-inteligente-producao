@@ -1,8 +1,21 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
+import com.krsoliveira.pcp.infrastructure.web.dto.ConsumoDeOrdensResponse;
+import com.krsoliveira.pcp.infrastructure.web.dto.LancarConsumoRequest;
+import com.krsoliveira.pcp.infrastructure.web.dto.RegistrarNotaFiscalRequest;
+import java.io.IOException;
+import java.lang.reflect.RecordComponent;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
@@ -12,11 +25,6 @@ import tools.jackson.core.util.DefaultIndenter;
 import tools.jackson.core.util.DefaultPrettyPrinter;
 import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
-
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -60,6 +68,27 @@ class ContratoDaApiTest {
         assertThat(CONTRATO).as(COMO_ATUALIZAR).exists();
         // O git pode entregar o arquivo com CRLF no Windows; o conteúdo é comparado em LF.
         assertThat(Files.readString(CONTRATO).replace("\r\n", "\n")).as(COMO_ATUALIZAR).isEqualTo(atual);
+    }
+
+    @ParameterizedTest(name = "{0} descreve {1}")
+    @DisplayName("os tipos que dividiam o nome são documentados com os próprios campos")
+    @MethodSource("tiposQueDividiamONome")
+    void cadaTipoComOsPropriosCampos(String schema, Class<?> tipo) {
+        Map<String, Object> contrato = JSON.readValue(rest.getForObject("/v3/api-docs", String.class),
+                new TypeReference<Map<String, Object>>() { });
+        Map<String, Map<String, Map<String, Map<String, Object>>>> componentes =
+                (Map<String, Map<String, Map<String, Map<String, Object>>>>) contrato.get("components");
+
+        assertThat(componentes.get("schemas").get(schema).get("properties").keySet()).containsExactlyInAnyOrder(
+                Arrays.stream(tipo.getRecordComponents()).map(RecordComponent::getName).toArray(String[]::new));
+    }
+
+    static Stream<Arguments> tiposQueDividiamONome() {
+        return Stream.of(
+                Arguments.of("LinhaDoRelatorioDeConsumo", ConsumoDeOrdensResponse.Linha.class),
+                Arguments.of("LinhaDoLancamentoDeConsumo", LancarConsumoRequest.Linha.class),
+                Arguments.of("ItemAdicionalDeConsumo", LancarConsumoRequest.Item.class),
+                Arguments.of("ItemDaNotaFiscal", RegistrarNotaFiscalRequest.Item.class));
     }
 
     /** Tira o endereço do servidor (a porta muda a cada execução) e ordena as chaves para o texto ser estável. */

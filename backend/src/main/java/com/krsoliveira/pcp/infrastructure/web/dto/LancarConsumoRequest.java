@@ -2,6 +2,7 @@ package com.krsoliveira.pcp.infrastructure.web.dto;
 
 import com.krsoliveira.pcp.application.consumo.LancarConsumoDaOrdem;
 import com.krsoliveira.pcp.application.consumo.RegistrarConsumoMaterial;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
@@ -28,6 +29,7 @@ public record LancarConsumoRequest(
         itensAdicionais = itensAdicionais == null ? List.of() : itensAdicionais;
     }
 
+    @Schema(name = "LinhaDoLancamentoDeConsumo")
     public record Linha(
             @NotNull(message = "consumoId é obrigatório")
             UUID consumoId,
@@ -40,6 +42,7 @@ public record LancarConsumoRequest(
 
             List<RegistrarConsumoRequest.@Valid AlocacaoRequest> alocacoes) {}
 
+    @Schema(name = "ItemAdicionalDeConsumo")
     public record Item(
             @NotNull(message = "materialId é obrigatório")
             UUID materialId,
