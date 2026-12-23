@@ -24,7 +24,7 @@ O projeto já tinha `main` e `develop`, scanners no CI e rulesets. Faltava, por�
 - **Merge commit**, e não squash, nas duas branches. É um desvio consciente do padrão global, que é squash: o histórico granular de commits é vitrine do portfólio. A release vai por uma branch própria porque o "apagar branch ao mergear" já apagou a `develop` uma vez.
 - **Rulesets** na `main` e na `develop`:
   - PR obrigatório, com branch atualizada (strict) e sem bypass;
-  - 10 checks obrigatórios: Backend, Frontend, Semgrep, CodeQL (java e javascript), Gitleaks, Trivy (dependências e as duas imagens) e Higiene do PR.
+  - 11 checks obrigatórios: Backend, Frontend, Semgrep, CodeQL (java e javascript), Gitleaks, Trivy (dependências e as duas imagens), Higiene do PR e, desde 2026-12-22, IaC (Terraform), do [ADR-0039](0039-demonstracao-no-gcp-com-terraform.md).
 - **Higiene do PR**, um workflow próprio que reprova o PR quando:
   - o título não segue Conventional Commits;
   - há assinatura de ferramenta de IA no título, no corpo ou nos commits;
