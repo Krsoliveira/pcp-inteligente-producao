@@ -22,6 +22,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -54,16 +55,17 @@ public class TipoOrdemController {
         var tipo = cadastrarTipoOrdem.executar(request.paraComando());
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}").buildAndExpand(tipo.getId()).toUri();
-        return ResponseEntity.created(location).body(TipoOrdemResponse.de(tipo));
+        return ResponseEntity.created(location).body(TipoOrdemResponse.de(tipo, false));
     }
 
     @PreAuthorize("hasAuthority('TIPO_ORDEM_VISUALIZAR')")
     @GetMapping
     @Operation(summary = "Listar tipos de ordem")
     public ResponseEntity<List<TipoOrdemResponse>> listar() {
+        Set<UUID> comOrdens = consultarTiposOrdem.idsComOrdens();
         return ResponseEntity.ok(
                 consultarTiposOrdem.listarTodos().stream()
-                        .map(TipoOrdemResponse::de)
+                        .map(tipo -> TipoOrdemResponse.de(tipo, comOrdens.contains(tipo.getId())))
                         .toList());
     }
 
@@ -71,17 +73,17 @@ public class TipoOrdemController {
     @GetMapping("/{id}")
     @Operation(summary = "Buscar tipo de ordem por ID")
     public ResponseEntity<TipoOrdemResponse> buscar(@PathVariable UUID id) {
-        return ResponseEntity.ok(TipoOrdemResponse.de(consultarTiposOrdem.porId(id)));
+        return ResponseEntity.ok(TipoOrdemResponse.de(consultarTiposOrdem.porId(id), consultarTiposOrdem.temOrdens(id)));
     }
 
     @PreAuthorize("hasAuthority('TIPO_ORDEM_GERENCIAR')")
     @PutMapping("/{id}")
     @Operation(summary = "Atualizar tipo de ordem",
             description = "Se a versao informada não for mais a atual, outra pessoa alterou o tipo e a alteração é "
-                    + "recusada (409).")
+                    + "recusada (409). A sigla só muda enquanto o tipo não tem ordens (422).")
     public ResponseEntity<TipoOrdemResponse> atualizar(@PathVariable UUID id,
                                                         @RequestBody @Valid AtualizarTipoOrdemRequest request) {
-        return ResponseEntity.ok(
-                TipoOrdemResponse.de(atualizarTipoOrdem.executar(request.paraComando(id))));
+        var tipo = atualizarTipoOrdem.executar(request.paraComando(id));
+        return ResponseEntity.ok(TipoOrdemResponse.de(tipo, consultarTiposOrdem.temOrdens(id)));
     }
 }

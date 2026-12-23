@@ -78,7 +78,7 @@ class CriarOrdemProducaoTest {
     }
 
     private static TipoOrdem tipoConversao() {
-        return TipoOrdem.reconstituir(UUID.randomUUID(), "Conversão", null, "#6a1b9a", true,
+        return TipoOrdem.reconstituir(UUID.randomUUID(), "Conversão", null, "#6a1b9a", "CNV", true,
                 new Assinatura("sistema", java.time.Instant.now(), "sistema", java.time.Instant.now()), 0);
     }
 

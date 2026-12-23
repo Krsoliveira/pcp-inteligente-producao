@@ -107,6 +107,12 @@
             "minLength" : 0,
             "type" : "string"
           },
+          "sigla" : {
+            "description" : "Nova sigla; ausente mantém a atual. Não muda depois que o tipo tem ordens.",
+            "example" : "PRD",
+            "pattern" : "^[A-Za-z]{2,4}$",
+            "type" : "string"
+          },
           "versao" : {
             "format" : "int64",
             "minimum" : 0,
@@ -192,6 +198,12 @@
           "nome" : {
             "maxLength" : 60,
             "minLength" : 0,
+            "type" : "string"
+          },
+          "sigla" : {
+            "description" : "Início do código das ordens do tipo. Sem ela, as ordens usam OP.",
+            "example" : "PRD",
+            "pattern" : "^[A-Za-z]{2,4}$",
             "type" : "string"
           }
         },
@@ -1712,6 +1724,12 @@
           },
           "nome" : {
             "type" : "string"
+          },
+          "sigla" : {
+            "type" : "string"
+          },
+          "siglaEditavel" : {
+            "type" : "boolean"
           },
           "versao" : {
             "format" : "int64",
@@ -4153,7 +4171,7 @@
         ]
       },
       "put" : {
-        "description" : "Se a versao informada não for mais a atual, outra pessoa alterou o tipo e a alteração é recusada (409).",
+        "description" : "Se a versao informada não for mais a atual, outra pessoa alterou o tipo e a alteração é recusada (409). A sigla só muda enquanto o tipo não tem ordens (422).",
         "operationId" : "atualizar",
         "parameters" : [
           {
