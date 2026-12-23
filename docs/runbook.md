@@ -69,6 +69,17 @@ O CI roda toda segunda-feira, mesmo sem código novo, para pegar vulnerabilidade
 | Backend | Teste instável ou mudança externa | Ver o log; reproduzir local com `mvn -B verify` |
 | DAST passivo | Cabeçalho de segurança perdido ou resposta que expõe detalhe interno | O log diz o alerta e a rota; o relatório completo está no artefato `relatorio-dast`. Corrigir, ou registrar a exceção com motivo |
 
+## DAST ativo
+
+O workflow [DAST ativo](https://github.com/Krsoliveira/pcp-inteligente-producao/actions/workflows/dast-ativo.yml) ataca a
+API toda quarta-feira, em ambiente descartável dentro do CI (ADR-0040).
+
+- **Antes de cada release:** Actions → *DAST ativo* → *Run workflow*, na `develop`. Só siga com ele verde.
+- **Falhou com alerta alto:** o detalhe está em *Security → Code scanning*, ferramenta ZAP. Não o copie para issue, PR ou
+  commit público antes da correção; se precisar discutir, use um aviso privado em *Security → Advisories*.
+- **Falhou sem alerta:** o log diz o motivo (a aplicação não subiu, ou o ZAP não entrou logado).
+- **Alarme falso:** registre a exceção, com motivo, em `.github/dast/excecoes.json`.
+
 ## Dependabot
 
 PR semanal com 7 dias de espera desde a publicação da versão. Cada PR é avaliado como qualquer outro: versão maior de JDK, Node ou Spring Boot é decisão de stack (issue e ADR), não atualização automática.

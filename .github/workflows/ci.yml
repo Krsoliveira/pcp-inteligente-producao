@@ -336,7 +336,7 @@ jobs:
           bash .github/scripts/construir-imagem-backend.sh pcp-backend:ci "$HOME/.m2"
           docker build -t pcp-frontend:ci frontend
       - name: Varrer a aplicação
-        run: bash .github/scripts/dast.sh relatorios-dast
+        run: bash .github/scripts/dast.sh passivo relatorios-dast
       - name: Guardar o relatório
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -8,6 +8,8 @@ services:
     build: !reset null
     environment:
       SPRING_PROFILES_ACTIVE: prod,seed
+      # Só o DAST ativo aumenta (dast.sh); 5 por minuto é o padrão da aplicação.
+      PCP_SEGURANCA_RATELIMIT_LOGIN: ${LIMITE_DE_LOGIN:-5}
 
   frontend:
     image: pcp-frontend:ci
