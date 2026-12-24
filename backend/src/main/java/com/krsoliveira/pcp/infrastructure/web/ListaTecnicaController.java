@@ -71,7 +71,9 @@ public class ListaTecnicaController {
     @PreAuthorize("hasAuthority('LISTA_CADASTRAR')")
     @PostMapping
     @Operation(summary = "Cadastrar lista técnica",
-               description = "Cria uma nova BOM em status EM_REVISAO para o material informado.")
+               description = "Cria uma nova BOM em status EM_REVISAO para o material informado. versaoDeOrigemId é opcional: "
+                       + "a versão do mesmo material que serviu de ponto de partida, registrada na trilha. Os componentes "
+                       + "são sempre os enviados em itens.")
     public ResponseEntity<Void> cadastrar(
             @RequestBody @Valid CadastrarListaTecnicaRequest request) {
         UUID id = cadastrarListaTecnica.executar(request.paraComando());
@@ -121,7 +123,7 @@ public class ListaTecnicaController {
     @Operation(summary = "Compara duas versões da mesma lista técnica",
             description = "Devolve os componentes adicionados, removidos, alterados (quantidade ou unidade) e "
                     + "iguais entre as versões a e b. Versões de listas diferentes ou a mesma versão duas vezes "
-                    + "devolvem 422. Acesso liberado a qualquer usuário autenticado por ora (ADR-0019).")
+                    + "devolvem 422. Exige LISTA_COMPARAR; versão que o usuário não pode ver devolve 404 (ADR-0020).")
     public ComparacaoDeVersoesResponse comparar(@RequestParam UUID a, @RequestParam UUID b) {
         return ComparacaoDeVersoesResponse.de(compararListasTecnicas.executar(a, b));
     }

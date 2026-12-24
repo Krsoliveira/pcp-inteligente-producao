@@ -100,6 +100,7 @@ describe('CriarListaTecnicaDialog', () => {
           { materialComponenteId: 'm-2', quantidadePlanejada: 3, unidadeDeMedida: 'kg' },
           { materialComponenteId: 'm-3', quantidadePlanejada: 8, unidadeDeMedida: 'un' },
         ],
+        versaoDeOrigemId: 'l-2',
       })
       await waitFor(() => expect(onCriada).toHaveBeenCalledWith('m-1', 'v3'))
       expect(onFechar).toHaveBeenCalled()
@@ -242,7 +243,7 @@ describe('CriarListaTecnicaDialog: quantidade base (ADR-0027)', () => {
     await preencherEEnviar('100,5')
 
     await waitFor(() => expect(cadastrarMock).toHaveBeenCalled())
-    expect(cadastrarMock.mock.calls[0][0]).toMatchObject({ materialId: 'm-6', quantidadeBase: 100.5 })
+    expect(cadastrarMock.mock.calls[0][0]).toMatchObject({ materialId: 'm-6', quantidadeBase: 100.5, versaoDeOrigemId: undefined })
   })
 
   it.each(['0', '-3', 'abc', '1,00001', '123456789'])('base inválida (%s) não é enviada', async (invalida) => {

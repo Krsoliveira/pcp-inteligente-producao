@@ -41,7 +41,7 @@ class ValidacaoDasListasDosPedidosTest {
     @DisplayName("lista técnica: componente sem material")
     void itemDaListaTecnica() {
         var pedido = new CadastrarListaTecnicaRequest(UUID.randomUUID(), "1", null,
-                List.of(new ItemListaTecnicaRequest(null, QUANTIDADE, "kg")));
+                List.of(new ItemListaTecnicaRequest(null, QUANTIDADE, "kg")), null);
 
         assertThat(camposRecusados(pedido)).containsExactly("itens[0].materialComponenteId");
     }

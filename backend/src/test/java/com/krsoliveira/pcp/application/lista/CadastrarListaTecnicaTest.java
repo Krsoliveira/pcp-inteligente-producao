@@ -2,6 +2,8 @@ package com.krsoliveira.pcp.application.lista;
 
 import com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria;
 import com.krsoliveira.pcp.application.material.MaterialRepositoryEmMemoria;
+import com.krsoliveira.pcp.domain.RegraDeNegocioException;
+import com.krsoliveira.pcp.domain.acesso.Permissao;
 import com.krsoliveira.pcp.domain.auditoria.Assinatura;
 import com.krsoliveira.pcp.domain.lista.ListaTecnica;
 import com.krsoliveira.pcp.domain.material.Material;
@@ -11,7 +13,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -23,6 +27,8 @@ class CadastrarListaTecnicaTest {
 
     private ListaTecnicaRepositoryEmMemoria listaTecnicaRepository;
     private CadastrarListaTecnica useCase;
+    private TrilhaDeAuditoriaEmMemoria trilha;
+    private Set<Permissao> permissoes;
     private UUID materialId;
     private UUID outroMaterialId;
     private UUID semiacabadoId;
@@ -34,8 +40,10 @@ class CadastrarListaTecnicaTest {
     void setUp() {
         materialRepository = new MaterialRepositoryEmMemoria();
         listaTecnicaRepository = new ListaTecnicaRepositoryEmMemoria();
+        trilha = new TrilhaDeAuditoriaEmMemoria();
+        permissoes = EnumSet.of(Permissao.LISTA_VISUALIZAR_TODAS);
         useCase = new CadastrarListaTecnica(listaTecnicaRepository, materialRepository,
-                new TrilhaDeAuditoriaEmMemoria().execucao());
+                new ConsultarListaTecnica(listaTecnicaRepository, () -> permissoes), trilha.execucao());
         materialId = UUID.randomUUID();
         outroMaterialId = UUID.randomUUID();
         semiacabadoId = UUID.randomUUID();
@@ -107,6 +115,36 @@ class CadastrarListaTecnicaTest {
 
         assertThatThrownBy(() -> useCase.executar(comando(materialId, fantasma)))
                 .isInstanceOf(com.krsoliveira.pcp.application.material.MaterialNaoEncontradoException.class);
+    }
+
+    private CadastrarListaTecnica.Comando copiaDe(UUID origem, UUID dono) {
+        return new CadastrarListaTecnica.Comando(dono, "v2", null,
+                List.of(new CadastrarListaTecnica.ItemComando(componenteId, BigDecimal.ONE, "UN")), origem);
+    }
+
+    @Test
+    @DisplayName("versão criada a partir de outra: a trilha registra a origem; feita do zero, não")
+    void origemNaTrilha() {
+        UUID v1 = cadastrar(materialId, "v1");
+        useCase.executar(copiaDe(v1, materialId));
+
+        assertThat(trilha.eventos()).extracting(e -> e.getDetalhes().get("versaoDeOrigem")).containsExactly(null, "v1");
+    }
+
+    @Test
+    @DisplayName("origem de outro material, inexistente ou que a pessoa não pode ver é recusada e nada é salvo")
+    void origemInvalida() {
+        UUID emRevisao = cadastrar(materialId, "v1");
+        UUID deOutro = cadastrar(outroMaterialId, "v1");
+
+        assertThatThrownBy(() -> useCase.executar(copiaDe(deOutro, materialId)))
+                .isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("mesmo material");
+        assertThatThrownBy(() -> useCase.executar(copiaDe(UUID.randomUUID(), materialId)))
+                .isInstanceOf(ListaTecnicaNaoEncontradaException.class);
+        permissoes = EnumSet.of(Permissao.LISTA_VISUALIZAR_ATIVAS);
+        assertThatThrownBy(() -> useCase.executar(copiaDe(emRevisao, materialId)))
+                .isInstanceOf(ListaTecnicaNaoEncontradaException.class);
+        assertThat(listaTecnicaRepository.listarPorMaterial(materialId)).hasSize(1);
     }
 
     private ListaTecnica busca(UUID id) {

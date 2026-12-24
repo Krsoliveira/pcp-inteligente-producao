@@ -58,6 +58,7 @@ const CAMPO_LABEL: Record<string, string> = {
   material: 'Material',
   versao: 'Versão',
   versaoAnterior: 'Versão anterior',
+  versaoDeOrigem: 'Criada a partir da versão',
   numeroLista: 'Lista',
   quantidadeBase: 'Quantidade base',
   componentes: 'Componentes',

@@ -136,6 +136,28 @@ class VersoesDeListaTecnicaApiTest {
     }
 
     @Test
+    @DisplayName("versão criada a partir de outra: a trilha mostra a origem; de outro material dá 422 e inexistente, 404")
+    @SuppressWarnings("unchecked")
+    void origemDaVersao() {
+        String material = criarMaterial("Produto copiado", "PRODUTO_ACABADO", "un");
+        String v1 = cadastrarVersao(material, "v1", item(idAco, 1.0, "kg"));
+
+        assertThat(copiar(material, "x", idV1).getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(copiar(material, "x", "00000000-0000-0000-0000-000000000000").getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        String local = copiar(material, "v2", v1).getHeaders().getLocation().getPath();
+
+        Map<String, Object> eventos = rest.exchange("/api/v1/auditoria/eventos?tipoEntidade=LISTA_TECNICA&entidadeId="
+                + local.substring(local.lastIndexOf('/') + 1), HttpMethod.GET, comAuth(null), Map.class).getBody();
+        assertThat((List<Map<String, Object>>) eventos.get("itens")).singleElement().satisfies(e ->
+                assertThat((Map<String, Object>) e.get("detalhes")).containsEntry("versao", "v2").containsEntry("versaoDeOrigem", "v1"));
+    }
+
+    private ResponseEntity<Map> copiar(String material, String versao, String origem) {
+        return rest.exchange(LISTAS, HttpMethod.POST, comAuth(Map.of("materialId", material, "versao", versao,
+                "itens", List.of(item(idAco, 1.0, "kg")), "versaoDeOrigemId", origem)), Map.class);
+    }
+
+    @Test
     @DisplayName("ativar uma versão não obsoleta as outras: v1 e v2 ficam ativas ao mesmo tempo")
     void variasVersoesAtivas() {
         assertThat(buscar(idV1)).containsEntry("status", "ATIVA");

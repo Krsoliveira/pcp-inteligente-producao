@@ -28,7 +28,10 @@ public record CadastrarListaTecnicaRequest(
         BigDecimal quantidadeBase,
 
         @NotEmpty(message = "A lista técnica deve ter ao menos um componente.")
-        List<@Valid ItemListaTecnicaRequest> itens
+        List<@Valid ItemListaTecnicaRequest> itens,
+
+        /** A versão copiada como ponto de partida, para a trilha; ausente se a lista foi feita do zero. */
+        UUID versaoDeOrigemId
 
 ) {
     public CadastrarListaTecnica.Comando paraComando() {
@@ -36,7 +39,8 @@ public record CadastrarListaTecnicaRequest(
                 materialId,
                 versao,
                 quantidadeBase,
-                itens.stream().map(ItemListaTecnicaRequest::paraComando).toList()
+                itens.stream().map(ItemListaTecnicaRequest::paraComando).toList(),
+                versaoDeOrigemId
         );
     }
 }

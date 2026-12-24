@@ -66,5 +66,7 @@ versão (`ordem_producao.lista_tecnica_id` não muda).
 - **Rollback**: migrações não se editam; desfazer exige uma migração nova que remova `lista_id` (e
   voltar o código). Em desenvolvimento, `docker compose down -v` recria o banco. Em qualquer ambiente
   com dados reais, fazer backup antes.
-- **Pendências**: segregar por perfil quem vê as listas e as comparações; comparar mais de duas
-  versões de uma vez.
+- **Pendências**: comparar mais de duas versões de uma vez (#231). Quem vê as listas e as comparações passou a
+  depender do perfil no ADR-0020.
+- **Origem da versão** (#231): a versão criada a partir de outra registra na trilha de qual partiu. As criadas antes
+  de 2026-12-24 não têm esse dado.
