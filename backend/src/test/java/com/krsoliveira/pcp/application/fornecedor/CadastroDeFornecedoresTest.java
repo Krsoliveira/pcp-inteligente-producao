@@ -63,6 +63,18 @@ class CadastroDeFornecedoresTest {
     }
 
     @Test
+    @DisplayName("se o repetido está inativo, a recusa diz isso e como reativar, no nome e no CNPJ")
+    void repetidoInativo() {
+        situacao.desativar(cadastrar("Metais Sul", CNPJ).id());
+        String comoReativar = ", mas ele está inativo. Para usá-lo, reative-o em Cadastros › Fornecedores.";
+
+        assertThatThrownBy(() -> cadastrar("METAIS SUL", null))
+                .hasMessage("Já existe um fornecedor com o nome \"Metais Sul\"" + comoReativar);
+        assertThatThrownBy(() -> cadastrar("Tintas Norte", CNPJ))
+                .hasMessage("Já existe um fornecedor com este CNPJ" + comoReativar);
+    }
+
+    @Test
     @DisplayName("CA-11: o cadastro gera um evento com o responsável, o nome e o CNPJ")
     void evento() {
         cadastrar("Metais Sul", CNPJ);
