@@ -10,7 +10,8 @@ COPY pom.xml checkstyle.xml ./
 RUN mvn -B -q org.apache.maven.plugins:maven-dependency-plugin:3.10.0:go-offline
 COPY src ./src
 # Os testes rodam no CI (mvn -B verify), que precisa do Docker para o Testcontainers; aqui só se empacota.
-RUN mvn -B -q -DskipTests package
+# O formato também: o Spotless baixaria o formatador nesta etapa, fora do go-offline, e o Maven Central pode responder 429.
+RUN mvn -B -q -DskipTests -Dspotless.check.skip package
 
 FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app

@@ -37,4 +37,5 @@ Medição em 2026-12-24, sobre a `develop`:
   mudaram só na forma de escrever um espaço.
 - A checagem soma cerca de 8 segundos ao build do backend e 5 ao do frontend.
 - Branches abertas antes da formatação conflitam: é preciso formatá-las antes de atualizar com a `develop`.
-- O formatador do Java baixa do Maven Central na primeira execução, inclusive no build da imagem.
+- O formatador do Java baixa do Maven Central na primeira execução. O build da imagem e o CodeQL pulam a checagem, que já
+  roda no job do backend: sem isso, uma resposta 429 do Maven Central impedia gerar a imagem.
