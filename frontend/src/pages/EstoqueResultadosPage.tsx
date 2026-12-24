@@ -7,6 +7,7 @@ import WarehouseIcon from '@mui/icons-material/WarehouseOutlined'
 import { pesquisarEstoque } from '../api/estoque'
 import { AlertaDeEstoque } from '../components/suprimentos/AlertaDeEstoque'
 import { CamposFiltroEstoque, TIPOS_DE_ESTOQUE_VALIDOS } from '../components/suprimentos/CamposFiltroEstoque'
+import { ExportarEstoque } from '../components/suprimentos/ExportarEstoque'
 import { EstoqueTable, colunasDeEstoque } from '../components/suprimentos/EstoqueTable'
 import { PainelDeConsulta } from '../components/consulta/PainelDeConsulta'
 import { ResumoDaTabela, useTabelaInterativa } from '../components/consulta/TabelaInterativa'
@@ -35,12 +36,11 @@ export function EstoqueResultadosPage() {
     setBusca(buscaAplicada); setTipo(tipoAplicado ?? 'TODOS'); setSomenteComSaldo(saldoAplicado)
   })
 
+  const filtro = { busca: buscaAplicada || undefined, tipo: tipoAplicado, somenteComSaldo: saldoAplicado || undefined }
   const { itens: posicoes, total, pagina, tamanho, isLoading, isError, error, isPlaceholderData, falhouSemDados } = usePesquisaPaginada({
     url,
     chave: ['estoque', 'pesquisa', buscaAplicada, tipoAplicado, saldoAplicado],
-    consultar: ({ pagina, tamanho }) => pesquisarEstoque({
-      busca: buscaAplicada || undefined, tipo: tipoAplicado, somenteComSaldo: saldoAplicado || undefined, pagina, tamanho,
-    }),
+    consultar: ({ pagina, tamanho }) => pesquisarEstoque({ ...filtro, pagina, tamanho }),
   })
   const tabela = useTabelaInterativa(posicoes, colunasDeEstoque)
   const filtrando = buscaAplicada !== '' || tipoAplicado !== undefined || saldoAplicado
@@ -65,6 +65,7 @@ export function EstoqueResultadosPage() {
         titulo="Estoque"
         subtitulo={isLoading ? '…' : falhouSemDados ? undefined : `${filtrando ? contagem(total, 'material encontrado', 'materiais encontrados') : contagem(total, 'material', 'materiais')} · saldo calculado a partir dos lotes`}
         breadcrumbs={[{ label: 'Suprimentos' }, { label: 'Estoque', href: '/estoque' }, { label: 'Resultados' }]}
+        action={<ExportarEstoque filtro={filtro} aplicarColunas={tabela.aplicar} desabilitado={total === 0 || isPlaceholderData} />}
       />
 
       <AlertaDeEstoque />
