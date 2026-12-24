@@ -1,5 +1,5 @@
 #!/bin/sh
-# Barra segredo e lint quebrado antes do commit. Ative uma vez: git config core.hooksPath .githooks
+# Barra segredo, lint quebrado e código fora do formato antes do commit. Ative uma vez: git config core.hooksPath .githooks
 set -e
 
 if command -v gitleaks >/dev/null 2>&1; then
@@ -9,9 +9,9 @@ else
 fi
 
 if git diff --cached --name-only | grep -q '^frontend/'; then
-  (cd frontend && npm run --silent lint)
+  (cd frontend && npm run --silent lint && npm run --silent format:check)
 fi
 
 if git diff --cached --name-only | grep -q '^backend/.*\.java$'; then
-  (cd backend && mvn -B -q -ntp checkstyle:check)
+  (cd backend && mvn -B -q -ntp checkstyle:check spotless:check)
 fi

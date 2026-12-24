@@ -160,6 +160,10 @@ jobs:
         if: hashFiles('frontend/package.json') != ''
         working-directory: frontend
         run: npm run lint
+      - name: Formato do frontend (Prettier)
+        if: hashFiles('frontend/package.json') != ''
+        working-directory: frontend
+        run: npm run format:check
       - name: Testes do frontend (Vitest)
         if: hashFiles('frontend/package.json') != ''
         working-directory: frontend
