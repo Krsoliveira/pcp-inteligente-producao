@@ -62,7 +62,8 @@ Em **Create → Database → PostgreSQL**, mantenha o nome `Postgres`. Depois:
 | Watch Paths | `/backend/**`: mudança só no frontend não reimplanta a API |
 | Healthcheck Path | `/actuator/health` |
 | Domínio público | **nenhum** |
-| Memória | limite de 1 GB (a JVM usa até 75%) |
+| Memória | limite de 2 GB (a JVM usa até 75%) |
+| Réplicas | **1, não aumente**: o limite de tentativas de login fica na memória da API (veja abaixo) |
 
 **Variables:**
 
@@ -86,6 +87,8 @@ Sem `JWT_SECRET` ou `DB_PASSWORD`, o perfil `prod` não sobe, e isso é proposit
 
 - **Trocar a senha:** pela tela, em **Alterar minha senha**, ou por outro administrador, em **Redefinir senha**. A troca exige a senha atual, entra na trilha de auditoria e derruba as sessões antigas.
 - **Mudar a `ADMIN_SENHA` no Railway não troca a senha de ninguém.** Se a senha do administrador vazar, troque pela tela e gere um `JWT_SECRET` novo.
+
+**Por que uma réplica só:** cada instância conta as tentativas de login por conta própria. Com duas, o limite por IP dobra. Antes de aumentar, leve a contagem para um lugar compartilhado e registre a decisão (ADR-0014).
 
 ### frontend
 

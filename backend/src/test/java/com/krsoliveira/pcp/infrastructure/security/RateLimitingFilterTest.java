@@ -90,6 +90,20 @@ class RateLimitingFilterTest {
                 .contains("\"detail\":\"Muitas tentativas. Aguarde " + retryAfter + " segundos");
     }
 
+    /** Se este teste falhar porque o limite passou a ser somado, reveja a réplica única do docs/deploy.md (ADR-0014). */
+    @Test
+    @DisplayName("cada instância da API conta separado: por isso o deploy usa uma réplica só (#235)")
+    void cadaInstanciaContaSeparado() throws Exception {
+        for (int i = 0; i < LIMITE_LOGIN; i++) {
+            executar(RateLimitingFilter.ROTA_LOGIN, "10.0.0.8");
+        }
+        assertThat(executar(RateLimitingFilter.ROTA_LOGIN, "10.0.0.8").getStatus()).isEqualTo(429);
+
+        filter = new RateLimitingFilter(LIMITE_LOGIN, LIMITE_REGISTRAR); // a segunda instância
+
+        assertThat(executar(RateLimitingFilter.ROTA_LOGIN, "10.0.0.8").getStatus()).isNotEqualTo(429);
+    }
+
     @Test
     @DisplayName("login: IPs diferentes têm buckets independentes")
     void loginIpsDiferentesNaoCompartilhamBucket() throws Exception {
