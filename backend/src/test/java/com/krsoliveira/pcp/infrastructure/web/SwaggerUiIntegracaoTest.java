@@ -1,12 +1,12 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
+import com.krsoliveira.pcp.ComApiDeTeste;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -18,11 +18,11 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @BancoDeTesteIsolado
-@AutoConfigureTestRestTemplate
+@ComApiDeTeste
 class SwaggerUiIntegracaoTest {
 
     @Autowired
-    private TestRestTemplate rest;
+    private ApiDeTeste rest;
 
     @Test
     @DisplayName("Swagger UI é servido e o bundle traz DOMPurify 3.4.17")

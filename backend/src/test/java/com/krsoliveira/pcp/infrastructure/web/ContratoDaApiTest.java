@@ -1,6 +1,8 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
+import com.krsoliveira.pcp.ComApiDeTeste;
 import com.krsoliveira.pcp.infrastructure.web.dto.ConsumoDeOrdensResponse;
 import com.krsoliveira.pcp.infrastructure.web.dto.LancarConsumoRequest;
 import com.krsoliveira.pcp.infrastructure.web.dto.RegistrarNotaFiscalRequest;
@@ -17,8 +19,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.core.util.DefaultIndenter;
@@ -38,7 +38,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @BancoDeTesteIsolado
-@AutoConfigureTestRestTemplate
+@ComApiDeTeste
 class ContratoDaApiTest {
 
     /** Relativo à pasta backend, onde o Maven roda os testes. */
@@ -53,7 +53,7 @@ class ContratoDaApiTest {
             .build();
 
     @Autowired
-    private TestRestTemplate rest;
+    private ApiDeTeste rest;
 
     @Test
     @DisplayName("o contrato que a API expõe é o versionado em docs/api/openapi.json")

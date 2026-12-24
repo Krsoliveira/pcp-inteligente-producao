@@ -1,11 +1,11 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
+import com.krsoliveira.pcp.ComApiDeTeste;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -32,13 +32,13 @@ import static org.assertj.core.api.Assertions.assertThat;
         })
 @BancoDeTesteIsolado
 @SuppressWarnings({"unchecked", "rawtypes"})
-@AutoConfigureTestRestTemplate
+@ComApiDeTeste
 class AutocadastroDesligadoApiTest {
 
     private static final String MENSAGEM = "O cadastro público está desligado. Peça o seu acesso a um gestor.";
 
     @Autowired
-    private TestRestTemplate rest;
+    private ApiDeTeste rest;
 
     @Test
     @DisplayName("cadastro público responde 403 e a conta não é criada")

@@ -1,14 +1,14 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
+import com.krsoliveira.pcp.ComApiDeTeste;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -38,12 +38,13 @@ import static org.assertj.core.api.Assertions.assertThat;
                 "app.admin.nome=Administrador de Teste",
                 "app.admin.email=admin@pcp.com",
                 "app.admin.senha=Senha@123",
-                "pcp.seguranca.rate-limit.login=1000"
+                "pcp.seguranca.rate-limit.login=1000",
+                "pcp.seguranca.rate-limit.trocar-senha=1000"
         })
 @BancoDeTesteIsolado
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @SuppressWarnings({"unchecked", "rawtypes"})
-@AutoConfigureTestRestTemplate
+@ComApiDeTeste
 class DesativacaoDeUsuarioApiTest {
 
     private static final String ACESSOS = "/api/v1/acessos";
@@ -53,7 +54,7 @@ class DesativacaoDeUsuarioApiTest {
     private static final String SENHA_NOVA = "Definitiva@456";
 
     @Autowired
-    private TestRestTemplate rest;
+    private ApiDeTeste rest;
 
     private String admin;
     private int sequencia = 0;
