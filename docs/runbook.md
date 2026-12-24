@@ -39,7 +39,7 @@ Conferir depois de cada deploy:
 
 ## Desligar a produção
 
-1. Backup manual do Postgres (sem validade; o plano permite 10 backups por volume, os automáticos contam).
+1. Backup manual do Postgres (sem validade; os automáticos continuam com ela desligada).
 2. `railway down -s frontend -e production -y`, depois `backend` e `Postgres`. Serviços, variáveis e volume ficam guardados.
 
 ## Rollback
@@ -47,7 +47,7 @@ Conferir depois de cada deploy:
 | Situação | Como desfazer |
 |---|---|
 | Deploy ruim (código) | Railway → serviço → deploy anterior → *Redeploy*; depois `git revert` do merge na branch e PR |
-| Migração ruim | Migração **nova** que corrige (nunca editar a aplicada); se houve perda de dado, restaurar backup |
+| Migração ruim | Migração **nova** que corrige (nunca editar a aplicada); se houve perda de dado, [restaurar backup](#backup-e-restauração) |
 | Configuração/variável ruim | Railway → *Variables* → voltar o valor; o serviço republica |
 
 ## Backup e restauração
@@ -55,8 +55,37 @@ Conferir depois de cada deploy:
 - Automáticos no Postgres de cada ambiente: diários, semanais e mensais (aba *Backups*).
 - Manuais sem validade da produção: `Manual` (07/11/2026) e `Antes de desligar a producao (2026-12-07)`.
 - Apagar backup exige o código de dois fatores no painel.
-- **Restaurar:** Railway → Postgres → *Backups* → *Restore* no backup escolhido (cria a restauração como mudança a aplicar; confira antes de confirmar).
-- **Pendente:** a restauração nunca foi ensaiada. Ensaiar no staging antes de precisar de verdade.
+- O botão *Restore* da linha do backup restaura **por cima**: troca o volume do banco por outro com os dados do backup. O caminho seguro é o *Restore into new service*, no menu **⋮** da mesma linha: cria um banco novo e não toca no original.
+
+### Conferir um backup sem tocar no banco original
+
+Ensaiado em 23/12/2026 com o backup de 07/12/2026 da produção (868 MB), que estava desligada e assim continuou.
+
+1. **Restaurar em serviço novo:** Railway → ambiente do backup → `Postgres` → *Backups* → passar o mouse na linha → **⋮** → *Restore into new service*. Em *Details*, conferir que só aparecem o serviço `Postgres-restored-…` e o volume dele; então *Deploy*. A hora no nome está em UTC.
+2. **Contar as linhas** no *Console* do serviço restaurado (só lê, e mostra só nomes de tabelas e totais):
+
+   ```bash
+   psql -P pager=off -U "$PGUSER" -d "$PGDATABASE" -c "SELECT table_name, (xpath('/row/c/text()', query_to_xml(format('select count(*) as c from public.%I', table_name), false, true, '')))[1]::text AS linhas FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE' ORDER BY 1"
+   ```
+
+   As estatísticas de linhas do Railway não servem: depois da restauração elas vêm zeradas.
+3. **Subir uma API temporária** no mesmo ambiente, sem domínio público, com a configuração do `backend` ([deploy](deploy.md)) e estas diferenças:
+   - as variáveis `DB_*` apontam para o serviço restaurado (`${{Postgres-restored-….PGHOST}}` etc.);
+   - `JWT_SECRET` novo, e nenhuma variável `ADMIN_*`;
+   - código fixado em um commit: primeiro o da `main`, que prova o backup; depois o da `develop`, que ensaia a próxima release.
+4. **Conferir nos logs:** `Successfully validated N migrations`, `Started PcpApplication` e `healthcheck succeeded`. Se a estrutura do banco não for a que o código espera, a aplicação não sobe (`ddl-auto=validate`).
+5. **Contar de novo** e comparar: só podem mudar as tabelas que as migrações novas alteram.
+6. **Apagar** a API temporária, o serviço restaurado e o **volume dele**, que não sai junto com o serviço. Conferir o nome e o identificador antes: o volume original é o `postgres-volume`.
+7. **Conferir o ambiente:** os serviços originais no estado em que estavam e nenhuma mudança pendente.
+
+| Etapa do ensaio | Resultado | Tempo |
+|---|---|---|
+| Banco restaurado | Abriu sem erro | 7 s de deploy, sem contar a cópia do backup |
+| API com a `main` (`3ac9f6d`) | 22 migrações validadas, health check aprovado | 1 min 33 s |
+| API com a `develop` (`c76dea5`) | Migrações 23 a 26 aplicadas, health check aprovado | 1 min 24 s |
+| Linhas antes e depois | Iguais, fora as 4 migrações novas e os 8 centros de trabalho que a V26 cria | — |
+
+**O que o ensaio não provou:** a produção não tinha material, lista técnica, lote, nota nem ordem. A conversão desses dados pelas migrações só foi exercitada nos testes. Também não foi ensaiada a restauração por cima do banco original.
 
 ## Quando o CI agendado falha
 
@@ -96,4 +125,4 @@ O dono do repositório (ver `.github/CODEOWNERS`): decisões de release, de cust
 ## Dívida registrada
 
 - Não há alerta de queda: falta contratar um monitor externo e apontá-lo para `/actuator/health` ([deploy](deploy.md)).
-- Restauração de backup não ensaiada.
+- Restauração por cima do banco original não ensaiada (a restauração em serviço novo foi, em 23/12/2026).
