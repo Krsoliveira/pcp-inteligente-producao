@@ -73,7 +73,7 @@ O botão "Exportar CSV" ganha ao lado "Exportar PDF", que abre uma janela com:
 - **Endpoints novos** (T2), em `/api/v1/layouts-de-relatorio`: `GET ?relatorio=`, `POST`, `PUT /{id}` (com `versao` obrigatória) e `DELETE /{id}`. A lista não é paginada porque tem no máximo 20 itens.
 - **Campos:** `id`, `relatorio` (`CONSUMO_DE_ORDENS` ou `ESTOQUE`), `nome`, `colunas` (lista ordenada de chaves), `orientacao` (`RETRATO` ou `PAISAGEM`) e `versao`. O dono vem sempre do login, nunca da requisição.
 - **Validação das colunas:** o servidor confere quantidade (1 a 30), formato e repetição. Quais chaves existem é assunto da tela, que as define; por isso vale a RN-12.
-- **Migração** (T2, próximo número livre; hoje, V28): tabela `layout_de_relatorio`, ligada a `usuario` com exclusão em cascata e com nome único por usuário e relatório. Nenhuma tabela existente muda.
+- **Migração** (T2, V29): tabela `layout_de_relatorio`, ligada a `usuario` com exclusão em cascata e com nome único por usuário e relatório. Nenhuma tabela existente muda.
 - **Não muda:** o CSV, os endpoints atuais, os perfis e as permissões.
 
 ## Biblioteca de PDF
@@ -132,10 +132,10 @@ A geração ocupa a página por alguns segundos no limite de linhas. A tela most
 | # | Tarefa (um PR) | Critérios | Status | PR |
 |---|---|---|---|---|
 | T1 | PDF com escolha de colunas e ADR da biblioteca, no consumo e no estoque. Sem salvar layout | CA-01 a CA-06, CA-14 (sem layouts) | Concluída | [#341](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/341), [#343](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/343) |
-| T2 | Migração, domínio, casos de uso e API dos layouts. Novo aval do usuário antes do código | CA-08 a CA-11, CA-13 e CA-15 (API) | Pendente | |
+| T2 | Migração, domínio, casos de uso e API dos layouts. Novo aval do usuário antes do código | CA-08 a CA-11, CA-13 e CA-15 (API) | Em revisão | |
 | T3 | Salvar, escolher, renomear e excluir layouts na tela | CA-07, CA-12 e CA-14; CA-09, CA-13 e CA-15 (tela) | Pendente | |
 
-Se a T1 passar de 400 linhas, o consumo e o estoque vão em PRs separados.
+Se a T1 passar de 400 linhas, o consumo e o estoque vão em PRs separados. A T2 passa do limite do CI e vai em dois: tabela e regras; depois, persistência e API.
 
 ## Rastreabilidade
 
@@ -149,4 +149,9 @@ Completada em cada PR.
 | CA-04 | `pdf.test.ts`; filtros descritos em `RelatorioConsumoOrdensPage.test.tsx` e `EstoqueResultadosPage.test.tsx` |
 | CA-05 | `pdf.test.ts` |
 | CA-06 | `ExportarPdf.test.tsx`, `EstoqueResultadosPage.test.tsx` |
+| CA-08 | `LayoutDeRelatorioTest`, `LayoutsDeRelatorioTest` |
+| CA-09 | `LayoutsDeRelatorioTest` |
+| CA-10, CA-11 | `LayoutsDeRelatorioTest` |
+| CA-13 | `LayoutsDeRelatorioTest` |
+| CA-15 (API) | `LayoutsDeRelatorioTest` |
 | CA-14 (sem layouts) | `ExportarPdf.test.tsx` (teclado); 360 px conferido no navegador |
