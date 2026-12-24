@@ -39,11 +39,21 @@ type Gravacao = { tipo: 'novo' | 'renomear'; nome: string } | { tipo: 'alteracoe
 
 const NAO_EXISTE_MAIS = 'Este layout não existe mais. Ele pode ter sido excluído em outra aba.'
 /** A mensagem do servidor fala em "outra pessoa", mas o layout só tem um dono. */
-const ALTERADO_EM_OUTRO_LUGAR = 'Este layout foi alterado em outra aba ou computador. Carregue a versão atual e refaça a alteração.'
+const ALTERADO_EM_OUTRO_LUGAR =
+  'Este layout foi alterado em outra aba ou computador. Carregue a versão atual e refaça a alteração.'
 const naoExisteMais = (erro: unknown) => axios.isAxiosError(erro) && erro.response?.status === 404
 
 /** Escolhe, salva, renomeia e exclui os layouts da pessoa. Se eles falharem, a exportação continua funcionando. */
-export function LayoutsSalvos({ relatorio, colunas, orientacao, escolhido, mudou, onAplicar, onEscolhido, desabilitado }: LayoutsSalvosProps) {
+export function LayoutsSalvos({
+  relatorio,
+  colunas,
+  orientacao,
+  escolhido,
+  mudou,
+  onAplicar,
+  onEscolhido,
+  desabilitado,
+}: LayoutsSalvosProps) {
   const [dialogo, setDialogo] = useState<'novo' | 'renomear' | 'excluir' | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [conflito, setConflito] = useState(false)
@@ -59,8 +69,15 @@ export function LayoutsSalvos({ relatorio, colunas, orientacao, escolhido, mudou
   const chave = ['layouts-de-relatorio', relatorio]
   const consulta = useQuery({ queryKey: chave, queryFn: () => listarLayouts(relatorio) })
 
-  const limparAvisos = () => { setErro(null); setConflito(false); setAviso('') }
-  const abrir = (qual: typeof dialogo) => { limparAvisos(); setDialogo(qual) }
+  const limparAvisos = () => {
+    setErro(null)
+    setConflito(false)
+    setAviso('')
+  }
+  const abrir = (qual: typeof dialogo) => {
+    limparAvisos()
+    setDialogo(qual)
+  }
   const tratarFalha = (falha: unknown, padrao: string) => {
     if (naoExisteMais(falha)) {
       setDialogo(null)
@@ -80,13 +97,18 @@ export function LayoutsSalvos({ relatorio, colunas, orientacao, escolhido, mudou
       if (acao.tipo === 'novo') return criarLayout(relatorio, { nome: acao.nome, colunas, orientacao })
       if (!escolhido) throw new Error('Nenhum layout escolhido para alterar.')
       // Renomear não leva junto as mudanças de colunas ainda não salvas.
-      const conteudo = acao.tipo === 'renomear'
-        ? { nome: acao.nome, colunas: escolhido.colunas, orientacao: escolhido.orientacao }
-        : { nome: escolhido.nome, colunas, orientacao }
+      const conteudo =
+        acao.tipo === 'renomear'
+          ? { nome: acao.nome, colunas: escolhido.colunas, orientacao: escolhido.orientacao }
+          : { nome: escolhido.nome, colunas, orientacao }
       return alterarLayout(escolhido.id, { ...conteudo, versao: escolhido.versao })
     },
     onMutate: limparAvisos,
-    onSuccess: (layout) => { onEscolhido(layout); setDialogo(null); setAviso(`Layout "${layout.nome}" salvo.`) },
+    onSuccess: (layout) => {
+      onEscolhido(layout)
+      setDialogo(null)
+      setAviso(`Layout "${layout.nome}" salvo.`)
+    },
     onError: (falha) => tratarFalha(falha, 'Não foi possível salvar o layout. Tente novamente.'),
     onSettled: atualizarLista,
   })
@@ -94,7 +116,11 @@ export function LayoutsSalvos({ relatorio, colunas, orientacao, escolhido, mudou
   const exclusao = useMutation({
     mutationFn: (layout: LayoutDeRelatorio) => excluirLayout(layout.id),
     onMutate: limparAvisos,
-    onSuccess: (_, { nome }) => { onEscolhido(null); setDialogo(null); setAviso(`Layout "${nome}" excluído.`) },
+    onSuccess: (_, { nome }) => {
+      onEscolhido(null)
+      setDialogo(null)
+      setAviso(`Layout "${nome}" excluído.`)
+    },
     onError: (falha) => tratarFalha(falha, 'Não foi possível excluir o layout. Tente novamente.'),
     onSettled: atualizarLista,
   })
@@ -106,77 +132,161 @@ export function LayoutsSalvos({ relatorio, colunas, orientacao, escolhido, mudou
       const atual = layouts.find((l) => l.id === escolhido?.id)
       limparAvisos()
       if (atual) onAplicar(atual)
-      else { onEscolhido(null); setErro(NAO_EXISTE_MAIS) }
+      else {
+        onEscolhido(null)
+        setErro(NAO_EXISTE_MAIS)
+      }
     },
-    onError: (falha) => setErro(mensagemDeErroDaApi(falha, 'Não foi possível carregar a versão atual do layout. Tente novamente.')),
+    onError: (falha) =>
+      setErro(mensagemDeErroDaApi(falha, 'Não foi possível carregar a versão atual do layout. Tente novamente.')),
   })
 
   if (consulta.isPending) return <Skeleton variant="rounded" height={40} aria-label="Carregando os layouts" />
   if (!consulta.data) {
     return (
-      <Alert severity="warning" action={<Button color="inherit" size="small" onClick={() => consulta.refetch()} disabled={consulta.isFetching}>Tentar de novo</Button>}>
+      <Alert
+        severity="warning"
+        action={
+          <Button color="inherit" size="small" onClick={() => consulta.refetch()} disabled={consulta.isFetching}>
+            Tentar de novo
+          </Button>
+        }
+      >
         Não foi possível carregar os seus layouts. Você ainda pode gerar o PDF.
       </Alert>
     )
   }
 
   // O que acabou de ser salvo pode ainda não estar na lista.
-  const layouts = escolhido && !consulta.data.some((l) => l.id === escolhido.id) ? [...consulta.data, escolhido] : consulta.data
+  const layouts =
+    escolhido && !consulta.data.some((l) => l.id === escolhido.id) ? [...consulta.data, escolhido] : consulta.data
   const ocupado = desabilitado || gravacao.isPending || exclusao.isPending || recarga.isPending
   const semColunas = colunas.length === 0
 
   return (
-    <Stack ref={area} role="group" aria-label="Layouts salvos" tabIndex={-1} spacing={1} sx={{ outlineOffset: 8, overflowWrap: 'anywhere' }}>
+    <Stack
+      ref={area}
+      role="group"
+      aria-label="Layouts salvos"
+      tabIndex={-1}
+      spacing={1}
+      sx={{ outlineOffset: 8, overflowWrap: 'anywhere' }}
+    >
       {erro && dialogo === null && (
-        <Alert severity={conflito ? 'warning' : 'error'} sx={{ flexWrap: 'wrap', '& .MuiAlert-message': { flex: '1 1 240px' } }}
-          action={conflito ? (
-            <Button color="inherit" size="small" sx={{ whiteSpace: 'nowrap' }} onClick={() => recarga.mutate()} disabled={recarga.isPending}>
-              {recarga.isPending ? 'Carregando…' : 'Carregar versão atual'}
-            </Button>
-          ) : undefined}>
+        <Alert
+          severity={conflito ? 'warning' : 'error'}
+          sx={{ flexWrap: 'wrap', '& .MuiAlert-message': { flex: '1 1 240px' } }}
+          action={
+            conflito ? (
+              <Button
+                color="inherit"
+                size="small"
+                sx={{ whiteSpace: 'nowrap' }}
+                onClick={() => recarga.mutate()}
+                disabled={recarga.isPending}
+              >
+                {recarga.isPending ? 'Carregando…' : 'Carregar versão atual'}
+              </Button>
+            ) : undefined
+          }
+        >
           {erro}
         </Alert>
       )}
       {layouts.length === 0 ? (
-        <Typography variant="body2" color="text.secondary">Nenhum layout salvo. Escolha as colunas e salve para usar de novo.</Typography>
+        <Typography variant="body2" color="text.secondary">
+          Nenhum layout salvo. Escolha as colunas e salve para usar de novo.
+        </Typography>
       ) : (
-        <TextField select fullWidth label="Layout" value={escolhido?.id ?? ''} disabled={ocupado}
-          onChange={(e) => { limparAvisos(); onAplicar(layouts.find((l) => l.id === e.target.value) ?? null) }}
-          slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}>
+        <TextField
+          select
+          fullWidth
+          label="Layout"
+          value={escolhido?.id ?? ''}
+          disabled={ocupado}
+          onChange={(e) => {
+            limparAvisos()
+            onAplicar(layouts.find((l) => l.id === e.target.value) ?? null)
+          }}
+          slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
+        >
           <MenuItem value="">Nenhum layout</MenuItem>
-          {layouts.map((l) => <MenuItem key={l.id} value={l.id} sx={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}>{l.nome}</MenuItem>)}
+          {layouts.map((l) => (
+            <MenuItem key={l.id} value={l.id} sx={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}>
+              {l.nome}
+            </MenuItem>
+          ))}
         </TextField>
       )}
       <Stack direction="row" useFlexGap spacing={0.5} sx={{ flexWrap: 'wrap' }}>
         {escolhido && mudou && (
-          <Button size="small" onClick={() => gravacao.mutate({ tipo: 'alteracoes' })} disabled={ocupado || conflito || semColunas}>
+          <Button
+            size="small"
+            onClick={() => gravacao.mutate({ tipo: 'alteracoes' })}
+            disabled={ocupado || conflito || semColunas}
+          >
             {gravacao.isPending && dialogo === null ? 'Salvando…' : 'Salvar alterações'}
           </Button>
         )}
-        <Button size="small" onClick={() => abrir('novo')} disabled={ocupado || semColunas}>{escolhido ? 'Salvar como novo' : 'Salvar layout'}</Button>
-        {escolhido && <Button size="small" onClick={() => abrir('renomear')} disabled={ocupado || conflito}>Renomear</Button>}
-        {escolhido && <Button size="small" color="error" onClick={() => abrir('excluir')} disabled={ocupado || conflito}>Excluir</Button>}
+        <Button size="small" onClick={() => abrir('novo')} disabled={ocupado || semColunas}>
+          {escolhido ? 'Salvar como novo' : 'Salvar layout'}
+        </Button>
+        {escolhido && (
+          <Button size="small" onClick={() => abrir('renomear')} disabled={ocupado || conflito}>
+            Renomear
+          </Button>
+        )}
+        {escolhido && (
+          <Button size="small" color="error" onClick={() => abrir('excluir')} disabled={ocupado || conflito}>
+            Excluir
+          </Button>
+        )}
       </Stack>
-      <Typography role="status" variant="caption" color="text.secondary">{aviso}</Typography>
+      <Typography role="status" variant="caption" color="text.secondary">
+        {aviso}
+      </Typography>
 
       {(dialogo === 'novo' || dialogo === 'renomear') && (
         <NomeDoLayoutDialog
           titulo={dialogo === 'novo' ? 'Salvar layout' : 'Renomear layout'}
-          nomeInicial={dialogo === 'renomear' ? escolhido?.nome ?? '' : ''}
-          salvando={gravacao.isPending} erro={erro}
-          onSalvar={(nome) => gravacao.mutate({ tipo: dialogo, nome })} onFechar={() => abrir(null)}
+          nomeInicial={dialogo === 'renomear' ? (escolhido?.nome ?? '') : ''}
+          salvando={gravacao.isPending}
+          erro={erro}
+          onSalvar={(nome) => gravacao.mutate({ tipo: dialogo, nome })}
+          onFechar={() => abrir(null)}
         />
       )}
       {dialogo === 'excluir' && escolhido && (
-        <Dialog open onClose={exclusao.isPending ? undefined : () => abrir(null)} fullWidth maxWidth="xs" aria-labelledby="titulo-excluir-layout">
-          <DialogTitle id="titulo-excluir-layout" sx={{ overflowWrap: 'anywhere' }}>Excluir o layout {escolhido.nome}?</DialogTitle>
+        <Dialog
+          open
+          onClose={exclusao.isPending ? undefined : () => abrir(null)}
+          fullWidth
+          maxWidth="xs"
+          aria-labelledby="titulo-excluir-layout"
+        >
+          <DialogTitle id="titulo-excluir-layout" sx={{ overflowWrap: 'anywhere' }}>
+            Excluir o layout {escolhido.nome}?
+          </DialogTitle>
           <DialogContent>
-            {erro && <Alert severity="error" sx={{ mb: 2 }}>{erro}</Alert>}
-            <DialogContentText>Ele sai da sua lista e não pode ser recuperado. Os PDFs já gerados não mudam.</DialogContentText>
+            {erro && (
+              <Alert severity="error" sx={{ mb: 2 }}>
+                {erro}
+              </Alert>
+            )}
+            <DialogContentText>
+              Ele sai da sua lista e não pode ser recuperado. Os PDFs já gerados não mudam.
+            </DialogContentText>
           </DialogContent>
           <DialogActions sx={{ px: 3, pb: 2 }}>
-            <Button onClick={() => abrir(null)} disabled={exclusao.isPending}>Cancelar</Button>
-            <Button color="error" variant="contained" onClick={() => exclusao.mutate(escolhido)} disabled={exclusao.isPending}>
+            <Button onClick={() => abrir(null)} disabled={exclusao.isPending}>
+              Cancelar
+            </Button>
+            <Button
+              color="error"
+              variant="contained"
+              onClick={() => exclusao.mutate(escolhido)}
+              disabled={exclusao.isPending}
+            >
               {exclusao.isPending ? 'Excluindo…' : 'Excluir layout'}
             </Button>
           </DialogActions>

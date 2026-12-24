@@ -10,17 +10,25 @@ import { renderizarTela } from '../test/renderizar'
 import type { Permissao, PosicaoEstoque } from '../types'
 import { EstoqueMaterialPage } from './EstoqueMaterialPage'
 
-vi.mock('../api/estoque', async (original) => ({ ...await original<typeof import('../api/estoque')>(), consultarEstoqueDoMaterial: vi.fn() }))
+vi.mock('../api/estoque', async (original) => ({
+  ...(await original<typeof import('../api/estoque')>()),
+  consultarEstoqueDoMaterial: vi.fn(),
+}))
 vi.mock('../api/lotes', () => ({ pesquisarLotes: vi.fn() }))
 vi.mock('../api/materiais', () => ({ definirEstoqueMinimo: vi.fn() }))
 
 const definir = vi.mocked(definirEstoqueMinimo)
 const semDefinirMinimo = TODAS_AS_PERMISSOES.filter((p) => p !== 'MATERIAL_DEFINIR_ESTOQUE_MINIMO')
-const conflito = () => erroHttp(409, { codigo: 'EDICAO_CONCORRENTE', detail: 'O material foi alterado por outra pessoa.' })
+const conflito = () =>
+  erroHttp(409, { codigo: 'EDICAO_CONCORRENTE', detail: 'O material foi alterado por outra pessoa.' })
 
 function montar(posicao: Partial<PosicaoEstoque> = {}, permissoes?: Permissao[]) {
   vi.mocked(consultarEstoqueDoMaterial).mockResolvedValue(posicaoEstoque(posicao))
-  return renderizarTela(<EstoqueMaterialPage />, { rotas: ['/estoque/m-2'], padrao: '/estoque/:materialId', permissoes })
+  return renderizarTela(<EstoqueMaterialPage />, {
+    rotas: ['/estoque/m-2'],
+    padrao: '/estoque/:materialId',
+    permissoes,
+  })
 }
 
 const abrir = async (botao: string) => {
@@ -36,7 +44,9 @@ const digitar = async (texto: string) => {
 beforeEach(() => {
   definir.mockReset().mockResolvedValue(material())
   vi.mocked(consultarEstoqueDoMaterial).mockReset()
-  vi.mocked(pesquisarLotes).mockReset().mockResolvedValue(pagina([lote()]))
+  vi.mocked(pesquisarLotes)
+    .mockReset()
+    .mockResolvedValue(pagina([lote()]))
 })
 
 describe('EstoqueMaterialPage: estoque mínimo', () => {
@@ -44,7 +54,9 @@ describe('EstoqueMaterialPage: estoque mínimo', () => {
     montar({ versaoDoMaterial: 3 })
     expect(await screen.findByText('Não definido')).toBeInTheDocument()
     await abrir('Definir mínimo')
-    vi.mocked(consultarEstoqueDoMaterial).mockResolvedValue(posicaoEstoque({ estoqueMinimo: 1500.5, abaixoDoMinimo: true, versaoDoMaterial: 4 }))
+    vi.mocked(consultarEstoqueDoMaterial).mockResolvedValue(
+      posicaoEstoque({ estoqueMinimo: 1500.5, abaixoDoMinimo: true, versaoDoMaterial: 4 }),
+    )
 
     await digitar('1.500,5')
 
@@ -127,11 +139,17 @@ describe('EstoqueMaterialPage: estoque mínimo', () => {
 describe('EstoqueMaterialPage: saldo indisponível', () => {
   it('CA-15: avisa que não conta como saldo e pede ao servidor só os lotes que formam o indisponível', async () => {
     vi.mocked(pesquisarLotes).mockImplementation(async ({ indisponiveis }) =>
-      pagina([indisponiveis ? lote({ id: '2', numeroLote: 'BLOQUEADO-1', status: 'BLOQUEADO', saldo: 30 }) : lote({ numeroLote: 'LIVRE' })]))
+      pagina([
+        indisponiveis
+          ? lote({ id: '2', numeroLote: 'BLOQUEADO-1', status: 'BLOQUEADO', saldo: 30 })
+          : lote({ numeroLote: 'LIVRE' }),
+      ]),
+    )
     montar({ saldoIndisponivel: 50, estoqueMinimo: 100 })
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      '50 kg em lotes bloqueados ou vencidos. Essa quantidade não conta como saldo nem entra na comparação com o mínimo.')
+      '50 kg em lotes bloqueados ou vencidos. Essa quantidade não conta como saldo nem entra na comparação com o mínimo.',
+    )
     await screen.findByText('LIVRE')
     await userEvent.click(screen.getByRole('button', { name: 'Ver esses lotes' }))
 
@@ -158,7 +176,12 @@ describe('EstoqueMaterialPage: lotes paginados no servidor', () => {
 
     expect(await screen.findByText('60 de 80 lotes')).toBeInTheDocument()
     expect(consultarEstoqueDoMaterial).toHaveBeenCalledExactlyOnceWith('m-2')
-    expect(pesquisarLotes).toHaveBeenCalledExactlyOnceWith({ materialId: 'm-2', status: 'DISPONIVEL', pagina: 0, tamanho: 25 })
+    expect(pesquisarLotes).toHaveBeenCalledExactlyOnceWith({
+      materialId: 'm-2',
+      status: 'DISPONIVEL',
+      pagina: 0,
+      tamanho: 25,
+    })
   })
 
   it('digitar vira uma consulta só, e volta para a primeira página', async () => {
@@ -187,9 +210,11 @@ describe('EstoqueMaterialPage: lotes paginados no servidor', () => {
   })
 
   it('se a página pedida deixou de existir, vai para a última', async () => {
-    vi.mocked(pesquisarLotes).mockImplementation(async ({ pagina: pedida }) => (pedida === 2
-      ? pagina<ReturnType<typeof lote>>([], { pagina: 2, total: 30, totalPaginas: 2 })
-      : pagina([lote()], { total: pedida === 0 ? 60 : 30, totalPaginas: pedida === 0 ? 3 : 2 })))
+    vi.mocked(pesquisarLotes).mockImplementation(async ({ pagina: pedida }) =>
+      pedida === 2
+        ? pagina<ReturnType<typeof lote>>([], { pagina: 2, total: 30, totalPaginas: 2 })
+        : pagina([lote()], { total: pedida === 0 ? 60 : 30, totalPaginas: pedida === 0 ? 3 : 2 }),
+    )
     montar()
 
     await userEvent.click(await screen.findByRole('button', { name: 'Última página' }))

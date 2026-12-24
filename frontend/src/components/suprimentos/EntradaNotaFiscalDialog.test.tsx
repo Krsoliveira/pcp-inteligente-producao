@@ -11,7 +11,9 @@ import type { Permissao } from '../../types'
 import { EntradaNotaFiscalDialog } from './EntradaNotaFiscalDialog'
 
 vi.mock('../../api/fornecedores', async (original) => ({
-  ...(await original<typeof import('../../api/fornecedores')>()), pesquisarFornecedores: vi.fn(), cadastrarFornecedor: vi.fn(),
+  ...(await original<typeof import('../../api/fornecedores')>()),
+  pesquisarFornecedores: vi.fn(),
+  cadastrarFornecedor: vi.fn(),
 }))
 vi.mock('../../api/materiais', () => ({ listarMateriais: vi.fn() }))
 vi.mock('../../api/notasFiscais', () => ({ registrarNotaFiscal: vi.fn() }))
@@ -41,7 +43,9 @@ async function preencherONecessario() {
 describe('EntradaNotaFiscalDialog: fornecedor', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    vi.mocked(listarMateriais).mockResolvedValue([material({ id: 'm-2', codigo: '110000001', descricao: 'Chapa', tipo: 'MATERIA_PRIMA' })])
+    vi.mocked(listarMateriais).mockResolvedValue([
+      material({ id: 'm-2', codigo: '110000001', descricao: 'Chapa', tipo: 'MATERIA_PRIMA' }),
+    ])
     vi.mocked(pesquisarFornecedores).mockResolvedValue(pagina([ACOS, METAIS]))
     vi.mocked(registrarNotaFiscal).mockResolvedValue(notaFiscal())
   })
@@ -54,14 +58,19 @@ describe('EntradaNotaFiscalDialog: fornecedor', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Registrar nota' }))
 
     await waitFor(() => expect(aoRegistrar).toHaveBeenCalled())
-    expect(vi.mocked(registrarNotaFiscal).mock.calls[0][0]).toMatchObject({ fornecedor: 'Aços Brasil Ltda', numero: 'NF-77' })
+    expect(vi.mocked(registrarNotaFiscal).mock.calls[0][0]).toMatchObject({
+      fornecedor: 'Aços Brasil Ltda',
+      numero: 'NF-77',
+    })
   })
 
   it('CA-04: só pede ao servidor os ativos, e procura pelo que foi digitado', async () => {
     abrir()
     await userEvent.type(campo(), '12.abc')
 
-    await waitFor(() => expect(pesquisarFornecedores).toHaveBeenLastCalledWith({ busca: '12.abc', ativo: true, pagina: 0, tamanho: 20 }))
+    await waitFor(() =>
+      expect(pesquisarFornecedores).toHaveBeenLastCalledWith({ busca: '12.abc', ativo: true, pagina: 0, tamanho: 20 }),
+    )
     expect(vi.mocked(pesquisarFornecedores).mock.calls.every(([filtro]) => filtro.ativo === true)).toBe(true)
     expect(await opcao(/Aços Brasil Ltda.*12\.ABC\.345\/01DE-35/)).toBeInTheDocument()
   })
@@ -92,7 +101,10 @@ describe('EntradaNotaFiscalDialog: fornecedor', () => {
     expect(screen.getByLabelText('Lote do fornecedor *')).toHaveValue('L-9')
     await userEvent.click(screen.getByRole('button', { name: 'Registrar nota' }))
     await waitFor(() => expect(registrarNotaFiscal).toHaveBeenCalled())
-    expect(vi.mocked(registrarNotaFiscal).mock.calls[0][0]).toMatchObject({ fornecedor: 'Nova Fundição', numero: 'NF-77' })
+    expect(vi.mocked(registrarNotaFiscal).mock.calls[0][0]).toMatchObject({
+      fornecedor: 'Nova Fundição',
+      numero: 'NF-77',
+    })
   }, 15_000)
 
   it('quem procurou pelo CNPJ e não achou já o encontra preenchido no cadastro', async () => {
@@ -112,7 +124,9 @@ describe('EntradaNotaFiscalDialog: fornecedor', () => {
     await userEvent.click(await opcao('Metais Sul'))
     await userEvent.click(campo())
     await userEvent.click(await opcao('Cadastrar novo fornecedor'))
-    await userEvent.click(within(await screen.findByRole('dialog', { name: 'Novo fornecedor' })).getByRole('button', { name: 'Cancelar' }))
+    await userEvent.click(
+      within(await screen.findByRole('dialog', { name: 'Novo fornecedor' })).getByRole('button', { name: 'Cancelar' }),
+    )
 
     await waitFor(() => expect(campo()).toHaveValue('Metais Sul'))
   })
@@ -122,7 +136,9 @@ describe('EntradaNotaFiscalDialog: fornecedor', () => {
     await userEvent.type(campo(), 'metais sul')
 
     expect(await opcao('Metais Sul')).toBeInTheDocument()
-    await waitFor(() => expect(pesquisarFornecedores).toHaveBeenCalledWith(expect.objectContaining({ busca: 'metais sul' })))
+    await waitFor(() =>
+      expect(pesquisarFornecedores).toHaveBeenCalledWith(expect.objectContaining({ busca: 'metais sul' })),
+    )
     expect(screen.queryByRole('option', { name: /^Cadastrar/ })).not.toBeInTheDocument()
   })
 
@@ -137,8 +153,12 @@ describe('EntradaNotaFiscalDialog: fornecedor', () => {
   })
 
   it('CA-04: fornecedor desativado no meio do lançamento mostra a recusa, mantém a nota e atualiza a lista', async () => {
-    vi.mocked(registrarNotaFiscal).mockRejectedValue(new AxiosError('422', undefined, undefined, undefined,
-      { status: 422, data: { detail: 'O fornecedor Metais Sul está inativo.', mensagem: 'O fornecedor Metais Sul está inativo.' } } as AxiosResponse))
+    vi.mocked(registrarNotaFiscal).mockRejectedValue(
+      new AxiosError('422', undefined, undefined, undefined, {
+        status: 422,
+        data: { detail: 'O fornecedor Metais Sul está inativo.', mensagem: 'O fornecedor Metais Sul está inativo.' },
+      } as AxiosResponse),
+    )
     abrir()
     await preencherONecessario()
     await userEvent.click(campo())

@@ -9,14 +9,13 @@ export function InfoRow({ label, children }: { label: string; children: ReactNod
       <Grid size={{ xs: 12, sm: 5 }}>
         <Typography
           variant="caption"
-          sx={{ color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+          sx={{ color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}
+        >
           {label}
         </Typography>
       </Grid>
       <Grid size={{ xs: 12, sm: 7 }}>
-        {typeof children === 'string' ? (
-          <Typography variant="body2">{children}</Typography>
-        ) : children}
+        {typeof children === 'string' ? <Typography variant="body2">{children}</Typography> : children}
       </Grid>
     </>
   )

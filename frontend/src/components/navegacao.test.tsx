@@ -2,8 +2,12 @@ import { describe, expect, it } from 'vitest'
 import type { Permissao } from '../types'
 import { primeiraRotaPermitida, secoesVisiveis } from './navegacao'
 
-const com = (...permissoes: Permissao[]) => (...pedidas: Permissao[]) => pedidas.some((p) => permissoes.includes(p))
-const rotas = (temAlguma: ReturnType<typeof com>) => secoesVisiveis(temAlguma).flatMap((s) => s.itens.map((i) => i.rota))
+const com =
+  (...permissoes: Permissao[]) =>
+  (...pedidas: Permissao[]) =>
+    pedidas.some((p) => permissoes.includes(p))
+const rotas = (temAlguma: ReturnType<typeof com>) =>
+  secoesVisiveis(temAlguma).flatMap((s) => s.itens.map((i) => i.rota))
 
 describe('menu por permissão', () => {
   it('quem não tem nenhuma permissão não vê item nenhum, e nenhuma seção vazia', () => {
@@ -27,8 +31,9 @@ describe('menu por permissão', () => {
   it('Relatórios só aparece para quem pode ver o relatório de consumo, entre Produção e Administração', () => {
     expect(rotas(com('RELATORIO_CONSUMO_VISUALIZAR'))).toEqual(['/relatorios/consumo-de-ordens'])
     expect(secoesVisiveis(com('RELATORIO_CONSUMO_VISUALIZAR')).map((s) => s.titulo)).toEqual(['Relatórios'])
-    expect(secoesVisiveis(com('ORDEM_VISUALIZAR', 'RELATORIO_CONSUMO_VISUALIZAR', 'ACESSO_VISUALIZAR')).map((s) => s.titulo))
-      .toEqual(['Produção', 'Relatórios', 'Administração'])
+    expect(
+      secoesVisiveis(com('ORDEM_VISUALIZAR', 'RELATORIO_CONSUMO_VISUALIZAR', 'ACESSO_VISUALIZAR')).map((s) => s.titulo),
+    ).toEqual(['Produção', 'Relatórios', 'Administração'])
     expect(rotas(com('CONSUMO_VISUALIZAR', 'ORDEM_VISUALIZAR'))).not.toContain('/relatorios/consumo-de-ordens') // ver consumo na ordem não dá o relatório
   })
 

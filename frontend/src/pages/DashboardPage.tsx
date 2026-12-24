@@ -42,13 +42,21 @@ export function DashboardPage() {
   const [meses, setMeses] = useState<number>(12)
 
   // Os totais vêm calculados do servidor.
-  const resumoQuery = useQuery({ queryKey: ['ordens', 'resumo'], queryFn: consultarResumoProducao, refetchInterval: ATUALIZACAO_EM_MS })
+  const resumoQuery = useQuery({
+    queryKey: ['ordens', 'resumo'],
+    queryFn: consultarResumoProducao,
+    refetchInterval: ATUALIZACAO_EM_MS,
+  })
   const entregasQuery = useQuery({
     queryKey: ['dashboard', 'entregas', meses],
     queryFn: () => consultarEntregasPorMes(meses),
     refetchInterval: ATUALIZACAO_EM_MS,
   })
-  const atrasosQuery = useQuery({ queryKey: ['dashboard', 'atrasos'], queryFn: consultarAtrasosPorCentro, refetchInterval: ATUALIZACAO_EM_MS })
+  const atrasosQuery = useQuery({
+    queryKey: ['dashboard', 'atrasos'],
+    queryFn: consultarAtrasosPorCentro,
+    refetchInterval: ATUALIZACAO_EM_MS,
+  })
 
   const resumo = resumoQuery.data
   const isLoading = resumoQuery.isLoading
@@ -63,9 +71,20 @@ export function DashboardPage() {
   const abrirOrdens = (filtros: Record<string, string>) => navigate(`${PARA_ORDENS}${montarBusca(filtros)}`)
 
   const seletorDePeriodo = (
-    <ToggleButtonGroup size="small" exclusive value={meses} onChange={(_, novo: number | null) => novo && setMeses(novo)} aria-label="Período das entregas">
+    <ToggleButtonGroup
+      size="small"
+      exclusive
+      value={meses}
+      onChange={(_, novo: number | null) => novo && setMeses(novo)}
+      aria-label="Período das entregas"
+    >
       {PERIODOS_EM_MESES.map((m) => (
-        <ToggleButton key={m} value={m} aria-label={`Últimos ${m} meses`} sx={{ px: 1.5, py: 0.25, textTransform: 'none' }}>
+        <ToggleButton
+          key={m}
+          value={m}
+          aria-label={`Últimos ${m} meses`}
+          sx={{ px: 1.5, py: 0.25, textTransform: 'none' }}
+        >
           {m} meses
         </ToggleButton>
       ))}
@@ -74,10 +93,7 @@ export function DashboardPage() {
 
   return (
     <Box>
-      <PageHeader
-        titulo="Dashboard"
-        subtitulo="Visão geral da produção, atualizada a cada 30 segundos"
-      />
+      <PageHeader titulo="Dashboard" subtitulo="Visão geral da produção, atualizada a cada 30 segundos" />
 
       {erro && (
         <Alert severity="error" sx={{ mb: 3 }}>
@@ -99,9 +115,13 @@ export function DashboardPage() {
               <KpiCard titulo="Total de ordens" valor={total} link={linkDeOrdens()} />
             </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}>
-              <KpiCard titulo="Atrasadas" valor={atrasadas} tom={atrasadas > 0 ? 'erro' : undefined}
+              <KpiCard
+                titulo="Atrasadas"
+                valor={atrasadas}
+                tom={atrasadas > 0 ? 'erro' : undefined}
                 subtitulo={atrasadas > 0 ? 'Abertas depois do fim planejado' : 'Nenhuma ordem atrasada'}
-                link={linkDeOrdens({ atrasadas: 'true' })} />
+                link={linkDeOrdens({ atrasadas: 'true' })}
+              />
             </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}>
               <KpiCard titulo="Em produção" valor={emProducao} link={linkDeOrdens({ status: 'EM_PRODUCAO' })} />
@@ -110,15 +130,24 @@ export function DashboardPage() {
               <KpiCard titulo="Concluídas" valor={concluidas} link={linkDeOrdens({ status: 'CONCLUIDA' })} />
             </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}>
-              <KpiCard titulo="Aderência ao prazo"
+              <KpiCard
+                titulo="Aderência ao prazo"
                 valor={entregasQuery.isLoading ? '…' : aderencia ? `${aderencia.percentual}%` : '—'}
-                subtitulo={aderencia
-                  ? `${aderencia.noPrazo} de ${aderencia.concluidas} concluídas no prazo · ${meses} meses`
-                  : entregasQuery.isLoading ? undefined : `Sem ordens concluídas nos últimos ${meses} meses`} />
+                subtitulo={
+                  aderencia
+                    ? `${aderencia.noPrazo} de ${aderencia.concluidas} concluídas no prazo · ${meses} meses`
+                    : entregasQuery.isLoading
+                      ? undefined
+                      : `Sem ordens concluídas nos últimos ${meses} meses`
+                }
+              />
             </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}>
-              <KpiCard titulo="Lotes disponíveis" valor={lotesDisponiveis}
-                link={podeVerEstoque ? { para: '/estoque', rotulo: 'Ver estoque' } : undefined} />
+              <KpiCard
+                titulo="Lotes disponíveis"
+                valor={lotesDisponiveis}
+                link={podeVerEstoque ? { para: '/estoque', rotulo: 'Ver estoque' } : undefined}
+              />
             </Grid>
           </>
         )}
@@ -145,10 +174,14 @@ export function DashboardPage() {
             <EntregasPorMesChart
               entregas={entregasQuery.data}
               acaoDoCabecalho={seletorDePeriodo}
-              onSelecionarMes={podeVerOrdens ? (mes: string) => {
-                const { de, ate } = intervaloDoMes(mes)
-                abrirOrdens({ fimDe: de, fimAte: ate })
-              } : undefined}
+              onSelecionarMes={
+                podeVerOrdens
+                  ? (mes: string) => {
+                      const { de, ate } = intervaloDoMes(mes)
+                      abrirOrdens({ fimDe: de, fimAte: ate })
+                    }
+                  : undefined
+              }
             />
           )}
         </Grid>

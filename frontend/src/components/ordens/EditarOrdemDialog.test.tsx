@@ -19,7 +19,13 @@ const onFechar = vi.fn()
 
 function montar(sobrescritas: Partial<OrdemProducao> = {}) {
   return renderizarTela(
-    <EditarOrdemDialog ordem={ordem({ versao: 3, ...sobrescritas })} versaoDaListaAtual="v1" unidadeDeMedida="un" onFechar={onFechar} />)
+    <EditarOrdemDialog
+      ordem={ordem({ versao: 3, ...sobrescritas })}
+      versaoDaListaAtual="v1"
+      unidadeDeMedida="un"
+      onFechar={onFechar}
+    />,
+  )
 }
 
 const campoQuantidade = () => screen.getByLabelText(/^Quantidade/)
@@ -40,12 +46,16 @@ describe('EditarOrdemDialog', () => {
     onFechar.mockReset()
     editarMock.mockReset().mockResolvedValue(ordem())
     vi.mocked(buscarOrdemPorId).mockReset()
-    vi.mocked(pesquisarCentros).mockReset().mockResolvedValue(pagina([centroDeTrabalho(), centroDeTrabalho({ id: 'c-2', nome: 'Usinagem CNC' })]))
-    vi.mocked(listarListasTecnicas).mockReset().mockResolvedValue([
-      listaTecnica({ id: 'l-1', versao: 'v1', status: 'OBSOLETA' }),
-      listaTecnica({ id: 'l-2', versao: 'v2', status: 'ATIVA' }),
-      listaTecnica({ id: 'l-3', versao: 'v3', status: 'EM_REVISAO' }),
-    ])
+    vi.mocked(pesquisarCentros)
+      .mockReset()
+      .mockResolvedValue(pagina([centroDeTrabalho(), centroDeTrabalho({ id: 'c-2', nome: 'Usinagem CNC' })]))
+    vi.mocked(listarListasTecnicas)
+      .mockReset()
+      .mockResolvedValue([
+        listaTecnica({ id: 'l-1', versao: 'v1', status: 'OBSOLETA' }),
+        listaTecnica({ id: 'l-2', versao: 'v2', status: 'ATIVA' }),
+        listaTecnica({ id: 'l-3', versao: 'v3', status: 'EM_REVISAO' }),
+      ])
   })
 
   it('envia os campos com a versão que leu e fecha', async () => {
@@ -55,7 +65,12 @@ describe('EditarOrdemDialog', () => {
 
     await waitFor(() => expect(onFechar).toHaveBeenCalled())
     expect(editarMock).toHaveBeenCalledWith('o-1', {
-      listaTecnicaId: 'l-1', centroDeTrabalho: 'Usinagem CNC', quantidade: 25, inicioPlanejado: '2026-10-01', fimPlanejado: '2026-10-10', versao: 3,
+      listaTecnicaId: 'l-1',
+      centroDeTrabalho: 'Usinagem CNC',
+      quantidade: 25,
+      inicioPlanejado: '2026-10-01',
+      fimPlanejado: '2026-10-10',
+      versao: 3,
     })
   })
 
@@ -78,7 +93,10 @@ describe('EditarOrdemDialog', () => {
 
   it('mostra o consumo previsto com a versão e a quantidade novas, só depois de mudar', async () => {
     const itens = [{ id: 'i-9', materialComponenteId: 'm-2', quantidadePlanejada: 3, unidadeDeMedida: 'kg' }]
-    vi.mocked(listarListasTecnicas).mockResolvedValue([listaTecnica({ status: 'ATIVA' }), listaTecnica({ id: 'l-2', versao: 'v2', status: 'ATIVA', itens })])
+    vi.mocked(listarListasTecnicas).mockResolvedValue([
+      listaTecnica({ status: 'ATIVA' }),
+      listaTecnica({ id: 'l-2', versao: 'v2', status: 'ATIVA', itens }),
+    ])
     montar()
     await userEvent.click(screen.getByRole('combobox', { name: /^Versão da lista/ }))
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
@@ -92,7 +110,9 @@ describe('EditarOrdemDialog', () => {
 
   it('oferece a lista atual, mesmo fora de uso, e as outras versões ativas', async () => {
     montar()
-    await waitFor(() => expect(screen.getByRole('combobox', { name: /^Versão da lista/ })).toHaveTextContent('v1 (fora de uso)'))
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: /^Versão da lista/ })).toHaveTextContent('v1 (fora de uso)'),
+    )
 
     expect(await opcoesDeLista()).toEqual(['v1 (fora de uso)', 'v2'])
   })
@@ -111,7 +131,11 @@ describe('EditarOrdemDialog', () => {
     await waitFor(() => expect(campo).toHaveTextContent('Corte a laser (inativo)'))
 
     await userEvent.click(campo)
-    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Corte a laser (inativo)', 'Montagem', 'Usinagem CNC'])
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual([
+      'Corte a laser (inativo)',
+      'Montagem',
+      'Usinagem CNC',
+    ])
     await userEvent.click(screen.getByRole('option', { name: 'Montagem' }))
     await userEvent.click(campo)
     expect(screen.getByRole('option', { name: 'Corte a laser (inativo)' })).toBeInTheDocument()
@@ -122,7 +146,12 @@ describe('EditarOrdemDialog', () => {
     await trocarQuantidade('25')
     await salvar()
 
-    await waitFor(() => expect(editarMock).toHaveBeenCalledWith('o-1', expect.objectContaining({ centroDeTrabalho: 'Corte a laser', quantidade: 25 })))
+    await waitFor(() =>
+      expect(editarMock).toHaveBeenCalledWith(
+        'o-1',
+        expect.objectContaining({ centroDeTrabalho: 'Corte a laser', quantidade: 25 }),
+      ),
+    )
   })
 
   it('se os centros não carregam, diz e mantém o da ordem, sem chamá-lo de inativo', async () => {
@@ -146,7 +175,9 @@ describe('EditarOrdemDialog', () => {
   })
 
   it('outra pessoa salvou antes: mantém o digitado e só salva depois de carregar a versão atual', async () => {
-    editarMock.mockRejectedValueOnce(erroHttp(409, { detail: 'O planejamento da ordem foi alterado por outra pessoa.', codigo: 'EDICAO_CONCORRENTE' }))
+    editarMock.mockRejectedValueOnce(
+      erroHttp(409, { detail: 'O planejamento da ordem foi alterado por outra pessoa.', codigo: 'EDICAO_CONCORRENTE' }),
+    )
     vi.mocked(buscarOrdemPorId).mockResolvedValue(ordem({ quantidade: 70, versao: 4 }))
     montar()
     await trocarQuantidade('25')

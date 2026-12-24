@@ -14,7 +14,9 @@ vi.mock('../../api/materiais', () => ({ listarMateriais: vi.fn(), listarUnidades
 const cadastrarMock = vi.mocked(cadastrarListaTecnica)
 
 const modelo = listaTecnica({
-  id: 'l-2', versao: 'v2', status: 'ATIVA',
+  id: 'l-2',
+  versao: 'v2',
+  status: 'ATIVA',
   itens: [
     { id: 'i-1', materialComponenteId: 'm-2', quantidadePlanejada: 2.5, unidadeDeMedida: 'kg' },
     { id: 'i-2', materialComponenteId: 'm-3', quantidadePlanejada: 8, unidadeDeMedida: 'un' },
@@ -69,7 +71,9 @@ describe('CriarListaTecnicaDialog', () => {
       expect(screen.getAllByRole('combobox', { name: /Material componente/ })).toHaveLength(2)
       expect(screen.getAllByLabelText('Qtd').map((c) => (c as HTMLInputElement).value)).toEqual(['2.5', '8'])
       expect(screen.getAllByLabelText('Un.').map((c) => (c as HTMLInputElement).value)).toEqual(['kg', 'un'])
-      await waitFor(() => expect(screen.getByRole('combobox', { name: /^Material \*/ })).toHaveAttribute('aria-disabled', 'true'))
+      await waitFor(() =>
+        expect(screen.getByRole('combobox', { name: /^Material \*/ })).toHaveAttribute('aria-disabled', 'true'),
+      )
       expect(screen.getByText(/nasce em revisão/i)).toBeInTheDocument()
     })
 
@@ -195,7 +199,11 @@ describe('CriarListaTecnicaDialog: produto acabado como componente (ADR-0024)', 
 
     await escolherDono(/Viga pronta/)
 
-    await waitFor(() => expect(screen.getAllByRole('combobox', { name: /Material componente/ })[0]).not.toHaveTextContent('Peça pronta Z'))
+    await waitFor(() =>
+      expect(screen.getAllByRole('combobox', { name: /Material componente/ })[0]).not.toHaveTextContent(
+        'Peça pronta Z',
+      ),
+    )
   })
 })
 
@@ -204,7 +212,13 @@ describe('CriarListaTecnicaDialog: quantidade base (ADR-0027)', () => {
     cadastrarMock.mockReset()
     vi.mocked(listarMateriais).mockResolvedValue([
       material({ id: 'm-1', codigo: '103000001', descricao: 'Viga metálica', unidadeDeMedida: 'un' }),
-      material({ id: 'm-6', codigo: '105000002', descricao: 'Tinta preparada', tipo: 'SEMIACABADO', unidadeDeMedida: 'kg' }),
+      material({
+        id: 'm-6',
+        codigo: '105000002',
+        descricao: 'Tinta preparada',
+        tipo: 'SEMIACABADO',
+        unidadeDeMedida: 'kg',
+      }),
       material({ id: 'm-2', codigo: '110000001', descricao: 'Aço inox', tipo: 'MATERIA_PRIMA', unidadeDeMedida: 'kg' }),
     ])
   })
@@ -243,7 +257,11 @@ describe('CriarListaTecnicaDialog: quantidade base (ADR-0027)', () => {
     await preencherEEnviar('100,5')
 
     await waitFor(() => expect(cadastrarMock).toHaveBeenCalled())
-    expect(cadastrarMock.mock.calls[0][0]).toMatchObject({ materialId: 'm-6', quantidadeBase: 100.5, versaoDeOrigemId: undefined })
+    expect(cadastrarMock.mock.calls[0][0]).toMatchObject({
+      materialId: 'm-6',
+      quantidadeBase: 100.5,
+      versaoDeOrigemId: undefined,
+    })
   })
 
   it.each(['0', '-3', 'abc', '1,00001', '123456789'])('base inválida (%s) não é enviada', async (invalida) => {
@@ -256,8 +274,13 @@ describe('CriarListaTecnicaDialog: quantidade base (ADR-0027)', () => {
   })
 
   it('uma nova versão copiada traz a base da versão de origem', async () => {
-    const modeloComBase = listaTecnica({ id: 'l-9', versao: 'v1', quantidadeBase: 100, materialId: 'm-1',
-      itens: [{ id: 'i-1', materialComponenteId: 'm-2', quantidadePlanejada: 200, unidadeDeMedida: 'kg' }] })
+    const modeloComBase = listaTecnica({
+      id: 'l-9',
+      versao: 'v1',
+      quantidadeBase: 100,
+      materialId: 'm-1',
+      itens: [{ id: 'i-1', materialComponenteId: 'm-2', quantidadePlanejada: 200, unidadeDeMedida: 'kg' }],
+    })
     cadastrarMock.mockResolvedValue()
     montar({ modelo: modeloComBase, versoesExistentes: ['v1'] })
     await screen.findByText('Nova versão a partir da v1')
@@ -280,7 +303,13 @@ describe('CriarListaTecnicaDialog: aviso da soma dos componentes (ADR-0037)', ()
     vi.mocked(listarUnidades).mockResolvedValue(['G', 'KG', 'UN'])
     vi.mocked(listarMateriais).mockResolvedValue([
       material({ id: 'm-bolo', codigo: '103000001', descricao: 'Bolo', unidadeDeMedida: 'KG' }),
-      material({ id: 'm-farinha', codigo: '110000001', descricao: 'Farinha', tipo: 'MATERIA_PRIMA', unidadeDeMedida: 'KG' }),
+      material({
+        id: 'm-farinha',
+        codigo: '110000001',
+        descricao: 'Farinha',
+        tipo: 'MATERIA_PRIMA',
+        unidadeDeMedida: 'KG',
+      }),
       material({ id: 'm-ovo', codigo: '110000002', descricao: 'Ovo', tipo: 'MATERIA_PRIMA', unidadeDeMedida: 'UN' }),
     ])
   })
@@ -312,7 +341,9 @@ describe('CriarListaTecnicaDialog: aviso da soma dos componentes (ADR-0037)', ()
 
     await componente(/Farinha/, '500', 'g')
 
-    expect(await screen.findByText(/A soma dos componentes \(0,5 KG\) é diferente da quantidade base \(1 KG\)/)).toBeInTheDocument()
+    expect(
+      await screen.findByText(/A soma dos componentes \(0,5 KG\) é diferente da quantidade base \(1 KG\)/),
+    ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Criar lista' })).toBeEnabled()
   })
 
@@ -347,7 +378,11 @@ describe('CriarListaTecnicaDialog: aviso da soma dos componentes (ADR-0037)', ()
     await userEvent.click(screen.getByRole('button', { name: 'Criar lista' }))
 
     await waitFor(() => expect(cadastrarMock).toHaveBeenCalled())
-    expect(cadastrarMock.mock.calls[0][0].itens[0]).toMatchObject({ materialComponenteId: 'm-farinha', quantidadePlanejada: 500, unidadeDeMedida: 'G' })
+    expect(cadastrarMock.mock.calls[0][0].itens[0]).toMatchObject({
+      materialComponenteId: 'm-farinha',
+      quantidadePlanejada: 500,
+      unidadeDeMedida: 'G',
+    })
   })
 })
 
@@ -422,7 +457,9 @@ describe('CriarListaTecnicaDialog: versão sugerida', () => {
   })
 
   it('sem a permissão de ver todas as listas não consulta nem sugere (listas em revisão poderiam estar escondidas)', async () => {
-    renderizarTela(<CriarListaTecnicaDialog aberto onFechar={vi.fn()} />, { permissoes: ['LISTA_CADASTRAR', 'LISTA_VISUALIZAR_ATIVAS', 'MATERIAL_VISUALIZAR'] })
+    renderizarTela(<CriarListaTecnicaDialog aberto onFechar={vi.fn()} />, {
+      permissoes: ['LISTA_CADASTRAR', 'LISTA_VISUALIZAR_ATIVAS', 'MATERIAL_VISUALIZAR'],
+    })
 
     await escolher(/Viga/)
 

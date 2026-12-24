@@ -19,12 +19,30 @@ const COLUNAS: ColunaDeExportacao<Item>[] = [
 ]
 const ARQUIVO = new Blob(['pdf'])
 const documento = () => vi.mocked(montarPdf).mock.calls[0][0]
-const rotulos = () => within(screen.getByRole('list', { name: 'Colunas do PDF' })).getAllByRole('checkbox').map((c) => c.closest('label')?.textContent)
+const rotulos = () =>
+  within(screen.getByRole('list', { name: 'Colunas do PDF' }))
+    .getAllByRole('checkbox')
+    .map((c) => c.closest('label')?.textContent)
 const gerar = () => userEvent.click(screen.getByRole('button', { name: 'Gerar PDF' }))
 
-async function abrir(obterLinhas: () => Item[] | Promise<Item[]> = () => [{ nome: 'Aço', saldo: 1234.5 }, { nome: 'Pino', saldo: null }]) {
-  renderizarTela(<ExportarPdf relatorio="ESTOQUE" titulo="Teste" nomeDoArquivo="teste.pdf" colunas={COLUNAS} filtros={['Só com saldo']}
-    obterLinhas={obterLinhas} mensagemDeErro={() => 'Falhou.'} desabilitado={false} />)
+async function abrir(
+  obterLinhas: () => Item[] | Promise<Item[]> = () => [
+    { nome: 'Aço', saldo: 1234.5 },
+    { nome: 'Pino', saldo: null },
+  ],
+) {
+  renderizarTela(
+    <ExportarPdf
+      relatorio="ESTOQUE"
+      titulo="Teste"
+      nomeDoArquivo="teste.pdf"
+      colunas={COLUNAS}
+      filtros={['Só com saldo']}
+      obterLinhas={obterLinhas}
+      mensagemDeErro={() => 'Falhou.'}
+      desabilitado={false}
+    />,
+  )
   await userEvent.click(screen.getByRole('button', { name: 'Exportar PDF' }))
 }
 
@@ -51,7 +69,13 @@ describe('ExportarPdf', () => {
 
     await waitFor(() => expect(baixarArquivo).toHaveBeenCalledWith('teste.pdf', ARQUIVO))
     expect(documento()).toMatchObject({
-      titulo: 'Teste', filtros: ['Só com saldo'], orientacao: 'RETRATO', linhas: [['1.234,5', 'Aço'], ['—', 'Pino']],
+      titulo: 'Teste',
+      filtros: ['Só com saldo'],
+      orientacao: 'RETRATO',
+      linhas: [
+        ['1.234,5', 'Aço'],
+        ['—', 'Pino'],
+      ],
     })
     expect(documento().colunas.map((c) => c.rotulo)).toEqual(['Saldo', 'Nome'])
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
@@ -90,7 +114,10 @@ describe('ExportarPdf', () => {
   })
 
   it('CA-06: se falhar, avisa na janela, não baixa nada e deixa tentar de novo', async () => {
-    const obter = vi.fn<() => Promise<Item[]>>().mockRejectedValueOnce(new Error('rede')).mockResolvedValue([{ nome: 'Aço', saldo: 1 }])
+    const obter = vi
+      .fn<() => Promise<Item[]>>()
+      .mockRejectedValueOnce(new Error('rede'))
+      .mockResolvedValue([{ nome: 'Aço', saldo: 1 }])
     await abrir(obter)
     await gerar()
 
@@ -102,7 +129,12 @@ describe('ExportarPdf', () => {
 
   it('enquanto gera, mostra o andamento e não aceita outro clique', async () => {
     let liberar: (itens: Item[]) => void = () => {}
-    await abrir(() => new Promise((ok) => { liberar = ok }))
+    await abrir(
+      () =>
+        new Promise((ok) => {
+          liberar = ok
+        }),
+    )
     await gerar()
 
     expect(await screen.findByRole('button', { name: 'Gerando PDF…' })).toBeDisabled()

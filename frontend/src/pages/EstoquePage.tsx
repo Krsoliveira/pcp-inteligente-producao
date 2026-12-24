@@ -38,17 +38,29 @@ export function EstoquePage() {
 
   const verResultados = (filtros: Record<string, string | undefined> = {}) =>
     navigate({ pathname: '/estoque/resultados', search: montarBusca(filtros) })
-  const aplicar = ({ comSaldo = somenteComSaldo, abaixo = abaixoDoMinimo } = {}) => verResultados({
-    busca: busca.trim(),
-    tipo: tipo === 'TODOS' ? undefined : tipo,
-    somenteComSaldo: comSaldo ? 'true' : undefined,
-    abaixoDoMinimo: abaixo ? 'true' : undefined,
-  })
+  const aplicar = ({ comSaldo = somenteComSaldo, abaixo = abaixoDoMinimo } = {}) =>
+    verResultados({
+      busca: busca.trim(),
+      tipo: tipo === 'TODOS' ? undefined : tipo,
+      somenteComSaldo: comSaldo ? 'true' : undefined,
+      abaixoDoMinimo: abaixo ? 'true' : undefined,
+    })
   const pesquisar = () => aplicar()
   // Os interruptores aplicam na hora, com o que já estiver digitado: não há o que "pesquisar" depois de ligá-los.
-  const alternarSaldo = (comSaldo: boolean) => { setSomenteComSaldo(comSaldo); aplicar({ comSaldo }) }
-  const alternarMinimo = (abaixo: boolean) => { setAbaixoDoMinimo(abaixo); aplicar({ abaixo }) }
-  const limpar = () => { setBusca(''); setTipo('TODOS'); setSomenteComSaldo(false); setAbaixoDoMinimo(false) }
+  const alternarSaldo = (comSaldo: boolean) => {
+    setSomenteComSaldo(comSaldo)
+    aplicar({ comSaldo })
+  }
+  const alternarMinimo = (abaixo: boolean) => {
+    setAbaixoDoMinimo(abaixo)
+    aplicar({ abaixo })
+  }
+  const limpar = () => {
+    setBusca('')
+    setTipo('TODOS')
+    setSomenteComSaldo(false)
+    setAbaixoDoMinimo(false)
+  }
 
   return (
     <Box>
@@ -56,27 +68,38 @@ export function EstoquePage() {
         titulo="Estoque"
         subtitulo="Pesquise por código, descrição ou tipo, ou veja as últimas entradas · saldo calculado a partir dos lotes"
         breadcrumbs={[{ label: 'Suprimentos' }, { label: 'Estoque' }]}
-        action={(
+        action={
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
             <LerQr />
-            <Button component={RouterLink} to="/lotes/resultados" variant="outlined">Ver lotes</Button>
+            <Button component={RouterLink} to="/lotes/resultados" variant="outlined">
+              Ver lotes
+            </Button>
           </Box>
-        )}
+        }
       />
 
       <AlertaDeEstoque />
 
       <PainelDeConsulta onPesquisar={pesquisar} onLimpar={limpar}>
-        <CamposFiltroEstoque busca={busca} onBusca={setBusca} tipo={tipo} onTipo={setTipo}
-          somenteComSaldo={somenteComSaldo} onSomenteComSaldo={alternarSaldo}
-          abaixoDoMinimo={abaixoDoMinimo} onAbaixoDoMinimo={alternarMinimo} />
+        <CamposFiltroEstoque
+          busca={busca}
+          onBusca={setBusca}
+          tipo={tipo}
+          onTipo={setTipo}
+          somenteComSaldo={somenteComSaldo}
+          onSomenteComSaldo={alternarSaldo}
+          abaixoDoMinimo={abaixoDoMinimo}
+          onAbaixoDoMinimo={alternarMinimo}
+        />
       </PainelDeConsulta>
 
       <CartaoDeRecentes titulo="10 materiais com entrada mais recente" onVerTodas={() => verResultados()}>
         {recentes.isLoading ? (
           <Skeleton variant="rounded" height={320} sx={{ m: 2 }} />
         ) : recentes.isError ? (
-          <Alert severity="error" sx={{ m: 2 }}>{mensagemDeErroAoCarregar(recentes.error, 'Não foi possível carregar o estoque.')}</Alert>
+          <Alert severity="error" sx={{ m: 2 }}>
+            {mensagemDeErroAoCarregar(recentes.error, 'Não foi possível carregar o estoque.')}
+          </Alert>
         ) : (recentes.data?.itens.length ?? 0) === 0 ? (
           <EmptyState
             Icone={WarehouseIcon}
@@ -85,8 +108,13 @@ export function EstoquePage() {
           />
         ) : (
           <>
-          <ResumoDaTabela exibidas={tabela.linhas.length} naPagina={itensRecentes.length} filtrando={tabela.controle.filtrando} onLimpar={tabela.controle.limparFiltros} />
-          <EstoqueTable posicoes={tabela.linhas} controle={tabela.controle} />
+            <ResumoDaTabela
+              exibidas={tabela.linhas.length}
+              naPagina={itensRecentes.length}
+              filtrando={tabela.controle.filtrando}
+              onLimpar={tabela.controle.limparFiltros}
+            />
+            <EstoqueTable posicoes={tabela.linhas} controle={tabela.controle} />
           </>
         )}
       </CartaoDeRecentes>

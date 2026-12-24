@@ -10,14 +10,24 @@ import { AlertaDeEstoque } from './AlertaDeEstoque'
 let consultas = 0
 let responder: () => Promise<ResumoEstoque>
 vi.mock('../../api/estoque', () => ({
-  consultarResumoEstoque: () => { consultas++; return responder() },
+  consultarResumoEstoque: () => {
+    consultas++
+    return responder()
+  },
 }))
 
-const resumo = (parcial: Partial<ResumoEstoque>): ResumoEstoque =>
-  ({ totalMateriais: 20, materiaisVencendo: 0, materiasPrimasSemSaldo: 0, materiaisAbaixoDoMinimo: 0, ...parcial })
+const resumo = (parcial: Partial<ResumoEstoque>): ResumoEstoque => ({
+  totalMateriais: 20,
+  materiaisVencendo: 0,
+  materiasPrimasSemSaldo: 0,
+  materiaisAbaixoDoMinimo: 0,
+  ...parcial,
+})
 
 describe('AlertaDeEstoque', () => {
-  beforeEach(() => { consultas = 0 })
+  beforeEach(() => {
+    consultas = 0
+  })
 
   it('avisa materiais vencendo e matérias-primas sem saldo, no plural', async () => {
     responder = async () => resumo({ materiaisVencendo: 3, materiasPrimasSemSaldo: 2 })
@@ -27,7 +37,10 @@ describe('AlertaDeEstoque', () => {
 
     expect(alerta).toHaveTextContent('3 materiais têm lotes vencendo em até 30 dias.')
     expect(alerta).toHaveTextContent('2 matérias-primas estão sem saldo disponível.')
-    expect(screen.getByRole('link', { name: 'Ver lotes vencendo' })).toHaveAttribute('href', '/lotes/resultados?vencendo=true')
+    expect(screen.getByRole('link', { name: 'Ver lotes vencendo' })).toHaveAttribute(
+      'href',
+      '/lotes/resultados?vencendo=true',
+    )
   })
 
   it('usa o singular quando há um só', async () => {
@@ -45,7 +58,10 @@ describe('AlertaDeEstoque', () => {
     renderizarTela(<AlertaDeEstoque />)
 
     expect(await screen.findByRole('alert')).toHaveTextContent('2 materiais estão abaixo do mínimo.')
-    expect(screen.getByRole('link', { name: 'Ver materiais abaixo do mínimo' })).toHaveAttribute('href', '/estoque/resultados?abaixoDoMinimo=true')
+    expect(screen.getByRole('link', { name: 'Ver materiais abaixo do mínimo' })).toHaveAttribute(
+      'href',
+      '/estoque/resultados?abaixoDoMinimo=true',
+    )
   })
 
   it('CA-12: um só material abaixo do mínimo fica no singular', async () => {

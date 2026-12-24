@@ -34,10 +34,14 @@ export function PainelDeAtencao() {
 
   return (
     <Box component="section" aria-label="Precisa de atenção" sx={{ mb: 3 }}>
-      <Typography variant="h6" component="h2" sx={{ mb: 1.5 }}>Precisa de atenção</Typography>
+      <Typography variant="h6" component="h2" sx={{ mb: 1.5 }}>
+        Precisa de atenção
+      </Typography>
       <Grid container spacing={2}>
         {visiveis.map(({ permissao, Bloco }) => (
-          <Grid key={permissao} size={{ xs: 12, lg: 12 / visiveis.length }}><Bloco /></Grid>
+          <Grid key={permissao} size={{ xs: 12, lg: 12 / visiveis.length }}>
+            <Bloco />
+          </Grid>
         ))}
       </Grid>
     </Box>
@@ -47,7 +51,8 @@ export function PainelDeAtencao() {
 function OrdensAtrasadas() {
   const consulta = useQuery({
     queryKey: ['ordens', 'atencao'],
-    queryFn: () => pesquisarOrdens({ atrasadas: true, ordenacao: 'FIM_PLANEJADO', pagina: 0, tamanho: CASOS_POR_BLOCO }),
+    queryFn: () =>
+      pesquisarOrdens({ atrasadas: true, ordenacao: 'FIM_PLANEJADO', pagina: 0, tamanho: CASOS_POR_BLOCO }),
     refetchInterval: ATUALIZACAO_EM_MS,
   })
   return (
@@ -113,14 +118,16 @@ function ConsumosComDesvio() {
       consulta={consulta}
       total={consulta.data?.linhas.length}
       verTodos={`/relatorios/consumo-de-ordens${montarBusca({ de, ate, desvioMinimo: DESVIO_MINIMO })}`}
-      casos={doMaiorDesvio(consulta.data?.linhas ?? []).slice(0, CASOS_POR_BLOCO).map((l) => ({
-        chave: `${l.ordemId}-${l.componenteCodigo}`,
-        titulo: l.ordemCodigo,
-        para: tem('ORDEM_VISUALIZAR') ? `/ordens/${l.ordemId}` : undefined,
-        detalhe: l.componenteDescricao,
-        urgencia: textoDoPercentual(l),
-        cor: corDoDesvio(l.desvio),
-      }))}
+      casos={doMaiorDesvio(consulta.data?.linhas ?? [])
+        .slice(0, CASOS_POR_BLOCO)
+        .map((l) => ({
+          chave: `${l.ordemId}-${l.componenteCodigo}`,
+          titulo: l.ordemCodigo,
+          para: tem('ORDEM_VISUALIZAR') ? `/ordens/${l.ordemId}` : undefined,
+          detalhe: l.componenteDescricao,
+          urgencia: textoDoPercentual(l),
+          cor: corDoDesvio(l.desvio),
+        }))}
     />
   )
 }

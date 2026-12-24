@@ -11,13 +11,16 @@ vi.mock('../api/notasFiscais', () => ({ buscarNotaFiscal: vi.fn() }))
 vi.mock('../api/materiais', () => ({ listarMateriais: vi.fn() }))
 vi.mock('../components/HistoricoAuditoria', () => ({ HistoricoAuditoria: () => null }))
 
-const montar = () => renderizarTela(<NotaFiscalDetalhePage />, { rotas: ['/notas-fiscais/nf-1'], padrao: '/notas-fiscais/:id' })
+const montar = () =>
+  renderizarTela(<NotaFiscalDetalhePage />, { rotas: ['/notas-fiscais/nf-1'], padrao: '/notas-fiscais/:id' })
 
 describe('NotaFiscalDetalhePage: etiquetas', () => {
   beforeEach(() => {
-    vi.mocked(buscarNotaFiscal).mockResolvedValue(notaFiscal({
-      itens: [lote({ id: 'lt-1', numeroLote: 'ACO-1' }), lote({ id: 'lt-2', numeroLote: 'ACO-2' })],
-    }))
+    vi.mocked(buscarNotaFiscal).mockResolvedValue(
+      notaFiscal({
+        itens: [lote({ id: 'lt-1', numeroLote: 'ACO-1' }), lote({ id: 'lt-2', numeroLote: 'ACO-2' })],
+      }),
+    )
     vi.mocked(listarMateriais).mockResolvedValue([material({ id: 'm-2', codigo: '110000003', descricao: 'Aço inox' })])
   })
 

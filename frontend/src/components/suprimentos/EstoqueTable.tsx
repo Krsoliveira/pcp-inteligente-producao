@@ -17,19 +17,49 @@ import {
   formatarQuantidade,
 } from '../../utils/formatacao'
 import { LinkDaLinha } from '../consulta/LinkDaLinha'
-import { CelulaDeCabecalho, LARGURA_MINIMA_DA_DESCRICAO, type Coluna, type ControleDaTabela } from '../consulta/TabelaInterativa'
+import {
+  CelulaDeCabecalho,
+  LARGURA_MINIMA_DA_DESCRICAO,
+  type Coluna,
+  type ControleDaTabela,
+} from '../consulta/TabelaInterativa'
 
 /** Colunas que a tela de resultados ordena e filtra; o texto é o que aparece na célula. */
 export const colunasDeEstoque: Coluna<PosicaoEstoque>[] = [
   { chave: 'codigo', rotulo: 'Código', valor: (p) => p.codigo, texto: (p) => formatarCodigoMaterial(p.codigo) },
   { chave: 'descricao', rotulo: 'Descrição', valor: (p) => p.descricao },
   { chave: 'tipo', rotulo: 'Tipo', valor: (p) => TIPO_MATERIAL_LABEL[p.tipo] },
-  { chave: 'disponivel', rotulo: 'Disponível', valor: (p) => p.saldoDisponivel, texto: (p) => formatarQuantidade(p.saldoDisponivel, p.unidadeDeMedida) },
-  { chave: 'minimo', rotulo: 'Mínimo', valor: (p) => p.estoqueMinimo, texto: (p) => (p.estoqueMinimo === null ? '' : formatarQuantidade(p.estoqueMinimo, p.unidadeDeMedida)) },
+  {
+    chave: 'disponivel',
+    rotulo: 'Disponível',
+    valor: (p) => p.saldoDisponivel,
+    texto: (p) => formatarQuantidade(p.saldoDisponivel, p.unidadeDeMedida),
+  },
+  {
+    chave: 'minimo',
+    rotulo: 'Mínimo',
+    valor: (p) => p.estoqueMinimo,
+    texto: (p) => (p.estoqueMinimo === null ? '' : formatarQuantidade(p.estoqueMinimo, p.unidadeDeMedida)),
+  },
   { chave: 'lotes', rotulo: 'Lotes', valor: (p) => p.lotesDisponiveis },
-  { chave: 'indisponivel', rotulo: 'Indisponível', valor: (p) => p.saldoIndisponivel, texto: (p) => formatarQuantidade(p.saldoIndisponivel, p.unidadeDeMedida) },
-  { chave: 'vencimento', rotulo: 'Próx. venc.', valor: (p) => p.proximoVencimento, texto: (p) => (p.proximoVencimento ? formatarData(p.proximoVencimento) : '') },
-  { chave: 'entrada', rotulo: 'Última entrada', valor: (p) => p.ultimaEntrada, texto: (p) => (p.ultimaEntrada ? formatarDataHora(p.ultimaEntrada) : '') },
+  {
+    chave: 'indisponivel',
+    rotulo: 'Indisponível',
+    valor: (p) => p.saldoIndisponivel,
+    texto: (p) => formatarQuantidade(p.saldoIndisponivel, p.unidadeDeMedida),
+  },
+  {
+    chave: 'vencimento',
+    rotulo: 'Próx. venc.',
+    valor: (p) => p.proximoVencimento,
+    texto: (p) => (p.proximoVencimento ? formatarData(p.proximoVencimento) : ''),
+  },
+  {
+    chave: 'entrada',
+    rotulo: 'Última entrada',
+    valor: (p) => p.ultimaEntrada,
+    texto: (p) => (p.ultimaEntrada ? formatarDataHora(p.ultimaEntrada) : ''),
+  },
 ]
 
 interface EstoqueTableProps {
@@ -63,16 +93,36 @@ export function EstoqueTable({ posicoes, controle }: EstoqueTableProps) {
             const dias = p.proximoVencimento ? diasAte(p.proximoVencimento) : null
             const alerta = dias !== null && dias <= 30
             return (
-              <TableRow key={p.materialId} hover onClick={() => navigate(`/estoque/${p.materialId}`)} sx={{ cursor: 'pointer' }}>
+              <TableRow
+                key={p.materialId}
+                hover
+                onClick={() => navigate(`/estoque/${p.materialId}`)}
+                sx={{ cursor: 'pointer' }}
+              >
                 <TableCell>
-                  <LinkDaLinha para={`/estoque/${p.materialId}`} monoespacado>{formatarCodigoMaterial(p.codigo)}</LinkDaLinha>
+                  <LinkDaLinha para={`/estoque/${p.materialId}`} monoespacado>
+                    {formatarCodigoMaterial(p.codigo)}
+                  </LinkDaLinha>
                 </TableCell>
-                <TableCell><Typography variant="body2" sx={{ overflowWrap: 'anywhere', minWidth: LARGURA_MINIMA_DA_DESCRICAO }}>{p.descricao}</Typography></TableCell>
                 <TableCell>
-                  <Chip size="small" variant="outlined" label={TIPO_MATERIAL_LABEL[p.tipo]} sx={{ fontSize: '0.7rem' }} />
+                  <Typography variant="body2" sx={{ overflowWrap: 'anywhere', minWidth: LARGURA_MINIMA_DA_DESCRICAO }}>
+                    {p.descricao}
+                  </Typography>
+                </TableCell>
+                <TableCell>
+                  <Chip
+                    size="small"
+                    variant="outlined"
+                    label={TIPO_MATERIAL_LABEL[p.tipo]}
+                    sx={{ fontSize: '0.7rem' }}
+                  />
                 </TableCell>
                 <TableCell align="right">
-                  <Typography variant="body2" noWrap sx={{ color: p.saldoDisponivel > 0 ? 'text.primary' : 'text.secondary', fontWeight: 600 }}>
+                  <Typography
+                    variant="body2"
+                    noWrap
+                    sx={{ color: p.saldoDisponivel > 0 ? 'text.primary' : 'text.secondary', fontWeight: 600 }}
+                  >
                     {formatarQuantidade(p.saldoDisponivel, p.unidadeDeMedida)}
                   </Typography>
                 </TableCell>
@@ -81,26 +131,42 @@ export function EstoqueTable({ posicoes, controle }: EstoqueTableProps) {
                     {formatarQuantidade(p.estoqueMinimo, p.unidadeDeMedida)}
                   </Typography>
                   {p.abaixoDoMinimo && (
-                    <Typography variant="caption" noWrap component="p" sx={{ color: 'warning.main', fontWeight: 600 }}>Abaixo do mínimo</Typography>
+                    <Typography variant="caption" noWrap component="p" sx={{ color: 'warning.main', fontWeight: 600 }}>
+                      Abaixo do mínimo
+                    </Typography>
                   )}
                 </TableCell>
                 <TableCell align="center">{p.lotesDisponiveis}</TableCell>
                 <TableCell align="right">
-                  <Typography variant="body2" noWrap sx={{ color: p.saldoIndisponivel > 0 ? 'warning.main' : 'text.secondary' }}>
+                  <Typography
+                    variant="body2"
+                    noWrap
+                    sx={{ color: p.saldoIndisponivel > 0 ? 'warning.main' : 'text.secondary' }}
+                  >
                     {formatarQuantidade(p.saldoIndisponivel, p.unidadeDeMedida)}
                   </Typography>
                 </TableCell>
                 <TableCell>
                   {p.proximoVencimento ? (
                     <Tooltip title={alerta ? `Vence em ${dias} dias` : ''}>
-                      <Typography variant="body2" noWrap sx={{ color: alerta ? 'warning.main' : 'text.secondary', fontWeight: alerta ? 600 : 400 }}>
+                      <Typography
+                        variant="body2"
+                        noWrap
+                        sx={{ color: alerta ? 'warning.main' : 'text.secondary', fontWeight: alerta ? 600 : 400 }}
+                      >
                         {formatarData(p.proximoVencimento)}
                       </Typography>
                     </Tooltip>
-                  ) : <Typography variant="body2" sx={{ color: 'text.secondary' }}>—</Typography>}
+                  ) : (
+                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                      —
+                    </Typography>
+                  )}
                 </TableCell>
                 <TableCell>
-                  <Typography variant="body2" noWrap sx={{ color: 'text.secondary' }}>{formatarDataHora(p.ultimaEntrada)}</Typography>
+                  <Typography variant="body2" noWrap sx={{ color: 'text.secondary' }}>
+                    {formatarDataHora(p.ultimaEntrada)}
+                  </Typography>
                 </TableCell>
               </TableRow>
             )

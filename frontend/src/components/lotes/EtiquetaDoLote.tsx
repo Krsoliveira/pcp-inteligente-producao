@@ -37,21 +37,45 @@ function Etiqueta({ lote, material }: EtiquetaProps) {
   const codigoDaOrdem = lote.ordemProducaoCodigo ?? ordemQuery.data?.codigo
   const codigoDoMaterial = lote.materialCodigo ?? material?.codigo
   // A nota fiscal ou a ordem nunca é cortada: é o elo da rastreabilidade. Só o nome do fornecedor pode ser abreviado.
-  const origem = lote.origem === 'COMPRA'
-    ? (lote.notaFiscal ? `NF ${lote.notaFiscal}` : 'Lote de compra')
-    : codigoDaOrdem ? `Ordem ${codigoDaOrdem}` : 'Lote de produção'
+  const origem =
+    lote.origem === 'COMPRA'
+      ? lote.notaFiscal
+        ? `NF ${lote.notaFiscal}`
+        : 'Lote de compra'
+      : codigoDaOrdem
+        ? `Ordem ${codigoDaOrdem}`
+        : 'Lote de produção'
 
   return (
-    <Box sx={{ width: '100mm', height: '50mm', boxSizing: 'border-box', p: '3mm', display: 'flex', gap: '3mm',
-      bgcolor: FUNDO_DA_ETIQUETA, color: TINTA_DA_ETIQUETA, fontFamily: 'Arial, Helvetica, sans-serif', overflow: 'hidden' }}>
+    <Box
+      sx={{
+        width: '100mm',
+        height: '50mm',
+        boxSizing: 'border-box',
+        p: '3mm',
+        display: 'flex',
+        gap: '3mm',
+        bgcolor: FUNDO_DA_ETIQUETA,
+        color: TINTA_DA_ETIQUETA,
+        fontFamily: 'Arial, Helvetica, sans-serif',
+        overflow: 'hidden',
+      }}
+    >
       <Box sx={{ flexShrink: 0, width: '44mm', height: '44mm' }}>
-        <QRCodeSVG value={enderecoDoLote(lote.id)} level="M" marginSize={0} title={`QR code do lote ${lote.numeroLote}`}
-          style={{ width: '100%', height: '100%' }} />
+        <QRCodeSVG
+          value={enderecoDoLote(lote.id)}
+          level="M"
+          marginSize={0}
+          title={`QR code do lote ${lote.numeroLote}`}
+          style={{ width: '100%', height: '100%' }}
+        />
       </Box>
       <Box sx={{ minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
         <Box>
           <Box sx={{ fontSize: '7pt', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Lote</Box>
-          <Box sx={{ fontSize: '14pt', fontWeight: 700, fontFamily: 'monospace', lineHeight: 1.1 }}>{lote.numeroLote}</Box>
+          <Box sx={{ fontSize: '14pt', fontWeight: 700, fontFamily: 'monospace', lineHeight: 1.1 }}>
+            {lote.numeroLote}
+          </Box>
         </Box>
         <Box sx={{ fontSize: '8pt', lineHeight: 1.25 }}>
           <Box sx={{ fontWeight: 700 }}>{codigoDoMaterial ? formatarCodigoMaterial(codigoDoMaterial) : '—'}</Box>
@@ -60,8 +84,12 @@ function Etiqueta({ lote, material }: EtiquetaProps) {
           </Box>
         </Box>
         <Box sx={{ fontSize: '8pt', lineHeight: 1.35 }}>
-          <Box>Qtd: <b>{formatarQuantidade(lote.quantidade, lote.unidadeDeMedida)}</b></Box>
-          <Box>Fab.: {formatarData(lote.dataFabricacao)} · Val.: <b>{formatarData(lote.dataValidade)}</b></Box>
+          <Box>
+            Qtd: <b>{formatarQuantidade(lote.quantidade, lote.unidadeDeMedida)}</b>
+          </Box>
+          <Box>
+            Fab.: {formatarData(lote.dataFabricacao)} · Val.: <b>{formatarData(lote.dataValidade)}</b>
+          </Box>
           <Box sx={{ fontWeight: 700 }}>{origem}</Box>
           {lote.origem === 'COMPRA' && lote.fornecedor && (
             <Box sx={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{lote.fornecedor}</Box>
@@ -100,21 +128,23 @@ export function EtiquetasDosLotesDialog({ etiquetas, aberto, onFechar }: Etiquet
     <Dialog open={aberto} onClose={onFechar} maxWidth="sm">
       <DialogTitle>{uma ? 'Etiqueta do lote' : `Etiquetas de ${etiquetas.length} lotes`}</DialogTitle>
       <DialogContent>
-        <Typography
-          variant="body2"
-          sx={{ color: 'text.secondary', mb: 2 }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
           {uma
             ? 'O QR code abre este lote no sistema (com login). Tamanho: 100 × 50 mm.'
             : 'Sai uma etiqueta de 100 × 50 mm por página. O QR code abre o lote no sistema (com login).'}
         </Typography>
         {semMaterial > 0 && (
           <Alert severity="warning" sx={{ mb: 2 }}>
-            Sem os dados do material em {contagem(semMaterial, 'etiqueta', 'etiquetas')}. Recarregue a página antes de imprimir.
+            Sem os dados do material em {contagem(semMaterial, 'etiqueta', 'etiquetas')}. Recarregue a página antes de
+            imprimir.
           </Alert>
         )}
         <Box sx={{ display: 'grid', gap: 2 }}>
           {etiquetas.map(({ lote, material }) => (
-            <Box key={lote.id} sx={{ border: 1, borderColor: 'divider', borderRadius: 1, width: 'fit-content', mx: 'auto' }}>
+            <Box
+              key={lote.id}
+              sx={{ border: 1, borderColor: 'divider', borderRadius: 1, width: 'fit-content', mx: 'auto' }}
+            >
               <Etiqueta lote={lote} material={material} />
             </Box>
           ))}
@@ -122,25 +152,33 @@ export function EtiquetasDosLotesDialog({ etiquetas, aberto, onFechar }: Etiquet
       </DialogContent>
       <DialogActions>
         <Button onClick={onFechar}>Fechar</Button>
-        <Button variant="contained" startIcon={<PrintIcon />} onClick={() => window.print()}>Imprimir</Button>
+        <Button variant="contained" startIcon={<PrintIcon />} onClick={() => window.print()}>
+          Imprimir
+        </Button>
       </DialogActions>
 
       {aberto && (
         <>
-          <GlobalStyles styles={{
-            [`.${AREA_DE_IMPRESSAO}`]: { display: 'none' },
-            '@media print': {
-              '@page': { size: '100mm 50mm', margin: 0 },
-              'body > *': { display: 'none !important' },
-              [`body > .${AREA_DE_IMPRESSAO}`]: { display: 'block !important' },
-              // Só entre etiquetas: quebra depois da última sairia como uma etiqueta em branco.
-              [`.${AREA_DE_IMPRESSAO} > * + *`]: { breakBefore: 'page' },
-            },
-          }} />
+          <GlobalStyles
+            styles={{
+              [`.${AREA_DE_IMPRESSAO}`]: { display: 'none' },
+              '@media print': {
+                '@page': { size: '100mm 50mm', margin: 0 },
+                'body > *': { display: 'none !important' },
+                [`body > .${AREA_DE_IMPRESSAO}`]: { display: 'block !important' },
+                // Só entre etiquetas: quebra depois da última sairia como uma etiqueta em branco.
+                [`.${AREA_DE_IMPRESSAO} > * + *`]: { breakBefore: 'page' },
+              },
+            }}
+          />
           {createPortal(
             <div className={AREA_DE_IMPRESSAO}>
-              {etiquetas.map(({ lote, material }) => <Etiqueta key={lote.id} lote={lote} material={material} />)}
-            </div>, document.body)}
+              {etiquetas.map(({ lote, material }) => (
+                <Etiqueta key={lote.id} lote={lote} material={material} />
+              ))}
+            </div>,
+            document.body,
+          )}
         </>
       )}
     </Dialog>

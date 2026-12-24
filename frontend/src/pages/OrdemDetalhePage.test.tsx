@@ -12,10 +12,23 @@ import { renderizarTela } from '../test/renderizar'
 import type { ConsumoMaterial, Permissao } from '../types'
 import { OrdemDetalhePage } from './OrdemDetalhePage'
 
-vi.mock('../api/ordens', () => ({ buscarOrdemPorId: vi.fn(), concluirOrdem: vi.fn(), editarOrdem: vi.fn(), atualizarStatus: vi.fn() }))
-vi.mock('../api/consumos', () => ({ listarConsumosPorOrdem: vi.fn(), registrarConsumo: vi.fn(), estornarConsumo: vi.fn(), listarLotesDoConsumo: vi.fn() }))
+vi.mock('../api/ordens', () => ({
+  buscarOrdemPorId: vi.fn(),
+  concluirOrdem: vi.fn(),
+  editarOrdem: vi.fn(),
+  atualizarStatus: vi.fn(),
+}))
+vi.mock('../api/consumos', () => ({
+  listarConsumosPorOrdem: vi.fn(),
+  registrarConsumo: vi.fn(),
+  estornarConsumo: vi.fn(),
+  listarLotesDoConsumo: vi.fn(),
+}))
 vi.mock('../api/lotes', () => ({ listarLotesPorOrdem: vi.fn() }))
-vi.mock('../api/listasTecnicas', () => ({ buscarListaTecnicaPorId: vi.fn(), listarListasTecnicas: vi.fn().mockResolvedValue([]) }))
+vi.mock('../api/listasTecnicas', () => ({
+  buscarListaTecnicaPorId: vi.fn(),
+  listarListasTecnicas: vi.fn().mockResolvedValue([]),
+}))
 vi.mock('../api/materiais', () => ({ buscarMaterialPorId: vi.fn(), listarMateriais: vi.fn() }))
 vi.mock('../api/auditoria', () => ({ consultarEventosAuditoria: vi.fn() }))
 
@@ -23,9 +36,23 @@ const consumosMock = vi.mocked(listarConsumosPorOrdem)
 
 function consumo(sobrescritas: Partial<ConsumoMaterial> = {}): ConsumoMaterial {
   return {
-    id: 'c-1', ordemProducaoId: 'o-1', materialId: 'm-2', quantidadePlanejada: 10, quantidadeConsumida: 10, desvio: 0,
-    unidadeDeMedida: 'kg', registrado: true, justificado: true, naoPlanejado: false, justificativa: null, justificadoPor: null, justificadoEm: null,
-    criadoEm: '2026-10-01T10:00:00Z', criadoPor: 'teste', atualizadoEm: '2026-10-01T10:00:00Z', atualizadoPor: 'teste',
+    id: 'c-1',
+    ordemProducaoId: 'o-1',
+    materialId: 'm-2',
+    quantidadePlanejada: 10,
+    quantidadeConsumida: 10,
+    desvio: 0,
+    unidadeDeMedida: 'kg',
+    registrado: true,
+    justificado: true,
+    naoPlanejado: false,
+    justificativa: null,
+    justificadoPor: null,
+    justificadoEm: null,
+    criadoEm: '2026-10-01T10:00:00Z',
+    criadoPor: 'teste',
+    atualizadoEm: '2026-10-01T10:00:00Z',
+    atualizadoPor: 'teste',
     ...sobrescritas,
   }
 }
@@ -36,13 +63,19 @@ function montar(permissoes: Permissao[] = TODAS_AS_PERMISSOES) {
 
 describe('OrdemDetalhePage: o que cada perfil pode fazer', () => {
   beforeEach(() => {
-    vi.mocked(buscarOrdemPorId).mockReset().mockResolvedValue(ordem({ id: 'o-1', codigo: 'OP-1', status: 'EM_PRODUCAO' }))
+    vi.mocked(buscarOrdemPorId)
+      .mockReset()
+      .mockResolvedValue(ordem({ id: 'o-1', codigo: 'OP-1', status: 'EM_PRODUCAO' }))
     consumosMock.mockReset().mockResolvedValue([consumo()])
     vi.mocked(listarLotesPorOrdem).mockReset().mockResolvedValue([])
     vi.mocked(buscarListaTecnicaPorId).mockReset().mockResolvedValue(listaTecnica())
     vi.mocked(buscarMaterialPorId).mockReset().mockResolvedValue(material())
-    vi.mocked(listarMateriais).mockReset().mockResolvedValue([material(), material({ id: 'm-2', codigo: '110000001', descricao: 'Aço' })])
-    vi.mocked(consultarEventosAuditoria).mockReset().mockResolvedValue(pagina([], { total: 0 }))
+    vi.mocked(listarMateriais)
+      .mockReset()
+      .mockResolvedValue([material(), material({ id: 'm-2', codigo: '110000001', descricao: 'Aço' })])
+    vi.mocked(consultarEventosAuditoria)
+      .mockReset()
+      .mockResolvedValue(pagina([], { total: 0 }))
   })
 
   it('com todas as permissões mostra alterar status, concluir, o histórico e os consumos', async () => {
@@ -67,7 +100,9 @@ describe('OrdemDetalhePage: o que cada perfil pode fazer', () => {
   })
 
   it('mostra a quantidade consumida com as 4 casas do sistema, sem arredondar', async () => {
-    consumosMock.mockResolvedValue([consumo({ quantidadePlanejada: 120.5, quantidadeConsumida: 119.9088, desvio: -0.5912 })])
+    consumosMock.mockResolvedValue([
+      consumo({ quantidadePlanejada: 120.5, quantidadeConsumida: 119.9088, desvio: -0.5912 }),
+    ])
     montar()
 
     expect(await screen.findByText('119,9088')).toBeInTheDocument()
@@ -170,7 +205,9 @@ describe('OrdemDetalhePage: estorno de consumo (ADR-0041)', () => {
   const BOTAO = /^Estornar consumo de /
 
   beforeEach(() => {
-    vi.mocked(buscarOrdemPorId).mockReset().mockResolvedValue(ordem({ id: 'o-1', codigo: 'OP-1', status: 'EM_PRODUCAO' }))
+    vi.mocked(buscarOrdemPorId)
+      .mockReset()
+      .mockResolvedValue(ordem({ id: 'o-1', codigo: 'OP-1', status: 'EM_PRODUCAO' }))
     consumosMock.mockReset().mockResolvedValue([consumo()])
     vi.mocked(listarLotesDoConsumo).mockReset().mockResolvedValue([])
   })
@@ -210,14 +247,24 @@ describe('OrdemDetalhePage: estorno de consumo (ADR-0041)', () => {
 
 describe('OrdemDetalhePage: item não planejado (ADR-0025)', () => {
   beforeEach(() => {
-    vi.mocked(buscarOrdemPorId).mockReset().mockResolvedValue(ordem({ id: 'o-1', codigo: 'OP-1', status: 'EM_PRODUCAO' }))
+    vi.mocked(buscarOrdemPorId)
+      .mockReset()
+      .mockResolvedValue(ordem({ id: 'o-1', codigo: 'OP-1', status: 'EM_PRODUCAO' }))
     vi.mocked(listarLotesPorOrdem).mockReset().mockResolvedValue([])
   })
 
   it('a linha adicionada fora da lista aparece com o selo "Não planejado"; as da lista não', async () => {
     consumosMock.mockReset().mockResolvedValue([
       consumo({ id: 'c-1', materialId: 'm-2' }),
-      consumo({ id: 'c-2', materialId: 'm-3', quantidadePlanejada: 0, quantidadeConsumida: 4, desvio: 4, naoPlanejado: true, justificativa: 'Faltou na lista' }),
+      consumo({
+        id: 'c-2',
+        materialId: 'm-3',
+        quantidadePlanejada: 0,
+        quantidadeConsumida: 4,
+        desvio: 4,
+        naoPlanejado: true,
+        justificativa: 'Faltou na lista',
+      }),
     ])
     montar()
 
@@ -234,4 +281,3 @@ describe('OrdemDetalhePage: item não planejado (ADR-0025)', () => {
     expect(screen.queryByText('Não planejado')).not.toBeInTheDocument()
   })
 })
-

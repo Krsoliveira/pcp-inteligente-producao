@@ -2,7 +2,14 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { consultarEventosAuditoria } from '../api/auditoria'
-import { buscarFornecedor, cadastrarFornecedor, desativarFornecedor, editarFornecedor, pesquisarFornecedores, reativarFornecedor } from '../api/fornecedores'
+import {
+  buscarFornecedor,
+  cadastrarFornecedor,
+  desativarFornecedor,
+  editarFornecedor,
+  pesquisarFornecedores,
+  reativarFornecedor,
+} from '../api/fornecedores'
 import { erroDeRede, erroHttp } from '../test/erros'
 import { fornecedor, pagina, TODAS_AS_PERMISSOES } from '../test/fabricas'
 import { renderizarTela } from '../test/renderizar'
@@ -12,7 +19,12 @@ import { FornecedoresPage } from './FornecedoresPage'
 vi.mock('../api/auditoria', () => ({ consultarEventosAuditoria: vi.fn() }))
 vi.mock('../api/fornecedores', async (importarOriginal) => ({
   ...(await importarOriginal<typeof import('../api/fornecedores')>()),
-  pesquisarFornecedores: vi.fn(), buscarFornecedor: vi.fn(), cadastrarFornecedor: vi.fn(), editarFornecedor: vi.fn(), desativarFornecedor: vi.fn(), reativarFornecedor: vi.fn(),
+  pesquisarFornecedores: vi.fn(),
+  buscarFornecedor: vi.fn(),
+  cadastrarFornecedor: vi.fn(),
+  editarFornecedor: vi.fn(),
+  desativarFornecedor: vi.fn(),
+  reativarFornecedor: vi.fn(),
 }))
 
 const acos = fornecedor({ versao: 3 })
@@ -44,7 +56,9 @@ describe('FornecedoresPage: consulta (CA-12)', () => {
     await userEvent.click(await screen.findByRole('option', { name: 'Inativos' }))
     await clicar('Pesquisar')
 
-    await waitFor(() => expect(pesquisarFornecedores).toHaveBeenLastCalledWith({ busca: 'tint', ativo: false, pagina: 0, tamanho: 10 }))
+    await waitFor(() =>
+      expect(pesquisarFornecedores).toHaveBeenLastCalledWith({ busca: 'tint', ativo: false, pagina: 0, tamanho: 10 }),
+    )
     expect(screen.getByTestId('rota')).toHaveTextContent('/?tamanho=10&busca=tint&situacao=INATIVO')
   })
 
@@ -88,8 +102,10 @@ describe('FornecedoresPage: consulta (CA-12)', () => {
 
 describe('FornecedoresPage: permissões (CA-10)', () => {
   it.each<[Permissao, RegExp]>([
-    ['FORNECEDOR_CADASTRAR', /^Novo fornecedor/], ['FORNECEDOR_EDITAR', /^Editar fornecedor/],
-    ['FORNECEDOR_DESATIVAR', /^(Desativar|Reativar) fornecedor/], ['AUDITORIA_VISUALIZAR', /^Ver histórico/],
+    ['FORNECEDOR_CADASTRAR', /^Novo fornecedor/],
+    ['FORNECEDOR_EDITAR', /^Editar fornecedor/],
+    ['FORNECEDOR_DESATIVAR', /^(Desativar|Reativar) fornecedor/],
+    ['AUDITORIA_VISUALIZAR', /^Ver histórico/],
   ])('sem %s o botão não aparece', async (permissao, nome) => {
     const { unmount } = renderizarTela(<FornecedoresPage />)
     await screen.findByText('Aços Brasil Ltda')
@@ -137,7 +153,11 @@ describe('FornecedoresPage: cadastro e edição', () => {
 
   it('CNPJ com dígito errado: a recusa do servidor aparece no campo e some ao digitar', async () => {
     vi.mocked(cadastrarFornecedor).mockRejectedValue(
-      erroHttp(400, { detail: 'Um ou mais campos são inválidos.', erros: { cnpj: 'CNPJ inválido. Confira os 14 caracteres' } }))
+      erroHttp(400, {
+        detail: 'Um ou mais campos são inválidos.',
+        erros: { cnpj: 'CNPJ inválido. Confira os 14 caracteres' },
+      }),
+    )
     renderizarTela(<FornecedoresPage />)
     await clicar('Novo fornecedor')
     await userEvent.type(await screen.findByLabelText(/^Nome \*/), 'Metais Sul')
@@ -152,7 +172,9 @@ describe('FornecedoresPage: cadastro e edição', () => {
   })
 
   it('nome repetido mostra o motivo, mantém o digitado e não oferece recarregar', async () => {
-    vi.mocked(cadastrarFornecedor).mockRejectedValue(erroHttp(409, { detail: 'Já existe um fornecedor com o nome "Metais Sul".' }))
+    vi.mocked(cadastrarFornecedor).mockRejectedValue(
+      erroHttp(409, { detail: 'Já existe um fornecedor com o nome "Metais Sul".' }),
+    )
     renderizarTela(<FornecedoresPage />)
     await clicar('Novo fornecedor')
     await userEvent.type(await screen.findByLabelText(/^Nome \*/), 'metais sul')
@@ -176,7 +198,13 @@ describe('FornecedoresPage: cadastro e edição', () => {
     expect(screen.getByText(/todas as notas e lotes deste fornecedor/)).toBeInTheDocument()
     await clicar('Salvar')
 
-    await waitFor(() => expect(editarFornecedor).toHaveBeenCalledWith('f-1', { nome: 'Aços Brasil Ltda ME', cnpj: '12ABC34501DE35', versao: 3 }))
+    await waitFor(() =>
+      expect(editarFornecedor).toHaveBeenCalledWith('f-1', {
+        nome: 'Aços Brasil Ltda ME',
+        cnpj: '12ABC34501DE35',
+        versao: 3,
+      }),
+    )
   })
 
   it('salvar sem mudança fecha sem enviar', async () => {
@@ -190,7 +218,8 @@ describe('FornecedoresPage: cadastro e edição', () => {
   })
 
   it('outra pessoa salvou antes: bloqueia o envio até carregar a versão atual', async () => {
-    vi.mocked(editarFornecedor).mockRejectedValueOnce(erroHttp(409, { detail: 'Alterado por outra pessoa.', codigo: 'EDICAO_CONCORRENTE' }))
+    vi.mocked(editarFornecedor)
+      .mockRejectedValueOnce(erroHttp(409, { detail: 'Alterado por outra pessoa.', codigo: 'EDICAO_CONCORRENTE' }))
       .mockResolvedValue(acos)
     vi.mocked(buscarFornecedor).mockResolvedValue({ ...acos, nome: 'Aços do Brasil', versao: 4 })
     renderizarTela(<FornecedoresPage />)
@@ -207,7 +236,9 @@ describe('FornecedoresPage: cadastro e edição', () => {
     await userEvent.clear(screen.getByLabelText('CNPJ'))
     await clicar('Salvar')
 
-    await waitFor(() => expect(editarFornecedor).toHaveBeenLastCalledWith('f-1', { nome: 'Aços do Brasil', cnpj: null, versao: 4 }))
+    await waitFor(() =>
+      expect(editarFornecedor).toHaveBeenLastCalledWith('f-1', { nome: 'Aços do Brasil', cnpj: null, versao: 4 }),
+    )
   })
 })
 
@@ -227,7 +258,9 @@ describe('FornecedoresPage: situação e histórico', () => {
   })
 
   it('reativar: a recusa do servidor aparece no diálogo e a lista é relida', async () => {
-    vi.mocked(reativarFornecedor).mockRejectedValue(erroHttp(422, { detail: 'O fornecedor "Tintas Norte" já está ativo.' }))
+    vi.mocked(reativarFornecedor).mockRejectedValue(
+      erroHttp(422, { detail: 'O fornecedor "Tintas Norte" já está ativo.' }),
+    )
     renderizarTela(<FornecedoresPage />)
     await clicar('Reativar fornecedor Tintas Norte')
     await clicar('Reativar')
@@ -238,11 +271,27 @@ describe('FornecedoresPage: situação e histórico', () => {
   })
 
   it('o histórico mostra a troca de nome, o CNPJ e a mudança de situação', async () => {
-    const evento = { tipoEntidade: 'FORNECEDOR', entidadeId: 'f-1', referencia: 'Aços Brasil Ltda', usuario: 'ana@pcp.com', ocorridoEm: '2026-12-02T10:00:00Z' } as const
-    vi.mocked(consultarEventosAuditoria).mockResolvedValue(pagina<EventoAuditoria>([
-      { ...evento, id: 'e-1', acao: 'ALTERADO', detalhes: { nome: { de: 'Acos Brasil', para: 'Aços Brasil Ltda' }, cnpj: { de: null, para: '12ABC34501DE35' } } },
-      { ...evento, id: 'e-2', acao: 'STATUS_ALTERADO', detalhes: { status: { de: 'ATIVO', para: 'INATIVO' } } },
-    ]))
+    const evento = {
+      tipoEntidade: 'FORNECEDOR',
+      entidadeId: 'f-1',
+      referencia: 'Aços Brasil Ltda',
+      usuario: 'ana@pcp.com',
+      ocorridoEm: '2026-12-02T10:00:00Z',
+    } as const
+    vi.mocked(consultarEventosAuditoria).mockResolvedValue(
+      pagina<EventoAuditoria>([
+        {
+          ...evento,
+          id: 'e-1',
+          acao: 'ALTERADO',
+          detalhes: {
+            nome: { de: 'Acos Brasil', para: 'Aços Brasil Ltda' },
+            cnpj: { de: null, para: '12ABC34501DE35' },
+          },
+        },
+        { ...evento, id: 'e-2', acao: 'STATUS_ALTERADO', detalhes: { status: { de: 'ATIVO', para: 'INATIVO' } } },
+      ]),
+    )
     renderizarTela(<FornecedoresPage />)
     await clicar('Ver histórico do fornecedor Aços Brasil Ltda')
 
@@ -250,6 +299,8 @@ describe('FornecedoresPage: situação e histórico', () => {
     expect(await within(dialogo).findByText('Acos Brasil')).toBeInTheDocument()
     expect(within(dialogo).getByText('12.ABC.345/01DE-35')).toBeInTheDocument()
     expect(within(dialogo).getByText('Inativo')).toBeInTheDocument()
-    expect(consultarEventosAuditoria).toHaveBeenCalledWith(expect.objectContaining({ tipoEntidade: 'FORNECEDOR', entidadeId: 'f-1' }))
+    expect(consultarEventosAuditoria).toHaveBeenCalledWith(
+      expect.objectContaining({ tipoEntidade: 'FORNECEDOR', entidadeId: 'f-1' }),
+    )
   })
 })

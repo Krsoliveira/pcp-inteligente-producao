@@ -55,10 +55,15 @@ export function EstoqueMaterialPage() {
   const [pagina, setPagina] = useState(0)
   const [tamanho, setTamanho] = useState(TAMANHO_PADRAO)
 
-  const estoqueQuery = useQuery({ queryKey: ['estoque', 'material', materialId], queryFn: () => consultarEstoqueDoMaterial(materialId!), enabled: !!materialId })
+  const estoqueQuery = useQuery({
+    queryKey: ['estoque', 'material', materialId],
+    queryFn: () => consultarEstoqueDoMaterial(materialId!),
+    enabled: !!materialId,
+  })
   const lotesQuery = useQuery({
     queryKey: ['lotes', 'material', materialId, status, termo, pagina, tamanho],
-    queryFn: () => pesquisarLotes({ materialId, ...criterioDoServidor(status), busca: termo || undefined, pagina, tamanho }),
+    queryFn: () =>
+      pesquisarLotes({ materialId, ...criterioDoServidor(status), busca: termo || undefined, pagina, tamanho }),
     enabled: !!materialId,
     placeholderData: keepPreviousData,
   })
@@ -69,11 +74,18 @@ export function EstoqueMaterialPage() {
   const ultimaPagina = Math.max(0, totalPaginas - 1)
   if (lotesQuery.data && !lotesQuery.isPlaceholderData && pagina > ultimaPagina) setPagina(ultimaPagina)
 
-  const filtrarPorStatus = (novo: FiltroDeLotes) => { setStatus(novo); setPagina(0) }
-  const buscar = (texto: string) => { setBusca(texto); setPagina(0) }
+  const filtrarPorStatus = (novo: FiltroDeLotes) => {
+    setStatus(novo)
+    setPagina(0)
+  }
+  const buscar = (texto: string) => {
+    setBusca(texto)
+    setPagina(0)
+  }
 
   if (estoqueQuery.isLoading) return <Skeleton variant="rounded" height={320} />
-  if (estoqueQuery.isError || !posicao) return <Alert severity="error">{mensagemDeErroAoCarregar(estoqueQuery.error, 'Material não encontrado.')}</Alert>
+  if (estoqueQuery.isError || !posicao)
+    return <Alert severity="error">{mensagemDeErroAoCarregar(estoqueQuery.error, 'Material não encontrado.')}</Alert>
 
   const codigo = formatarCodigoMaterial(posicao.codigo)
   const unidade = posicao.unidadeDeMedida
@@ -96,24 +108,41 @@ export function EstoqueMaterialPage() {
 
       <Grid container spacing={2} sx={{ mb: 2 }}>
         <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-          <KpiCard titulo="Disponível" valor={formatarQuantidade(posicao.saldoDisponivel, unidade)}
+          <KpiCard
+            titulo="Disponível"
+            valor={formatarQuantidade(posicao.saldoDisponivel, unidade)}
             subtitulo={`${posicao.lotesDisponiveis} ${posicao.lotesDisponiveis === 1 ? 'lote' : 'lotes'}`}
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-          <KpiCard titulo="Estoque mínimo" valor={temMinimo ? formatarQuantidade(posicao.estoqueMinimo, unidade) : 'Não definido'}
-            subtitulo={situacaoDoMinimo(posicao)} tom={posicao.abaixoDoMinimo ? 'atencao' : undefined}
-            acao={tem('MATERIAL_DEFINIR_ESTOQUE_MINIMO') && (
-              <Button size="small" variant="outlined" onClick={() => setDefinindoMinimo(true)}>{temMinimo ? 'Alterar mínimo' : 'Definir mínimo'}</Button>
-            )} />
+          <KpiCard
+            titulo="Estoque mínimo"
+            valor={temMinimo ? formatarQuantidade(posicao.estoqueMinimo, unidade) : 'Não definido'}
+            subtitulo={situacaoDoMinimo(posicao)}
+            tom={posicao.abaixoDoMinimo ? 'atencao' : undefined}
+            acao={
+              tem('MATERIAL_DEFINIR_ESTOQUE_MINIMO') && (
+                <Button size="small" variant="outlined" onClick={() => setDefinindoMinimo(true)}>
+                  {temMinimo ? 'Alterar mínimo' : 'Definir mínimo'}
+                </Button>
+              )
+            }
+          />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-          <KpiCard titulo="Indisponível" valor={formatarQuantidade(posicao.saldoIndisponivel, unidade)}
-            subtitulo="Bloqueado ou vencido" tom={posicao.saldoIndisponivel > 0 ? 'atencao' : undefined} />
+          <KpiCard
+            titulo="Indisponível"
+            valor={formatarQuantidade(posicao.saldoIndisponivel, unidade)}
+            subtitulo="Bloqueado ou vencido"
+            tom={posicao.saldoIndisponivel > 0 ? 'atencao' : undefined}
+          />
         </Grid>
         <Grid size={{ xs: 12, sm: 6 }}>
-          <KpiCard titulo="Próximo vencimento" valor={formatarData(posicao.proximoVencimento)}
-            subtitulo="Entre os lotes disponíveis" />
+          <KpiCard
+            titulo="Próximo vencimento"
+            valor={formatarData(posicao.proximoVencimento)}
+            subtitulo="Entre os lotes disponíveis"
+          />
         </Grid>
         <Grid size={{ xs: 12, md: 6 }}>
           <KpiCard titulo="Lotes" valor={String(posicao.totalDeLotes)} subtitulo="De qualquer status" />
@@ -121,20 +150,44 @@ export function EstoqueMaterialPage() {
       </Grid>
 
       {posicao.saldoIndisponivel > 0 && (
-        <Alert severity="info" sx={{ mb: 2, flexWrap: 'wrap', '& .MuiAlert-message': { flex: '1 1 240px' } }}
-          action={<Button color="inherit" size="small" sx={{ whiteSpace: 'nowrap' }} onClick={verLotesIndisponiveis}>Ver esses lotes</Button>}>
-          {formatarQuantidade(posicao.saldoIndisponivel, unidade)} em lotes bloqueados ou vencidos. Essa quantidade não conta como saldo
+        <Alert
+          severity="info"
+          sx={{ mb: 2, flexWrap: 'wrap', '& .MuiAlert-message': { flex: '1 1 240px' } }}
+          action={
+            <Button color="inherit" size="small" sx={{ whiteSpace: 'nowrap' }} onClick={verLotesIndisponiveis}>
+              Ver esses lotes
+            </Button>
+          }
+        >
+          {formatarQuantidade(posicao.saldoIndisponivel, unidade)} em lotes bloqueados ou vencidos. Essa quantidade não
+          conta como saldo
           {temMinimo ? ' nem entra na comparação com o mínimo.' : '.'}
         </Alert>
       )}
 
-      <Card ref={cartaoDosLotes} tabIndex={-1} role="region" aria-label="Lotes do material"
-        sx={{ '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main' } }}>
-        <CardContent sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', borderBottom: '1px solid', borderColor: 'divider' }}>
-          <TextField placeholder="Buscar por lote, nota fiscal ou fornecedor…" value={busca}
-            onChange={(e) => buscar(e.target.value)} sx={{ flex: 1, minWidth: 220 }} />
-          <TextField select label="Status" value={status} onChange={(e) => filtrarPorStatus(e.target.value as FiltroDeLotes)}
-            sx={{ minWidth: 160 }}>
+      <Card
+        ref={cartaoDosLotes}
+        tabIndex={-1}
+        role="region"
+        aria-label="Lotes do material"
+        sx={{ '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main' } }}
+      >
+        <CardContent
+          sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', borderBottom: '1px solid', borderColor: 'divider' }}
+        >
+          <TextField
+            placeholder="Buscar por lote, nota fiscal ou fornecedor…"
+            value={busca}
+            onChange={(e) => buscar(e.target.value)}
+            sx={{ flex: 1, minWidth: 220 }}
+          />
+          <TextField
+            select
+            label="Status"
+            value={status}
+            onChange={(e) => filtrarPorStatus(e.target.value as FiltroDeLotes)}
+            sx={{ minWidth: 160 }}
+          >
             <MenuItem value="TODOS">Todos</MenuItem>
             <MenuItem value="DISPONIVEL">Disponível</MenuItem>
             <MenuItem value="INDISPONIVEIS">Bloqueado ou vencido, com saldo</MenuItem>
@@ -146,18 +199,31 @@ export function EstoqueMaterialPage() {
         {lotesQuery.isLoading ? (
           <Skeleton variant="rounded" height={240} sx={{ m: 2 }} />
         ) : lotesQuery.isError ? (
-          <Alert severity="error" sx={{ m: 2 }}>Não foi possível carregar os lotes.</Alert>
+          <Alert severity="error" sx={{ m: 2 }}>
+            Não foi possível carregar os lotes.
+          </Alert>
         ) : lotes.length === 0 ? (
-          <EmptyState Icone={AllInboxIcon} titulo="Nenhum lote"
-            descricao={posicao.totalDeLotes > 0 ? 'Nenhum lote atende aos filtros.' : 'Este material ainda não teve entrada.'} />
+          <EmptyState
+            Icone={AllInboxIcon}
+            titulo="Nenhum lote"
+            descricao={
+              posicao.totalDeLotes > 0 ? 'Nenhum lote atende aos filtros.' : 'Este material ainda não teve entrada.'
+            }
+          />
         ) : (
           <Box sx={{ opacity: lotesQuery.isPlaceholderData ? 0.6 : 1, transition: 'opacity 150ms' }}>
             <TabelaLotes lotes={lotes} coluna="origem" />
-            <PaginacaoTabela total={total} pagina={Math.min(pagina, ultimaPagina)} tamanho={tamanho}
-              onPagina={setPagina} onTamanho={(novo) => { setTamanho(novo); setPagina(0) }} />
-            <Typography
-              variant="caption"
-              sx={{ color: 'text.secondary', display: 'block', px: 2, pb: 1 }}>
+            <PaginacaoTabela
+              total={total}
+              pagina={Math.min(pagina, ultimaPagina)}
+              tamanho={tamanho}
+              onPagina={setPagina}
+              onTamanho={(novo) => {
+                setTamanho(novo)
+                setPagina(0)
+              }}
+            />
+            <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', px: 2, pb: 1 }}>
               {total} de {posicao.totalDeLotes} lotes
             </Typography>
           </Box>

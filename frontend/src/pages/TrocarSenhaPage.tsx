@@ -22,7 +22,8 @@ const MAXIMO_DE_BYTES = 72
 export function validarNovaSenha(atual: string, nova: string, confirmacao: string): string | null {
   if (!atual) return 'Informe a senha atual.'
   if (nova.length < MINIMO) return `A nova senha deve ter no mínimo ${MINIMO} caracteres.`
-  if (new TextEncoder().encode(nova).length > MAXIMO_DE_BYTES) return 'A nova senha é longa demais. Use uma senha mais curta.'
+  if (new TextEncoder().encode(nova).length > MAXIMO_DE_BYTES)
+    return 'A nova senha é longa demais. Use uma senha mais curta.'
   if (nova === atual) return 'A nova senha deve ser diferente da atual.'
   if (nova !== confirmacao) return 'A confirmação não é igual à nova senha.'
   return null
@@ -62,7 +63,9 @@ export function TrocarSenhaPage() {
         navigate('/', { replace: true })
       } else {
         setTrocou(true)
-        setAtual(''); setNova(''); setConfirmacao('')
+        setAtual('')
+        setNova('')
+        setConfirmacao('')
       }
     },
     onError: (e: unknown) => setErro(mensagemDeErroDaApi(e, 'Não foi possível trocar a senha. Tente novamente.')),
@@ -72,7 +75,10 @@ export function TrocarSenhaPage() {
     evento.preventDefault()
     setTrocou(false)
     const problema = validarNovaSenha(atual, nova, confirmacao)
-    if (problema) { setErro(problema); return }
+    if (problema) {
+      setErro(problema)
+      return
+    }
     setErro(null)
     mutate()
   }
@@ -87,32 +93,51 @@ export function TrocarSenhaPage() {
 
       {obrigatoria && (
         <Alert severity="info" sx={{ mb: 2 }}>
-          A senha que você recebeu é provisória e é conhecida por quem criou a sua conta. Escolha uma nova; depois
-          disso o sistema é liberado.
+          A senha que você recebeu é provisória e é conhecida por quem criou a sua conta. Escolha uma nova; depois disso
+          o sistema é liberado.
         </Alert>
       )}
-      {trocou && <Alert severity="success" sx={{ mb: 2 }}>Senha alterada.</Alert>}
-      {erro && <Alert severity="error" sx={{ mb: 2 }}>{erro}</Alert>}
+      {trocou && (
+        <Alert severity="success" sx={{ mb: 2 }}>
+          Senha alterada.
+        </Alert>
+      )}
+      {erro && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {erro}
+        </Alert>
+      )}
 
       <Card>
         <CardContent sx={{ p: 3 }}>
           <Box component="form" onSubmit={enviar} noValidate sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <TextField
               label={obrigatoria ? 'Senha provisória (a que você recebeu)' : 'Senha atual'}
-              type="password" value={atual} onChange={(e) => setAtual(e.target.value)} autoComplete="current-password" fullWidth
+              type="password"
+              value={atual}
+              onChange={(e) => setAtual(e.target.value)}
+              autoComplete="current-password"
+              fullWidth
             />
             <TextField
-              label="Nova senha" type="password" value={nova} onChange={(e) => setNova(e.target.value)} autoComplete="new-password" fullWidth
+              label="Nova senha"
+              type="password"
+              value={nova}
+              onChange={(e) => setNova(e.target.value)}
+              autoComplete="new-password"
+              fullWidth
               helperText={`No mínimo ${MINIMO} caracteres e diferente da atual.`}
             />
             <TextField
-              label="Confirmar nova senha" type="password" value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)}
-              autoComplete="new-password" fullWidth
+              label="Confirmar nova senha"
+              type="password"
+              value={confirmacao}
+              onChange={(e) => setConfirmacao(e.target.value)}
+              autoComplete="new-password"
+              fullWidth
             />
             <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, mt: 1 }}>
-              <Typography
-                variant="caption"
-                sx={{ color: 'text.secondary', alignSelf: 'center', mr: 'auto' }}>
+              <Typography variant="caption" sx={{ color: 'text.secondary', alignSelf: 'center', mr: 'auto' }}>
                 Sua senha nunca aparece no histórico do sistema.
               </Typography>
               <Button type="submit" variant="contained" disabled={isPending}>

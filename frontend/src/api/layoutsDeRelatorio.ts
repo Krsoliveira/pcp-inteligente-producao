@@ -9,12 +9,18 @@ export const listarLayouts = async (relatorio: RelatorioComLayout): Promise<Layo
   return data
 }
 
-export const criarLayout = async (relatorio: RelatorioComLayout, conteudo: ConteudoDoLayout): Promise<LayoutDeRelatorio> => {
+export const criarLayout = async (
+  relatorio: RelatorioComLayout,
+  conteudo: ConteudoDoLayout,
+): Promise<LayoutDeRelatorio> => {
   const { data } = await apiClient.post<LayoutDeRelatorio>(ROTA, { relatorio, ...conteudo })
   return data
 }
 
-export const alterarLayout = async (id: string, payload: ConteudoDoLayout & { versao: number }): Promise<LayoutDeRelatorio> => {
+export const alterarLayout = async (
+  id: string,
+  payload: ConteudoDoLayout & { versao: number },
+): Promise<LayoutDeRelatorio> => {
   const { data } = await apiClient.put<LayoutDeRelatorio>(`${ROTA}/${id}`, payload)
   return data
 }

@@ -31,7 +31,8 @@ export function lerQuantidadeDigitada(texto: string): QuantidadeDigitada {
   if (normalizado === null) return { erro: 'Use só números, com vírgula para os decimais. Ex.: 1500,5.' }
 
   const [inteiros, decimais = ''] = normalizado.split('.')
-  if (inteiros.replace(/^0+/, '').length > MAIOR_PARTE_INTEIRA) return { erro: `Use até ${MAIOR_PARTE_INTEIRA} dígitos antes da vírgula.` }
+  if (inteiros.replace(/^0+/, '').length > MAIOR_PARTE_INTEIRA)
+    return { erro: `Use até ${MAIOR_PARTE_INTEIRA} dígitos antes da vírgula.` }
   if (decimais.length > MAXIMO_DE_DECIMAIS) return { erro: `Use até ${MAXIMO_DE_DECIMAIS} casas decimais.` }
 
   const valor = Number(normalizado)

@@ -24,7 +24,14 @@ export function ExigirPermissao({ qualquer, paginaInicial = false }: ExigirPermi
   if (carregando) return <Skeleton variant="rounded" height={240} />
   if (erro) {
     return (
-      <Alert severity="error" action={<Button color="inherit" size="small" onClick={() => recarregar()}>Tentar de novo</Button>}>
+      <Alert
+        severity="error"
+        action={
+          <Button color="inherit" size="small" onClick={() => recarregar()}>
+            Tentar de novo
+          </Button>
+        }
+      >
         Não foi possível verificar o seu acesso. Tente novamente em instantes.
       </Alert>
     )

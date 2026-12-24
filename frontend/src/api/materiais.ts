@@ -1,5 +1,11 @@
 import { apiClient } from './client'
-import type { Material, CadastrarMaterialRequest, DefinirEstoqueMinimoRequest, FiltroMateriais, PaginaDe } from '../types'
+import type {
+  Material,
+  CadastrarMaterialRequest,
+  DefinirEstoqueMinimoRequest,
+  FiltroMateriais,
+  PaginaDe,
+} from '../types'
 
 export const listarMateriais = async (): Promise<Material[]> => {
   const { data } = await apiClient.get<Material[]>('/v1/materiais')

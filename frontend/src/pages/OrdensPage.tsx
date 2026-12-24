@@ -51,7 +51,12 @@ export function OrdensPage() {
     if (periodoInvertido(de, ate)) return
     verResultados({ busca: busca.trim(), status: status === 'TODAS' ? undefined : status, de, ate })
   }
-  const limpar = () => { setBusca(''); setStatus('TODAS'); setDe(''); setAte('') }
+  const limpar = () => {
+    setBusca('')
+    setStatus('TODAS')
+    setDe('')
+    setAte('')
+  }
 
   return (
     <Box>
@@ -69,20 +74,41 @@ export function OrdensPage() {
       />
 
       <PainelDeConsulta onPesquisar={pesquisar} onLimpar={limpar}>
-        <CamposFiltroOrdens busca={busca} onBusca={setBusca} status={status} onStatus={setStatus} de={de} onDe={setDe} ate={ate} onAte={setAte} />
+        <CamposFiltroOrdens
+          busca={busca}
+          onBusca={setBusca}
+          status={status}
+          onStatus={setStatus}
+          de={de}
+          onDe={setDe}
+          ate={ate}
+          onAte={setAte}
+        />
       </PainelDeConsulta>
 
       <CartaoDeRecentes titulo="10 ordens mais recentes" onVerTodas={() => verResultados()}>
         {recentes.isLoading ? (
           <Skeleton variant="rounded" height={320} sx={{ m: 2 }} />
         ) : recentes.isError ? (
-          <Alert severity="error" sx={{ m: 2 }}>{mensagemDeErroAoCarregar(recentes.error, 'Não foi possível carregar as ordens.')}</Alert>
+          <Alert severity="error" sx={{ m: 2 }}>
+            {mensagemDeErroAoCarregar(recentes.error, 'Não foi possível carregar as ordens.')}
+          </Alert>
         ) : (recentes.data?.itens.length ?? 0) === 0 ? (
-          <EmptyState Icone={ListAltIcon} titulo="Nenhuma ordem cadastrada" acaoLabel={tem('ORDEM_CRIAR') ? 'Criar primeira ordem' : undefined} onAcao={() => setDialogCriarAberto(true)} />
+          <EmptyState
+            Icone={ListAltIcon}
+            titulo="Nenhuma ordem cadastrada"
+            acaoLabel={tem('ORDEM_CRIAR') ? 'Criar primeira ordem' : undefined}
+            onAcao={() => setDialogCriarAberto(true)}
+          />
         ) : (
           <>
-          <ResumoDaTabela exibidas={tabela.linhas.length} naPagina={itensRecentes.length} filtrando={tabela.controle.filtrando} onLimpar={tabela.controle.limparFiltros} />
-          <OrdemTable ordens={tabela.linhas} onAtualizarStatus={setOrdemSelecionada} controle={tabela.controle} />
+            <ResumoDaTabela
+              exibidas={tabela.linhas.length}
+              naPagina={itensRecentes.length}
+              filtrando={tabela.controle.filtrando}
+              onLimpar={tabela.controle.limparFiltros}
+            />
+            <OrdemTable ordens={tabela.linhas} onAtualizarStatus={setOrdemSelecionada} controle={tabela.controle} />
           </>
         )}
       </CartaoDeRecentes>
@@ -94,10 +120,18 @@ export function OrdensPage() {
         onClose={() => setCriada(null)}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       >
-        <Alert severity="success" variant="filled" onClose={() => setCriada(null)}
-          action={criada && (
-            <Button color="inherit" size="small" onClick={() => navigate(`/ordens/${criada.id}`)}>Ver ordem</Button>
-          )}>
+        <Alert
+          severity="success"
+          variant="filled"
+          onClose={() => setCriada(null)}
+          action={
+            criada && (
+              <Button color="inherit" size="small" onClick={() => navigate(`/ordens/${criada.id}`)}>
+                Ver ordem
+              </Button>
+            )
+          }
+        >
           Ordem {criada?.codigo} criada.
         </Alert>
       </Snackbar>

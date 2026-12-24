@@ -37,7 +37,13 @@ import { InfoRow } from '../components/InfoRow'
 import { HistoricoAuditoria } from '../components/HistoricoAuditoria'
 import { EtiquetaDoLoteDialog } from '../components/lotes/EtiquetaDoLote'
 import { StatusLoteBadge, StatusOrdemBadge } from '../components/StatusBadge'
-import { avisoDeValidade, formatarCodigoMaterial, formatarData, formatarDataHora, formatarQuantidade } from '../utils/formatacao'
+import {
+  avisoDeValidade,
+  formatarCodigoMaterial,
+  formatarData,
+  formatarDataHora,
+  formatarQuantidade,
+} from '../utils/formatacao'
 import type { ConsumoMaterial, LoteOrigem, Lote, Material, RastreabilidadeLote } from '../types'
 import { mensagemDeErroAoCarregar } from '../utils/mensagensDeErro'
 
@@ -72,8 +78,12 @@ export function LoteDetalhePage() {
       <Box>
         <Skeleton variant="rounded" height={60} sx={{ mb: 2 }} />
         <Grid container spacing={2}>
-          <Grid size={{ xs: 12, md: 6 }}><Skeleton variant="rounded" height={220} /></Grid>
-          <Grid size={{ xs: 12, md: 6 }}><Skeleton variant="rounded" height={220} /></Grid>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <Skeleton variant="rounded" height={220} />
+          </Grid>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <Skeleton variant="rounded" height={220} />
+          </Grid>
         </Grid>
       </Box>
     )
@@ -93,33 +103,51 @@ export function LoteDetalhePage() {
         breadcrumbs={[
           { label: 'Suprimentos' },
           { label: 'Estoque', href: '/estoque' },
-          { label: material ? formatarCodigoMaterial(material.codigo) : 'Material', href: `/estoque/${lote.materialId}` },
+          {
+            label: material ? formatarCodigoMaterial(material.codigo) : 'Material',
+            href: `/estoque/${lote.materialId}`,
+          },
           { label: lote.numeroLote },
         ]}
-        action={<Button variant="outlined" startIcon={<QrCodeIcon />} onClick={() => setEtiquetaAberta(true)}>Imprimir etiqueta</Button>}
+        action={
+          <Button variant="outlined" startIcon={<QrCodeIcon />} onClick={() => setEtiquetaAberta(true)}>
+            Imprimir etiqueta
+          </Button>
+        }
       />
-      <EtiquetaDoLoteDialog lote={lote} material={material} aberto={etiquetaAberta} onFechar={() => setEtiquetaAberta(false)} />
+      <EtiquetaDoLoteDialog
+        lote={lote}
+        material={material}
+        aberto={etiquetaAberta}
+        onFechar={() => setEtiquetaAberta(false)}
+      />
 
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, md: 6 }}>
           <IdentificacaoCard lote={lote} material={material} />
         </Grid>
         <Grid size={{ xs: 12, md: 6 }}>
-          {lote.origem === 'COMPRA'
-            ? <OrigemCompraCard lote={lote} />
-            : <OrigemProducaoCard lote={lote} />}
+          {lote.origem === 'COMPRA' ? <OrigemCompraCard lote={lote} /> : <OrigemProducaoCard lote={lote} />}
         </Grid>
 
         {lote.origem === 'PRODUCAO' && lote.ordemProducaoId && (
           <Grid size={12}>
-            <MateriaisConsumidosCard ordemId={lote.ordemProducaoId} materialPorId={materialPorId}
-              rastreio={rastreioQuery.data} />
+            <MateriaisConsumidosCard
+              ordemId={lote.ordemProducaoId}
+              materialPorId={materialPorId}
+              rastreio={rastreioQuery.data}
+            />
           </Grid>
         )}
 
         <Grid size={12}>
-          <OndeFoiUsadoCard lote={lote} rastreio={rastreioQuery.data} carregando={rastreioQuery.isLoading}
-            erro={rastreioQuery.isError} materialPorId={materialPorId} />
+          <OndeFoiUsadoCard
+            lote={lote}
+            rastreio={rastreioQuery.data}
+            carregando={rastreioQuery.isLoading}
+            erro={rastreioQuery.isError}
+            materialPorId={materialPorId}
+          />
         </Grid>
 
         <Grid size={12}>
@@ -153,8 +181,12 @@ function IdentificacaoCard({ lote, material }: { lote: Lote; material?: Material
   return (
     <CardSecao titulo="Identificação" icone={<InventoryIcon color="action" fontSize="small" />}>
       <Grid container spacing={1.5}>
-        <InfoRow label="Status"><StatusLoteBadge status={lote.status} /></InfoRow>
-        <InfoRow label="Material">{material ? `${formatarCodigoMaterial(material.codigo)} — ${material.descricao}` : '…'}</InfoRow>
+        <InfoRow label="Status">
+          <StatusLoteBadge status={lote.status} />
+        </InfoRow>
+        <InfoRow label="Material">
+          {material ? `${formatarCodigoMaterial(material.codigo)} — ${material.descricao}` : '…'}
+        </InfoRow>
         <InfoRow label="Quantidade">{formatarQuantidade(lote.quantidade, lote.unidadeDeMedida)}</InfoRow>
         <InfoRow label="Saldo">
           <Box>
@@ -164,8 +196,12 @@ function IdentificacaoCard({ lote, material }: { lote: Lote; material?: Material
                 {` · ${Math.round((lote.saldo / lote.quantidade) * 100)}% disponível`}
               </Typography>
             </Typography>
-            <LinearProgress variant="determinate" value={Math.min(100, (lote.saldo / lote.quantidade) * 100)}
-              aria-label="Saldo do lote" sx={{ mt: 0.5, height: 6, borderRadius: 3, maxWidth: 220 }} />
+            <LinearProgress
+              variant="determinate"
+              value={Math.min(100, (lote.saldo / lote.quantidade) * 100)}
+              aria-label="Saldo do lote"
+              sx={{ mt: 0.5, height: 6, borderRadius: 3, maxWidth: 220 }}
+            />
           </Box>
         </InfoRow>
         <InfoRow label="Fabricação">{formatarData(lote.dataFabricacao)}</InfoRow>
@@ -201,13 +237,12 @@ function OrigemCompraCard({ lote }: { lote: Lote }) {
               component={RouterLink}
               to={`/notas-fiscais/${lote.notaFiscalId}`}
               variant="body2"
-              sx={{ fontWeight: 600, fontFamily: 'monospace', overflowWrap: 'anywhere' }}>
+              sx={{ fontWeight: 600, fontFamily: 'monospace', overflowWrap: 'anywhere' }}
+            >
               {lote.notaFiscal}
             </Link>
           ) : (
-            <Typography
-              variant="body2"
-              sx={{ fontWeight: 600, fontFamily: 'monospace', overflowWrap: 'anywhere' }}>
+            <Typography variant="body2" sx={{ fontWeight: 600, fontFamily: 'monospace', overflowWrap: 'anywhere' }}>
               {lote.notaFiscal ?? '—'}
             </Typography>
           )}
@@ -249,10 +284,17 @@ function OrigemProducaoCard({ lote }: { lote: Lote }) {
               {ordem.codigo}
             </Link>
           </InfoRow>
-          <InfoRow label="Status da ordem"><StatusOrdemBadge status={ordem.status} /></InfoRow>
+          <InfoRow label="Status da ordem">
+            <StatusOrdemBadge status={ordem.status} />
+          </InfoRow>
           <InfoRow label="Centro de trabalho">{ordem.centroDeTrabalho}</InfoRow>
           <InfoRow label="Lista técnica">
-            <Chip label={listaQuery.data?.versao ?? '…'} size="small" variant="outlined" sx={{ fontFamily: 'monospace', fontSize: '0.75rem' }} />
+            <Chip
+              label={listaQuery.data?.versao ?? '…'}
+              size="small"
+              variant="outlined"
+              sx={{ fontFamily: 'monospace', fontSize: '0.75rem' }}
+            />
           </InfoRow>
           <InfoRow label="Qtd planejada">{formatarQuantidade(ordem.quantidade, lote.unidadeDeMedida)}</InfoRow>
           <InfoRow label="Qtd produzida">{formatarQuantidade(ordem.quantidadeProduzida, lote.unidadeDeMedida)}</InfoRow>
@@ -265,13 +307,21 @@ function OrigemProducaoCard({ lote }: { lote: Lote }) {
   )
 }
 
-function MateriaisConsumidosCard({ ordemId, materialPorId, rastreio }: {
+function MateriaisConsumidosCard({
+  ordemId,
+  materialPorId,
+  rastreio,
+}: {
   ordemId: string
   materialPorId: Map<string, Material>
   rastreio?: RastreabilidadeLote
 }) {
   const lotesPorConsumo = new Map((rastreio?.origens ?? []).map((o) => [o.consumoId, o.lotes]))
-  const { data: consumos = [], isLoading, isError } = useQuery({
+  const {
+    data: consumos = [],
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ['consumos', ordemId],
     queryFn: () => listarConsumosPorOrdem(ordemId),
   })
@@ -283,9 +333,7 @@ function MateriaisConsumidosCard({ ordemId, materialPorId, rastreio }: {
       ) : isError ? (
         <Alert severity="error">Não foi possível carregar os consumos.</Alert>
       ) : consumos.length === 0 ? (
-        <Typography
-          variant="body2"
-          sx={{ color: 'text.secondary', py: 2, textAlign: 'center' }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary', py: 2, textAlign: 'center' }}>
           Nenhum consumo registrado para a ordem de origem.
         </Typography>
       ) : (
@@ -304,8 +352,12 @@ function MateriaisConsumidosCard({ ordemId, materialPorId, rastreio }: {
             </TableHead>
             <TableBody>
               {consumos.map((c) => (
-                <LinhaConsumo key={c.id} consumo={c} material={materialPorId.get(c.materialId)}
-                  lotes={rastreio ? lotesPorConsumo.get(c.id) ?? [] : undefined} />
+                <LinhaConsumo
+                  key={c.id}
+                  consumo={c}
+                  material={materialPorId.get(c.materialId)}
+                  lotes={rastreio ? (lotesPorConsumo.get(c.id) ?? []) : undefined}
+                />
               ))}
             </TableBody>
           </Table>
@@ -315,18 +367,30 @@ function MateriaisConsumidosCard({ ordemId, materialPorId, rastreio }: {
   )
 }
 
-function LinhaConsumo({ consumo: c, material, lotes }: { consumo: ConsumoMaterial; material?: Material; lotes?: LoteOrigem[] }) {
+function LinhaConsumo({
+  consumo: c,
+  material,
+  lotes,
+}: {
+  consumo: ConsumoMaterial
+  material?: Material
+  lotes?: LoteOrigem[]
+}) {
   const desvio = c.desvio ?? 0
   const temDesvio = c.registrado && Math.abs(desvio) > 0.0001
   return (
     <TableRow>
       <TableCell>
         <Tooltip title={material?.descricao ?? ''}>
-          <Typography variant="body2" sx={{ fontWeight: 500 }}>{material ? formatarCodigoMaterial(material.codigo) : '…'}</Typography>
+          <Typography variant="body2" sx={{ fontWeight: 500 }}>
+            {material ? formatarCodigoMaterial(material.codigo) : '…'}
+          </Typography>
         </Tooltip>
       </TableCell>
       <TableCell align="right">
-        <Typography variant="body2" noWrap>{formatarQuantidade(c.quantidadePlanejada, c.unidadeDeMedida)}</Typography>
+        <Typography variant="body2" noWrap>
+          {formatarQuantidade(c.quantidadePlanejada, c.unidadeDeMedida)}
+        </Typography>
       </TableCell>
       <TableCell align="right">
         <Typography variant="body2" noWrap>
@@ -335,9 +399,16 @@ function LinhaConsumo({ consumo: c, material, lotes }: { consumo: ConsumoMateria
       </TableCell>
       <TableCell align="right">
         {c.registrado && (
-          <Typography variant="body2" noWrap
-            sx={{ color: temDesvio ? (desvio > 0 ? 'error.main' : 'warning.main') : 'text.secondary', fontWeight: temDesvio ? 600 : 400 }}>
-            {desvio > 0 ? '+' : ''}{formatarQuantidade(desvio)}
+          <Typography
+            variant="body2"
+            noWrap
+            sx={{
+              color: temDesvio ? (desvio > 0 ? 'error.main' : 'warning.main') : 'text.secondary',
+              fontWeight: temDesvio ? 600 : 400,
+            }}
+          >
+            {desvio > 0 ? '+' : ''}
+            {formatarQuantidade(desvio)}
           </Typography>
         )}
       </TableCell>
@@ -349,23 +420,26 @@ function LinhaConsumo({ consumo: c, material, lotes }: { consumo: ConsumoMateria
           {c.justificativa ?? '—'}
         </Typography>
       </TableCell>
-      <TableCell>
-        {c.registrado ? <Assinatura usuario={c.atualizadoPor} instante={c.atualizadoEm} /> : '—'}
-      </TableCell>
+      <TableCell>{c.registrado ? <Assinatura usuario={c.atualizadoPor} instante={c.atualizadoEm} /> : '—'}</TableCell>
     </TableRow>
   )
 }
 
 /** Links para os lotes de onde saiu o material; compra mostra a NF. */
 function LotesDeOrigem({ lotes, registrado, unidade }: { lotes?: LoteOrigem[]; registrado: boolean; unidade: string }) {
-  if (!registrado) return (
-    <Typography variant="body2" sx={{ color: 'text.secondary' }}>—</Typography>
-  )
+  if (!registrado)
+    return (
+      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+        —
+      </Typography>
+    )
   if (!lotes) return <Skeleton width={120} />
   if (lotes.length === 0) {
     return (
       <Tooltip title="Consumo registrado antes da genealogia de lotes.">
-        <Typography variant="body2" sx={{ color: 'text.secondary' }}>Sem rastreio</Typography>
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+          Sem rastreio
+        </Typography>
       </Tooltip>
     )
   }
@@ -373,13 +447,15 @@ function LotesDeOrigem({ lotes, registrado, unidade }: { lotes?: LoteOrigem[]; r
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
       {lotes.map((l) => (
         <Box key={l.loteId}>
-          <Link component={RouterLink} to={`/lotes/${l.loteId}`} variant="body2"
-            sx={{ fontFamily: 'monospace', fontSize: '0.78rem', whiteSpace: 'nowrap' }}>
+          <Link
+            component={RouterLink}
+            to={`/lotes/${l.loteId}`}
+            variant="body2"
+            sx={{ fontFamily: 'monospace', fontSize: '0.78rem', whiteSpace: 'nowrap' }}
+          >
             {l.numeroLote}
           </Link>
-          <Typography
-            variant="caption"
-            sx={{ color: 'text.secondary', display: 'block' }}>
+          <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
             {formatarQuantidade(l.quantidade, unidade)}
             {l.origem === 'COMPRA' ? ` · NF ${l.notaFiscal} · ${l.fornecedor}` : ' · produção'}
           </Typography>
@@ -389,7 +465,13 @@ function LotesDeOrigem({ lotes, registrado, unidade }: { lotes?: LoteOrigem[]; r
   )
 }
 
-function OndeFoiUsadoCard({ lote, rastreio, carregando, erro, materialPorId }: {
+function OndeFoiUsadoCard({
+  lote,
+  rastreio,
+  carregando,
+  erro,
+  materialPorId,
+}: {
   lote: Lote
   rastreio?: RastreabilidadeLote
   carregando: boolean
@@ -406,20 +488,16 @@ function OndeFoiUsadoCard({ lote, rastreio, carregando, erro, materialPorId }: {
       ) : erro ? (
         <Alert severity="error">Não foi possível carregar a rastreabilidade do lote.</Alert>
       ) : destinos.length === 0 ? (
-        <Typography
-          variant="body2"
-          sx={{ color: 'text.secondary', py: 2, textAlign: 'center' }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary', py: 2, textAlign: 'center' }}>
           {lote.status === 'CONSUMIDO'
             ? 'Lote consumido antes da genealogia de lotes — sem registro de onde foi usado.'
             : 'Este lote ainda não foi usado em nenhuma ordem.'}
         </Typography>
       ) : (
         <>
-          <Typography
-            variant="body2"
-            sx={{ color: 'text.secondary', mb: 1.5 }}>
-            {`Usado em ${destinos.length} ${destinos.length === 1 ? 'consumo' : 'consumos'} — `
-              + `${formatarQuantidade(usado, lote.unidadeDeMedida)} de ${formatarQuantidade(lote.quantidade, lote.unidadeDeMedida)}.`}
+          <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1.5 }}>
+            {`Usado em ${destinos.length} ${destinos.length === 1 ? 'consumo' : 'consumos'} — ` +
+              `${formatarQuantidade(usado, lote.unidadeDeMedida)} de ${formatarQuantidade(lote.quantidade, lote.unidadeDeMedida)}.`}
           </Typography>
           <TableContainer>
             <Table size="small" sx={{ '& th': { whiteSpace: 'nowrap' } }}>
@@ -436,28 +514,48 @@ function OndeFoiUsadoCard({ lote, rastreio, carregando, erro, materialPorId }: {
                 {destinos.map((d) => (
                   <TableRow key={d.alocacaoId}>
                     <TableCell>
-                      <Link component={RouterLink} to={`/ordens/${d.ordemProducaoId}`} variant="body2" noWrap sx={{ fontWeight: 600 }}>
+                      <Link
+                        component={RouterLink}
+                        to={`/ordens/${d.ordemProducaoId}`}
+                        variant="body2"
+                        noWrap
+                        sx={{ fontWeight: 600 }}
+                      >
                         {d.ordemCodigo}
                       </Link>
-                      <Box sx={{ mt: 0.25 }}><StatusOrdemBadge status={d.ordemStatus} /></Box>
+                      <Box sx={{ mt: 0.25 }}>
+                        <StatusOrdemBadge status={d.ordemStatus} />
+                      </Box>
                     </TableCell>
                     <TableCell>
-                      <Typography variant="body2">{formatarCodigoMaterial(materialPorId.get(d.materialProduzidoId)?.codigo)}</Typography>
+                      <Typography variant="body2">
+                        {formatarCodigoMaterial(materialPorId.get(d.materialProduzidoId)?.codigo)}
+                      </Typography>
                     </TableCell>
                     <TableCell align="right">
-                      <Typography variant="body2" noWrap>{formatarQuantidade(d.quantidade, d.unidadeDeMedida)}</Typography>
+                      <Typography variant="body2" noWrap>
+                        {formatarQuantidade(d.quantidade, d.unidadeDeMedida)}
+                      </Typography>
                     </TableCell>
                     <TableCell>
                       {d.loteGeradoId ? (
-                        <Link component={RouterLink} to={`/lotes/${d.loteGeradoId}`} variant="body2"
-                          sx={{ fontFamily: 'monospace', fontSize: '0.78rem', whiteSpace: 'nowrap' }}>
+                        <Link
+                          component={RouterLink}
+                          to={`/lotes/${d.loteGeradoId}`}
+                          variant="body2"
+                          sx={{ fontFamily: 'monospace', fontSize: '0.78rem', whiteSpace: 'nowrap' }}
+                        >
                           {d.loteGeradoNumero}
                         </Link>
                       ) : (
-                        <Typography variant="body2" sx={{ color: 'text.secondary' }}>Ordem em andamento</Typography>
+                        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                          Ordem em andamento
+                        </Typography>
                       )}
                     </TableCell>
-                    <TableCell><Assinatura usuario={d.alocadoPor} instante={d.alocadoEm} /></TableCell>
+                    <TableCell>
+                      <Assinatura usuario={d.alocadoPor} instante={d.alocadoEm} />
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -472,8 +570,12 @@ function OndeFoiUsadoCard({ lote, rastreio, carregando, erro, materialPorId }: {
 function Assinatura({ usuario, instante }: { usuario: string; instante: string }) {
   return (
     <Box>
-      <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>{usuario}</Typography>
-      <Typography variant="caption" noWrap sx={{ color: 'text.secondary' }}>{formatarDataHora(instante)}</Typography>
+      <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
+        {usuario}
+      </Typography>
+      <Typography variant="caption" noWrap sx={{ color: 'text.secondary' }}>
+        {formatarDataHora(instante)}
+      </Typography>
     </Box>
   )
 }

@@ -11,9 +11,23 @@ vi.mock('../../api/layoutsDeRelatorio')
 vi.mock('../../utils/baixarArquivo', () => ({ baixarArquivo: vi.fn() }))
 vi.mock('../../utils/pdf', () => ({ montarPdf: vi.fn() }))
 
-const COLUNAS = [['nome', 'Nome'], ['saldo', 'Saldo'], ['fixo', 'Fixo']].map(([chave, rotulo]) => ({ chave, rotulo, valor: () => 'x' }))
-const SEMANAL: LayoutDeRelatorio = { id: 'l-1', relatorio: 'ESTOQUE', nome: 'Semanal', colunas: ['saldo', 'nome'], orientacao: 'RETRATO', versao: 3 }
-const CONFLITO = erroHttp(409, { detail: 'O layout "Semanal" foi alterado por outra pessoa.', codigo: 'EDICAO_CONCORRENTE' })
+const COLUNAS = [
+  ['nome', 'Nome'],
+  ['saldo', 'Saldo'],
+  ['fixo', 'Fixo'],
+].map(([chave, rotulo]) => ({ chave, rotulo, valor: () => 'x' }))
+const SEMANAL: LayoutDeRelatorio = {
+  id: 'l-1',
+  relatorio: 'ESTOQUE',
+  nome: 'Semanal',
+  colunas: ['saldo', 'nome'],
+  orientacao: 'RETRATO',
+  versao: 3,
+}
+const CONFLITO = erroHttp(409, {
+  detail: 'O layout "Semanal" foi alterado por outra pessoa.',
+  codigo: 'EDICAO_CONCORRENTE',
+})
 
 const botao = (name: string) => screen.getByRole('button', { name })
 const clicar = (name: string) => userEvent.click(botao(name))
@@ -22,8 +36,11 @@ const escolher = async (nome: string) => {
   await userEvent.click(await lista())
   await userEvent.click(await screen.findByRole('option', { name: nome }))
 }
-const marcadas = () => within(screen.getByRole('list', { name: 'Colunas do PDF' })).getAllByRole<HTMLInputElement>('checkbox')
-  .filter((c) => c.checked).map((c) => c.closest('label')?.textContent)
+const marcadas = () =>
+  within(screen.getByRole('list', { name: 'Colunas do PDF' }))
+    .getAllByRole<HTMLInputElement>('checkbox')
+    .filter((c) => c.checked)
+    .map((c) => c.closest('label')?.textContent)
 const nomear = async (nome: string) => {
   const janela = await screen.findByRole('dialog', { name: /(Salvar|Renomear) layout/ })
   const campo = within(janela).getByRole('textbox')
@@ -36,13 +53,25 @@ const nomear = async (nome: string) => {
 async function abrir(layouts: LayoutDeRelatorio[] | Error = [SEMANAL]) {
   if (layouts instanceof Error) vi.mocked(listarLayouts).mockRejectedValue(layouts)
   else vi.mocked(listarLayouts).mockResolvedValue(layouts)
-  renderizarTela(<ExportarPdf relatorio="ESTOQUE" titulo="T" nomeDoArquivo="t.pdf" colunas={COLUNAS} filtros={[]}
-    obterLinhas={() => []} mensagemDeErro={() => 'Falhou.'} desabilitado={false} />)
+  renderizarTela(
+    <ExportarPdf
+      relatorio="ESTOQUE"
+      titulo="T"
+      nomeDoArquivo="t.pdf"
+      colunas={COLUNAS}
+      filtros={[]}
+      obterLinhas={() => []}
+      mensagemDeErro={() => 'Falhou.'}
+      desabilitado={false}
+    />,
+  )
   await clicar('Exportar PDF')
 }
 
 describe('Layouts salvos na janela do PDF', () => {
-  beforeEach(() => { vi.resetAllMocks() })
+  beforeEach(() => {
+    vi.resetAllMocks()
+  })
 
   it('CA-07: escolher traz as colunas, a ordem e a orientação; voltar para nenhum marca todas', async () => {
     await abrir()
@@ -66,7 +95,11 @@ describe('Layouts salvos na janela do PDF', () => {
     await clicar('Salvar layout')
     await nomear('  Semanal ')
 
-    expect(criarLayout).toHaveBeenCalledWith('ESTOQUE', { nome: 'Semanal', colunas: ['nome', 'saldo'], orientacao: 'PAISAGEM' })
+    expect(criarLayout).toHaveBeenCalledWith('ESTOQUE', {
+      nome: 'Semanal',
+      colunas: ['nome', 'saldo'],
+      orientacao: 'PAISAGEM',
+    })
     expect(await screen.findByText('Layout "Semanal" salvo.')).toBeInTheDocument()
     expect(await lista()).toHaveTextContent('Semanal')
     expect(screen.getByRole('dialog', { name: 'Exportar PDF' })).toContainElement(document.activeElement as HTMLElement)
@@ -89,7 +122,9 @@ describe('Layouts salvos na janela do PDF', () => {
   it('CA-09: no limite, mostra a orientação do servidor sem perder o nome digitado', async () => {
     await abrir()
     await lista()
-    vi.mocked(criarLayout).mockRejectedValue(erroHttp(422, { detail: 'Você já tem 20 layouts neste relatório, o máximo. Exclua algum para salvar outro.' }))
+    vi.mocked(criarLayout).mockRejectedValue(
+      erroHttp(422, { detail: 'Você já tem 20 layouts neste relatório, o máximo. Exclua algum para salvar outro.' }),
+    )
     await clicar('Salvar layout')
     const janela = await nomear('Mais um')
 
@@ -104,7 +139,12 @@ describe('Layouts salvos na janela do PDF', () => {
     vi.mocked(alterarLayout).mockResolvedValue({ ...SEMANAL, colunas: ['saldo', 'nome', 'fixo'], versao: 4 })
     await clicar('Salvar alterações')
 
-    expect(alterarLayout).toHaveBeenCalledWith('l-1', { nome: 'Semanal', colunas: ['saldo', 'nome', 'fixo'], orientacao: 'RETRATO', versao: 3 })
+    expect(alterarLayout).toHaveBeenCalledWith('l-1', {
+      nome: 'Semanal',
+      colunas: ['saldo', 'nome', 'fixo'],
+      orientacao: 'RETRATO',
+      versao: 3,
+    })
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Salvar alterações' })).not.toBeInTheDocument())
   })
 
@@ -116,7 +156,12 @@ describe('Layouts salvos na janela do PDF', () => {
     await clicar('Renomear')
     await nomear('Mensal')
 
-    expect(alterarLayout).toHaveBeenCalledWith('l-1', { nome: 'Mensal', colunas: ['saldo', 'nome'], orientacao: 'RETRATO', versao: 3 })
+    expect(alterarLayout).toHaveBeenCalledWith('l-1', {
+      nome: 'Mensal',
+      colunas: ['saldo', 'nome'],
+      orientacao: 'RETRATO',
+      versao: 3,
+    })
     expect(await screen.findByText('Layout "Mensal" salvo.')).toBeInTheDocument()
     expect(marcadas()).toEqual(['Saldo'])
     expect(botao('Salvar alterações')).toBeEnabled()

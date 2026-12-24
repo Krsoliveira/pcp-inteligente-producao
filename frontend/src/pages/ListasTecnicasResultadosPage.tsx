@@ -33,7 +33,10 @@ export function ListasTecnicasResultadosPage() {
 
   const [materialId, setMaterialId] = useState(materialAplicado)
   const [status, setStatus] = useState<StatusListaTecnica | 'TODOS'>(statusAplicado ?? 'TODOS')
-  useSincronizarAoMudar([materialAplicado, statusAplicado], () => { setMaterialId(materialAplicado); setStatus(statusAplicado ?? 'TODOS') })
+  useSincronizarAoMudar([materialAplicado, statusAplicado], () => {
+    setMaterialId(materialAplicado)
+    setStatus(statusAplicado ?? 'TODOS')
+  })
 
   const { data: materiais = [] } = useQuery({ queryKey: ['materiais'], queryFn: listarMateriais })
   const comLista = materiais.filter((m) => m.tipo !== 'MATERIA_PRIMA')
@@ -41,10 +44,21 @@ export function ListasTecnicasResultadosPage() {
   const [retirando, setRetirando] = useState<ListaTecnica | null>(null)
   const materialRetirando = retirando ? materialPorId.get(retirando.materialId) : undefined
 
-  const { itens: listas, total, pagina, tamanho, isLoading, isError, error, isPlaceholderData, falhouSemDados } = usePesquisaPaginada({
+  const {
+    itens: listas,
+    total,
+    pagina,
+    tamanho,
+    isLoading,
+    isError,
+    error,
+    isPlaceholderData,
+    falhouSemDados,
+  } = usePesquisaPaginada({
     url,
     chave: ['listas-tecnicas', 'pesquisa', materialAplicado, statusAplicado],
-    consultar: ({ pagina, tamanho }) => pesquisarListasTecnicas({ materialId: materialAplicado || undefined, status: statusAplicado, pagina, tamanho }),
+    consultar: ({ pagina, tamanho }) =>
+      pesquisarListasTecnicas({ materialId: materialAplicado || undefined, status: statusAplicado, pagina, tamanho }),
   })
   const tabela = useTabelaInterativa(listas, colunasDeListas(materialPorId))
   const filtrando = materialAplicado !== '' || statusAplicado !== undefined
@@ -54,23 +68,58 @@ export function ListasTecnicasResultadosPage() {
     onSuccess: () => invalidarListasTecnicas(queryClient),
   })
 
-  const pesquisar = () => url.atualizar({ materialId: materialId || undefined, status: status === 'TODOS' ? undefined : status, pagina: undefined })
-  const limpar = () => { setMaterialId(''); setStatus('TODOS'); url.atualizar({ materialId: undefined, status: undefined, pagina: undefined }) }
+  const pesquisar = () =>
+    url.atualizar({
+      materialId: materialId || undefined,
+      status: status === 'TODOS' ? undefined : status,
+      pagina: undefined,
+    })
+  const limpar = () => {
+    setMaterialId('')
+    setStatus('TODOS')
+    url.atualizar({ materialId: undefined, status: undefined, pagina: undefined })
+  }
 
   return (
     <Box>
       <PageHeader
         titulo="Listas técnicas"
-        subtitulo={isLoading ? '…' : falhouSemDados ? undefined : filtrando ? contagem(total, 'versão encontrada', 'versões encontradas') : contagem(total, 'versão cadastrada', 'versões cadastradas')}
-        breadcrumbs={[{ label: 'Cadastros' }, { label: 'Listas técnicas', href: '/listas-tecnicas' }, { label: 'Resultados' }]}
+        subtitulo={
+          isLoading
+            ? '…'
+            : falhouSemDados
+              ? undefined
+              : filtrando
+                ? contagem(total, 'versão encontrada', 'versões encontradas')
+                : contagem(total, 'versão cadastrada', 'versões cadastradas')
+        }
+        breadcrumbs={[
+          { label: 'Cadastros' },
+          { label: 'Listas técnicas', href: '/listas-tecnicas' },
+          { label: 'Resultados' },
+        ]}
       />
 
       <PainelDeConsulta onPesquisar={pesquisar} onLimpar={limpar}>
-        <CamposFiltroListas materiais={comLista} materialId={materialId} onMaterial={setMaterialId} status={status} onStatus={setStatus} />
+        <CamposFiltroListas
+          materiais={comLista}
+          materialId={materialId}
+          onMaterial={setMaterialId}
+          status={status}
+          onStatus={setStatus}
+        />
       </PainelDeConsulta>
 
-      {isError && <Alert severity="error" sx={{ mb: 2 }}>{mensagemDeErroAoCarregar(error, 'Não foi possível carregar as listas técnicas.')}</Alert>}
-      {erroAtivar && <Alert severity="error" sx={{ mb: 2 }}>{mensagemDeErroDaApi(erroAtivar, 'Não foi possível ativar a lista técnica.')}</Alert>}
+      {isError && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {mensagemDeErroAoCarregar(error, 'Não foi possível carregar as listas técnicas.')}
+        </Alert>
+      )}
+      {erroAtivar && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {mensagemDeErroDaApi(erroAtivar, 'Não foi possível ativar a lista técnica.')}
+        </Alert>
+      )}
 
       {!falhouSemDados && (
         <Card>
@@ -79,13 +128,26 @@ export function ListasTecnicasResultadosPage() {
           ) : listas.length === 0 ? (
             <EmptyState
               Icone={AccountTreeIcon}
-              titulo={filtrando ? 'Nenhuma lista técnica encontrada com os filtros' : 'Nenhuma lista técnica cadastrada'}
+              titulo={
+                filtrando ? 'Nenhuma lista técnica encontrada com os filtros' : 'Nenhuma lista técnica cadastrada'
+              }
               descricao={filtrando ? 'Tente ajustar os filtros de busca.' : undefined}
             />
           ) : (
             <Box sx={{ opacity: isPlaceholderData ? 0.6 : 1, transition: 'opacity 150ms' }}>
-              <ResumoDaTabela exibidas={tabela.linhas.length} naPagina={listas.length} filtrando={tabela.controle.filtrando} onLimpar={tabela.controle.limparFiltros} />
-              <ListaTecnicaTable listas={tabela.linhas} materialPorId={materialPorId} onAtivar={ativar} onRetirarDeUso={setRetirando} controle={tabela.controle} />
+              <ResumoDaTabela
+                exibidas={tabela.linhas.length}
+                naPagina={listas.length}
+                filtrando={tabela.controle.filtrando}
+                onLimpar={tabela.controle.limparFiltros}
+              />
+              <ListaTecnicaTable
+                listas={tabela.linhas}
+                materialPorId={materialPorId}
+                onAtivar={ativar}
+                onRetirarDeUso={setRetirando}
+                controle={tabela.controle}
+              />
               <PaginacaoTabela
                 total={total}
                 pagina={pagina}

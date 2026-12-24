@@ -12,7 +12,8 @@ type Coluna = Pick<EscolhaDeColuna, 'chave' | 'rotulo'>
 export const todasAsColunas = (colunas: Coluna[]): EscolhaDeColuna[] =>
   colunas.map(({ chave, rotulo }) => ({ chave, rotulo, marcada: true }))
 
-export const chavesMarcadas = (escolha: EscolhaDeColuna[]): string[] => escolha.filter((c) => c.marcada).map((c) => c.chave)
+export const chavesMarcadas = (escolha: EscolhaDeColuna[]): string[] =>
+  escolha.filter((c) => c.marcada).map((c) => c.chave)
 
 /**
  * As colunas do layout, na ordem dele, seguidas das demais desmarcadas. Coluna que não existe mais é ignorada; se não

@@ -1,7 +1,14 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { atualizarPerfil, buscarPerfil, criarPerfil, excluirPerfil, listarPerfis, listarPermissoes } from '../api/acessos'
+import {
+  atualizarPerfil,
+  buscarPerfil,
+  criarPerfil,
+  excluirPerfil,
+  listarPerfis,
+  listarPermissoes,
+} from '../api/acessos'
 import { erroHttp } from '../test/erros'
 import { TODAS_AS_PERMISSOES } from '../test/fabricas'
 import { renderizarTela } from '../test/renderizar'
@@ -27,20 +34,52 @@ const CATALOGO: PermissaoDoCatalogo[] = [
 
 function perfil(sobrescritas: Partial<PerfilAcesso>): PerfilAcesso {
   return {
-    id: 'p-x', nome: 'Perfil', descricao: '', administrador: false, padraoDoAutocadastro: false,
-    permissoes: ['ORDEM_VISUALIZAR'], quantidadeDeUsuarios: 0, atualizadoEm: '2026-10-20T10:00:00Z', atualizadoPor: 'admin@pcp.com', versao: 0,
+    id: 'p-x',
+    nome: 'Perfil',
+    descricao: '',
+    administrador: false,
+    padraoDoAutocadastro: false,
+    permissoes: ['ORDEM_VISUALIZAR'],
+    quantidadeDeUsuarios: 0,
+    atualizadoEm: '2026-10-20T10:00:00Z',
+    atualizadoPor: 'admin@pcp.com',
+    versao: 0,
     ...sobrescritas,
   }
 }
 
 const PERFIS: PerfilAcesso[] = [
-  perfil({ id: 'p-adm', nome: 'Administrador', administrador: true, permissoes: TODAS_AS_PERMISSOES, quantidadeDeUsuarios: 1 }),
+  perfil({
+    id: 'p-adm',
+    nome: 'Administrador',
+    administrador: true,
+    permissoes: TODAS_AS_PERMISSOES,
+    quantidadeDeUsuarios: 1,
+  }),
   perfil({ id: 'p-vis', nome: 'Visualizador', padraoDoAutocadastro: true, quantidadeDeUsuarios: 4 }),
-  perfil({ id: 'p-ger', nome: 'Gerente', permissoes: ['ORDEM_VISUALIZAR', 'ORDEM_CRIAR', 'PERFIL_GERENCIAR'], quantidadeDeUsuarios: 2 }),
-  perfil({ id: 'p-op', nome: 'Operador', descricao: 'Chão de fábrica', permissoes: ['ORDEM_VISUALIZAR'], quantidadeDeUsuarios: 0 }),
+  perfil({
+    id: 'p-ger',
+    nome: 'Gerente',
+    permissoes: ['ORDEM_VISUALIZAR', 'ORDEM_CRIAR', 'PERFIL_GERENCIAR'],
+    quantidadeDeUsuarios: 2,
+  }),
+  perfil({
+    id: 'p-op',
+    nome: 'Operador',
+    descricao: 'Chão de fábrica',
+    permissoes: ['ORDEM_VISUALIZAR'],
+    quantidadeDeUsuarios: 0,
+  }),
 ]
 
-const TUDO_DE_PERFIS: Permissao[] = ['ACESSO_VISUALIZAR', 'PERFIL_GERENCIAR', 'AUDITORIA_VISUALIZAR', 'ORDEM_VISUALIZAR', 'ORDEM_CRIAR', 'LISTA_ATIVAR']
+const TUDO_DE_PERFIS: Permissao[] = [
+  'ACESSO_VISUALIZAR',
+  'PERFIL_GERENCIAR',
+  'AUDITORIA_VISUALIZAR',
+  'ORDEM_VISUALIZAR',
+  'ORDEM_CRIAR',
+  'LISTA_ATIVAR',
+]
 
 function montar(permissoes: Permissao[] = TODAS_AS_PERMISSOES) {
   return renderizarTela(<PerfisAcessoPage />, { permissoes })
@@ -163,9 +202,13 @@ describe('PerfisAcessoPage', () => {
   })
 
   it('outra pessoa salvou antes: avisa, mantém o que foi digitado e carrega a versão atual quando pedido', async () => {
-    vi.mocked(atualizarPerfil).mockRejectedValueOnce(erroHttp(409, {
-      detail: 'O perfil "Operador" foi alterado por outra pessoa enquanto você editava. Recarregue para ver a versão atual e refaça a alteração.', codigo: 'EDICAO_CONCORRENTE',
-    }))
+    vi.mocked(atualizarPerfil).mockRejectedValueOnce(
+      erroHttp(409, {
+        detail:
+          'O perfil "Operador" foi alterado por outra pessoa enquanto você editava. Recarregue para ver a versão atual e refaça a alteração.',
+        codigo: 'EDICAO_CONCORRENTE',
+      }),
+    )
     vi.mocked(buscarPerfil).mockResolvedValue({ ...PERFIS[3], descricao: 'Mudado pela Ana', versao: 1 })
     montar()
     await userEvent.click(await screen.findByRole('button', { name: 'Editar perfil Operador' }))

@@ -60,10 +60,15 @@ export function AlocacaoDeLotes({ materialId, quantidade, unidade, alocado, onCh
   return (
     <Box>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: 0.5 }}>
-        <Typography
-          variant="caption"
-          sx={{ color: 'text.secondary', fontWeight: 600 }}>De quais lotes saiu?</Typography>
-        <Button size="small" startIcon={<AutoFixHighIcon />} disabled={lotes.length === 0} onClick={() => setManual(false)}>
+        <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
+          De quais lotes saiu?
+        </Typography>
+        <Button
+          size="small"
+          startIcon={<AutoFixHighIcon />}
+          disabled={lotes.length === 0}
+          onClick={() => setManual(false)}
+        >
           Distribuir (FEFO)
         </Button>
       </Box>
@@ -73,8 +78,8 @@ export function AlocacaoDeLotes({ materialId, quantidade, unidade, alocado, onCh
         <Alert severity="error">Não foi possível carregar os lotes disponíveis.</Alert>
       ) : lotes.length === 0 ? (
         <Alert severity="warning">
-          Não há lote disponível deste material. Registre uma entrada de material (matéria-prima)
-          ou conclua uma ordem que o produza (semiacabado).
+          Não há lote disponível deste material. Registre uma entrada de material (matéria-prima) ou conclua uma ordem
+          que o produza (semiacabado).
         </Alert>
       ) : (
         <>
@@ -85,24 +90,49 @@ export function AlocacaoDeLotes({ materialId, quantidade, unidade, alocado, onCh
                   <TableCell>Lote</TableCell>
                   <TableCell>Validade</TableCell>
                   <TableCell align="right">Saldo</TableCell>
-                  <TableCell align="right" sx={{ width: 120 }}>Usar</TableCell>
+                  <TableCell align="right" sx={{ width: 120 }}>
+                    Usar
+                  </TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {lotes.map((lote) => (
                   <TableRow key={lote.id}>
                     <TableCell>
-                      <Typography variant="body2" sx={{ fontFamily: 'monospace', fontSize: '0.78rem' }}>{lote.numeroLote}</Typography>
+                      <Typography variant="body2" sx={{ fontFamily: 'monospace', fontSize: '0.78rem' }}>
+                        {lote.numeroLote}
+                      </Typography>
                       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                         {lote.origem === 'COMPRA' ? `NF ${lote.notaFiscal}` : 'Produção'}
                       </Typography>
                     </TableCell>
-                    <TableCell><Typography variant="body2" noWrap>{formatarData(lote.dataValidade)}</Typography></TableCell>
-                    <TableCell align="right"><Typography variant="body2" noWrap>{formatarQuantidade(lote.saldo)}</Typography></TableCell>
+                    <TableCell>
+                      <Typography variant="body2" noWrap>
+                        {formatarData(lote.dataValidade)}
+                      </Typography>
+                    </TableCell>
                     <TableCell align="right">
-                      <TextField size="small" value={alocado[lote.id] ?? ''} placeholder="0"
-                        onChange={(e) => { setManual(true); onChange({ ...alocado, [lote.id]: e.target.value }) }}
-                        slotProps={{ htmlInput: { inputMode: 'decimal', 'aria-label': `Quantidade do lote ${lote.numeroLote}`, style: { textAlign: 'right' } } }} />
+                      <Typography variant="body2" noWrap>
+                        {formatarQuantidade(lote.saldo)}
+                      </Typography>
+                    </TableCell>
+                    <TableCell align="right">
+                      <TextField
+                        size="small"
+                        value={alocado[lote.id] ?? ''}
+                        placeholder="0"
+                        onChange={(e) => {
+                          setManual(true)
+                          onChange({ ...alocado, [lote.id]: e.target.value })
+                        }}
+                        slotProps={{
+                          htmlInput: {
+                            inputMode: 'decimal',
+                            'aria-label': `Quantidade do lote ${lote.numeroLote}`,
+                            style: { textAlign: 'right' },
+                          },
+                        }}
+                      />
                     </TableCell>
                   </TableRow>
                 ))}
@@ -110,11 +140,16 @@ export function AlocacaoDeLotes({ materialId, quantidade, unidade, alocado, onCh
             </Table>
           </TableContainer>
           <Box sx={{ mt: 0.5, display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
-            <Typography variant="caption" sx={{ color: diferenca === 0 ? 'success.main' : 'warning.main', fontWeight: 600 }}>
+            <Typography
+              variant="caption"
+              sx={{ color: diferenca === 0 ? 'success.main' : 'warning.main', fontWeight: 600 }}
+            >
               Alocado {formatarQuantidade(deUnidades(totalAlocado))} de {formatarQuantidade(quantidade, unidade)}
             </Typography>
             {paraUnidades(quantidade) > saldoDisponivel && (
-              <Typography variant="caption" sx={{ color: 'error.main' }}>Saldo disponível: {formatarQuantidade(deUnidades(saldoDisponivel), unidade)}</Typography>
+              <Typography variant="caption" sx={{ color: 'error.main' }}>
+                Saldo disponível: {formatarQuantidade(deUnidades(saldoDisponivel), unidade)}
+              </Typography>
             )}
           </Box>
         </>

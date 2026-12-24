@@ -53,27 +53,34 @@ const textoDa = <T,>(coluna: Coluna<T>, item: T) => coluna.texto?.(item) ?? Stri
 
 type Termo<T> = { coluna: Coluna<T>; termo: string }
 
-const termosDosFiltros = <T,>(colunas: Coluna<T>[], filtros: Record<string, string>): Termo<T>[] => colunas
-  .map((coluna) => ({ coluna, termo: (filtros[coluna.chave] ?? '').trim().toLowerCase() }))
-  .filter((t) => t.termo !== '')
+const termosDosFiltros = <T,>(colunas: Coluna<T>[], filtros: Record<string, string>): Termo<T>[] =>
+  colunas
+    .map((coluna) => ({ coluna, termo: (filtros[coluna.chave] ?? '').trim().toLowerCase() }))
+    .filter((t) => t.termo !== '')
 
-const filtrar = <T,>(itens: T[], termos: Termo<T>[]) => (termos.length === 0
-  ? itens
-  : itens.filter((item) => termos.every(({ coluna, termo }) => textoDa(coluna, item).toLowerCase().includes(termo))))
+const filtrar = <T,>(itens: T[], termos: Termo<T>[]) =>
+  termos.length === 0
+    ? itens
+    : itens.filter((item) => termos.every(({ coluna, termo }) => textoDa(coluna, item).toLowerCase().includes(termo)))
 
-const ordenar = <T,>(itens: T[], coluna: Coluna<T> | undefined, crescente: boolean) => (coluna === undefined ? itens : [...itens].sort((a, b) => {
-  const va = coluna.valor(a)
-  const vb = coluna.valor(b)
-  if (vazio(va)) return vazio(vb) ? 0 : 1
-  if (vazio(vb)) return -1
-  const resultado = typeof va === 'number' && typeof vb === 'number' ? va - vb : comparador.compare(String(va), String(vb))
-  return crescente ? resultado : -resultado
-}))
+const ordenar = <T,>(itens: T[], coluna: Coluna<T> | undefined, crescente: boolean) =>
+  coluna === undefined
+    ? itens
+    : [...itens].sort((a, b) => {
+        const va = coluna.valor(a)
+        const vb = coluna.valor(b)
+        if (vazio(va)) return vazio(vb) ? 0 : 1
+        if (vazio(vb)) return -1
+        const resultado =
+          typeof va === 'number' && typeof vb === 'number' ? va - vb : comparador.compare(String(va), String(vb))
+        return crescente ? resultado : -resultado
+      })
 
 /** Os filtros das colunas em palavras, para um arquivo exportado dizer o que ficou de fora. */
-export const descreverFiltros = <T,>({ colunas, filtros }: ControleDaTabela<T>): string[] => colunas
-  .filter((c) => (filtros[c.chave] ?? '').trim() !== '')
-  .map((c) => `${c.rotulo} contém "${filtros[c.chave].trim()}"`)
+export const descreverFiltros = <T,>({ colunas, filtros }: ControleDaTabela<T>): string[] =>
+  colunas
+    .filter((c) => (filtros[c.chave] ?? '').trim() !== '')
+    .map((c) => `${c.rotulo} contém "${filtros[c.chave].trim()}"`)
 
 /**
  * Filtra e classifica, no próprio navegador, as linhas que já estão na tela (a página atual do
@@ -86,19 +93,36 @@ export function useTabelaInterativa<T>(itens: T[], colunas: Coluna<T>[]) {
   const [filtros, setFiltros] = useState<Record<string, string>>({})
 
   const alternarOrdem = (chave: string) => {
-    if (chaveOrdenada !== chave) { setChaveOrdenada(chave); setCrescente(true) }
-    else if (crescente) setCrescente(false)
-    else { setChaveOrdenada(null); setCrescente(true) }
+    if (chaveOrdenada !== chave) {
+      setChaveOrdenada(chave)
+      setCrescente(true)
+    } else if (crescente) setCrescente(false)
+    else {
+      setChaveOrdenada(null)
+      setCrescente(true)
+    }
   }
   const setFiltro = (chave: string, texto: string) => setFiltros((atual) => ({ ...atual, [chave]: texto }))
   const limparFiltros = () => setFiltros({})
 
   const termos = termosDosFiltros(colunas, filtros)
   /** Os mesmos filtros e a mesma ordem da tela, em outra lista (ex.: o resultado inteiro, ao exportar). */
-  const aplicar = (lista: T[]) => ordenar(filtrar(lista, termos), colunas.find((c) => c.chave === chaveOrdenada), crescente)
+  const aplicar = (lista: T[]) =>
+    ordenar(
+      filtrar(lista, termos),
+      colunas.find((c) => c.chave === chaveOrdenada),
+      crescente,
+    )
 
   const controle: ControleDaTabela<T> = {
-    colunas, chaveOrdenada, crescente, alternarOrdem, filtros, setFiltro, limparFiltros, filtrando: termos.length > 0,
+    colunas,
+    chaveOrdenada,
+    crescente,
+    alternarOrdem,
+    filtros,
+    setFiltro,
+    limparFiltros,
+    filtrando: termos.length > 0,
   }
   return { linhas: aplicar(itens), controle, aplicar }
 }
@@ -128,19 +152,43 @@ export function CelulaDeCabecalho<T>({ chave, controle, rotulo, align }: CelulaD
   return (
     // Em coluna à esquerda, o ícone já marca o fim do título: menos respiro à direita compensa os alvos de 24 px
     // e a tabela de 8 colunas continua cabendo em 1440 px.
-    <TableCell align={align} sortDirection={ativa ? (controle.crescente ? 'asc' : 'desc') : false} sx={align === 'right' ? undefined : { pr: 0.5 }}>
+    <TableCell
+      align={align}
+      sortDirection={ativa ? (controle.crescente ? 'asc' : 'desc') : false}
+      sx={align === 'right' ? undefined : { pr: 0.5 }}
+    >
       <Box sx={{ display: 'inline-flex', alignItems: 'center' }}>
         {rotulo}
         {!coluna.semOrdenacao && (
-          <Tooltip title={ativa ? (controle.crescente ? 'Crescente — clique para inverter' : 'Decrescente — clique para remover') : 'Ordenar'}>
-            <IconButton size="small" sx={{ p: ALVO_DO_ICONE }} aria-label={`Ordenar ${rotulo}`} color={ativa ? 'primary' : 'default'} onClick={() => controle.alternarOrdem(chave)}>
+          <Tooltip
+            title={
+              ativa
+                ? controle.crescente
+                  ? 'Crescente — clique para inverter'
+                  : 'Decrescente — clique para remover'
+                : 'Ordenar'
+            }
+          >
+            <IconButton
+              size="small"
+              sx={{ p: ALVO_DO_ICONE }}
+              aria-label={`Ordenar ${rotulo}`}
+              color={ativa ? 'primary' : 'default'}
+              onClick={() => controle.alternarOrdem(chave)}
+            >
               <IconeDeOrdem sx={{ fontSize: 16 }} />
             </IconButton>
           </Tooltip>
         )}
         {!coluna.semFiltro && (
           <Tooltip title="Filtrar">
-            <IconButton size="small" sx={{ p: ALVO_DO_ICONE }} aria-label={`Filtrar ${rotulo}`} color={filtroAtivo ? 'primary' : 'default'} onClick={(e) => setAncora(e.currentTarget)}>
+            <IconButton
+              size="small"
+              sx={{ p: ALVO_DO_ICONE }}
+              aria-label={`Filtrar ${rotulo}`}
+              color={filtroAtivo ? 'primary' : 'default'}
+              onClick={(e) => setAncora(e.currentTarget)}
+            >
               {filtroAtivo ? <FilterAltIcon sx={{ fontSize: 16 }} /> : <FilterAltOutlinedIcon sx={{ fontSize: 16 }} />}
             </IconButton>
           </Tooltip>
@@ -159,10 +207,14 @@ export function CelulaDeCabecalho<T>({ chave, controle, rotulo, align }: CelulaD
             placeholder={`Filtrar ${rotulo.toLowerCase()}…`}
             value={filtro}
             onChange={(e) => controle.setFiltro(chave, e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter') setAncora(null) }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') setAncora(null)
+            }}
             slotProps={{ htmlInput: { 'aria-label': `Texto do filtro de ${rotulo}` } }}
           />
-          <Button size="small" disabled={!filtroAtivo} onClick={() => controle.setFiltro(chave, '')}>Limpar</Button>
+          <Button size="small" disabled={!filtroAtivo} onClick={() => controle.setFiltro(chave, '')}>
+            Limpar
+          </Button>
         </Box>
       </Popover>
     </TableCell>
@@ -179,17 +231,38 @@ interface ResumoDaTabelaProps {
 }
 
 /** Faixa acima da tabela: quantas linhas da página (ou do relatório) aparecem e como limpar os filtros das colunas. */
-export function ResumoDaTabela({ exibidas, naPagina, filtrando, onLimpar, relatorioInteiro = false }: ResumoDaTabelaProps) {
+export function ResumoDaTabela({
+  exibidas,
+  naPagina,
+  filtrando,
+  onLimpar,
+  relatorioInteiro = false,
+}: ResumoDaTabelaProps) {
   const linhas = contagem(naPagina, 'linha', 'linhas')
   return (
-    <Box sx={{ px: 2, py: 1, display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', borderBottom: '1px solid', borderColor: 'divider' }}>
+    <Box
+      sx={{
+        px: 2,
+        py: 1,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 2,
+        flexWrap: 'wrap',
+        borderBottom: '1px solid',
+        borderColor: 'divider',
+      }}
+    >
       <Typography variant="caption" role="status" sx={{ color: 'text.secondary' }}>
         {filtrando
           ? `Mostrando ${exibidas} de ${linhas} ${relatorioInteiro ? 'do relatório' : 'desta página'}`
           : `${linhas} ${relatorioInteiro ? 'no relatório' : 'nesta página'}`}
         {' · use os ícones do título para ordenar e filtrar'}
       </Typography>
-      {filtrando && <Button size="small" onClick={onLimpar}>Limpar filtros das colunas</Button>}
+      {filtrando && (
+        <Button size="small" onClick={onLimpar}>
+          Limpar filtros das colunas
+        </Button>
+      )}
     </Box>
   )
 }

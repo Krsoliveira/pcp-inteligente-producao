@@ -11,8 +11,8 @@ import { App } from './App'
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 10_000,       // considera dados frescos por 10s
-      retry: 1,                 // 1 retry em caso de falha
+      staleTime: 10_000, // considera dados frescos por 10s
+      retry: 1, // 1 retry em caso de falha
     },
   },
 })

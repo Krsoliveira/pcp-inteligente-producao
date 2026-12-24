@@ -10,13 +10,30 @@ import { EtiquetaDoLoteDialog } from './EtiquetaDoLote'
 vi.mock('../../api/ordens', () => ({ buscarOrdemPorId: vi.fn() }))
 // Sem canvas/SVG medido no jsdom: o QR é trocado por um texto com o que ele carregaria.
 vi.mock('qrcode.react', () => ({
-  QRCodeSVG: ({ value, title }: { value: string; title: string }) => <div data-testid="qrcode" title={title}>{value}</div>,
+  QRCodeSVG: ({ value, title }: { value: string; title: string }) => (
+    <div data-testid="qrcode" title={title}>
+      {value}
+    </div>
+  ),
 }))
 
-const aco = material({ id: 'm-2', codigo: '110000003', descricao: 'Lingote de alumínio A380', tipo: 'MATERIA_PRIMA', unidadeDeMedida: 'kg' })
+const aco = material({
+  id: 'm-2',
+  codigo: '110000003',
+  descricao: 'Lingote de alumínio A380',
+  tipo: 'MATERIA_PRIMA',
+  unidadeDeMedida: 'kg',
+})
 
 function montar(dados: Partial<Lote> = {}, onFechar = vi.fn()) {
-  renderizarTela(<EtiquetaDoLoteDialog lote={lote({ id: 'lt-9', numeroLote: '2610030001', ...dados })} material={aco} aberto onFechar={onFechar} />)
+  renderizarTela(
+    <EtiquetaDoLoteDialog
+      lote={lote({ id: 'lt-9', numeroLote: '2610030001', ...dados })}
+      material={aco}
+      aberto
+      onFechar={onFechar}
+    />,
+  )
   return onFechar
 }
 

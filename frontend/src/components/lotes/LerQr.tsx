@@ -25,7 +25,9 @@ export function LerQr() {
   const [aberto, setAberto] = useState(false)
   return (
     <>
-      <Button variant="outlined" startIcon={<QrCodeScannerIcon />} onClick={() => setAberto(true)}>Ler QR</Button>
+      <Button variant="outlined" startIcon={<QrCodeScannerIcon />} onClick={() => setAberto(true)}>
+        Ler QR
+      </Button>
       {aberto && <LerQrDialog onFechar={() => setAberto(false)} />}
     </>
   )
@@ -38,7 +40,10 @@ function LerQrDialog({ onFechar }: { onFechar: () => void }) {
 
   const { videoRef, estado } = useCameraDeQr((texto) => {
     const loteId = loteDaEtiqueta(texto)
-    if (loteId === null) { setQrDeFora(true); return }
+    if (loteId === null) {
+      setQrDeFora(true)
+      return
+    }
     onFechar()
     navigate(`/lotes/${loteId}`)
   })
@@ -53,20 +58,53 @@ function LerQrDialog({ onFechar }: { onFechar: () => void }) {
     <Dialog open onClose={onFechar} fullWidth maxWidth="xs" aria-labelledby="titulo-ler-qr">
       <DialogTitle id="titulo-ler-qr">Ler QR da etiqueta</DialogTitle>
       <DialogContent>
-        {falha ? <Alert severity="warning">{falha}</Alert> : (
+        {falha ? (
+          <Alert severity="warning">{falha}</Alert>
+        ) : (
           <>
-            <Box component="video" ref={videoRef} muted playsInline aria-label="Imagem da câmera"
-              sx={{ display: 'block', width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 1, bgcolor: 'action.disabledBackground' }} />
+            <Box
+              component="video"
+              ref={videoRef}
+              muted
+              playsInline
+              aria-label="Imagem da câmera"
+              sx={{
+                display: 'block',
+                width: '100%',
+                aspectRatio: '4 / 3',
+                objectFit: 'cover',
+                borderRadius: 1,
+                bgcolor: 'action.disabledBackground',
+              }}
+            />
             <Typography variant="body2" role="status" sx={{ color: 'text.secondary', mt: 1 }}>
               {estado === 'abrindo' ? 'Abrindo a câmera…' : 'Aponte para o QR code da etiqueta. O lote abre sozinho.'}
             </Typography>
-            {qrDeFora && <Alert severity="warning" sx={{ mt: 1 }}>Este QR code não é de uma etiqueta deste sistema.</Alert>}
+            {qrDeFora && (
+              <Alert severity="warning" sx={{ mt: 1 }}>
+                Este QR code não é de uma etiqueta deste sistema.
+              </Alert>
+            )}
           </>
         )}
-        <Box component="form" onSubmit={(e) => { e.preventDefault(); if (numero.trim() !== '') procurar() }}
-          sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 2.5 }}>
-          <TextField size="small" fullWidth label="Número do lote" value={numero} onChange={(e) => setNumero(e.target.value)} />
-          <Button type="submit" variant="outlined" disabled={numero.trim() === ''}>Procurar</Button>
+        <Box
+          component="form"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (numero.trim() !== '') procurar()
+          }}
+          sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 2.5 }}
+        >
+          <TextField
+            size="small"
+            fullWidth
+            label="Número do lote"
+            value={numero}
+            onChange={(e) => setNumero(e.target.value)}
+          />
+          <Button type="submit" variant="outlined" disabled={numero.trim() === ''}>
+            Procurar
+          </Button>
         </Box>
       </DialogContent>
       <DialogActions>

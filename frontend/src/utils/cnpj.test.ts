@@ -7,8 +7,11 @@ describe('cnpj', () => {
   })
 
   it.each([
-    ['12ABC34501DE35', true], ['11222333000181', true],
-    ['12345678909', false], ['12ABC34501DEAB', false], ['', false],
+    ['12ABC34501DE35', true],
+    ['11222333000181', true],
+    ['12345678909', false],
+    ['12ABC34501DEAB', false],
+    ['', false],
   ])('%s tem formato de CNPJ: %s', (cnpj, esperado) => {
     expect(temFormatoDeCnpj(cnpj)).toBe(esperado)
   })

@@ -9,30 +9,60 @@ import { RotaDoAutocadastro } from './components/auth/RotaDoAutocadastro'
 /** Cada tela vira um arquivo à parte: quem abre o login não baixa os gráficos nem as demais telas. */
 const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })))
 const OrdensPage = lazy(() => import('./pages/OrdensPage').then((m) => ({ default: m.OrdensPage })))
-const OrdensResultadosPage = lazy(() => import('./pages/OrdensResultadosPage').then((m) => ({ default: m.OrdensResultadosPage })))
+const OrdensResultadosPage = lazy(() =>
+  import('./pages/OrdensResultadosPage').then((m) => ({ default: m.OrdensResultadosPage })),
+)
 const OrdemDetalhePage = lazy(() => import('./pages/OrdemDetalhePage').then((m) => ({ default: m.OrdemDetalhePage })))
 const MateriaisPage = lazy(() => import('./pages/MateriaisPage').then((m) => ({ default: m.MateriaisPage })))
-const MateriaisResultadosPage = lazy(() => import('./pages/MateriaisResultadosPage').then((m) => ({ default: m.MateriaisResultadosPage })))
-const ListasTecnicasPage = lazy(() => import('./pages/ListasTecnicasPage').then((m) => ({ default: m.ListasTecnicasPage })))
-const ListasTecnicasResultadosPage = lazy(() => import('./pages/ListasTecnicasResultadosPage').then((m) => ({ default: m.ListasTecnicasResultadosPage })))
-const ListaTecnicaDetalhePage = lazy(() => import('./pages/ListaTecnicaDetalhePage').then((m) => ({ default: m.ListaTecnicaDetalhePage })))
-const ListaTecnicaComparacaoPage = lazy(() => import('./pages/ListaTecnicaComparacaoPage').then((m) => ({ default: m.ListaTecnicaComparacaoPage })))
+const MateriaisResultadosPage = lazy(() =>
+  import('./pages/MateriaisResultadosPage').then((m) => ({ default: m.MateriaisResultadosPage })),
+)
+const ListasTecnicasPage = lazy(() =>
+  import('./pages/ListasTecnicasPage').then((m) => ({ default: m.ListasTecnicasPage })),
+)
+const ListasTecnicasResultadosPage = lazy(() =>
+  import('./pages/ListasTecnicasResultadosPage').then((m) => ({ default: m.ListasTecnicasResultadosPage })),
+)
+const ListaTecnicaDetalhePage = lazy(() =>
+  import('./pages/ListaTecnicaDetalhePage').then((m) => ({ default: m.ListaTecnicaDetalhePage })),
+)
+const ListaTecnicaComparacaoPage = lazy(() =>
+  import('./pages/ListaTecnicaComparacaoPage').then((m) => ({ default: m.ListaTecnicaComparacaoPage })),
+)
 const TiposOrdemPage = lazy(() => import('./pages/TiposOrdemPage').then((m) => ({ default: m.TiposOrdemPage })))
 const FornecedoresPage = lazy(() => import('./pages/FornecedoresPage').then((m) => ({ default: m.FornecedoresPage })))
-const CentrosDeTrabalhoPage = lazy(() => import('./pages/CentrosDeTrabalhoPage').then((m) => ({ default: m.CentrosDeTrabalhoPage })))
+const CentrosDeTrabalhoPage = lazy(() =>
+  import('./pages/CentrosDeTrabalhoPage').then((m) => ({ default: m.CentrosDeTrabalhoPage })),
+)
 const LoteDetalhePage = lazy(() => import('./pages/LoteDetalhePage').then((m) => ({ default: m.LoteDetalhePage })))
-const LotesResultadosPage = lazy(() => import('./pages/LotesResultadosPage').then((m) => ({ default: m.LotesResultadosPage })))
+const LotesResultadosPage = lazy(() =>
+  import('./pages/LotesResultadosPage').then((m) => ({ default: m.LotesResultadosPage })),
+)
 const NotasFiscaisPage = lazy(() => import('./pages/NotasFiscaisPage').then((m) => ({ default: m.NotasFiscaisPage })))
-const NotasFiscaisResultadosPage = lazy(() => import('./pages/NotasFiscaisResultadosPage').then((m) => ({ default: m.NotasFiscaisResultadosPage })))
-const NotaFiscalDetalhePage = lazy(() => import('./pages/NotaFiscalDetalhePage').then((m) => ({ default: m.NotaFiscalDetalhePage })))
+const NotasFiscaisResultadosPage = lazy(() =>
+  import('./pages/NotasFiscaisResultadosPage').then((m) => ({ default: m.NotasFiscaisResultadosPage })),
+)
+const NotaFiscalDetalhePage = lazy(() =>
+  import('./pages/NotaFiscalDetalhePage').then((m) => ({ default: m.NotaFiscalDetalhePage })),
+)
 const EstoquePage = lazy(() => import('./pages/EstoquePage').then((m) => ({ default: m.EstoquePage })))
-const EstoqueResultadosPage = lazy(() => import('./pages/EstoqueResultadosPage').then((m) => ({ default: m.EstoqueResultadosPage })))
-const EstoqueMaterialPage = lazy(() => import('./pages/EstoqueMaterialPage').then((m) => ({ default: m.EstoqueMaterialPage })))
-const LancamentoDeConsumoPage = lazy(() => import('./pages/LancamentoDeConsumoPage').then((m) => ({ default: m.LancamentoDeConsumoPage })))
+const EstoqueResultadosPage = lazy(() =>
+  import('./pages/EstoqueResultadosPage').then((m) => ({ default: m.EstoqueResultadosPage })),
+)
+const EstoqueMaterialPage = lazy(() =>
+  import('./pages/EstoqueMaterialPage').then((m) => ({ default: m.EstoqueMaterialPage })),
+)
+const LancamentoDeConsumoPage = lazy(() =>
+  import('./pages/LancamentoDeConsumoPage').then((m) => ({ default: m.LancamentoDeConsumoPage })),
+)
 const PerfisAcessoPage = lazy(() => import('./pages/PerfisAcessoPage').then((m) => ({ default: m.PerfisAcessoPage })))
-const RelatorioConsumoOrdensPage = lazy(() => import('./pages/RelatorioConsumoOrdensPage').then((m) => ({ default: m.RelatorioConsumoOrdensPage })))
+const RelatorioConsumoOrdensPage = lazy(() =>
+  import('./pages/RelatorioConsumoOrdensPage').then((m) => ({ default: m.RelatorioConsumoOrdensPage })),
+)
 const TrocarSenhaPage = lazy(() => import('./pages/TrocarSenhaPage').then((m) => ({ default: m.TrocarSenhaPage })))
-const UsuariosAcessoPage = lazy(() => import('./pages/UsuariosAcessoPage').then((m) => ({ default: m.UsuariosAcessoPage })))
+const UsuariosAcessoPage = lazy(() =>
+  import('./pages/UsuariosAcessoPage').then((m) => ({ default: m.UsuariosAcessoPage })),
+)
 
 const router = createBrowserRouter([
   {

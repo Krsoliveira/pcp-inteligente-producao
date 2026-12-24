@@ -21,8 +21,18 @@ import PersonIcon from '@mui/icons-material/PersonOutlined'
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz'
 import { useQuery } from '@tanstack/react-query'
 import { listarPerfis, listarUsuarios } from '../api/acessos'
-import { NovoUsuarioDialog, RedefinirSenhaDialog, SituacaoDoUsuarioDialog, TrocarPerfilDialog } from '../components/acessos/UsuarioDialogs'
-import { CelulaDeCabecalho, ResumoDaTabela, useTabelaInterativa, type Coluna } from '../components/consulta/TabelaInterativa'
+import {
+  NovoUsuarioDialog,
+  RedefinirSenhaDialog,
+  SituacaoDoUsuarioDialog,
+  TrocarPerfilDialog,
+} from '../components/acessos/UsuarioDialogs'
+import {
+  CelulaDeCabecalho,
+  ResumoDaTabela,
+  useTabelaInterativa,
+  type Coluna,
+} from '../components/consulta/TabelaInterativa'
 import { EmptyState } from '../components/EmptyState'
 import { PageHeader } from '../components/PageHeader'
 import { SePermitido } from '../components/SePermitido'
@@ -71,13 +81,17 @@ export function UsuariosAcessoPage() {
         breadcrumbs={[{ label: 'Administração' }, { label: 'Usuários' }]}
         action={
           <SePermitido qualquer={['USUARIO_GERENCIAR']}>
-            <Button variant="contained" startIcon={<AddIcon />} onClick={() => setNovoAberto(true)}>Novo usuário</Button>
+            <Button variant="contained" startIcon={<AddIcon />} onClick={() => setNovoAberto(true)}>
+              Novo usuário
+            </Button>
           </SePermitido>
         }
       />
 
       {usuariosQuery.isError && (
-        <Alert severity="error" sx={{ mb: 2 }}>{mensagemDeErroAoCarregar(usuariosQuery.error, 'Não foi possível carregar os usuários.')}</Alert>
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {mensagemDeErroAoCarregar(usuariosQuery.error, 'Não foi possível carregar os usuários.')}
+        </Alert>
       )}
 
       {!falhouSemDados && (
@@ -88,40 +102,80 @@ export function UsuariosAcessoPage() {
             <EmptyState Icone={GroupsIcon} titulo="Nenhum usuário cadastrado" />
           ) : (
             <>
-              <ResumoDaTabela exibidas={tabela.linhas.length} naPagina={usuarios.length} filtrando={tabela.controle.filtrando} onLimpar={tabela.controle.limparFiltros} />
+              <ResumoDaTabela
+                exibidas={tabela.linhas.length}
+                naPagina={usuarios.length}
+                filtrando={tabela.controle.filtrando}
+                onLimpar={tabela.controle.limparFiltros}
+              />
               <TableContainer>
                 <Table size="small">
                   <TableHead>
                     <TableRow>
-                      {COLUNAS.map((c) => <CelulaDeCabecalho key={c.chave} chave={c.chave} rotulo={c.rotulo} controle={tabela.controle} />)}
-                      <TableCell align="center" sx={{ width: 140 }}>Ações</TableCell>
+                      {COLUNAS.map((c) => (
+                        <CelulaDeCabecalho key={c.chave} chave={c.chave} rotulo={c.rotulo} controle={tabela.controle} />
+                      ))}
+                      <TableCell align="center" sx={{ width: 140 }}>
+                        Ações
+                      </TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
                     {tabela.linhas.map((u) => (
                       <TableRow key={u.id} hover>
-                        <TableCell><Typography variant="body2" sx={{ fontWeight: 600 }}>{u.nome}</Typography></TableCell>
-                        <TableCell><Typography variant="body2" sx={{ color: 'text.secondary' }}>{u.email}</Typography></TableCell>
+                        <TableCell>
+                          <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                            {u.nome}
+                          </Typography>
+                        </TableCell>
+                        <TableCell>
+                          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                            {u.email}
+                          </Typography>
+                        </TableCell>
                         <TableCell>{u.perfilNome ?? '—'}</TableCell>
-                        <TableCell><SituacaoUsuarioBadge ativo={u.ativo} /></TableCell>
-                        <TableCell><Typography variant="body2" noWrap>{formatarDataHora(u.criadoEm)}</Typography></TableCell>
+                        <TableCell>
+                          <SituacaoUsuarioBadge ativo={u.ativo} />
+                        </TableCell>
+                        <TableCell>
+                          <Typography variant="body2" noWrap>
+                            {formatarDataHora(u.criadoEm)}
+                          </Typography>
+                        </TableCell>
                         <TableCell align="center">
                           {podeTrocar(u) && (
                             <>
                               <Tooltip title="Alterar perfil">
-                                <IconButton size="small" aria-label={`Alterar o perfil de ${u.nome}`} onClick={() => setTrocando(u)}>
+                                <IconButton
+                                  size="small"
+                                  aria-label={`Alterar o perfil de ${u.nome}`}
+                                  onClick={() => setTrocando(u)}
+                                >
                                   <SwapHorizIcon sx={{ fontSize: 18 }} />
                                 </IconButton>
                               </Tooltip>
                               <Tooltip title="Redefinir senha">
-                                <IconButton size="small" aria-label={`Redefinir a senha de ${u.nome}`} onClick={() => setRedefinindo(u)}>
+                                <IconButton
+                                  size="small"
+                                  aria-label={`Redefinir a senha de ${u.nome}`}
+                                  onClick={() => setRedefinindo(u)}
+                                >
                                   <LockResetIcon sx={{ fontSize: 18 }} />
                                 </IconButton>
                               </Tooltip>
                               <Tooltip title={u.ativo ? 'Desativar' : 'Reativar'}>
-                                <IconButton size="small" aria-label={u.ativo ? `Desativar o usuário ${u.nome}` : `Reativar o usuário ${u.nome}`}
-                                  onClick={() => setMudandoSituacao(u)}>
-                                  {u.ativo ? <PersonOffIcon sx={{ fontSize: 18 }} /> : <PersonIcon sx={{ fontSize: 18 }} />}
+                                <IconButton
+                                  size="small"
+                                  aria-label={
+                                    u.ativo ? `Desativar o usuário ${u.nome}` : `Reativar o usuário ${u.nome}`
+                                  }
+                                  onClick={() => setMudandoSituacao(u)}
+                                >
+                                  {u.ativo ? (
+                                    <PersonOffIcon sx={{ fontSize: 18 }} />
+                                  ) : (
+                                    <PersonIcon sx={{ fontSize: 18 }} />
+                                  )}
                                 </IconButton>
                               </Tooltip>
                             </>
@@ -137,10 +191,20 @@ export function UsuariosAcessoPage() {
         </Card>
       )}
 
-      <NovoUsuarioDialog aberto={novoAberto} onFechar={() => setNovoAberto(false)} perfis={perfis} permissoesDoUsuario={permissoes} />
+      <NovoUsuarioDialog
+        aberto={novoAberto}
+        onFechar={() => setNovoAberto(false)}
+        perfis={perfis}
+        permissoesDoUsuario={permissoes}
+      />
       <RedefinirSenhaDialog usuario={redefinindo} onFechar={() => setRedefinindo(null)} />
       <SituacaoDoUsuarioDialog usuario={mudandoSituacao} onFechar={() => setMudandoSituacao(null)} />
-      <TrocarPerfilDialog usuario={trocando} onFechar={() => setTrocando(null)} perfis={perfis} permissoesDoUsuario={permissoes} />
+      <TrocarPerfilDialog
+        usuario={trocando}
+        onFechar={() => setTrocando(null)}
+        perfis={perfis}
+        permissoesDoUsuario={permissoes}
+      />
     </Box>
   )
 }

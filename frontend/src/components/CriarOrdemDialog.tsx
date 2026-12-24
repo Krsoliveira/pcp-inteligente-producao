@@ -130,8 +130,13 @@ export function CriarOrdemDialog({ aberto, onFechar, onCriada }: CriarOrdemDialo
       setErro('Este material tem mais de uma versão da lista técnica em uso: escolha qual usar nesta ordem.')
       return
     }
-    if (!form.materialId || !form.listaTecnicaId ||
-        !form.centroDeTrabalho || !form.inicioPlanejado || !form.fimPlanejado) {
+    if (
+      !form.materialId ||
+      !form.listaTecnicaId ||
+      !form.centroDeTrabalho ||
+      !form.inicioPlanejado ||
+      !form.fimPlanejado
+    ) {
       setErro('Preencha todos os campos obrigatórios.')
       return
     }
@@ -153,32 +158,49 @@ export function CriarOrdemDialog({ aberto, onFechar, onCriada }: CriarOrdemDialo
     <Dialog open={aberto} onClose={handleFechar} fullWidth maxWidth="sm">
       <DialogTitle sx={{ pb: 1 }}>Nova ordem de produção</DialogTitle>
       <DialogContent dividers>
-        {erro && <Alert severity="error" sx={{ mb: 2 }}>{erro}</Alert>}
+        {erro && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {erro}
+          </Alert>
+        )}
 
         <Grid container spacing={2} sx={{ mt: 0 }}>
           {/* Identificação */}
           <Grid size={12}>
             <Typography
               variant="caption"
-              sx={{ color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              sx={{ color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}
+            >
               Identificação
             </Typography>
           </Grid>
           <Grid size={12}>
             <Typography variant="body2" sx={{ color: 'text.secondary' }}>
               O código é gerado ao criar a ordem e começa com{' '}
-              <Box component="strong" sx={{ color: 'text.primary' }}>{tipoSelecionado?.sigla ?? SIGLA_RESERVADA}</Box>.
+              <Box component="strong" sx={{ color: 'text.primary' }}>
+                {tipoSelecionado?.sigla ?? SIGLA_RESERVADA}
+              </Box>
+              .
             </Typography>
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField label="Quantidade *" value={quantidadeTexto} onChange={alterarQuantidade} fullWidth
+            <TextField
+              label="Quantidade *"
+              value={quantidadeTexto}
+              onChange={alterarQuantidade}
+              fullWidth
               helperText={materialSelecionado ? undefined : 'A unidade de medida vem do material escolhido.'}
               slotProps={{
                 htmlInput: { inputMode: 'numeric', maxLength: 9 },
                 input: materialSelecionado
-                  ? { endAdornment: <InputAdornment position="end">{materialSelecionado.unidadeDeMedida}</InputAdornment> }
+                  ? {
+                      endAdornment: (
+                        <InputAdornment position="end">{materialSelecionado.unidadeDeMedida}</InputAdornment>
+                      ),
+                    }
                   : undefined,
-              }} />
+              }}
+            />
           </Grid>
           {podeVerTipos && (
             <Grid size={12}>
@@ -192,15 +214,23 @@ export function CriarOrdemDialog({ aberto, onFechar, onCriada }: CriarOrdemDialo
                     // Conversão só produz semiacabado: se o material escolhido não é, a escolha é desfeita.
                     const materialAtual = materiais.find((m) => m.id === p.materialId)
                     const desfaz = novo?.conversao === true && materialAtual?.tipo !== 'SEMIACABADO'
-                    return { ...p, tipoOrdemId: e.target.value || null, ...(desfaz ? { materialId: '', listaTecnicaId: '' } : {}) }
+                    return {
+                      ...p,
+                      tipoOrdemId: e.target.value || null,
+                      ...(desfaz ? { materialId: '', listaTecnicaId: '' } : {}),
+                    }
                   })
                 }}
                 fullWidth
-                helperText={conversao
-                  ? 'Conversão: consome produto acabado e produz semiacabado.'
-                  : 'Categorize a ordem: Produção, Manutenção, Revenda, etc. Lista que consome produto acabado exige o tipo Conversão.'}
+                helperText={
+                  conversao
+                    ? 'Conversão: consome produto acabado e produz semiacabado.'
+                    : 'Categorize a ordem: Produção, Manutenção, Revenda, etc. Lista que consome produto acabado exige o tipo Conversão.'
+                }
               >
-                <MenuItem value=""><em>Sem categoria</em></MenuItem>
+                <MenuItem value="">
+                  <em>Sem categoria</em>
+                </MenuItem>
                 {tiposOrdem.map((t) => (
                   <MenuItem key={t.id} value={t.id}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -213,13 +243,16 @@ export function CriarOrdemDialog({ aberto, onFechar, onCriada }: CriarOrdemDialo
             </Grid>
           )}
 
-          <Grid size={12}><Divider /></Grid>
+          <Grid size={12}>
+            <Divider />
+          </Grid>
 
           {/* Produto */}
           <Grid size={12}>
             <Typography
               variant="caption"
-              sx={{ color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              sx={{ color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}
+            >
               Produto e Lista técnica
             </Typography>
           </Grid>
@@ -227,7 +260,9 @@ export function CriarOrdemDialog({ aberto, onFechar, onCriada }: CriarOrdemDialo
             {carregandoMateriais ? (
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <CircularProgress size={18} />
-                <Typography variant="body2" sx={{ color: 'text.secondary' }}>Carregando materiais…</Typography>
+                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                  Carregando materiais…
+                </Typography>
               </Box>
             ) : (
               <TextField
@@ -236,13 +271,25 @@ export function CriarOrdemDialog({ aberto, onFechar, onCriada }: CriarOrdemDialo
                 value={form.materialId}
                 onChange={set('materialId')}
                 fullWidth
-                helperText={materiaisDaOrdem.length === 0 ? (conversao ? 'Nenhum semiacabado cadastrado.' : 'Cadastre um material primeiro.') : conversao ? 'Só semiacabados: é o que a conversão produz.' : ''}
+                helperText={
+                  materiaisDaOrdem.length === 0
+                    ? conversao
+                      ? 'Nenhum semiacabado cadastrado.'
+                      : 'Cadastre um material primeiro.'
+                    : conversao
+                      ? 'Só semiacabados: é o que a conversão produz.'
+                      : ''
+                }
               >
                 {materiaisDaOrdem.map((m) => (
                   <MenuItem key={m.id} value={m.id}>
                     <Box>
-                      <Typography variant="body2" sx={{ fontWeight: 500 }}>{formatarCodigoMaterial(m.codigo)}</Typography>
-                      <Typography variant="caption" sx={{ color: 'text.secondary' }}>{m.descricao}</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                        {formatarCodigoMaterial(m.codigo)}
+                      </Typography>
+                      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                        {m.descricao}
+                      </Typography>
                     </Box>
                   </MenuItem>
                 ))}
@@ -268,10 +315,7 @@ export function CriarOrdemDialog({ aberto, onFechar, onCriada }: CriarOrdemDialo
               {versoesEmUso.map((l) => (
                 <MenuItem key={l.id} value={l.id}>
                   {l.versao}
-                  <Typography
-                    component="span"
-                    variant="caption"
-                    sx={{ color: 'text.secondary', ml: 1 }}>
+                  <Typography component="span" variant="caption" sx={{ color: 'text.secondary', ml: 1 }}>
                     ({l.itens.length} {l.itens.length === 1 ? 'componente' : 'componentes'})
                   </Typography>
                 </MenuItem>
@@ -284,30 +328,55 @@ export function CriarOrdemDialog({ aberto, onFechar, onCriada }: CriarOrdemDialo
             </Grid>
           )}
 
-          <Grid size={12}><Divider /></Grid>
+          <Grid size={12}>
+            <Divider />
+          </Grid>
 
           {/* Execução */}
           <Grid size={12}>
             <Typography
               variant="caption"
-              sx={{ color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              sx={{ color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}
+            >
               Execução
             </Typography>
           </Grid>
           <Grid size={12}>
-            <CampoCentroDeTrabalho habilitado={aberto} valor={form.centroDeTrabalho}
-              onChange={(centro) => { setErro(null); setForm((prev) => ({ ...prev, centroDeTrabalho: centro })) }} />
+            <CampoCentroDeTrabalho
+              habilitado={aberto}
+              valor={form.centroDeTrabalho}
+              onChange={(centro) => {
+                setErro(null)
+                setForm((prev) => ({ ...prev, centroDeTrabalho: centro }))
+              }}
+            />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField label="Início planejado *" type="date" value={form.inicioPlanejado} onChange={set('inicioPlanejado')} fullWidth slotProps={{ inputLabel: { shrink: true } }} />
+            <TextField
+              label="Início planejado *"
+              type="date"
+              value={form.inicioPlanejado}
+              onChange={set('inicioPlanejado')}
+              fullWidth
+              slotProps={{ inputLabel: { shrink: true } }}
+            />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField label="Fim planejado *" type="date" value={form.fimPlanejado} onChange={set('fimPlanejado')} fullWidth slotProps={{ inputLabel: { shrink: true } }} />
+            <TextField
+              label="Fim planejado *"
+              type="date"
+              value={form.fimPlanejado}
+              onChange={set('fimPlanejado')}
+              fullWidth
+              slotProps={{ inputLabel: { shrink: true } }}
+            />
           </Grid>
         </Grid>
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 2 }}>
-        <Button onClick={handleFechar} disabled={isPending}>Cancelar</Button>
+        <Button onClick={handleFechar} disabled={isPending}>
+          Cancelar
+        </Button>
         <Button variant="contained" onClick={handleSubmit} disabled={isPending}>
           {isPending ? 'Salvando…' : 'Criar ordem'}
         </Button>

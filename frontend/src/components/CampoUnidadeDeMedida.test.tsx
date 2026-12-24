@@ -11,7 +11,12 @@ vi.mock('../api/materiais', () => ({ listarUnidades: vi.fn() }))
 /** O campo é controlado pela tela; aqui, um estado local faz o papel dela. */
 function Tela() {
   const [unidade, setUnidade] = useState('')
-  return <><CampoUnidadeDeMedida value={unidade} onChange={setUnidade} /><output data-testid="valor">{unidade}</output></>
+  return (
+    <>
+      <CampoUnidadeDeMedida value={unidade} onChange={setUnidade} />
+      <output data-testid="valor">{unidade}</output>
+    </>
+  )
 }
 
 describe('CampoUnidadeDeMedida', () => {

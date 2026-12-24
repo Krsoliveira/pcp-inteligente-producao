@@ -36,9 +36,18 @@ import { erroDaSigla, limparSigla } from '../utils/siglaDoTipo'
 import { ehEdicaoConcorrente, mensagemDeErroDaApi, mensagemDeErroAoCarregar } from '../utils/mensagensDeErro'
 
 const CORES_SUGERIDAS = [
-  '#4F46E5', '#2563EB', '#0F766E', '#059669',
-  '#D97706', '#DC2626', '#9333EA', '#DB2777',
-  '#0284C7', '#64748B', '#B45309', '#7C3AED',
+  '#4F46E5',
+  '#2563EB',
+  '#0F766E',
+  '#059669',
+  '#D97706',
+  '#DC2626',
+  '#9333EA',
+  '#DB2777',
+  '#0284C7',
+  '#64748B',
+  '#B45309',
+  '#7C3AED',
 ]
 
 export function TiposOrdemPage() {
@@ -46,7 +55,12 @@ export function TiposOrdemPage() {
   const [dialogAberto, setDialogAberto] = useState(false)
   const [editando, setEditando] = useState<TipoOrdem | null>(null)
 
-  const { data: tipos = [], isLoading, isError, error } = useQuery({
+  const {
+    data: tipos = [],
+    isLoading,
+    isError,
+    error,
+  } = useQuery({
     queryKey: ['tipos-ordem'],
     queryFn: listarTiposOrdem,
   })
@@ -67,7 +81,11 @@ export function TiposOrdemPage() {
         }
       />
 
-      {isError && <Alert severity="error" sx={{ mb: 2 }}>{mensagemDeErroAoCarregar(error, 'Não foi possível carregar os tipos de ordem.')}</Alert>}
+      {isError && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {mensagemDeErroAoCarregar(error, 'Não foi possível carregar os tipos de ordem.')}
+        </Alert>
+      )}
 
       {!falhouSemDados && (
         <Card>
@@ -90,7 +108,9 @@ export function TiposOrdemPage() {
                     <TableCell>Sigla</TableCell>
                     <TableCell>Descrição</TableCell>
                     <TableCell>Cor</TableCell>
-                    <TableCell align="center" sx={{ width: 60 }}>Ações</TableCell>
+                    <TableCell align="center" sx={{ width: 60 }}>
+                      Ações
+                    </TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -104,12 +124,17 @@ export function TiposOrdemPage() {
                       </TableCell>
                       <TableCell>{t.sigla ?? '—'}</TableCell>
                       <TableCell>
-                        <Typography variant="body2" sx={{ color: 'text.secondary' }}>{t.descricao ?? '—'}</Typography>
+                        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                          {t.descricao ?? '—'}
+                        </Typography>
                       </TableCell>
                       <TableCell>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                           <Box sx={{ width: 16, height: 16, borderRadius: 0.5, bgcolor: t.cor, flexShrink: 0 }} />
-                          <Typography variant="body2" sx={{ fontFamily: 'monospace', fontSize: '0.75rem', color: 'text.secondary' }}>
+                          <Typography
+                            variant="body2"
+                            sx={{ fontFamily: 'monospace', fontSize: '0.75rem', color: 'text.secondary' }}
+                          >
                             {t.cor}
                           </Typography>
                         </Box>
@@ -118,7 +143,11 @@ export function TiposOrdemPage() {
                         <SePermitido qualquer={['TIPO_ORDEM_GERENCIAR']}>
                           {!t.conversao && (
                             <Tooltip title="Editar">
-                              <IconButton size="small" onClick={() => setEditando(t)} aria-label={`Editar tipo ${t.nome}`}>
+                              <IconButton
+                                size="small"
+                                onClick={() => setEditando(t)}
+                                aria-label={`Editar tipo ${t.nome}`}
+                              >
                                 <EditIcon sx={{ fontSize: 16 }} />
                               </IconButton>
                             </Tooltip>
@@ -137,7 +166,10 @@ export function TiposOrdemPage() {
       <TipoOrdemDialog
         aberto={dialogAberto || editando !== null}
         tipoExistente={editando}
-        onFechar={() => { setDialogAberto(false); setEditando(null) }}
+        onFechar={() => {
+          setDialogAberto(false)
+          setEditando(null)
+        }}
       />
     </Box>
   )
@@ -167,9 +199,11 @@ function TipoOrdemDialog({ aberto, tipoExistente, onFechar }: TipoOrdemDialogPro
   const preencher = (origem: TipoOrdem | null) => {
     setErro(null)
     setConflito(false)
-    setForm(origem
-      ? { nome: origem.nome, descricao: origem.descricao ?? '', cor: origem.cor, sigla: origem.sigla ?? '' }
-      : TIPO_VAZIO)
+    setForm(
+      origem
+        ? { nome: origem.nome, descricao: origem.descricao ?? '', cor: origem.cor, sigla: origem.sigla ?? '' }
+        : TIPO_VAZIO,
+    )
     setSiglaEditavel(origem?.siglaEditavel ?? true)
     setVersao(origem?.versao)
   }
@@ -181,7 +215,11 @@ function TipoOrdemDialog({ aberto, tipoExistente, onFechar }: TipoOrdemDialogPro
 
   const { mutate: criar, isPending: criando } = useMutation({
     mutationFn: cadastrarTipoOrdem,
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['tipos-ordem'] }); onFechar(); setErro(null) },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tipos-ordem'] })
+      onFechar()
+      setErro(null)
+    },
     onError: (err: unknown) => {
       setErro(mensagemDeErroDaApi(err, 'Não foi possível cadastrar o tipo de ordem. Tente novamente.'))
     },
@@ -189,7 +227,11 @@ function TipoOrdemDialog({ aberto, tipoExistente, onFechar }: TipoOrdemDialogPro
 
   const { mutate: editar, isPending: editando } = useMutation({
     mutationFn: (payload: CadastrarTipoOrdemRequest) => atualizarTipoOrdem(tipoExistente!.id, { ...payload, versao }),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['tipos-ordem'] }); onFechar(); setErro(null) },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tipos-ordem'] })
+      onFechar()
+      setErro(null)
+    },
     onError: (err: unknown) => {
       // O que foi digitado fica no formulário; a lista atrás do diálogo passa a mostrar o tipo atual.
       setConflito(ehEdicaoConcorrente(err))
@@ -214,11 +256,17 @@ function TipoOrdemDialog({ aberto, tipoExistente, onFechar }: TipoOrdemDialogPro
   const isPending = criando || editando
 
   const handleSubmit = () => {
-    if (!form.nome || !form.cor) { setErro('Nome e cor são obrigatórios.'); return }
+    if (!form.nome || !form.cor) {
+      setErro('Nome e cor são obrigatórios.')
+      return
+    }
     // Tipo antigo pode continuar sem sigla; tipo novo precisa dela.
     const siglaObrigatoria = !tipoExistente || form.sigla !== ''
     const erroNaSigla = siglaEditavel && siglaObrigatoria ? erroDaSigla(form.sigla) : null
-    if (erroNaSigla) { setErro(erroNaSigla); return }
+    if (erroNaSigla) {
+      setErro(erroNaSigla)
+      return
+    }
     const { sigla, ...dados } = form
     const pedido: CadastrarTipoOrdemRequest = siglaEditavel && sigla ? { ...dados, sigla } : dados
     if (tipoExistente) editar(pedido)
@@ -230,59 +278,105 @@ function TipoOrdemDialog({ aberto, tipoExistente, onFechar }: TipoOrdemDialogPro
       <DialogTitle>{tipoExistente ? 'Editar tipo de Ordem' : 'Novo tipo de Ordem'}</DialogTitle>
       <DialogContent dividers>
         {erro && (
-          <Alert severity={conflito ? 'warning' : 'error'} sx={{ mb: 2 }}
-            action={conflito ? (
-              <Button color="inherit" size="small" onClick={carregarVersaoAtual} disabled={recarregando}>
-                {recarregando ? 'Carregando…' : 'Carregar versão atual'}
-              </Button>
-            ) : undefined}>
+          <Alert
+            severity={conflito ? 'warning' : 'error'}
+            sx={{ mb: 2 }}
+            action={
+              conflito ? (
+                <Button color="inherit" size="small" onClick={carregarVersaoAtual} disabled={recarregando}>
+                  {recarregando ? 'Carregando…' : 'Carregar versão atual'}
+                </Button>
+              ) : undefined
+            }
+          >
             {erro}
           </Alert>
         )}
         <Grid container spacing={2} sx={{ mt: 0 }}>
           <Grid size={12}>
-            <TextField label="Nome *" value={form.nome} onChange={(e) => setForm(p => ({ ...p, nome: e.target.value }))} fullWidth placeholder="Ex.: Produção Normal" slotProps={{ htmlInput: { maxLength: 60 } }} />
+            <TextField
+              label="Nome *"
+              value={form.nome}
+              onChange={(e) => setForm((p) => ({ ...p, nome: e.target.value }))}
+              fullWidth
+              placeholder="Ex.: Produção Normal"
+              slotProps={{ htmlInput: { maxLength: 60 } }}
+            />
           </Grid>
           <Grid size={12}>
-            <TextField label={tipoExistente ? 'Sigla' : 'Sigla *'} value={form.sigla} disabled={!siglaEditavel}
-              onChange={(e) => setForm(p => ({ ...p, sigla: limparSigla(e.target.value) }))} fullWidth placeholder="Ex.: PRD"
-              helperText={siglaEditavel
-                ? `De 2 a 4 letras. Inicia o código das ordens (ex.: ${form.sigla || 'PRD'}-000001) e não muda depois que o tipo tem ordens.`
-                : 'Não pode mudar: já existem ordens com esta sigla.'}
+            <TextField
+              label={tipoExistente ? 'Sigla' : 'Sigla *'}
+              value={form.sigla}
+              disabled={!siglaEditavel}
+              onChange={(e) => setForm((p) => ({ ...p, sigla: limparSigla(e.target.value) }))}
+              fullWidth
+              placeholder="Ex.: PRD"
+              helperText={
+                siglaEditavel
+                  ? `De 2 a 4 letras. Inicia o código das ordens (ex.: ${form.sigla || 'PRD'}-000001) e não muda depois que o tipo tem ordens.`
+                  : 'Não pode mudar: já existem ordens com esta sigla.'
+              }
               // O motivo do bloqueio precisa ser legível; o padrão o apaga junto com o campo.
-              slotProps={{ formHelperText: { sx: { '&.Mui-disabled': { color: 'text.secondary' } } } }} />
+              slotProps={{ formHelperText: { sx: { '&.Mui-disabled': { color: 'text.secondary' } } } }}
+            />
           </Grid>
           <Grid size={12}>
-            <TextField label="Descrição" value={form.descricao} onChange={(e) => setForm(p => ({ ...p, descricao: e.target.value }))} fullWidth multiline rows={2} slotProps={{ htmlInput: { maxLength: 200 } }} />
+            <TextField
+              label="Descrição"
+              value={form.descricao}
+              onChange={(e) => setForm((p) => ({ ...p, descricao: e.target.value }))}
+              fullWidth
+              multiline
+              rows={2}
+              slotProps={{ htmlInput: { maxLength: 200 } }}
+            />
           </Grid>
           <Grid size={12}>
-            <Typography
-              variant="caption"
-              sx={{ color: 'text.secondary', mb: 1, display: 'block' }}>Cor do badge</Typography>
+            <Typography variant="caption" sx={{ color: 'text.secondary', mb: 1, display: 'block' }}>
+              Cor do badge
+            </Typography>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
               {CORES_SUGERIDAS.map((cor) => (
                 <Box
                   key={cor}
-                  onClick={() => setForm(p => ({ ...p, cor }))}
+                  onClick={() => setForm((p) => ({ ...p, cor }))}
                   sx={{
-                    width: 28, height: 28, borderRadius: 1, bgcolor: cor, cursor: 'pointer',
+                    width: 28,
+                    height: 28,
+                    borderRadius: 1,
+                    bgcolor: cor,
+                    cursor: 'pointer',
                     border: form.cor === cor ? '3px solid rgba(0,0,0,0.5)' : '2px solid transparent',
-                    transition: 'transform 0.1s', '&:hover': { transform: 'scale(1.15)' },
+                    transition: 'transform 0.1s',
+                    '&:hover': { transform: 'scale(1.15)' },
                   }}
                 />
               ))}
             </Box>
             <Box sx={{ mt: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
               <Box sx={{ width: 28, height: 28, borderRadius: 1, bgcolor: form.cor, flexShrink: 0 }} />
-              <TextField label="Hex" value={form.cor} onChange={(e) => setForm(p => ({ ...p, cor: e.target.value }))} size="small" sx={{ width: 110 }} slotProps={{ htmlInput: { maxLength: 7 } }} />
-              <Box sx={{ ml: 'auto' }}><TipoOrdemBadge nome={form.nome || 'Preview'} cor={form.cor} /></Box>
+              <TextField
+                label="Hex"
+                value={form.cor}
+                onChange={(e) => setForm((p) => ({ ...p, cor: e.target.value }))}
+                size="small"
+                sx={{ width: 110 }}
+                slotProps={{ htmlInput: { maxLength: 7 } }}
+              />
+              <Box sx={{ ml: 'auto' }}>
+                <TipoOrdemBadge nome={form.nome || 'Preview'} cor={form.cor} />
+              </Box>
             </Box>
           </Grid>
         </Grid>
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 2 }}>
-        <Button onClick={onFechar} disabled={isPending}>Cancelar</Button>
-        <Button variant="contained" onClick={handleSubmit} disabled={isPending || recarregando}>{isPending ? 'Salvando…' : tipoExistente ? 'Salvar' : 'Criar'}</Button>
+        <Button onClick={onFechar} disabled={isPending}>
+          Cancelar
+        </Button>
+        <Button variant="contained" onClick={handleSubmit} disabled={isPending || recarregando}>
+          {isPending ? 'Salvando…' : tipoExistente ? 'Salvar' : 'Criar'}
+        </Button>
       </DialogActions>
     </Dialog>
   )

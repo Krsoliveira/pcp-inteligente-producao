@@ -46,7 +46,11 @@ export function ListaTecnicaDetalhePage() {
   const queryClient = useQueryClient()
   const [retirando, setRetirando] = useState(false)
   const [copiando, setCopiando] = useState(false)
-  const listaQuery = useQuery({ queryKey: ['listas-tecnicas', 'detalhe', id], queryFn: () => buscarListaTecnicaPorId(id!), enabled: !!id })
+  const listaQuery = useQuery({
+    queryKey: ['listas-tecnicas', 'detalhe', id],
+    queryFn: () => buscarListaTecnicaPorId(id!),
+    enabled: !!id,
+  })
   const { data: materiais = [] } = useQuery({ queryKey: ['materiais'], queryFn: listarMateriais })
   const materialPorId = new Map(materiais.map((m) => [m.id, m]))
   const lista = listaQuery.data
@@ -57,14 +61,22 @@ export function ListaTecnicaDetalhePage() {
   })
   const outrasVersoes = versoes.filter((v) => v.id !== id)
 
-  const { mutate: ativar, isPending: ativando, error: erroAtivar } = useMutation({
+  const {
+    mutate: ativar,
+    isPending: ativando,
+    error: erroAtivar,
+  } = useMutation({
     mutationFn: () => ativarListaTecnica(id!),
     onSuccess: () => invalidarListasTecnicas(queryClient),
   })
 
   // Depois de criar, abre a versão nova (o cadastro não devolve o id, então procura pelo rótulo).
   const irParaVersaoCriada = async (materialId: string, rotulo: string) => {
-    const doMaterial = await queryClient.fetchQuery({ queryKey: ['listas-tecnicas', 'versoes', materialId], queryFn: () => listarListasTecnicas(materialId), staleTime: 0 })
+    const doMaterial = await queryClient.fetchQuery({
+      queryKey: ['listas-tecnicas', 'versoes', materialId],
+      queryFn: () => listarListasTecnicas(materialId),
+      staleTime: 0,
+    })
     const nova = doMaterial.find((v) => v.versao === rotulo)
     if (nova) navigate(`/listas-tecnicas/${nova.id}`)
   }
@@ -96,7 +108,13 @@ export function ListaTecnicaDetalhePage() {
               </Button>
             )}
             {lista.status === 'EM_REVISAO' && tem('LISTA_ATIVAR') ? (
-              <Button variant="contained" color="success" startIcon={<CheckCircleOutlineIcon />} onClick={() => ativar()} disabled={ativando}>
+              <Button
+                variant="contained"
+                color="success"
+                startIcon={<CheckCircleOutlineIcon />}
+                onClick={() => ativar()}
+                disabled={ativando}
+              >
                 {ativando ? 'Ativando…' : 'Ativar esta versão'}
               </Button>
             ) : lista.status === 'ATIVA' && tem('LISTA_RETIRAR_DE_USO') ? (
@@ -108,7 +126,11 @@ export function ListaTecnicaDetalhePage() {
         }
       />
 
-      {erroAtivar && <Alert severity="error" sx={{ mb: 2 }}>{mensagemDeErroDaApi(erroAtivar, 'Não foi possível ativar a lista técnica.')}</Alert>}
+      {erroAtivar && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {mensagemDeErroDaApi(erroAtivar, 'Não foi possível ativar a lista técnica.')}
+        </Alert>
+      )}
 
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, lg: 4 }}>
@@ -123,25 +145,34 @@ export function ListaTecnicaDetalhePage() {
                 <InfoRow label="Lista">{lista.numeroLista}</InfoRow>
                 <InfoRow label="Material">{nomeDaLista ? `${codigo} — ${nomeDaLista.descricao ?? ''}` : '—'}</InfoRow>
                 <InfoRow label="Versão">
-                  <Chip label={lista.versao} size="small" variant="outlined" sx={{ fontFamily: 'monospace', fontSize: '0.75rem' }} />
+                  <Chip
+                    label={lista.versao}
+                    size="small"
+                    variant="outlined"
+                    sx={{ fontFamily: 'monospace', fontSize: '0.75rem' }}
+                  />
                 </InfoRow>
                 <InfoRow label="Quantidade base">
                   {`${formatarQuantidade(lista.quantidadeBase, material?.unidadeDeMedida)}`}
-                  <Typography
-                    variant="caption"
-                    sx={{ color: 'text.secondary', display: 'block' }}>
+                  <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
                     Os componentes valem para produzir essa quantidade.
                   </Typography>
                 </InfoRow>
-                <InfoRow label="Status"><StatusListaBadge status={lista.status} /></InfoRow>
+                <InfoRow label="Status">
+                  <StatusListaBadge status={lista.status} />
+                </InfoRow>
                 <InfoRow label="Componentes">{String(lista.itens.length)}</InfoRow>
                 <InfoRow label="Criada">
                   <Typography variant="body2">{formatarDataHora(lista.criadaEm)}</Typography>
-                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>{lista.criadaPor}</Typography>
+                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                    {lista.criadaPor}
+                  </Typography>
                 </InfoRow>
                 <InfoRow label="Alterada">
                   <Typography variant="body2">{formatarDataHora(lista.atualizadaEm)}</Typography>
-                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>{lista.atualizadaPor}</Typography>
+                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                    {lista.atualizadaPor}
+                  </Typography>
                 </InfoRow>
               </Grid>
             </CardContent>
@@ -170,23 +201,37 @@ export function ListaTecnicaDetalhePage() {
                     const nomeDoItem = nomeDoComponente(item, materialPorId)
                     return (
                       <TableRow key={item.id} hover>
-                        <TableCell><Typography variant="body2" sx={{ color: 'text.secondary' }}>{i + 1}</Typography></TableCell>
                         <TableCell>
-                          <Typography
-                            variant="body2"
-                            noWrap
-                            sx={{ fontWeight: 600, fontFamily: 'monospace' }}>
+                          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                            {i + 1}
+                          </Typography>
+                        </TableCell>
+                        <TableCell>
+                          <Typography variant="body2" noWrap sx={{ fontWeight: 600, fontFamily: 'monospace' }}>
                             {nomeDoItem?.codigo ? formatarCodigoMaterial(nomeDoItem.codigo) : '—'}
                           </Typography>
                         </TableCell>
-                        <TableCell>{nomeDoItem?.descricao ?? `${item.materialComponenteId.substring(0, 8)}…`}</TableCell>
+                        <TableCell>
+                          {nomeDoItem?.descricao ?? `${item.materialComponenteId.substring(0, 8)}…`}
+                        </TableCell>
                         <TableCell>
                           {componente && (
-                            <Chip label={TIPO_MATERIAL_LABEL[componente.tipo]} size="small"
-                              sx={{ bgcolor: `${TIPO_COR[componente.tipo]}14`, color: TIPO_COR[componente.tipo], fontWeight: 600, fontSize: '0.7rem', border: 'none' }} />
+                            <Chip
+                              label={TIPO_MATERIAL_LABEL[componente.tipo]}
+                              size="small"
+                              sx={{
+                                bgcolor: `${TIPO_COR[componente.tipo]}14`,
+                                color: TIPO_COR[componente.tipo],
+                                fontWeight: 600,
+                                fontSize: '0.7rem',
+                                border: 'none',
+                              }}
+                            />
                           )}
                         </TableCell>
-                        <TableCell align="right">{formatarQuantidade(item.quantidadePlanejada, item.unidadeDeMedida)}</TableCell>
+                        <TableCell align="right">
+                          {formatarQuantidade(item.quantidadePlanejada, item.unidadeDeMedida)}
+                        </TableCell>
                       </TableRow>
                     )
                   })}
@@ -209,27 +254,37 @@ export function ListaTecnicaDetalhePage() {
                       <TableCell>Versão</TableCell>
                       <TableCell>Status</TableCell>
                       <TableCell align="center">Componentes</TableCell>
-                      <TableCell align="center" sx={{ width: 140 }}>Ações</TableCell>
+                      <TableCell align="center" sx={{ width: 140 }}>
+                        Ações
+                      </TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
                     {outrasVersoes.map((v) => (
                       <TableRow key={v.id} hover>
                         <TableCell>
-                          <Button size="small" onClick={() => navigate(`/listas-tecnicas/${v.id}`)} sx={{ fontFamily: 'monospace' }}>{v.versao}</Button>
+                          <Button
+                            size="small"
+                            onClick={() => navigate(`/listas-tecnicas/${v.id}`)}
+                            sx={{ fontFamily: 'monospace' }}
+                          >
+                            {v.versao}
+                          </Button>
                         </TableCell>
-                        <TableCell><StatusListaBadge status={v.status} /></TableCell>
+                        <TableCell>
+                          <StatusListaBadge status={v.status} />
+                        </TableCell>
                         <TableCell align="center">{v.itens.length}</TableCell>
                         <TableCell align="center">
                           {tem('LISTA_COMPARAR') && (
-                          <Button
-                            size="small"
-                            startIcon={<CompareArrowsIcon />}
-                            aria-label={`Comparar com a versão ${v.versao}`}
-                            onClick={() => navigate(`/listas-tecnicas/comparar?a=${lista.id}&b=${v.id}`)}
-                          >
-                            Comparar
-                          </Button>
+                            <Button
+                              size="small"
+                              startIcon={<CompareArrowsIcon />}
+                              aria-label={`Comparar com a versão ${v.versao}`}
+                              onClick={() => navigate(`/listas-tecnicas/comparar?a=${lista.id}&b=${v.id}`)}
+                            >
+                              Comparar
+                            </Button>
                           )}
                         </TableCell>
                       </TableRow>

@@ -37,8 +37,7 @@ export function AtualizarStatusDialog({ ordem, onFechar }: AtualizarStatusDialog
   const transicoes = ordem ? TRANSICOES[ordem.status] : []
 
   const { mutate, isPending } = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: StatusOrdem }) =>
-      atualizarStatus(id, status),
+    mutationFn: ({ id, status }: { id: string; status: StatusOrdem }) => atualizarStatus(id, status),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['ordens'] })
       handleFechar()
@@ -78,9 +77,7 @@ export function AtualizarStatusDialog({ ordem, onFechar }: AtualizarStatusDialog
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
             Status atual
           </Typography>
-          <Typography sx={{ fontWeight: 500 }}>
-            {ordem ? rotuloDoStatusDeOrdem(ordem.status) : ''}
-          </Typography>
+          <Typography sx={{ fontWeight: 500 }}>{ordem ? rotuloDoStatusDeOrdem(ordem.status) : ''}</Typography>
         </Box>
         <TextField
           select
@@ -105,11 +102,7 @@ export function AtualizarStatusDialog({ ordem, onFechar }: AtualizarStatusDialog
         <Button onClick={handleFechar} disabled={isPending}>
           Cancelar
         </Button>
-        <Button
-          variant="contained"
-          onClick={handleSubmit}
-          disabled={!novoStatus || isPending}
-        >
+        <Button variant="contained" onClick={handleSubmit} disabled={!novoStatus || isPending}>
           {isPending ? 'Salvando…' : 'Confirmar'}
         </Button>
       </DialogActions>

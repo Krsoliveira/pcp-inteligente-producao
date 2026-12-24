@@ -14,26 +14,55 @@ import { RelatorioConsumoOrdensPage, periodoLongoDemais } from './RelatorioConsu
 vi.mock('../api/layoutsDeRelatorio', () => ({ listarLayouts: vi.fn().mockResolvedValue([]) }))
 vi.mock('../utils/baixarArquivo', () => ({ baixarArquivo: vi.fn() }))
 vi.mock('../utils/pdf', () => ({ montarPdf: vi.fn() }))
-vi.mock('../utils/csv', async (original) => ({ ...await original<typeof import('../utils/csv')>(), baixarCsv: vi.fn() }))
+vi.mock('../utils/csv', async (original) => ({
+  ...(await original<typeof import('../utils/csv')>()),
+  baixarCsv: vi.fn(),
+}))
 vi.mock('../api/relatorios', () => ({ consultarConsumoDeOrdens: vi.fn() }))
 
 const consultarMock = vi.mocked(consultarConsumoDeOrdens)
 const ROTA = '/relatorios/consumo-de-ordens'
 
 const linha = (extras: Partial<LinhaDeConsumoDeOrdem>): LinhaDeConsumoDeOrdem => ({
-  ordemId: 'o1', ordemCodigo: 'OP-2026-0001', fimPlanejado: '2026-09-10',
-  produtoCodigo: '103000002', produtoDescricao: 'Redutor de velocidade R50',
-  componenteCodigo: '105000004', componenteDescricao: 'Carcaça usinada', unidadeDeMedida: 'un',
-  quantidadePlanejada: 20, quantidadeConsumida: 20, desvio: 0, desvioPercentual: 0, ...extras,
+  ordemId: 'o1',
+  ordemCodigo: 'OP-2026-0001',
+  fimPlanejado: '2026-09-10',
+  produtoCodigo: '103000002',
+  produtoDescricao: 'Redutor de velocidade R50',
+  componenteCodigo: '105000004',
+  componenteDescricao: 'Carcaça usinada',
+  unidadeDeMedida: 'un',
+  quantidadePlanejada: 20,
+  quantidadeConsumida: 20,
+  desvio: 0,
+  desvioPercentual: 0,
+  ...extras,
 })
 
 // A ordem 1 tem 3 componentes (a ordem se repete); a ordem 2 tem 1.
 const RELATORIO: RelatorioConsumoDeOrdens = {
-  de: '2026-09-01', ate: '2026-09-30', totalDeOrdens: 2,
+  de: '2026-09-01',
+  ate: '2026-09-30',
+  totalDeOrdens: 2,
   linhas: [
     linha({}),
-    linha({ componenteCodigo: '110000002', componenteDescricao: 'Chapa de aço', unidadeDeMedida: 'kg', quantidadePlanejada: 25, quantidadeConsumida: 26, desvio: 1, desvioPercentual: 4 }),
-    linha({ componenteCodigo: '110000007', componenteDescricao: 'Parafuso M8', quantidadePlanejada: 40, quantidadeConsumida: 38, desvio: -2, desvioPercentual: -5 }),
+    linha({
+      componenteCodigo: '110000002',
+      componenteDescricao: 'Chapa de aço',
+      unidadeDeMedida: 'kg',
+      quantidadePlanejada: 25,
+      quantidadeConsumida: 26,
+      desvio: 1,
+      desvioPercentual: 4,
+    }),
+    linha({
+      componenteCodigo: '110000007',
+      componenteDescricao: 'Parafuso M8',
+      quantidadePlanejada: 40,
+      quantidadeConsumida: 38,
+      desvio: -2,
+      desvioPercentual: -5,
+    }),
     linha({ ordemId: 'o2', ordemCodigo: 'OP-2026-0002', fimPlanejado: '2026-09-20' }),
   ],
 }
@@ -60,8 +89,12 @@ describe('RelatorioConsumoOrdensPage: exportar CSV', () => {
     expect(baixarCsv).toHaveBeenCalledWith('consumo-de-ordens_2026-09-01_2026-09-30.csv', expect.any(String))
     const linhas = linhasDoArquivo()
     expect(linhas).toHaveLength(5)
-    expect(linhas[0]).toBe('Ordem;Fim planejado;Código do produto;Produto;Código do componente;Componente;Unidade;Planejado;Consumido;Desvio;Desvio (%)')
-    expect(linhas[2]).toBe('OP-2026-0001;10/09/2026;103.000.002;Redutor de velocidade R50;110.000.002;Chapa de aço;kg;25;26;1;4')
+    expect(linhas[0]).toBe(
+      'Ordem;Fim planejado;Código do produto;Produto;Código do componente;Componente;Unidade;Planejado;Consumido;Desvio;Desvio (%)',
+    )
+    expect(linhas[2]).toBe(
+      'OP-2026-0001;10/09/2026;103.000.002;Redutor de velocidade R50;110.000.002;Chapa de aço;kg;25;26;1;4',
+    )
     expect(linhas[3]).toContain(';40;38;-2;-5')
   })
 
@@ -84,14 +117,21 @@ describe('RelatorioConsumoOrdensPage: exportar CSV', () => {
     await userEvent.click(screen.getByRole('button', { name: /ordenar.*consumido/i }))
     await userEvent.click(botao())
 
-    expect(linhasDoArquivo().slice(1).map((l) => l.split(';')[8])).toEqual(['20', '20', '26', '38'])
+    expect(
+      linhasDoArquivo()
+        .slice(1)
+        .map((l) => l.split(';')[8]),
+    ).toEqual(['20', '20', '26', '38'])
   })
 
   it('item consumido sem estar planejado diz isso no lugar do percentual; sem consumo, fica vazio', async () => {
-    consultarMock.mockResolvedValue({ ...RELATORIO, linhas: [
-      linha({ quantidadePlanejada: 0, quantidadeConsumida: 3.5, desvio: 3.5, desvioPercentual: null }),
-      linha({ ordemId: 'o2', quantidadeConsumida: null, desvio: null, desvioPercentual: null }),
-    ] })
+    consultarMock.mockResolvedValue({
+      ...RELATORIO,
+      linhas: [
+        linha({ quantidadePlanejada: 0, quantidadeConsumida: 3.5, desvio: 3.5, desvioPercentual: null }),
+        linha({ ordemId: 'o2', quantidadeConsumida: null, desvio: null, desvioPercentual: null }),
+      ],
+    })
     montar(`${ROTA}?de=2026-09-01&ate=2026-09-30`)
     await screen.findByText('Não planejado')
 
@@ -224,8 +264,20 @@ describe('RelatorioConsumoOrdensPage', () => {
   })
 
   it('mostra o desvio em % com sinal, e o item sem planejado por extenso', async () => {
-    consultarMock.mockResolvedValue({ ...RELATORIO, linhas: [...RELATORIO.linhas,
-      linha({ componenteCodigo: '110000009', componenteDescricao: 'Graxa', quantidadePlanejada: 0, quantidadeConsumida: 3, desvio: 3, desvioPercentual: null })] })
+    consultarMock.mockResolvedValue({
+      ...RELATORIO,
+      linhas: [
+        ...RELATORIO.linhas,
+        linha({
+          componenteCodigo: '110000009',
+          componenteDescricao: 'Graxa',
+          quantidadePlanejada: 0,
+          quantidadeConsumida: 3,
+          desvio: 3,
+          desvioPercentual: null,
+        }),
+      ],
+    })
     montar(`${ROTA}?de=2026-09-01&ate=2026-09-30`)
     const linhaDe = (texto: string) => within(screen.getByText(texto).closest('tr') as HTMLElement)
     await screen.findByText('Graxa')
@@ -236,7 +288,10 @@ describe('RelatorioConsumoOrdensPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Ordenar Desvio' }))
     await userEvent.click(screen.getByRole('button', { name: 'Ordenar Desvio' }))
-    const primeiras = screen.getAllByRole('row').slice(1, 3).map((r) => r.textContent)
+    const primeiras = screen
+      .getAllByRole('row')
+      .slice(1, 3)
+      .map((r) => r.textContent)
     expect(primeiras[0]).toContain('Graxa') // decrescente: o não planejado é o maior desvio
     expect(primeiras[1]).toContain('Chapa de aço')
   })
@@ -289,10 +344,19 @@ describe('RelatorioConsumoOrdensPage', () => {
   describe('em páginas', () => {
     const TOTAL = 60
     const desvioDaLinha = (i: number) => (i === TOTAL ? 99 : 0)
-    const muitasLinhas = Array.from({ length: TOTAL }, (_, i) => linha({
-      ordemId: `o${i + 1}`, ordemCodigo: `FA-${String(i + 1).padStart(3, '0')}`, desvio: desvioDaLinha(i + 1), desvioPercentual: desvioDaLinha(i + 1),
-    }))
-    const ordensNaTela = () => screen.getAllByRole('row').slice(1).map((r) => within(r).getAllByRole('cell')[0].textContent)
+    const muitasLinhas = Array.from({ length: TOTAL }, (_, i) =>
+      linha({
+        ordemId: `o${i + 1}`,
+        ordemCodigo: `FA-${String(i + 1).padStart(3, '0')}`,
+        desvio: desvioDaLinha(i + 1),
+        desvioPercentual: desvioDaLinha(i + 1),
+      }),
+    )
+    const ordensNaTela = () =>
+      screen
+        .getAllByRole('row')
+        .slice(1)
+        .map((r) => within(r).getAllByRole('cell')[0].textContent)
     const abrir = async () => {
       consultarMock.mockResolvedValue({ ...RELATORIO, totalDeOrdens: TOTAL, linhas: muitasLinhas })
       montar(`${ROTA}?de=2026-09-01&ate=2026-09-30`)
@@ -382,7 +446,11 @@ describe('RelatorioConsumoOrdensPage: exportar PDF', () => {
     expect(vi.mocked(baixarArquivo).mock.calls[0][0]).toBe('consumo-de-ordens_2026-09-01_2026-09-30.pdf')
     const { titulo, filtros, colunas, linhas } = vi.mocked(montarPdf).mock.calls[0][0]
     expect(titulo).toBe('Consumo de ordens')
-    expect(filtros).toEqual(['Fim planejado de 01/09/2026 a 30/09/2026', 'Desvio mínimo de 2,5%', 'Ordem contém "0001"'])
+    expect(filtros).toEqual([
+      'Fim planejado de 01/09/2026 a 30/09/2026',
+      'Desvio mínimo de 2,5%',
+      'Ordem contém "0001"',
+    ])
     expect(colunas).toHaveLength(11)
     expect(linhas.map((l) => l[8])).toEqual(['20', '26', '38'])
   })

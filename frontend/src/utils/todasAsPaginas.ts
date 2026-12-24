@@ -26,7 +26,9 @@ export async function buscarTodasAsPaginas<T>({ consultar, identificar, aoAvanca
   for (let pagina = 0; total === null || recebidos < total; pagina++) {
     const resposta = await consultar({ pagina, tamanho: TAMANHO_DA_PAGINA })
     if (resposta.total > MAXIMO_DE_ITENS) {
-      throw new ListaIncompletaError(`A pesquisa passa de ${MAXIMO_DE_ITENS.toLocaleString('pt-BR')} linhas. Use os filtros para reduzir o resultado.`)
+      throw new ListaIncompletaError(
+        `A pesquisa passa de ${MAXIMO_DE_ITENS.toLocaleString('pt-BR')} linhas. Use os filtros para reduzir o resultado.`,
+      )
     }
     total ??= resposta.total
     recebidos += resposta.itens.length

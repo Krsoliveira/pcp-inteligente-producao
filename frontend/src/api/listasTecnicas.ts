@@ -1,5 +1,11 @@
 import { apiClient } from './client'
-import type { ComparacaoDeVersoes, ListaTecnica, CadastrarListaTecnicaRequest, FiltroListasTecnicas, PaginaDe } from '../types'
+import type {
+  ComparacaoDeVersoes,
+  ListaTecnica,
+  CadastrarListaTecnicaRequest,
+  FiltroListasTecnicas,
+  PaginaDe,
+} from '../types'
 
 export const listarListasTecnicas = async (materialId?: string): Promise<ListaTecnica[]> => {
   const { data } = await apiClient.get<ListaTecnica[]>('/v1/listas-tecnicas', {
@@ -13,9 +19,7 @@ export const buscarListaTecnicaPorId = async (id: string): Promise<ListaTecnica>
   return data
 }
 
-export const cadastrarListaTecnica = async (
-  payload: CadastrarListaTecnicaRequest,
-): Promise<void> => {
+export const cadastrarListaTecnica = async (payload: CadastrarListaTecnicaRequest): Promise<void> => {
   await apiClient.post('/v1/listas-tecnicas', payload)
 }
 

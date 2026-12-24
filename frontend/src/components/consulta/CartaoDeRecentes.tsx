@@ -15,9 +15,21 @@ interface CartaoDeRecentesProps {
 export function CartaoDeRecentes({ titulo, onVerTodas, children }: CartaoDeRecentesProps) {
   return (
     <Card>
-      <Box sx={{ px: 2, py: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid', borderColor: 'divider' }}>
+      <Box
+        sx={{
+          px: 2,
+          py: 1.5,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          borderBottom: '1px solid',
+          borderColor: 'divider',
+        }}
+      >
         <Typography variant="subtitle2">{titulo}</Typography>
-        <Button size="small" endIcon={<ArrowForwardIcon />} onClick={onVerTodas}>Ver todos</Button>
+        <Button size="small" endIcon={<ArrowForwardIcon />} onClick={onVerTodas}>
+          Ver todos
+        </Button>
       </Box>
       {children}
     </Card>

@@ -30,7 +30,8 @@ export function NotaFiscalDetalhePage() {
   const selecao = useSelecaoDeLinhas((nota?.itens ?? []).map((l) => l.id))
 
   if (notaQuery.isLoading) return <Skeleton variant="rounded" height={320} />
-  if (notaQuery.isError || !nota) return <Alert severity="error">{mensagemDeErroAoCarregar(notaQuery.error, 'Nota fiscal não encontrada.')}</Alert>
+  if (notaQuery.isError || !nota)
+    return <Alert severity="error">{mensagemDeErroAoCarregar(notaQuery.error, 'Nota fiscal não encontrada.')}</Alert>
 
   return (
     <Box>
@@ -58,7 +59,8 @@ export function NotaFiscalDetalhePage() {
                 <InfoRow label="Número">
                   <Typography
                     variant="body2"
-                    sx={{ fontWeight: 600, fontFamily: 'monospace', overflowWrap: 'anywhere' }}>
+                    sx={{ fontWeight: 600, fontFamily: 'monospace', overflowWrap: 'anywhere' }}
+                  >
                     {nota.numero}
                   </Typography>
                 </InfoRow>
@@ -68,7 +70,9 @@ export function NotaFiscalDetalhePage() {
                 <InfoRow label="Lançada">
                   <Box>
                     <Typography variant="body2">{nota.registradaPor}</Typography>
-                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>{formatarDataHora(nota.registradaEm)}</Typography>
+                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                      {formatarDataHora(nota.registradaEm)}
+                    </Typography>
                   </Box>
                 </InfoRow>
               </Grid>
@@ -83,7 +87,10 @@ export function NotaFiscalDetalhePage() {
                 Clique em um lote para ver o saldo e onde ele foi consumido.
               </Typography>
               <Box sx={{ mt: 1.5 }}>
-                <ImprimirEtiquetas lotes={nota.itens.filter((l) => selecao.marcada(l.id))} materialPorId={materialPorId} />
+                <ImprimirEtiquetas
+                  lotes={nota.itens.filter((l) => selecao.marcada(l.id))}
+                  materialPorId={materialPorId}
+                />
               </Box>
             </CardContent>
             <TabelaLotes lotes={nota.itens} coluna="material" materialPorId={materialPorId} selecao={selecao} />

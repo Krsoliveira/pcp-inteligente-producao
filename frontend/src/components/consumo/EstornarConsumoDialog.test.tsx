@@ -10,15 +10,36 @@ import { EstornarConsumoDialog } from './EstornarConsumoDialog'
 vi.mock('../../api/consumos', () => ({ estornarConsumo: vi.fn(), listarLotesDoConsumo: vi.fn() }))
 
 const CONSUMO: ConsumoMaterial = {
-  id: 'c-1', ordemProducaoId: 'o-1', materialId: 'm-aco', quantidadePlanejada: 80, quantidadeConsumida: 80, desvio: 0,
-  unidadeDeMedida: 'kg', registrado: true, justificado: true, naoPlanejado: false, justificativa: null, justificadoPor: null,
-  justificadoEm: null, criadoEm: '', criadoPor: '', atualizadoEm: '', atualizadoPor: '',
+  id: 'c-1',
+  ordemProducaoId: 'o-1',
+  materialId: 'm-aco',
+  quantidadePlanejada: 80,
+  quantidadeConsumida: 80,
+  desvio: 0,
+  unidadeDeMedida: 'kg',
+  registrado: true,
+  justificado: true,
+  naoPlanejado: false,
+  justificativa: null,
+  justificadoPor: null,
+  justificadoEm: null,
+  criadoEm: '',
+  criadoPor: '',
+  atualizadoEm: '',
+  atualizadoPor: '',
 }
 
 const onFechar = vi.fn()
 
 function montar(sobrescritas: Partial<ConsumoMaterial> = {}) {
-  renderizarTela(<EstornarConsumoDialog consumo={{ ...CONSUMO, ...sobrescritas }} nomeDoMaterial="110.000.001 Aço" ordemId="o-1" onFechar={onFechar} />)
+  renderizarTela(
+    <EstornarConsumoDialog
+      consumo={{ ...CONSUMO, ...sobrescritas }}
+      nomeDoMaterial="110.000.001 Aço"
+      ordemId="o-1"
+      onFechar={onFechar}
+    />,
+  )
   return userEvent.setup()
 }
 
@@ -29,10 +50,12 @@ describe('CA-15: EstornarConsumoDialog', () => {
   beforeEach(() => {
     onFechar.mockReset()
     vi.mocked(estornarConsumo).mockReset().mockResolvedValue(undefined)
-    vi.mocked(listarLotesDoConsumo).mockReset().mockResolvedValue([
-      { loteId: 'l-1', numeroLote: 'L1', quantidade: 30, unidadeDeMedida: 'kg', status: 'CONSUMIDO' },
-      { loteId: 'l-2', numeroLote: 'L2', quantidade: 50.5, unidadeDeMedida: 'kg', status: 'DISPONIVEL' },
-    ])
+    vi.mocked(listarLotesDoConsumo)
+      .mockReset()
+      .mockResolvedValue([
+        { loteId: 'l-1', numeroLote: 'L1', quantidade: 30, unidadeDeMedida: 'kg', status: 'CONSUMIDO' },
+        { loteId: 'l-2', numeroLote: 'L2', quantidade: 50.5, unidadeDeMedida: 'kg', status: 'DISPONIVEL' },
+      ])
   })
 
   it('mostra quanto volta a cada lote e envia o motivo sem espaços nas pontas', async () => {

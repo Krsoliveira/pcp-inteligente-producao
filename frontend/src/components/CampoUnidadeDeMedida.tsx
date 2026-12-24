@@ -18,7 +18,14 @@ interface CampoUnidadeDeMedidaProps {
  * Unidade de medida: o que a pessoa digita já aparece em maiúsculas (o servidor guarda assim, ADR-0037) e as unidades
  * já cadastradas são oferecidas como sugestão, sem repetição. Uma unidade nova continua permitida.
  */
-export function CampoUnidadeDeMedida({ value, onChange, label = 'Unidade de medida', placeholder, helperText, largura }: CampoUnidadeDeMedidaProps) {
+export function CampoUnidadeDeMedida({
+  value,
+  onChange,
+  label = 'Unidade de medida',
+  placeholder,
+  helperText,
+  largura,
+}: CampoUnidadeDeMedidaProps) {
   const { tem } = usePermissoes()
   // Sem permissão de ver material o servidor recusaria a consulta: o campo segue como texto livre.
   const { data: unidades = [] } = useQuery({
@@ -36,8 +43,13 @@ export function CampoUnidadeDeMedida({ value, onChange, label = 'Unidade de medi
       onInputChange={(_, texto) => onChange(texto.toUpperCase())}
       sx={largura ? { width: largura } : undefined}
       renderInput={(parametros) => (
-        <TextField {...parametros} label={label} placeholder={placeholder} helperText={helperText}
-          slotProps={{ ...parametros.slotProps, htmlInput: { ...parametros.slotProps.htmlInput, maxLength: 10 } }} />
+        <TextField
+          {...parametros}
+          label={label}
+          placeholder={placeholder}
+          helperText={helperText}
+          slotProps={{ ...parametros.slotProps, htmlInput: { ...parametros.slotProps.htmlInput, maxLength: 10 } }}
+        />
       )}
     />
   )

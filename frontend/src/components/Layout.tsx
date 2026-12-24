@@ -70,7 +70,11 @@ export function Layout() {
       : [rota, ...ativoTambem].some((r) => location.pathname.startsWith(r))
 
   const drawerContent = (
-    <Box component="aside" aria-label="Menu lateral" sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: SIDEBAR_BG }}>
+    <Box
+      component="aside"
+      aria-label="Menu lateral"
+      sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: SIDEBAR_BG }}
+    >
       {/* Logo */}
       <Box sx={{ px: 2.5, py: 2.5, display: 'flex', alignItems: 'center', gap: 1.25 }}>
         <Box
@@ -95,9 +99,7 @@ export function Layout() {
           >
             PCP Inteligente
           </Typography>
-          <Typography sx={{ fontSize: '0.68rem', color: SIDEBAR_SUBHEADER }}>
-            Plataforma de Produção
-          </Typography>
+          <Typography sx={{ fontSize: '0.68rem', color: SIDEBAR_SUBHEADER }}>Plataforma de Produção</Typography>
         </Box>
       </Box>
 
@@ -133,43 +135,41 @@ export function Layout() {
                 const ativo = isAtivo(item)
                 return (
                   <ListItem key={item.rota} disablePadding>
-                  <ListItemButton
-                    component={RouterLink}
-                    to={item.rota}
-                    selected={ativo}
-                    aria-current={ativo ? 'page' : undefined}
-                    onClick={() => setMobileOpen(false)}
-                    sx={{
-                      borderRadius: 1.5,
-                      mb: 0.25,
-                      px: 1.5,
-                      py: 0.75,
-                      ...FOCO_NO_MENU,
-                      '&.Mui-selected': {
-                        bgcolor: SIDEBAR_ACTIVE_BG,
-                        color: 'white',
-                        '& .MuiListItemIcon-root': { color: 'white' },
-                        '&:hover': { bgcolor: SIDEBAR_ACTIVE_BG },
-                      },
-                      '&:not(.Mui-selected)': {
-                        color: SIDEBAR_TEXT,
-                        '& .MuiListItemIcon-root': { color: SIDEBAR_TEXT },
-                      },
-                      '&:not(.Mui-selected):hover': {
-                        bgcolor: SIDEBAR_HOVER_BG,
-                        color: 'white',
-                        '& .MuiListItemIcon-root': { color: 'white' },
-                      },
-                    }}
-                  >
-                    <ListItemIcon sx={{ minWidth: 32 }}>
-                      {item.icon}
-                    </ListItemIcon>
-                    <ListItemText
-                      primary={item.label}
-                      slotProps={{ primary: { sx: { fontSize: '0.825rem', fontWeight: ativo ? 600 : 400 } } }}
-                    />
-                  </ListItemButton>
+                    <ListItemButton
+                      component={RouterLink}
+                      to={item.rota}
+                      selected={ativo}
+                      aria-current={ativo ? 'page' : undefined}
+                      onClick={() => setMobileOpen(false)}
+                      sx={{
+                        borderRadius: 1.5,
+                        mb: 0.25,
+                        px: 1.5,
+                        py: 0.75,
+                        ...FOCO_NO_MENU,
+                        '&.Mui-selected': {
+                          bgcolor: SIDEBAR_ACTIVE_BG,
+                          color: 'white',
+                          '& .MuiListItemIcon-root': { color: 'white' },
+                          '&:hover': { bgcolor: SIDEBAR_ACTIVE_BG },
+                        },
+                        '&:not(.Mui-selected)': {
+                          color: SIDEBAR_TEXT,
+                          '& .MuiListItemIcon-root': { color: SIDEBAR_TEXT },
+                        },
+                        '&:not(.Mui-selected):hover': {
+                          bgcolor: SIDEBAR_HOVER_BG,
+                          color: 'white',
+                          '& .MuiListItemIcon-root': { color: 'white' },
+                        },
+                      }}
+                    >
+                      <ListItemIcon sx={{ minWidth: 32 }}>{item.icon}</ListItemIcon>
+                      <ListItemText
+                        primary={item.label}
+                        slotProps={{ primary: { sx: { fontSize: '0.825rem', fontWeight: ativo ? 600 : 400 } } }}
+                      />
+                    </ListItemButton>
                   </ListItem>
                 )
               })}
@@ -198,50 +198,56 @@ export function Layout() {
       <List sx={{ px: 1, py: 0.5 }}>
         {usuario && !usuario.deveTrocarSenha && (
           <ListItem disablePadding>
-          <ListItemButton
-            component={RouterLink}
-            to="/minha-senha"
-            selected={location.pathname === '/minha-senha'}
-            aria-current={location.pathname === '/minha-senha' ? 'page' : undefined}
-            onClick={() => setMobileOpen(false)}
-            sx={{
-              ...FOCO_NO_MENU,
-              borderRadius: 1.5, px: 1.5, py: 0.75, color: SIDEBAR_TEXT,
-              '& .MuiListItemIcon-root': { color: SIDEBAR_TEXT },
-              '&.Mui-selected': { bgcolor: SIDEBAR_ACTIVE_BG, color: 'white', '& .MuiListItemIcon-root': { color: 'white' } },
-              '&:hover': { bgcolor: SIDEBAR_HOVER_BG, color: 'white', '& .MuiListItemIcon-root': { color: 'white' } },
-            }}
-          >
-            <ListItemIcon sx={{ minWidth: 32 }}><PasswordIcon fontSize="small" /></ListItemIcon>
-            <ListItemText primary="Alterar minha senha" slotProps={{ primary: { sx: { fontSize: '0.825rem' } } }} />
-          </ListItemButton>
+            <ListItemButton
+              component={RouterLink}
+              to="/minha-senha"
+              selected={location.pathname === '/minha-senha'}
+              aria-current={location.pathname === '/minha-senha' ? 'page' : undefined}
+              onClick={() => setMobileOpen(false)}
+              sx={{
+                ...FOCO_NO_MENU,
+                borderRadius: 1.5,
+                px: 1.5,
+                py: 0.75,
+                color: SIDEBAR_TEXT,
+                '& .MuiListItemIcon-root': { color: SIDEBAR_TEXT },
+                '&.Mui-selected': {
+                  bgcolor: SIDEBAR_ACTIVE_BG,
+                  color: 'white',
+                  '& .MuiListItemIcon-root': { color: 'white' },
+                },
+                '&:hover': { bgcolor: SIDEBAR_HOVER_BG, color: 'white', '& .MuiListItemIcon-root': { color: 'white' } },
+              }}
+            >
+              <ListItemIcon sx={{ minWidth: 32 }}>
+                <PasswordIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText primary="Alterar minha senha" slotProps={{ primary: { sx: { fontSize: '0.825rem' } } }} />
+            </ListItemButton>
           </ListItem>
         )}
         <ListItem disablePadding>
-        <ListItemButton
-          onClick={handleLogout}
-          sx={{
-            ...FOCO_NO_MENU,
-            borderRadius: 1.5,
-            px: 1.5,
-            py: 0.75,
-            color: SIDEBAR_TEXT,
-            '& .MuiListItemIcon-root': { color: SIDEBAR_TEXT },
-            '&:hover': {
-              bgcolor: SIDEBAR_HOVER_BG,
-              color: 'white',
-              '& .MuiListItemIcon-root': { color: 'white' },
-            },
-          }}
-        >
-          <ListItemIcon sx={{ minWidth: 32 }}>
-            <LogoutIcon fontSize="small" />
-          </ListItemIcon>
-          <ListItemText
-            primary="Sair"
-            slotProps={{ primary: { sx: { fontSize: '0.825rem' } } }}
-          />
-        </ListItemButton>
+          <ListItemButton
+            onClick={handleLogout}
+            sx={{
+              ...FOCO_NO_MENU,
+              borderRadius: 1.5,
+              px: 1.5,
+              py: 0.75,
+              color: SIDEBAR_TEXT,
+              '& .MuiListItemIcon-root': { color: SIDEBAR_TEXT },
+              '&:hover': {
+                bgcolor: SIDEBAR_HOVER_BG,
+                color: 'white',
+                '& .MuiListItemIcon-root': { color: 'white' },
+              },
+            }}
+          >
+            <ListItemIcon sx={{ minWidth: 32 }}>
+              <LogoutIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText primary="Sair" slotProps={{ primary: { sx: { fontSize: '0.825rem' } } }} />
+          </ListItemButton>
         </ListItem>
       </List>
     </Box>
@@ -252,10 +258,20 @@ export function Layout() {
       {/* Só aparece ao receber foco: quem usa teclado não precisa passar por todo o menu a cada tela. */}
       <Link
         href={`#${ID_DO_CONTEUDO}`}
-        onClick={(e) => { e.preventDefault(); document.getElementById(ID_DO_CONTEUDO)?.focus() }}
+        onClick={(e) => {
+          e.preventDefault()
+          document.getElementById(ID_DO_CONTEUDO)?.focus()
+        }}
         sx={{
-          position: 'fixed', left: 8, top: -64, zIndex: (t) => t.zIndex.tooltip,
-          px: 2, py: 1, borderRadius: 1, bgcolor: 'background.paper', fontWeight: 600,
+          position: 'fixed',
+          left: 8,
+          top: -64,
+          zIndex: (t) => t.zIndex.tooltip,
+          px: 2,
+          py: 1,
+          borderRadius: 1,
+          bgcolor: 'background.paper',
+          fontWeight: 600,
           '&:focus': { top: 8 },
         }}
       >
@@ -276,7 +292,13 @@ export function Layout() {
         }}
       >
         <Toolbar sx={{ minHeight: '56px !important' }}>
-          <IconButton edge="start" aria-label="Abrir menu de navegação" aria-expanded={mobileOpen} onClick={() => setMobileOpen(!mobileOpen)} sx={{ mr: 1.5 }}>
+          <IconButton
+            edge="start"
+            aria-label="Abrir menu de navegação"
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen(!mobileOpen)}
+            sx={{ mr: 1.5 }}
+          >
             <MenuIcon />
           </IconButton>
           <Box

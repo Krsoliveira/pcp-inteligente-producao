@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { formatarPercentual, lerPercentual } from './percentual'
 
 describe('lerPercentual', () => {
-  it.each([['5', 5], ['7,5', 7.5], ['7.25', 7.25], [' 0 ', 0], ['1000', 1000]])('lê %s', (texto, esperado) => {
+  it.each([
+    ['5', 5],
+    ['7,5', 7.5],
+    ['7.25', 7.25],
+    [' 0 ', 0],
+    ['1000', 1000],
+  ])('lê %s', (texto, esperado) => {
     expect(lerPercentual(texto)).toBe(esperado)
   })
 

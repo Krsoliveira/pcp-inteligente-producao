@@ -21,7 +21,14 @@ interface CamposFiltroEstoqueProps {
 }
 
 export function CamposFiltroEstoque({
-  busca, onBusca, tipo, onTipo, somenteComSaldo, onSomenteComSaldo, abaixoDoMinimo, onAbaixoDoMinimo,
+  busca,
+  onBusca,
+  tipo,
+  onTipo,
+  somenteComSaldo,
+  onSomenteComSaldo,
+  abaixoDoMinimo,
+  onAbaixoDoMinimo,
 }: CamposFiltroEstoqueProps) {
   return (
     <>
@@ -31,12 +38,28 @@ export function CamposFiltroEstoque({
         value={busca}
         onChange={(e) => onBusca(e.target.value)}
         sx={{ flex: 1, minWidth: 260 }}
-        slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" color="action" /></InputAdornment> } }}
+        slotProps={{
+          input: {
+            startAdornment: (
+              <InputAdornment position="start">
+                <SearchIcon fontSize="small" color="action" />
+              </InputAdornment>
+            ),
+          },
+        }}
       />
-      <TextField select label="Tipo" value={tipo} onChange={(e) => onTipo(e.target.value as TipoMaterial | 'TODOS')} sx={{ minWidth: 200 }}>
+      <TextField
+        select
+        label="Tipo"
+        value={tipo}
+        onChange={(e) => onTipo(e.target.value as TipoMaterial | 'TODOS')}
+        sx={{ minWidth: 200 }}
+      >
         <MenuItem value="TODOS">Todos os tipos</MenuItem>
         {TIPOS_DE_ESTOQUE_VALIDOS.map((t) => (
-          <MenuItem key={t} value={t}>{TIPO_MATERIAL_LABEL[t]}</MenuItem>
+          <MenuItem key={t} value={t}>
+            {TIPO_MATERIAL_LABEL[t]}
+          </MenuItem>
         ))}
       </TextField>
       <FormControlLabel

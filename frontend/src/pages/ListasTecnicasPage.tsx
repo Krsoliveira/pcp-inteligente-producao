@@ -56,8 +56,12 @@ export function ListasTecnicasPage() {
 
   const verResultados = (filtros: Record<string, string | undefined> = {}) =>
     navigate({ pathname: '/listas-tecnicas/resultados', search: montarBusca(filtros) })
-  const pesquisar = () => verResultados({ materialId: materialId || undefined, status: status === 'TODOS' ? undefined : status })
-  const limpar = () => { setMaterialId(''); setStatus('TODOS') }
+  const pesquisar = () =>
+    verResultados({ materialId: materialId || undefined, status: status === 'TODOS' ? undefined : status })
+  const limpar = () => {
+    setMaterialId('')
+    setStatus('TODOS')
+  }
 
   return (
     <Box>
@@ -75,16 +79,28 @@ export function ListasTecnicasPage() {
       />
 
       <PainelDeConsulta onPesquisar={pesquisar} onLimpar={limpar}>
-        <CamposFiltroListas materiais={comLista} materialId={materialId} onMaterial={setMaterialId} status={status} onStatus={setStatus} />
+        <CamposFiltroListas
+          materiais={comLista}
+          materialId={materialId}
+          onMaterial={setMaterialId}
+          status={status}
+          onStatus={setStatus}
+        />
       </PainelDeConsulta>
 
-      {erroAtivar && <Alert severity="error" sx={{ mb: 2 }}>{mensagemDeErroDaApi(erroAtivar, 'Não foi possível ativar a lista técnica.')}</Alert>}
+      {erroAtivar && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {mensagemDeErroDaApi(erroAtivar, 'Não foi possível ativar a lista técnica.')}
+        </Alert>
+      )}
 
       <CartaoDeRecentes titulo="10 listas técnicas mais recentes" onVerTodas={() => verResultados()}>
         {recentes.isLoading ? (
           <Skeleton variant="rounded" height={320} sx={{ m: 2 }} />
         ) : recentes.isError ? (
-          <Alert severity="error" sx={{ m: 2 }}>{mensagemDeErroAoCarregar(recentes.error, 'Não foi possível carregar as listas técnicas.')}</Alert>
+          <Alert severity="error" sx={{ m: 2 }}>
+            {mensagemDeErroAoCarregar(recentes.error, 'Não foi possível carregar as listas técnicas.')}
+          </Alert>
         ) : (recentes.data?.itens.length ?? 0) === 0 ? (
           <EmptyState
             Icone={AccountTreeIcon}
@@ -95,8 +111,19 @@ export function ListasTecnicasPage() {
           />
         ) : (
           <>
-          <ResumoDaTabela exibidas={tabela.linhas.length} naPagina={itensRecentes.length} filtrando={tabela.controle.filtrando} onLimpar={tabela.controle.limparFiltros} />
-          <ListaTecnicaTable listas={tabela.linhas} materialPorId={materialPorId} onAtivar={ativar} onRetirarDeUso={setRetirando} controle={tabela.controle} />
+            <ResumoDaTabela
+              exibidas={tabela.linhas.length}
+              naPagina={itensRecentes.length}
+              filtrando={tabela.controle.filtrando}
+              onLimpar={tabela.controle.limparFiltros}
+            />
+            <ListaTecnicaTable
+              listas={tabela.linhas}
+              materialPorId={materialPorId}
+              onAtivar={ativar}
+              onRetirarDeUso={setRetirando}
+              controle={tabela.controle}
+            />
           </>
         )}
       </CartaoDeRecentes>

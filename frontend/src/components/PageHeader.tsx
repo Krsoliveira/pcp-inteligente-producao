@@ -57,34 +57,30 @@ export function PageHeader({ titulo, subtitulo, breadcrumbs, action }: PageHeade
           </Button>
         )}
         {breadcrumbs && breadcrumbs.length > 0 && (
-          <Breadcrumbs
-            separator={<NavigateNextIcon fontSize="inherit" />}
-            sx={{ mb: 0.5, fontSize: '0.75rem' }}
-          >
+          <Breadcrumbs separator={<NavigateNextIcon fontSize="inherit" />} sx={{ mb: 0.5, fontSize: '0.75rem' }}>
             {breadcrumbs.map((bc, i) =>
               bc.href && i < breadcrumbs.length - 1 ? (
                 <Link
                   key={bc.label}
                   underline="hover"
                   onClick={() => navigate(bc.href!)}
-                  sx={{ color: 'text.secondary', fontSize: '0.75rem', cursor: 'pointer' }}>
+                  sx={{ color: 'text.secondary', fontSize: '0.75rem', cursor: 'pointer' }}
+                >
                   {bc.label}
                 </Link>
               ) : (
-                <Typography
-                  key={bc.label}
-                  sx={{ color: 'text.primary', fontSize: '0.75rem' }}>
+                <Typography key={bc.label} sx={{ color: 'text.primary', fontSize: '0.75rem' }}>
                   {bc.label}
                 </Typography>
-              )
+              ),
             )}
           </Breadcrumbs>
         )}
-        <Typography variant="h5" component="h1">{titulo}</Typography>
+        <Typography variant="h5" component="h1">
+          {titulo}
+        </Typography>
         {subtitulo && (
-          <Typography
-            variant="body2"
-            sx={{ color: 'text.secondary', mt: 0.25 }}>
+          <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.25 }}>
             {subtitulo}
           </Typography>
         )}

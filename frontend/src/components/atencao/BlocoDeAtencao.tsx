@@ -37,26 +37,48 @@ export function BlocoDeAtencao({ titulo, regra, vazio, consulta, total, casos, v
   const id = useId()
   let conteudo: ReactNode
   if (consulta.isLoading) conteudo = <Skeleton variant="rounded" height={220} sx={{ m: 2 }} />
-  else if (total === undefined) conteudo = <Alert severity="error" sx={{ m: 2 }}>{mensagemDeErroAoCarregar(consulta.error, 'Não foi possível carregar.')}</Alert>
-  else if (total === 0) conteudo = <Typography variant="body2" sx={{ p: 2, color: 'text.secondary' }}>{vazio}</Typography>
-  else conteudo = (
-    <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
-      {casos.map((caso) => <LinhaDoCaso key={caso.chave} caso={caso} />)}
-    </Box>
-  )
+  else if (total === undefined)
+    conteudo = (
+      <Alert severity="error" sx={{ m: 2 }}>
+        {mensagemDeErroAoCarregar(consulta.error, 'Não foi possível carregar.')}
+      </Alert>
+    )
+  else if (total === 0)
+    conteudo = (
+      <Typography variant="body2" sx={{ p: 2, color: 'text.secondary' }}>
+        {vazio}
+      </Typography>
+    )
+  else
+    conteudo = (
+      <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
+        {casos.map((caso) => (
+          <LinhaDoCaso key={caso.chave} caso={caso} />
+        ))}
+      </Box>
+    )
 
   return (
     <Card component="section" aria-labelledby={id} sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <Box sx={{ px: 2, pt: 2, pb: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}>
         <Typography id={id} variant="subtitle1" component="h3" sx={{ fontWeight: 600 }}>
-          {titulo}{total === undefined ? '' : ` (${total.toLocaleString('pt-BR')})`}
+          {titulo}
+          {total === undefined ? '' : ` (${total.toLocaleString('pt-BR')})`}
         </Typography>
-        <Typography variant="caption" sx={{ color: 'text.secondary' }}>{regra}</Typography>
+        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+          {regra}
+        </Typography>
       </Box>
       {conteudo}
       {!!total && (
         <Box sx={{ mt: 'auto', p: 1 }}>
-          <Button component={RouterLink} to={verTodos} size="small" endIcon={<ArrowForwardIcon />} aria-label={`Ver a lista completa: ${titulo}`}>
+          <Button
+            component={RouterLink}
+            to={verTodos}
+            size="small"
+            endIcon={<ArrowForwardIcon />}
+            aria-label={`Ver a lista completa: ${titulo}`}
+          >
             Ver a lista completa
           </Button>
         </Box>
@@ -67,14 +89,46 @@ export function BlocoDeAtencao({ titulo, regra, vazio, consulta, total, casos, v
 
 function LinhaDoCaso({ caso }: { caso: CasoDeAtencao }) {
   return (
-    <Box component="li" sx={{ px: 2, py: 1, display: 'flex', gap: 2, justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid', borderColor: 'divider' }}>
+    <Box
+      component="li"
+      sx={{
+        px: 2,
+        py: 1,
+        display: 'flex',
+        gap: 2,
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        borderBottom: '1px solid',
+        borderColor: 'divider',
+      }}
+    >
       <Box sx={{ minWidth: 0 }}>
-        {caso.para
-          ? <Typography variant="body2" component={RouterLink} to={caso.para} sx={{ fontWeight: 600, color: 'primary.main', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>{caso.titulo}</Typography>
-          : <Typography variant="body2" sx={{ fontWeight: 600 }}>{caso.titulo}</Typography>}
-        <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary', overflowWrap: 'anywhere' }}>{caso.detalhe}</Typography>
+        {caso.para ? (
+          <Typography
+            variant="body2"
+            component={RouterLink}
+            to={caso.para}
+            sx={{
+              fontWeight: 600,
+              color: 'primary.main',
+              textDecoration: 'none',
+              '&:hover': { textDecoration: 'underline' },
+            }}
+          >
+            {caso.titulo}
+          </Typography>
+        ) : (
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>
+            {caso.titulo}
+          </Typography>
+        )}
+        <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary', overflowWrap: 'anywhere' }}>
+          {caso.detalhe}
+        </Typography>
       </Box>
-      <Typography variant="body2" noWrap sx={{ flexShrink: 0, fontWeight: 600, color: caso.cor }}>{caso.urgencia}</Typography>
+      <Typography variant="body2" noWrap sx={{ flexShrink: 0, fontWeight: 600, color: caso.cor }}>
+        {caso.urgencia}
+      </Typography>
     </Box>
   )
 }

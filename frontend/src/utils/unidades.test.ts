@@ -18,7 +18,16 @@ describe('diferencaDaSoma', () => {
   })
 
   it('converte entre unidades da mesma grandeza, de peso e de volume', () => {
-    expect(diferencaDaSoma([{ quantidade: 500, unidadeDeMedida: 'ML' }, { quantidade: 0.5, unidadeDeMedida: 'L' }], 1, 'L')).toBeNull()
+    expect(
+      diferencaDaSoma(
+        [
+          { quantidade: 500, unidadeDeMedida: 'ML' },
+          { quantidade: 0.5, unidadeDeMedida: 'L' },
+        ],
+        1,
+        'L',
+      ),
+    ).toBeNull()
     expect(diferencaDaSoma([{ quantidade: 1, unidadeDeMedida: 'T' }], 1000, 'KG')).toBeNull()
   })
 
@@ -49,6 +58,8 @@ describe('diferencaDaSoma', () => {
 
 describe('mensagemDaSoma', () => {
   it('mostra a soma e a base com a unidade, no padrão brasileiro', () => {
-    expect(mensagemDaSoma({ soma: 0.95, unidade: 'KG' }, 1)).toBe('A soma dos componentes (0,95 KG) é diferente da quantidade base (1 KG).')
+    expect(mensagemDaSoma({ soma: 0.95, unidade: 'KG' }, 1)).toBe(
+      'A soma dos componentes (0,95 KG) é diferente da quantidade base (1 KG).',
+    )
   })
 })

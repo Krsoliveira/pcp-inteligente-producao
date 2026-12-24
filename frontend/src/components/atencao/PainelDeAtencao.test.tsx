@@ -20,10 +20,23 @@ vi.mock('../../api/ordens', async (importarOriginal) => ({
 vi.mock('../../api/lotes', () => ({ pesquisarLotes: vi.fn() }))
 vi.mock('../../api/relatorios', () => ({ consultarConsumoDeOrdens: vi.fn() }))
 
-const linha = (codigo: string, desvioPercentual: number | null, desvio = desvioPercentual ?? 3): LinhaDeConsumoDeOrdem => ({
-  ordemId: codigo, ordemCodigo: codigo, fimPlanejado: diaDaquiA(-5), produtoCodigo: '103000001', produtoDescricao: 'Viga',
-  componenteCodigo: '110000001', componenteDescricao: 'Chapa', unidadeDeMedida: 'kg',
-  quantidadePlanejada: desvioPercentual === null ? 0 : 100, quantidadeConsumida: 100 + desvio, desvio, desvioPercentual,
+const linha = (
+  codigo: string,
+  desvioPercentual: number | null,
+  desvio = desvioPercentual ?? 3,
+): LinhaDeConsumoDeOrdem => ({
+  ordemId: codigo,
+  ordemCodigo: codigo,
+  fimPlanejado: diaDaquiA(-5),
+  produtoCodigo: '103000001',
+  produtoDescricao: 'Viga',
+  componenteCodigo: '110000001',
+  componenteDescricao: 'Chapa',
+  unidadeDeMedida: 'kg',
+  quantidadePlanejada: desvioPercentual === null ? 0 : 100,
+  quantidadeConsumida: 100 + desvio,
+  desvio,
+  desvioPercentual,
 })
 const relatorio = (linhas: LinhaDeConsumoDeOrdem[]) => ({ de: '', ate: '', totalDeOrdens: linhas.length, linhas })
 
@@ -32,11 +45,23 @@ const bloco = (nome: RegExp) => screen.findByRole('region', { name: nome })
 
 describe('PainelDeAtencao', () => {
   beforeEach(() => {
-    vi.mocked(pesquisarOrdens).mockReset().mockResolvedValue(
-      pagina([ordem({ id: 'o-9', codigo: 'OP-9', centroDeTrabalho: 'Soldagem', fimPlanejado: diaDaquiA(-40) })], { total: 34 }))
-    vi.mocked(pesquisarLotes).mockReset().mockResolvedValue(
-      pagina([lote({ id: 'lt-5', numeroLote: 'COLA-5', materialDescricao: 'Cola', dataValidade: diaDaquiA(5) })], { total: 6 }))
-    vi.mocked(consultarConsumoDeOrdens).mockReset().mockResolvedValue(relatorio([linha('OP-1', 5), linha('OP-2', -8), linha('OP-3', null)]))
+    vi.mocked(pesquisarOrdens)
+      .mockReset()
+      .mockResolvedValue(
+        pagina([ordem({ id: 'o-9', codigo: 'OP-9', centroDeTrabalho: 'Soldagem', fimPlanejado: diaDaquiA(-40) })], {
+          total: 34,
+        }),
+      )
+    vi.mocked(pesquisarLotes)
+      .mockReset()
+      .mockResolvedValue(
+        pagina([lote({ id: 'lt-5', numeroLote: 'COLA-5', materialDescricao: 'Cola', dataValidade: diaDaquiA(5) })], {
+          total: 6,
+        }),
+      )
+    vi.mocked(consultarConsumoDeOrdens)
+      .mockReset()
+      .mockResolvedValue(relatorio([linha('OP-1', 5), linha('OP-2', -8), linha('OP-3', null)]))
   })
 
   it('ordens: o total do servidor, os dias de atraso e o link da ordem', async () => {
@@ -61,12 +86,17 @@ describe('PainelDeAtencao', () => {
     montar()
     const consumos = within(await bloco(/^Consumos com desvio \(3\)/))
 
-    expect(consumos.getAllByRole('listitem').map((li) => li.textContent)).toEqual(
-      ['OP-3ChapaNão planejado', 'OP-2Chapa-8%', 'OP-1Chapa+5%'])
+    expect(consumos.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      'OP-3ChapaNão planejado',
+      'OP-2Chapa-8%',
+      'OP-1Chapa+5%',
+    ])
   })
 
   it('mostra só 5 consumos, mas conta todos', async () => {
-    vi.mocked(consultarConsumoDeOrdens).mockResolvedValue(relatorio([5, 6, 7, 8, 9, 10, 11].map((p) => linha(`OP-${p}`, p))))
+    vi.mocked(consultarConsumoDeOrdens).mockResolvedValue(
+      relatorio([5, 6, 7, 8, 9, 10, 11].map((p) => linha(`OP-${p}`, p))),
+    )
     montar()
 
     const consumos = within(await bloco(/^Consumos com desvio \(7\)/))
@@ -82,8 +112,12 @@ describe('PainelDeAtencao', () => {
       return href
     }
     /** O que decide quais registros entram: sem página, tamanho, ordem nem filtros vazios. */
-    const filtro = (chamada: object) => Object.fromEntries(Object.entries(chamada)
-      .filter(([chave, valor]) => valor !== undefined && !['pagina', 'tamanho', 'ordenacao'].includes(chave)))
+    const filtro = (chamada: object) =>
+      Object.fromEntries(
+        Object.entries(chamada).filter(
+          ([chave, valor]) => valor !== undefined && !['pagina', 'tamanho', 'ordenacao'].includes(chave),
+        ),
+      )
 
     it('ordens atrasadas', async () => {
       const href = await destino('Ordens atrasadas')
