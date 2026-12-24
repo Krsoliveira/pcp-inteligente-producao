@@ -89,3 +89,4 @@ Regras dos ADRs deste projeto:
 | [0048](adr/0048-pdf-gerado-no-navegador.md) | PDF gerado no navegador, com jsPDF e fonte incorporada | Aceito |
 | [0049](adr/0049-leitura-do-qr-pela-camera.md) | Leitura do QR da etiqueta pela câmera, com @zxing/library | Aceito |
 | [0050](adr/0050-fornecedor-ligado-pelo-nome.md) | Fornecedor cadastrado e ligado à nota e ao lote pelo nome | Aceito |
+| [0051](adr/0051-java-25.md) | Java 25 no backend, com a mesma versão no CI e nas imagens | Aceito |
