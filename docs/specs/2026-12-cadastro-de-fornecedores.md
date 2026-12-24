@@ -112,7 +112,7 @@ Esta seção registra controles técnicos. Ela não afirma conformidade com a LG
 | # | Tarefa (um PR) | Critérios | Status | PR |
 |---|---|---|---|---|
 | T1 | V30, ADR-0050, carga de demonstração e validação do fornecedor ao lançar a nota | CA-04 (API), CA-06 (desativação), CA-09 | Concluída | [358](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/358) |
-| T2 | Cadastro no backend, em três PRs: cadastrar e consultar, com o CNPJ; editar, desativar e reativar; endpoints e permissões | CA-01, CA-02, CA-05 a CA-08, CA-10 (API), CA-11 | Segundo PR em revisão | [359](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/359) |
+| T2 | Cadastro no backend, em três PRs: cadastrar e consultar, com o CNPJ; editar, desativar e reativar; endpoints e permissões | CA-01, CA-02, CA-05 a CA-08, CA-10 (API), CA-11 | Terceiro PR em revisão | [359](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/359), [360](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/360) |
 | T3 | Tela de fornecedores | CA-10 (tela), CA-12 | A fazer | |
 | T4 | Escolher o fornecedor na entrada de nota, com o atalho de cadastro | CA-03, CA-04 (tela), CA-13 | A fazer | |
 
@@ -121,10 +121,12 @@ Esta seção registra controles técnicos. Ela não afirma conformidade com a LG
 | Critério | Teste |
 |---|---|
 | CA-04 (API) | `RegistrarEntradaNotaFiscalTest`, `FornecedorDaNotaApiTest` |
-| CA-01, CA-08, CA-11 (regras) | `CadastroDeFornecedoresTest` |
-| CA-02 (regras) | `CnpjTest`, `CadastroDeFornecedoresTest` |
-| CA-06 (desativação) | `FornecedorDaNotaApiTest` |
-| CA-07 (regras e banco) | `CadastroDeFornecedoresTest`, `FornecedoresNoBancoTest` |
+| CA-01, CA-08, CA-11 | `CadastroDeFornecedoresTest` (regras), `FornecedoresApiTest` |
+| CA-02 | `CnpjTest`, `CadastroDeFornecedoresTest` (regras), `FornecedoresApiTest` |
+| CA-05 | `FornecedoresApiTest` |
+| CA-06 | `FornecedorDaNotaApiTest`, `FornecedoresApiTest` |
+| CA-07 | `CadastroDeFornecedoresTest` (regras), `FornecedoresNoBancoTest`, `FornecedoresApiTest` |
 | CA-09 | `FornecedorMigracaoTest` |
+| CA-10 (API) | `FornecedoresApiTest` |
 
 Os demais critérios entram com o PR da tarefa.

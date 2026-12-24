@@ -180,6 +180,22 @@
         ],
         "type" : "object"
       },
+      "CadastrarFornecedorRequest" : {
+        "properties" : {
+          "cnpj" : {
+            "type" : "string"
+          },
+          "nome" : {
+            "maxLength" : 150,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "nome"
+        ],
+        "type" : "object"
+      },
       "CadastrarListaTecnicaRequest" : {
         "properties" : {
           "itens" : {
@@ -675,6 +691,28 @@
         ],
         "type" : "object"
       },
+      "EditarFornecedorRequest" : {
+        "properties" : {
+          "cnpj" : {
+            "type" : "string"
+          },
+          "nome" : {
+            "maxLength" : 150,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "versao" : {
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        },
+        "required" : [
+          "nome",
+          "versao"
+        ],
+        "type" : "object"
+      },
       "EditarOrdemProducaoRequest" : {
         "properties" : {
           "centroDeTrabalho" : {
@@ -873,6 +911,42 @@
           },
           "usuario" : {
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "FornecedorResponse" : {
+        "properties" : {
+          "ativo" : {
+            "type" : "boolean"
+          },
+          "atualizadoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "atualizadoPor" : {
+            "type" : "string"
+          },
+          "cnpj" : {
+            "type" : "string"
+          },
+          "criadoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "criadoPor" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "versao" : {
+            "format" : "int64",
+            "type" : "integer"
           }
         },
         "type" : "object"
@@ -1638,6 +1712,33 @@
         },
         "type" : "object"
       },
+      "PaginaResponseFornecedorResponse" : {
+        "properties" : {
+          "itens" : {
+            "items" : {
+              "$ref" : "#/components/schemas/FornecedorResponse"
+            },
+            "type" : "array"
+          },
+          "pagina" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "tamanho" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPaginas" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "PaginaResponseListaTecnicaResponse" : {
         "properties" : {
           "itens" : {
@@ -1813,6 +1914,10 @@
                 "CENTRO_CADASTRAR",
                 "CENTRO_EDITAR",
                 "CENTRO_DESATIVAR",
+                "FORNECEDOR_VISUALIZAR",
+                "FORNECEDOR_CADASTRAR",
+                "FORNECEDOR_EDITAR",
+                "FORNECEDOR_DESATIVAR",
                 "NOTA_FISCAL_VISUALIZAR",
                 "NOTA_FISCAL_REGISTRAR",
                 "ESTOQUE_VISUALIZAR",
@@ -1893,6 +1998,10 @@
                 "CENTRO_CADASTRAR",
                 "CENTRO_EDITAR",
                 "CENTRO_DESATIVAR",
+                "FORNECEDOR_VISUALIZAR",
+                "FORNECEDOR_CADASTRAR",
+                "FORNECEDOR_EDITAR",
+                "FORNECEDOR_DESATIVAR",
                 "NOTA_FISCAL_VISUALIZAR",
                 "NOTA_FISCAL_REGISTRAR",
                 "ESTOQUE_VISUALIZAR",
@@ -2251,6 +2360,10 @@
                 "CENTRO_CADASTRAR",
                 "CENTRO_EDITAR",
                 "CENTRO_DESATIVAR",
+                "FORNECEDOR_VISUALIZAR",
+                "FORNECEDOR_CADASTRAR",
+                "FORNECEDOR_EDITAR",
+                "FORNECEDOR_DESATIVAR",
                 "NOTA_FISCAL_VISUALIZAR",
                 "NOTA_FISCAL_REGISTRAR",
                 "ESTOQUE_VISUALIZAR",
@@ -3391,6 +3504,233 @@
         "summary" : "Posição de estoque de um material",
         "tags" : [
           "Estoque"
+        ]
+      }
+    },
+    "/api/v1/fornecedores" : {
+      "get" : {
+        "description" : "Filtra por trecho do nome ou do CNPJ e pela situação, em ordem alfabética. Tamanho padrão 25, máximo 100.",
+        "operationId" : "pesquisarFornecedores",
+        "parameters" : [
+          {
+            "in" : "query",
+            "name" : "busca",
+            "required" : false,
+            "schema" : {
+              "type" : "string"
+            }
+          },
+          {
+            "in" : "query",
+            "name" : "ativo",
+            "required" : false,
+            "schema" : {
+              "type" : "boolean"
+            }
+          },
+          {
+            "in" : "query",
+            "name" : "pagina",
+            "required" : false,
+            "schema" : {
+              "format" : "int32",
+              "type" : "integer"
+            }
+          },
+          {
+            "in" : "query",
+            "name" : "tamanho",
+            "required" : false,
+            "schema" : {
+              "format" : "int32",
+              "type" : "integer"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginaResponseFornecedorResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Pesquisar fornecedores",
+        "tags" : [
+          "Fornecedores"
+        ]
+      },
+      "post" : {
+        "description" : "Nasce ativo. O nome não se repete, sem diferenciar maiúsculas, nem com o de um desativado (409). O CNPJ é opcional, numérico ou alfanumérico, com ou sem pontuação, e também não se repete.",
+        "operationId" : "cadastrarFornecedor",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CadastrarFornecedorRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FornecedorResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cadastrar fornecedor",
+        "tags" : [
+          "Fornecedores"
+        ]
+      }
+    },
+    "/api/v1/fornecedores/{id}" : {
+      "get" : {
+        "operationId" : "buscarFornecedor",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FornecedorResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Buscar fornecedor por ID",
+        "tags" : [
+          "Fornecedores"
+        ]
+      },
+      "put" : {
+        "description" : "O nome novo vale para todas as notas e lotes do fornecedor, inclusive os antigos. Sem CNPJ, apaga o gravado. Se a versão enviada não for a atual, 409 com o código EDICAO_CONCORRENTE.",
+        "operationId" : "editarFornecedor",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EditarFornecedorRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FornecedorResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Editar fornecedor",
+        "tags" : [
+          "Fornecedores"
+        ]
+      }
+    },
+    "/api/v1/fornecedores/{id}/desativar" : {
+      "post" : {
+        "description" : "Deixa de ser aceito em notas novas. As notas e os lotes dele não mudam. Já desativado devolve 422.",
+        "operationId" : "desativarFornecedor",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FornecedorResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Desativar fornecedor",
+        "tags" : [
+          "Fornecedores"
+        ]
+      }
+    },
+    "/api/v1/fornecedores/{id}/reativar" : {
+      "post" : {
+        "description" : "Volta a ser aceito em notas novas. Já ativo devolve 422.",
+        "operationId" : "reativarFornecedor",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FornecedorResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Reativar fornecedor",
+        "tags" : [
+          "Fornecedores"
         ]
       }
     },
@@ -5166,6 +5506,10 @@
     }
   ],
   "tags" : [
+    {
+      "description" : "Empresas de quem se compra material",
+      "name" : "Fornecedores"
+    },
     {
       "description" : "Totais do painel principal",
       "name" : "Dashboard"
