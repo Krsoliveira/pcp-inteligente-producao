@@ -2,7 +2,14 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { consultarEventosAuditoria } from '../api/auditoria'
-import { buscarCentro, cadastrarCentro, desativarCentro, editarCentro, pesquisarCentros, reativarCentro } from '../api/centrosDeTrabalho'
+import {
+  buscarCentro,
+  cadastrarCentro,
+  desativarCentro,
+  editarCentro,
+  pesquisarCentros,
+  reativarCentro,
+} from '../api/centrosDeTrabalho'
 import { erroDeRede, erroHttp } from '../test/erros'
 import { centroDeTrabalho, pagina, TODAS_AS_PERMISSOES } from '../test/fabricas'
 import { renderizarTela } from '../test/renderizar'
@@ -12,7 +19,12 @@ import { CentrosDeTrabalhoPage } from './CentrosDeTrabalhoPage'
 vi.mock('../api/auditoria', () => ({ consultarEventosAuditoria: vi.fn() }))
 vi.mock('../api/centrosDeTrabalho', async (importarOriginal) => ({
   ...(await importarOriginal<typeof import('../api/centrosDeTrabalho')>()),
-  pesquisarCentros: vi.fn(), buscarCentro: vi.fn(), cadastrarCentro: vi.fn(), editarCentro: vi.fn(), desativarCentro: vi.fn(), reativarCentro: vi.fn(),
+  pesquisarCentros: vi.fn(),
+  buscarCentro: vi.fn(),
+  cadastrarCentro: vi.fn(),
+  editarCentro: vi.fn(),
+  desativarCentro: vi.fn(),
+  reativarCentro: vi.fn(),
 }))
 
 const montagem = centroDeTrabalho({ versao: 3 })
@@ -44,7 +56,9 @@ describe('CentrosDeTrabalhoPage: consulta (CA-13)', () => {
     await userEvent.click(await screen.findByRole('option', { name: 'Inativos' }))
     await clicar('Pesquisar')
 
-    await waitFor(() => expect(pesquisarCentros).toHaveBeenLastCalledWith({ busca: 'pint', ativo: false, pagina: 0, tamanho: 10 }))
+    await waitFor(() =>
+      expect(pesquisarCentros).toHaveBeenLastCalledWith({ busca: 'pint', ativo: false, pagina: 0, tamanho: 10 }),
+    )
     expect(screen.getByTestId('rota')).toHaveTextContent('/?tamanho=10&busca=pint&situacao=INATIVO')
   })
 
@@ -88,8 +102,10 @@ describe('CentrosDeTrabalhoPage: consulta (CA-13)', () => {
 
 describe('CentrosDeTrabalhoPage: permissões (CA-11)', () => {
   it.each<[Permissao, RegExp]>([
-    ['CENTRO_CADASTRAR', /^Novo centro/], ['CENTRO_EDITAR', /^Editar centro/],
-    ['CENTRO_DESATIVAR', /^(Desativar|Reativar) centro/], ['AUDITORIA_VISUALIZAR', /^Ver histórico/],
+    ['CENTRO_CADASTRAR', /^Novo centro/],
+    ['CENTRO_EDITAR', /^Editar centro/],
+    ['CENTRO_DESATIVAR', /^(Desativar|Reativar) centro/],
+    ['AUDITORIA_VISUALIZAR', /^Ver histórico/],
   ])('sem %s o botão não aparece', async (permissao, nome) => {
     const { unmount } = renderizarTela(<CentrosDeTrabalhoPage />)
     await screen.findByText('Montagem')
@@ -129,7 +145,9 @@ describe('CentrosDeTrabalhoPage: cadastro e edição', () => {
   })
 
   it('nome repetido mostra o motivo, mantém o digitado e não oferece recarregar', async () => {
-    vi.mocked(cadastrarCentro).mockRejectedValue(erroHttp(409, { detail: 'Já existe o centro de trabalho "Montagem".' }))
+    vi.mocked(cadastrarCentro).mockRejectedValue(
+      erroHttp(409, { detail: 'Já existe o centro de trabalho "Montagem".' }),
+    )
     renderizarTela(<CentrosDeTrabalhoPage />)
     await clicar('Novo centro')
     await userEvent.type(await screen.findByLabelText(/^Nome \*/), 'montagem')
@@ -152,7 +170,13 @@ describe('CentrosDeTrabalhoPage: cadastro e edição', () => {
     expect(screen.getByText(/todas as ordens deste centro/)).toBeInTheDocument()
     await clicar('Salvar')
 
-    await waitFor(() => expect(editarCentro).toHaveBeenCalledWith('c-1', { nome: 'Montagem final', descricao: 'Bancadas 1 a 4', versao: 3 }))
+    await waitFor(() =>
+      expect(editarCentro).toHaveBeenCalledWith('c-1', {
+        nome: 'Montagem final',
+        descricao: 'Bancadas 1 a 4',
+        versao: 3,
+      }),
+    )
   })
 
   it('salvar sem mudança fecha sem enviar', async () => {
@@ -166,7 +190,8 @@ describe('CentrosDeTrabalhoPage: cadastro e edição', () => {
   })
 
   it('outra pessoa salvou antes: bloqueia o envio até carregar a versão atual', async () => {
-    vi.mocked(editarCentro).mockRejectedValueOnce(erroHttp(409, { detail: 'Alterado por outra pessoa.', codigo: 'EDICAO_CONCORRENTE' }))
+    vi.mocked(editarCentro)
+      .mockRejectedValueOnce(erroHttp(409, { detail: 'Alterado por outra pessoa.', codigo: 'EDICAO_CONCORRENTE' }))
       .mockResolvedValue(montagem)
     vi.mocked(buscarCentro).mockResolvedValue({ ...montagem, descricao: 'Mudado pela Ana', versao: 4 })
     renderizarTela(<CentrosDeTrabalhoPage />)
@@ -183,7 +208,13 @@ describe('CentrosDeTrabalhoPage: cadastro e edição', () => {
     await userEvent.type(screen.getByLabelText('Descrição'), '!')
     await clicar('Salvar')
 
-    await waitFor(() => expect(editarCentro).toHaveBeenLastCalledWith('c-1', { nome: 'Montagem', descricao: 'Mudado pela Ana!', versao: 4 }))
+    await waitFor(() =>
+      expect(editarCentro).toHaveBeenLastCalledWith('c-1', {
+        nome: 'Montagem',
+        descricao: 'Mudado pela Ana!',
+        versao: 4,
+      }),
+    )
   })
 })
 
@@ -203,7 +234,9 @@ describe('CentrosDeTrabalhoPage: situação e histórico', () => {
   })
 
   it('reativar: a recusa do servidor aparece no diálogo e a lista é relida', async () => {
-    vi.mocked(reativarCentro).mockRejectedValue(erroHttp(422, { detail: 'O centro de trabalho "Pintura" já está ativo.' }))
+    vi.mocked(reativarCentro).mockRejectedValue(
+      erroHttp(422, { detail: 'O centro de trabalho "Pintura" já está ativo.' }),
+    )
     renderizarTela(<CentrosDeTrabalhoPage />)
     await clicar('Reativar centro Pintura')
     await clicar('Reativar')
@@ -214,17 +247,27 @@ describe('CentrosDeTrabalhoPage: situação e histórico', () => {
   })
 
   it('o histórico mostra a troca de nome e a mudança de situação', async () => {
-    const evento = { tipoEntidade: 'CENTRO_DE_TRABALHO', entidadeId: 'c-1', referencia: 'Montagem', usuario: 'ana@pcp.com', ocorridoEm: '2026-12-02T10:00:00Z' } as const
-    vi.mocked(consultarEventosAuditoria).mockResolvedValue(pagina<EventoAuditoria>([
-      { ...evento, id: 'e-1', acao: 'ALTERADO', detalhes: { nome: { de: 'Montagem A', para: 'Montagem' } } },
-      { ...evento, id: 'e-2', acao: 'STATUS_ALTERADO', detalhes: { status: { de: 'ATIVO', para: 'INATIVO' } } },
-    ]))
+    const evento = {
+      tipoEntidade: 'CENTRO_DE_TRABALHO',
+      entidadeId: 'c-1',
+      referencia: 'Montagem',
+      usuario: 'ana@pcp.com',
+      ocorridoEm: '2026-12-02T10:00:00Z',
+    } as const
+    vi.mocked(consultarEventosAuditoria).mockResolvedValue(
+      pagina<EventoAuditoria>([
+        { ...evento, id: 'e-1', acao: 'ALTERADO', detalhes: { nome: { de: 'Montagem A', para: 'Montagem' } } },
+        { ...evento, id: 'e-2', acao: 'STATUS_ALTERADO', detalhes: { status: { de: 'ATIVO', para: 'INATIVO' } } },
+      ]),
+    )
     renderizarTela(<CentrosDeTrabalhoPage />)
     await clicar('Ver histórico do centro Montagem')
 
     const dialogo = await screen.findByRole('dialog', { name: 'Centro Montagem' })
     expect(await within(dialogo).findByText('Montagem A')).toBeInTheDocument()
     expect(within(dialogo).getByText('Inativo')).toBeInTheDocument()
-    expect(consultarEventosAuditoria).toHaveBeenCalledWith(expect.objectContaining({ tipoEntidade: 'CENTRO_DE_TRABALHO', entidadeId: 'c-1' }))
+    expect(consultarEventosAuditoria).toHaveBeenCalledWith(
+      expect.objectContaining({ tipoEntidade: 'CENTRO_DE_TRABALHO', entidadeId: 'c-1' }),
+    )
   })
 })

@@ -8,10 +8,20 @@ import { HistoricoAuditoria } from './HistoricoAuditoria'
 
 vi.mock('../api/auditoria', () => ({ consultarEventosAuditoria: vi.fn() }))
 
-function evento(acao: AcaoAuditoria, detalhes: EventoAuditoria['detalhes'], tipoEntidade: TipoEntidade = 'ORDEM_PRODUCAO'): EventoAuditoria {
+function evento(
+  acao: AcaoAuditoria,
+  detalhes: EventoAuditoria['detalhes'],
+  tipoEntidade: TipoEntidade = 'ORDEM_PRODUCAO',
+): EventoAuditoria {
   return {
-    id: `e-${acao}`, tipoEntidade, entidadeId: 'o-1', referencia: 'OP-1', acao,
-    usuario: 'ana', ocorridoEm: '2026-10-01T10:00:00Z', detalhes,
+    id: `e-${acao}`,
+    tipoEntidade,
+    entidadeId: 'o-1',
+    referencia: 'OP-1',
+    acao,
+    usuario: 'ana',
+    ocorridoEm: '2026-10-01T10:00:00Z',
+    detalhes,
   }
 }
 
@@ -68,15 +78,31 @@ describe('HistoricoAuditoria', () => {
   it('lista técnica copiada: diz de qual versão ela partiu', async () => {
     const [item] = await montarCom(evento('CRIADO', { versaoDeOrigem: 'v2', versao: 'v3' }, 'LISTA_TECNICA'))
 
-    expect([...item.querySelectorAll('dl > div')].map((par) => par.textContent)).toEqual(['Versãov3', 'Criada a partir da versãov2'])
+    expect([...item.querySelectorAll('dl > div')].map((par) => par.textContent)).toEqual([
+      'Versãov3',
+      'Criada a partir da versãov2',
+    ])
   })
 
   it('lista técnica: mostra número, componentes e base com rótulos, sem o identificador interno', async () => {
-    const [item] = await montarCom(evento('CRIADO', {
-      listaId: '0198-interno', numeroLista: 'LT-0007', componentes: 3, quantidadeBase: '1500.5',
-    }, 'LISTA_TECNICA'))
+    const [item] = await montarCom(
+      evento(
+        'CRIADO',
+        {
+          listaId: '0198-interno',
+          numeroLista: 'LT-0007',
+          componentes: 3,
+          quantidadeBase: '1500.5',
+        },
+        'LISTA_TECNICA',
+      ),
+    )
 
-    expect([...item.querySelectorAll('dl > div')].map((par) => par.textContent)).toEqual(['ListaLT-0007', 'Quantidade base1.500,5', 'Componentes3'])
+    expect([...item.querySelectorAll('dl > div')].map((par) => par.textContent)).toEqual([
+      'ListaLT-0007',
+      'Quantidade base1.500,5',
+      'Componentes3',
+    ])
     expect(item).not.toHaveTextContent('0198-interno')
   })
 
@@ -89,9 +115,14 @@ describe('HistoricoAuditoria', () => {
   })
 
   it('a unidade de medida vai junto das quantidades, sem uma linha própria', async () => {
-    const [item] = await montarCom(evento('CONSUMO_REGISTRADO', {
-      unidadeDeMedida: 'kg', quantidadePlanejada: '80', quantidadeConsumida: '80', desvio: '0',
-    }))
+    const [item] = await montarCom(
+      evento('CONSUMO_REGISTRADO', {
+        unidadeDeMedida: 'kg',
+        quantidadePlanejada: '80',
+        quantidadeConsumida: '80',
+        desvio: '0',
+      }),
+    )
 
     expect(within(item).getAllByText('80 kg')).toHaveLength(2)
     expect(within(item).queryByText('Unidade')).not.toBeInTheDocument()
@@ -104,7 +135,9 @@ describe('HistoricoAuditoria', () => {
   })
 
   it('os lotes do consumo viram uma etiqueta por lote, com a quantidade e a unidade', async () => {
-    const [item] = await montarCom(evento('CONSUMO_REGISTRADO', { unidadeDeMedida: 'kg', quantidadeConsumida: '100', lotes: '14: 80; 7: 20' }))
+    const [item] = await montarCom(
+      evento('CONSUMO_REGISTRADO', { unidadeDeMedida: 'kg', quantidadeConsumida: '100', lotes: '14: 80; 7: 20' }),
+    )
 
     expect(within(item).getByText('Lote 14 · 80 kg')).toBeInTheDocument()
     expect(within(item).getByText('Lote 7 · 20 kg')).toBeInTheDocument()
@@ -126,10 +159,16 @@ describe('HistoricoAuditoria', () => {
 
 describe('HistoricoAuditoria: estorno de consumo (ADR-0041)', () => {
   it('CA-15: na ordem mostra o que foi estornado, o motivo e a justificativa anterior', async () => {
-    const [item] = await montarCom(evento('CONSUMO_ESTORNADO', {
-      material: '110000001', quantidadeEstornada: '80.5', unidadeDeMedida: 'kg', motivo: 'Lote trocado',
-      justificativaAnterior: 'Perda no corte', lotes: 'L1: 80.5',
-    }))
+    const [item] = await montarCom(
+      evento('CONSUMO_ESTORNADO', {
+        material: '110000001',
+        quantidadeEstornada: '80.5',
+        unidadeDeMedida: 'kg',
+        motivo: 'Lote trocado',
+        justificativaAnterior: 'Perda no corte',
+        lotes: 'L1: 80.5',
+      }),
+    )
 
     expect(item).toHaveTextContent('Consumo estornado')
     expect(item).toHaveTextContent('Estornado80,5 kg')
@@ -139,9 +178,19 @@ describe('HistoricoAuditoria: estorno de consumo (ADR-0041)', () => {
   })
 
   it('CA-15: no lote mostra o saldo antes e depois', async () => {
-    const [item] = await montarCom(evento('LOTE_ESTORNADO', {
-      ordemProducao: 'OP-1', quantidade: '80', unidadeDeMedida: 'kg', motivo: 'Lote trocado', saldo: { de: '0', para: '80' },
-    }, 'LOTE'))
+    const [item] = await montarCom(
+      evento(
+        'LOTE_ESTORNADO',
+        {
+          ordemProducao: 'OP-1',
+          quantidade: '80',
+          unidadeDeMedida: 'kg',
+          motivo: 'Lote trocado',
+          saldo: { de: '0', para: '80' },
+        },
+        'LOTE',
+      ),
+    )
 
     expect(item).toHaveTextContent('Saldo devolvido por estorno')
     expect(item).toHaveTextContent('Saldo0 kg → 80 kg')

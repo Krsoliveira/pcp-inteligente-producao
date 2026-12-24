@@ -11,8 +11,11 @@ export interface ColunaDeExportacao<T> {
   numerica?: boolean
 }
 
-export const colunasEmCsv = <T,>(colunas: ColunaDeExportacao<T>[], itens: T[]): string =>
-  montarCsv(colunas.map((c) => c.rotulo), itens.map((item) => colunas.map((c) => c.valor(item))))
+export const colunasEmCsv = <T>(colunas: ColunaDeExportacao<T>[], itens: T[]): string =>
+  montarCsv(
+    colunas.map((c) => c.rotulo),
+    itens.map((item) => colunas.map((c) => c.valor(item))),
+  )
 
 /** Como o valor é lido por uma pessoa: "1.234,5" em vez do número cru do CSV, e um traço no lugar do vazio. */
 export function textoParaLeitura(valor: CelulaCsv): string {

@@ -11,11 +11,16 @@ import type { Fornecedor } from '../../types'
 import { mensagemDeErroDaApi } from '../../utils/mensagensDeErro'
 
 const DESATIVAR = {
-  verbo: 'Desativar', enviando: 'Desativando…', executar: desativarFornecedor,
-  consequencia: 'Ele deixa de ser aceito em notas novas. As notas e os lotes dele continuam como estão, e o saldo pode ser consumido. Você pode reativá-lo depois.',
+  verbo: 'Desativar',
+  enviando: 'Desativando…',
+  executar: desativarFornecedor,
+  consequencia:
+    'Ele deixa de ser aceito em notas novas. As notas e os lotes dele continuam como estão, e o saldo pode ser consumido. Você pode reativá-lo depois.',
 }
 const REATIVAR = {
-  verbo: 'Reativar', enviando: 'Reativando…', executar: reativarFornecedor,
+  verbo: 'Reativar',
+  enviando: 'Reativando…',
+  executar: reativarFornecedor,
   consequencia: 'Ele volta a ser aceito em notas novas.',
 }
 
@@ -32,19 +37,40 @@ export function SituacaoDoFornecedorDialog({ fornecedor, onFechar }: SituacaoDoF
   const { mutate, isPending, error } = useMutation({
     mutationFn: () => acao.executar(fornecedor.id),
     onSuccess: onFechar,
-    onSettled: () => { invalidarFornecedores(queryClient) },
+    onSettled: () => {
+      invalidarFornecedores(queryClient)
+    },
   })
 
   return (
-    <Dialog open onClose={isPending ? undefined : onFechar} fullWidth maxWidth="xs" aria-labelledby="titulo-situacao-fornecedor">
-      <DialogTitle id="titulo-situacao-fornecedor" sx={{ overflowWrap: 'anywhere' }}>{acao.verbo} o fornecedor {fornecedor.nome}?</DialogTitle>
+    <Dialog
+      open
+      onClose={isPending ? undefined : onFechar}
+      fullWidth
+      maxWidth="xs"
+      aria-labelledby="titulo-situacao-fornecedor"
+    >
+      <DialogTitle id="titulo-situacao-fornecedor" sx={{ overflowWrap: 'anywhere' }}>
+        {acao.verbo} o fornecedor {fornecedor.nome}?
+      </DialogTitle>
       <DialogContent>
-        {error && <Alert severity="error" sx={{ mb: 2 }}>{mensagemDeErroDaApi(error, 'Não foi possível mudar a situação do fornecedor. Tente novamente.')}</Alert>}
+        {error && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {mensagemDeErroDaApi(error, 'Não foi possível mudar a situação do fornecedor. Tente novamente.')}
+          </Alert>
+        )}
         <DialogContentText>{acao.consequencia}</DialogContentText>
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2 }}>
-        <Button onClick={onFechar} disabled={isPending}>Cancelar</Button>
-        <Button color={fornecedor.ativo ? 'warning' : 'primary'} variant="contained" onClick={() => mutate()} disabled={isPending}>
+        <Button onClick={onFechar} disabled={isPending}>
+          Cancelar
+        </Button>
+        <Button
+          color={fornecedor.ativo ? 'warning' : 'primary'}
+          variant="contained"
+          onClick={() => mutate()}
+          disabled={isPending}
+        >
           {isPending ? acao.enviando : acao.verbo}
         </Button>
       </DialogActions>

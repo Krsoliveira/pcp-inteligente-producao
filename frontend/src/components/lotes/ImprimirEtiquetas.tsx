@@ -19,11 +19,19 @@ export function ImprimirEtiquetas({ lotes, materialPorId }: ImprimirEtiquetasPro
   const [aberto, setAberto] = useState(false)
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
-      <Button size="small" variant="outlined" startIcon={<QrCodeIcon />} disabled={lotes.length === 0} onClick={() => setAberto(true)}>
+      <Button
+        size="small"
+        variant="outlined"
+        startIcon={<QrCodeIcon />}
+        disabled={lotes.length === 0}
+        onClick={() => setAberto(true)}
+      >
         {lotes.length === 0 ? 'Imprimir etiquetas' : `Imprimir etiquetas (${lotes.length})`}
       </Button>
       <Typography variant="caption" role="status" sx={{ color: 'text.secondary' }}>
-        {lotes.length === 0 ? 'Marque os lotes para imprimir as etiquetas.' : contagem(lotes.length, 'lote marcado', 'lotes marcados')}
+        {lotes.length === 0
+          ? 'Marque os lotes para imprimir as etiquetas.'
+          : contagem(lotes.length, 'lote marcado', 'lotes marcados')}
       </Typography>
       <EtiquetasDosLotesDialog
         etiquetas={lotes.map((lote) => ({ lote, material: materialPorId?.get(lote.materialId) }))}

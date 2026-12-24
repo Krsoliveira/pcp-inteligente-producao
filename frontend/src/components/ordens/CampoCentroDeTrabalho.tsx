@@ -29,20 +29,39 @@ export function CampoCentroDeTrabalho({ valor, onChange, atual, habilitado = tru
   const sabeQueEstaInativo = data !== undefined && !incompleta
 
   const ajuda = () => {
-    if (isError) return 'Não foi possível carregar os centros de trabalho. Feche e abra esta janela para tentar de novo.'
+    if (isError)
+      return 'Não foi possível carregar os centros de trabalho. Feche e abra esta janela para tentar de novo.'
     if (!data) return 'Carregando centros de trabalho…'
-    if (ativos.length === 0) return 'Nenhum centro de trabalho ativo. Cadastre ou reative um em Cadastros › Centros de trabalho.'
+    if (ativos.length === 0)
+      return 'Nenhum centro de trabalho ativo. Cadastre ou reative um em Cadastros › Centros de trabalho.'
     if (incompleta) return `Há ${data.total} centros ativos, e só os ${ativos.length} primeiros aparecem aqui.`
     return undefined
   }
 
   return (
-    <TextField select label="Centro de trabalho *" value={valor} onChange={(e) => onChange(e.target.value)} fullWidth
-      disabled={ativos.length === 0 && foraDaLista.length === 0} error={isError} helperText={ajuda()}
+    <TextField
+      select
+      label="Centro de trabalho *"
+      value={valor}
+      onChange={(e) => onChange(e.target.value)}
+      fullWidth
+      disabled={ativos.length === 0 && foraDaLista.length === 0}
+      error={isError}
+      helperText={ajuda()}
       // O motivo do bloqueio precisa ser legível; o padrão o apaga junto com o campo.
-      slotProps={{ formHelperText: { sx: { '&.Mui-disabled:not(.Mui-error)': { color: 'text.secondary' } } } }}>
-      {foraDaLista.map((nome) => <MenuItem key={nome} value={nome}>{nome}{sabeQueEstaInativo ? ' (inativo)' : ''}</MenuItem>)}
-      {ativos.map((nome) => <MenuItem key={nome} value={nome}>{nome}</MenuItem>)}
+      slotProps={{ formHelperText: { sx: { '&.Mui-disabled:not(.Mui-error)': { color: 'text.secondary' } } } }}
+    >
+      {foraDaLista.map((nome) => (
+        <MenuItem key={nome} value={nome}>
+          {nome}
+          {sabeQueEstaInativo ? ' (inativo)' : ''}
+        </MenuItem>
+      ))}
+      {ativos.map((nome) => (
+        <MenuItem key={nome} value={nome}>
+          {nome}
+        </MenuItem>
+      ))}
     </TextField>
   )
 }

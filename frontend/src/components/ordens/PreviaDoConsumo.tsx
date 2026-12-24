@@ -37,7 +37,9 @@ export function PreviaDoConsumo({ lista, quantidadeDaOrdem }: PreviaDoConsumoPro
 
   return (
     <>
-      <Typography id={idTitulo} variant="subtitle2">Consumo previsto</Typography>
+      <Typography id={idTitulo} variant="subtitle2">
+        Consumo previsto
+      </Typography>
       <TableContainer>
         <Table size="small" aria-labelledby={idTitulo}>
           <TableHead>
@@ -50,8 +52,12 @@ export function PreviaDoConsumo({ lista, quantidadeDaOrdem }: PreviaDoConsumoPro
             {linhas.map(({ item, quantidade }) => (
               <TableRow key={item.id}>
                 <TableCell>
-                  <Typography variant="body2" sx={{ fontWeight: 500 }}>{formatarCodigoMaterial(item.componenteCodigo)}</Typography>
-                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>{item.componenteDescricao}</Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                    {formatarCodigoMaterial(item.componenteCodigo)}
+                  </Typography>
+                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                    {item.componenteDescricao}
+                  </Typography>
                 </TableCell>
                 <TableCell align="right" sx={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
                   {formatarQuantidade(quantidade, item.unidadeDeMedida)}

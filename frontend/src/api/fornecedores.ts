@@ -1,6 +1,12 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { apiClient } from './client'
-import type { CadastrarFornecedorRequest, EditarFornecedorRequest, FiltroFornecedores, Fornecedor, PaginaDe } from '../types'
+import type {
+  CadastrarFornecedorRequest,
+  EditarFornecedorRequest,
+  FiltroFornecedores,
+  Fornecedor,
+  PaginaDe,
+} from '../types'
 
 const ROTA = '/v1/fornecedores'
 
@@ -36,8 +42,16 @@ export const reativarFornecedor = async (id: string): Promise<Fornecedor> => {
 }
 
 const CHAVES_QUE_MOSTRAM_O_FORNECEDOR = [
-  'fornecedores', 'notas-fiscais', 'nota-fiscal', 'lotes', 'lote', 'lote-rastreabilidade', 'lotes-disponiveis', 'lotes-do-consumo',
-  'estoque', 'auditoria',
+  'fornecedores',
+  'notas-fiscais',
+  'nota-fiscal',
+  'lotes',
+  'lote',
+  'lote-rastreabilidade',
+  'lotes-disponiveis',
+  'lotes-do-consumo',
+  'estoque',
+  'auditoria',
 ]
 
 /** Notas e lotes entram porque mostram o nome do fornecedor, e renomear vale para todos eles (ADR-0050). */

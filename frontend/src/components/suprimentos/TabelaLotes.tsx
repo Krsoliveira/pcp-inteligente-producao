@@ -32,9 +32,24 @@ interface TabelaLotesProps {
 /** Colunas que a tela de resultados ordena e filtra; o texto é o que aparece na célula. */
 export const colunasDeLotes: Coluna<Lote>[] = [
   { chave: 'lote', rotulo: 'Lote', valor: (l) => l.numeroLote },
-  { chave: 'material', rotulo: 'Material', valor: (l) => l.materialCodigo, texto: (l) => `${formatarCodigoMaterial(l.materialCodigo)} · ${l.materialDescricao ?? ''}` },
-  { chave: 'saldo', rotulo: 'Saldo / Qtd', valor: (l) => l.saldo, texto: (l) => `${formatarQuantidade(l.saldo)} / ${formatarQuantidade(l.quantidade, l.unidadeDeMedida)}` },
-  { chave: 'fabricacao', rotulo: 'Fabricação', valor: (l) => l.dataFabricacao, texto: (l) => formatarData(l.dataFabricacao) },
+  {
+    chave: 'material',
+    rotulo: 'Material',
+    valor: (l) => l.materialCodigo,
+    texto: (l) => `${formatarCodigoMaterial(l.materialCodigo)} · ${l.materialDescricao ?? ''}`,
+  },
+  {
+    chave: 'saldo',
+    rotulo: 'Saldo / Qtd',
+    valor: (l) => l.saldo,
+    texto: (l) => `${formatarQuantidade(l.saldo)} / ${formatarQuantidade(l.quantidade, l.unidadeDeMedida)}`,
+  },
+  {
+    chave: 'fabricacao',
+    rotulo: 'Fabricação',
+    valor: (l) => l.dataFabricacao,
+    texto: (l) => formatarData(l.dataFabricacao),
+  },
   { chave: 'validade', rotulo: 'Validade', valor: (l) => l.dataValidade, texto: (l) => formatarData(l.dataValidade) },
   { chave: 'status', rotulo: 'Status', valor: (l) => rotuloDoStatusDeLote(l.status) },
 ]
@@ -56,13 +71,21 @@ export function TabelaLotes({ lotes, coluna, materialPorId, controle, selecao }:
           <TableRow>
             {selecao && (
               <TableCell padding="checkbox">
-                <Checkbox size="small" checked={selecao.total > 0 && selecao.quantidade === selecao.total}
-                  indeterminate={selecao.quantidade > 0 && selecao.quantidade < selecao.total} onChange={selecao.alternarTodas}
-                  slotProps={{ input: { 'aria-label': 'Marcar todos os lotes da tela' } }} />
+                <Checkbox
+                  size="small"
+                  checked={selecao.total > 0 && selecao.quantidade === selecao.total}
+                  indeterminate={selecao.quantidade > 0 && selecao.quantidade < selecao.total}
+                  onChange={selecao.alternarTodas}
+                  slotProps={{ input: { 'aria-label': 'Marcar todos os lotes da tela' } }}
+                />
               </TableCell>
             )}
             <CelulaDeCabecalho chave="lote" rotulo="Lote" controle={controle} />
-            <CelulaDeCabecalho chave={coluna} rotulo={coluna === 'material' ? 'Material' : 'Origem'} controle={controle} />
+            <CelulaDeCabecalho
+              chave={coluna}
+              rotulo={coluna === 'material' ? 'Material' : 'Origem'}
+              controle={controle}
+            />
             <CelulaDeCabecalho chave="saldo" rotulo="Saldo / Qtd" controle={controle} align="right" />
             <CelulaDeCabecalho chave="fabricacao" rotulo="Fabricação" controle={controle} />
             <CelulaDeCabecalho chave="validade" rotulo="Validade" controle={controle} />
@@ -77,17 +100,28 @@ export function TabelaLotes({ lotes, coluna, materialPorId, controle, selecao }:
             const codigo = lote.materialCodigo ?? material?.codigo
             const descricao = lote.materialDescricao ?? material?.descricao
             return (
-              <TableRow key={lote.id} hover onClick={() => navigate(`/lotes/${lote.id}`)} sx={{ cursor: 'pointer' }}
-                selected={selecao?.marcada(lote.id)}>
+              <TableRow
+                key={lote.id}
+                hover
+                onClick={() => navigate(`/lotes/${lote.id}`)}
+                sx={{ cursor: 'pointer' }}
+                selected={selecao?.marcada(lote.id)}
+              >
                 {selecao && (
                   // A linha abre o lote: sem parar o clique aqui, errar a caixa por pouco sairia da tela.
                   <TableCell padding="checkbox" onClick={(e) => e.stopPropagation()} sx={{ cursor: 'default' }}>
-                    <Checkbox size="small" checked={selecao.marcada(lote.id)} onChange={() => selecao.alternar(lote.id)}
-                      slotProps={{ input: { 'aria-label': `Marcar o lote ${lote.numeroLote}` } }} />
+                    <Checkbox
+                      size="small"
+                      checked={selecao.marcada(lote.id)}
+                      onChange={() => selecao.alternar(lote.id)}
+                      slotProps={{ input: { 'aria-label': `Marcar o lote ${lote.numeroLote}` } }}
+                    />
                   </TableCell>
                 )}
                 <TableCell>
-                  <LinkDaLinha para={`/lotes/${lote.id}`} monoespacado>{lote.numeroLote}</LinkDaLinha>
+                  <LinkDaLinha para={`/lotes/${lote.id}`} monoespacado>
+                    {lote.numeroLote}
+                  </LinkDaLinha>
                 </TableCell>
                 <TableCell>
                   {coluna === 'material' ? (
@@ -99,10 +133,14 @@ export function TabelaLotes({ lotes, coluna, materialPorId, controle, selecao }:
                     </Typography>
                   ) : lote.origem === 'COMPRA' ? (
                     <Tooltip title={`Fornecedor: ${lote.fornecedor}`}>
-                      <Typography variant="body2" noWrap>Compra · NF {lote.notaFiscal}</Typography>
+                      <Typography variant="body2" noWrap>
+                        Compra · NF {lote.notaFiscal}
+                      </Typography>
                     </Tooltip>
                   ) : (
-                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>Produção</Typography>
+                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                      Produção
+                    </Typography>
                   )}
                 </TableCell>
                 <TableCell align="right">
@@ -112,11 +150,16 @@ export function TabelaLotes({ lotes, coluna, materialPorId, controle, selecao }:
                   </Typography>
                 </TableCell>
                 <TableCell>
-                  <Typography variant="body2" sx={{ color: 'text.secondary' }}>{formatarData(lote.dataFabricacao)}</Typography>
+                  <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                    {formatarData(lote.dataFabricacao)}
+                  </Typography>
                 </TableCell>
                 <TableCell>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                    <Typography variant="body2" sx={{ color: aviso ? corDoAviso : 'text.secondary', fontWeight: aviso ? 600 : 400 }}>
+                    <Typography
+                      variant="body2"
+                      sx={{ color: aviso ? corDoAviso : 'text.secondary', fontWeight: aviso ? 600 : 400 }}
+                    >
                       {formatarData(lote.dataValidade)}
                     </Typography>
                     {aviso && (
@@ -126,7 +169,9 @@ export function TabelaLotes({ lotes, coluna, materialPorId, controle, selecao }:
                     )}
                   </Box>
                 </TableCell>
-                <TableCell><StatusLoteBadge status={lote.status} /></TableCell>
+                <TableCell>
+                  <StatusLoteBadge status={lote.status} />
+                </TableCell>
               </TableRow>
             )
           })}

@@ -21,10 +21,23 @@ interface Props {
   materialPorId: Map<string, Material>
 }
 
-interface Celula { situacao: Situacao; quantidade: number | null; unidade: string | null }
-interface Linha { componenteId: string; referencia: Omit<Celula, 'situacao'>; celulas: Map<string, Celula>; mudou: boolean }
+interface Celula {
+  situacao: Situacao
+  quantidade: number | null
+  unidade: string | null
+}
+interface Linha {
+  componenteId: string
+  referencia: Omit<Celula, 'situacao'>
+  celulas: Map<string, Celula>
+  mudou: boolean
+}
 
-const ROTULO: Record<Exclude<Situacao, 'igual'>, string> = { alterado: 'Alterado', adicionado: 'Adicionado', removido: 'Removido' }
+const ROTULO: Record<Exclude<Situacao, 'igual'>, string> = {
+  alterado: 'Alterado',
+  adicionado: 'Adicionado',
+  removido: 'Removido',
+}
 
 /** Uma linha por componente presente em alguma versão, com as que mudam primeiro. */
 function montarLinhas(comparacoes: ComparacaoDeVersoes[]): Linha[] {
@@ -52,7 +65,10 @@ const quantidade = (valor?: Omit<Celula, 'situacao'>) =>
 function CabecalhoDaVersao({ versao, referencia = false }: { versao: VersaoResumo; referencia?: boolean }) {
   return (
     <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-      <Box sx={{ mb: 0.5 }}>Versão {versao.versao}{referencia && ' (referência)'}</Box>
+      <Box sx={{ mb: 0.5 }}>
+        Versão {versao.versao}
+        {referencia && ' (referência)'}
+      </Box>
       <StatusListaBadge status={versao.status} />
     </TableCell>
   )
@@ -75,8 +91,9 @@ export function ComparacaoDeVariasVersoes({ comparacoes, materialPorId }: Props)
 
       {basesDiferentes && (
         <Alert severity="info" sx={{ mb: 2 }}>
-          As versões usam bases diferentes: {versoes.map((v) => `${v.versao} vale para ${formatarQuantidade(v.quantidadeBase)}`).join(', ')}. A
-          comparação é por unidade produzida; as quantidades abaixo são as de cada versão.
+          As versões usam bases diferentes:{' '}
+          {versoes.map((v) => `${v.versao} vale para ${formatarQuantidade(v.quantidadeBase)}`).join(', ')}. A comparação
+          é por unidade produzida; as quantidades abaixo são as de cada versão.
         </Alert>
       )}
 
@@ -94,7 +111,9 @@ export function ComparacaoDeVariasVersoes({ comparacoes, materialPorId }: Props)
                 <TableCell>Código</TableCell>
                 <TableCell>Descrição</TableCell>
                 <CabecalhoDaVersao versao={referencia} referencia />
-                {comparacoes.map((c) => <CabecalhoDaVersao key={c.versaoB.id} versao={c.versaoB} />)}
+                {comparacoes.map((c) => (
+                  <CabecalhoDaVersao key={c.versaoB.id} versao={c.versaoB} />
+                ))}
               </TableRow>
             </TableHead>
             <TableBody>
@@ -112,13 +131,25 @@ export function ComparacaoDeVariasVersoes({ comparacoes, materialPorId }: Props)
                     {comparacoes.map(({ versaoB }) => {
                       const celula = linha.celulas.get(versaoB.id)
                       if (!celula || celula.situacao === 'igual') {
-                        return <TableCell key={versaoB.id} align="right">{quantidade(celula)}</TableCell>
+                        return (
+                          <TableCell key={versaoB.id} align="right">
+                            {quantidade(celula)}
+                          </TableCell>
+                        )
                       }
                       const cor = COR_DA_SITUACAO[celula.situacao]
                       return (
-                        <TableCell key={versaoB.id} align="right" sx={(t) => ({ bgcolor: alpha(cor(t.palette), 0.08) })}>
+                        <TableCell
+                          key={versaoB.id}
+                          align="right"
+                          sx={(t) => ({ bgcolor: alpha(cor(t.palette), 0.08) })}
+                        >
                           {quantidade(celula)}
-                          <Typography component="div" variant="caption" sx={(t) => ({ color: cor(t.palette), fontWeight: 600 })}>
+                          <Typography
+                            component="div"
+                            variant="caption"
+                            sx={(t) => ({ color: cor(t.palette), fontWeight: 600 })}
+                          >
                             {ROTULO[celula.situacao]}
                           </Typography>
                         </TableCell>

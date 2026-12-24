@@ -14,28 +14,49 @@ import { NotasFiscaisPage } from './NotasFiscaisPage'
 import { OrdensPage } from './OrdensPage'
 import { TiposOrdemPage } from './TiposOrdemPage'
 
-vi.mock('../api/ordens', async (importarOriginal) => ({ ...(await importarOriginal<typeof import('../api/ordens')>()), pesquisarOrdens: vi.fn() }))
+vi.mock('../api/ordens', async (importarOriginal) => ({
+  ...(await importarOriginal<typeof import('../api/ordens')>()),
+  pesquisarOrdens: vi.fn(),
+}))
 vi.mock('../api/materiais', async (importarOriginal) => ({
-  ...(await importarOriginal<typeof import('../api/materiais')>()), pesquisarMateriais: vi.fn(), listarMateriais: vi.fn(),
+  ...(await importarOriginal<typeof import('../api/materiais')>()),
+  pesquisarMateriais: vi.fn(),
+  listarMateriais: vi.fn(),
 }))
 vi.mock('../api/listasTecnicas', async (importarOriginal) => ({
-  ...(await importarOriginal<typeof import('../api/listasTecnicas')>()), pesquisarListasTecnicas: vi.fn(), listarListasTecnicas: vi.fn(),
+  ...(await importarOriginal<typeof import('../api/listasTecnicas')>()),
+  pesquisarListasTecnicas: vi.fn(),
+  listarListasTecnicas: vi.fn(),
 }))
 vi.mock('../api/notasFiscais', async (importarOriginal) => ({
-  ...(await importarOriginal<typeof import('../api/notasFiscais')>()), pesquisarNotasFiscais: vi.fn(),
+  ...(await importarOriginal<typeof import('../api/notasFiscais')>()),
+  pesquisarNotasFiscais: vi.fn(),
 }))
-vi.mock('../api/tiposOrdem', async (importarOriginal) => ({ ...(await importarOriginal<typeof import('../api/tiposOrdem')>()), listarTiposOrdem: vi.fn() }))
+vi.mock('../api/tiposOrdem', async (importarOriginal) => ({
+  ...(await importarOriginal<typeof import('../api/tiposOrdem')>()),
+  listarTiposOrdem: vi.fn(),
+}))
 
 const sem = (...retiradas: Permissao[]) => TODAS_AS_PERMISSOES.filter((p) => !retiradas.includes(p))
 
 beforeEach(() => {
-  vi.mocked(pesquisarOrdens).mockReset().mockResolvedValue(pagina([ordem({ id: 'o-1', codigo: 'OP-1' })]))
-  vi.mocked(pesquisarMateriais).mockReset().mockResolvedValue(pagina([material()]))
+  vi.mocked(pesquisarOrdens)
+    .mockReset()
+    .mockResolvedValue(pagina([ordem({ id: 'o-1', codigo: 'OP-1' })]))
+  vi.mocked(pesquisarMateriais)
+    .mockReset()
+    .mockResolvedValue(pagina([material()]))
   vi.mocked(listarMateriais).mockReset().mockResolvedValue([material()])
-  vi.mocked(pesquisarListasTecnicas).mockReset().mockResolvedValue(pagina([listaTecnica({ status: 'ATIVA' })]))
+  vi.mocked(pesquisarListasTecnicas)
+    .mockReset()
+    .mockResolvedValue(pagina([listaTecnica({ status: 'ATIVA' })]))
   vi.mocked(listarListasTecnicas).mockReset().mockResolvedValue([listaTecnica()])
-  vi.mocked(pesquisarNotasFiscais).mockReset().mockResolvedValue(pagina([notaFiscal()]))
-  vi.mocked(listarTiposOrdem).mockReset().mockResolvedValue([{ id: 't-1', nome: 'Produção', descricao: '', cor: '#1565c0' }] as never)
+  vi.mocked(pesquisarNotasFiscais)
+    .mockReset()
+    .mockResolvedValue(pagina([notaFiscal()]))
+  vi.mocked(listarTiposOrdem)
+    .mockReset()
+    .mockResolvedValue([{ id: 't-1', nome: 'Produção', descricao: '', cor: '#1565c0' }] as never)
 })
 
 describe('botões de cadastro por permissão', () => {
@@ -52,18 +73,24 @@ describe('botões de cadastro por permissão', () => {
     expect(screen.queryByRole('button', { name: /^Atualizar status da ordem / })).not.toBeInTheDocument()
   })
 
-  it.each(['PLANEJADA', 'LIBERADA', 'CONCLUIDA', 'CANCELADA'] as const)('Ordens: ordem %s não oferece o atalho "Lançar consumo"', async (status) => {
-    vi.mocked(pesquisarOrdens).mockResolvedValue(pagina([ordem({ id: 'o-1', codigo: 'OP-1', status })]))
-    renderizarTela(<OrdensPage />)
-    await screen.findByText('OP-1')
-    expect(screen.queryByRole('link', { name: /^Lançar consumo da ordem / })).not.toBeInTheDocument()
-  })
+  it.each(['PLANEJADA', 'LIBERADA', 'CONCLUIDA', 'CANCELADA'] as const)(
+    'Ordens: ordem %s não oferece o atalho "Lançar consumo"',
+    async (status) => {
+      vi.mocked(pesquisarOrdens).mockResolvedValue(pagina([ordem({ id: 'o-1', codigo: 'OP-1', status })]))
+      renderizarTela(<OrdensPage />)
+      await screen.findByText('OP-1')
+      expect(screen.queryByRole('link', { name: /^Lançar consumo da ordem / })).not.toBeInTheDocument()
+    },
+  )
 
   it('Ordens: ordem em produção oferece o atalho "Lançar consumo", que abre a tela de lançamento da ordem', async () => {
     vi.mocked(pesquisarOrdens).mockResolvedValue(pagina([ordem({ id: 'o-1', codigo: 'OP-1', status: 'EM_PRODUCAO' })]))
     renderizarTela(<OrdensPage />)
     await screen.findByText('OP-1')
-    expect(screen.getByRole('link', { name: /^Lançar consumo da ordem / })).toHaveAttribute('href', '/ordens/o-1/lancar-consumo')
+    expect(screen.getByRole('link', { name: /^Lançar consumo da ordem / })).toHaveAttribute(
+      'href',
+      '/ordens/o-1/lancar-consumo',
+    )
   })
 
   it('Ordens: sem CONSUMO_REGISTRAR a ordem em produção não oferece o atalho "Lançar consumo"', async () => {

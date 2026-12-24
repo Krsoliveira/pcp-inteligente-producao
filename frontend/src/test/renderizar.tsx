@@ -27,7 +27,10 @@ interface Opcoes {
 }
 
 /** Renderiza uma tela com React Query (sem novas tentativas) e roteador em memória. */
-export function renderizarTela(tela: ReactElement, { rotas = ['/'], padrao = '*', permissoes = TODAS_AS_PERMISSOES, usuario }: Opcoes = {}) {
+export function renderizarTela(
+  tela: ReactElement,
+  { rotas = ['/'], padrao = '*', permissoes = TODAS_AS_PERMISSOES, usuario }: Opcoes = {},
+) {
   const cliente = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
   // O usuário logado já vem carregado: as telas decidem o que mostrar sem uma chamada a mais.
   if (permissoes !== null) cliente.setQueryData(CHAVE_USUARIO_LOGADO, usuarioLogado({ permissoes, ...usuario }))
@@ -35,7 +38,15 @@ export function renderizarTela(tela: ReactElement, { rotas = ['/'], padrao = '*'
     <QueryClientProvider client={cliente}>
       <MemoryRouter initialEntries={rotas} initialIndex={rotas.length - 1}>
         <Routes>
-          <Route path={padrao} element={<>{tela}<SondaDeRota /></>} />
+          <Route
+            path={padrao}
+            element={
+              <>
+                {tela}
+                <SondaDeRota />
+              </>
+            }
+          />
           <Route path="*" element={<SondaDeRota />} />
         </Routes>
       </MemoryRouter>

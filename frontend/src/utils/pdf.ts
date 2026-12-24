@@ -33,7 +33,10 @@ const base64 = (dataUrl: string) => dataUrl.slice(dataUrl.indexOf(',') + 1)
 
 /** As fontes padrão do PDF trocam "≥" e outros símbolos por letras sem avisar; a incorporada os desenha certo. */
 function incorporarFonte(pdf: jsPDF) {
-  for (const [estilo, arquivo] of [['normal', regular], ['bold', negrito]] as const) {
+  for (const [estilo, arquivo] of [
+    ['normal', regular],
+    ['bold', negrito],
+  ] as const) {
     pdf.addFileToVFS(`${FONTE}-${estilo}.ttf`, base64(arquivo))
     pdf.addFont(`${FONTE}-${estilo}.ttf`, FONTE, estilo)
   }
@@ -52,12 +55,23 @@ function criarEscrita(pdf: jsPDF) {
     }
     return tem
   }
-  return (texto: string) => Array.from(texto.normalize('NFC').replace(/\r\n?/g, '\n').replace(/[^\S\n]/g, ' '))
-    .map((caractere) => (suportado(caractere) ? caractere : SEM_DESENHO_NA_FONTE)).join('')
+  return (texto: string) =>
+    Array.from(
+      texto
+        .normalize('NFC')
+        .replace(/\r\n?/g, '\n')
+        .replace(/[^\S\n]/g, ' '),
+    )
+      .map((caractere) => (suportado(caractere) ? caractere : SEM_DESENHO_NA_FONTE))
+      .join('')
 }
 
 /** Escreve título, filtros e emissão no topo da primeira página e devolve onde a tabela começa. */
-function escreverTopo(pdf: jsPDF, { titulo, filtros, emitidoEm }: DocumentoPdf, escrever: (texto: string) => string): number {
+function escreverTopo(
+  pdf: jsPDF,
+  { titulo, filtros, emitidoEm }: DocumentoPdf,
+  escrever: (texto: string) => string,
+): number {
   let y = MARGEM + ALTURA_DA_LINHA
   pdf.setTextColor(COR_DO_TEXTO).setFont(FONTE, 'bold').setFontSize(TAMANHO_DO_TITULO).text(escrever(titulo), MARGEM, y)
   pdf.setFont(FONTE, 'normal').setFontSize(TAMANHO_DO_TEXTO)
@@ -77,13 +91,20 @@ function numerarPaginas(pdf: jsPDF) {
   pdf.setFont(FONTE, 'normal').setFontSize(TAMANHO_DO_TEXTO).setTextColor(COR_DO_TEXTO)
   for (let pagina = 1; pagina <= total; pagina++) {
     pdf.setPage(pagina)
-    pdf.text(`Página ${pagina} de ${total}`, pageSize.getWidth() - MARGEM, pageSize.getHeight() - MARGEM / 2, { align: 'right' })
+    pdf.text(`Página ${pagina} de ${total}`, pageSize.getWidth() - MARGEM, pageSize.getHeight() - MARGEM / 2, {
+      align: 'right',
+    })
   }
 }
 
 export function montarPdf(documento: DocumentoPdf): Blob {
   const { colunas, linhas, orientacao, titulo } = documento
-  const pdf = new jsPDF({ orientation: orientacao === 'RETRATO' ? 'portrait' : 'landscape', unit: 'mm', format: 'a4', compress: true })
+  const pdf = new jsPDF({
+    orientation: orientacao === 'RETRATO' ? 'portrait' : 'landscape',
+    unit: 'mm',
+    format: 'a4',
+    compress: true,
+  })
   incorporarFonte(pdf)
   pdf.setProperties({ title: titulo })
   pdf.setLanguage('pt-BR')
@@ -92,13 +113,26 @@ export function montarPdf(documento: DocumentoPdf): Blob {
   autoTable(pdf, {
     startY: escreverTopo(pdf, documento, escrever),
     margin: MARGEM,
-    head: [colunas.map(({ rotulo, numerica }) => ({ content: escrever(rotulo), styles: { halign: numerica ? 'right' as const : 'left' as const } }))],
+    head: [
+      colunas.map(({ rotulo, numerica }) => ({
+        content: escrever(rotulo),
+        styles: { halign: numerica ? ('right' as const) : ('left' as const) },
+      })),
+    ],
     body: linhas.map((linha) => linha.map(escrever)),
-    columnStyles: Object.fromEntries(colunas.map(({ numerica }, i) => [i, { halign: numerica ? 'right' as const : 'left' as const }])),
+    columnStyles: Object.fromEntries(
+      colunas.map(({ numerica }, i) => [i, { halign: numerica ? ('right' as const) : ('left' as const) }]),
+    ),
     showHead: 'everyPage',
     rowPageBreak: 'avoid',
     theme: 'grid',
-    styles: { font: FONTE, fontSize: TAMANHO_DA_TABELA, cellPadding: 1.2, textColor: COR_DO_TEXTO, overflow: 'linebreak' },
+    styles: {
+      font: FONTE,
+      fontSize: TAMANHO_DA_TABELA,
+      cellPadding: 1.2,
+      textColor: COR_DO_TEXTO,
+      overflow: 'linebreak',
+    },
     headStyles: { fontStyle: 'bold', fillColor: FUNDO_DO_CABECALHO, textColor: COR_DO_TEXTO },
   })
   numerarPaginas(pdf)

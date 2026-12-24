@@ -24,11 +24,29 @@ export function CamposFiltroLotes({ busca, onBusca, status, onStatus, vencendo, 
         value={busca}
         onChange={(e) => onBusca(e.target.value)}
         sx={{ flex: 1, minWidth: 260 }}
-        slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" color="action" /></InputAdornment> } }}
+        slotProps={{
+          input: {
+            startAdornment: (
+              <InputAdornment position="start">
+                <SearchIcon fontSize="small" color="action" />
+              </InputAdornment>
+            ),
+          },
+        }}
       />
-      <TextField select label="Status" value={status} onChange={(e) => onStatus(e.target.value as StatusLote | 'TODOS')} sx={{ minWidth: 180 }}>
+      <TextField
+        select
+        label="Status"
+        value={status}
+        onChange={(e) => onStatus(e.target.value as StatusLote | 'TODOS')}
+        sx={{ minWidth: 180 }}
+      >
         <MenuItem value="TODOS">Todos os status</MenuItem>
-        {STATUS_DE_LOTE_VALIDOS.map((s) => <MenuItem key={s} value={s}>{rotuloDoStatusDeLote(s)}</MenuItem>)}
+        {STATUS_DE_LOTE_VALIDOS.map((s) => (
+          <MenuItem key={s} value={s}>
+            {rotuloDoStatusDeLote(s)}
+          </MenuItem>
+        ))}
       </TextField>
       <FormControlLabel
         control={<Switch checked={vencendo} onChange={(e) => onVencendo(e.target.checked)} />}

@@ -23,7 +23,8 @@ function fotografar(texto: string, { claro = 255, escuro = 0 } = {}): Imagem {
   for (const [, x, y, largura] of tracos.matchAll(/M(\d+)[ ,](\d+) ?h(\d+)/g)) {
     for (let l = 0; l < PONTOS_POR_MODULO; l++) {
       for (let c = 0; c < Number(largura) * PONTOS_POR_MODULO; c++) {
-        const ponto = (MARGEM + Number(y) * PONTOS_POR_MODULO + l) * imagem.width + MARGEM + Number(x) * PONTOS_POR_MODULO + c
+        const ponto =
+          (MARGEM + Number(y) * PONTOS_POR_MODULO + l) * imagem.width + MARGEM + Number(x) * PONTOS_POR_MODULO + c
         imagem.data.fill(escuro, ponto * 4, ponto * 4 + 3)
       }
     }

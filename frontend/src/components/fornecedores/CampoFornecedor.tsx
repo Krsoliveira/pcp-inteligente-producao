@@ -88,13 +88,29 @@ export function CampoFornecedor({ valor, onChange, erro }: CampoFornecedorProps)
         noOptionsText={isError ? 'Não foi possível carregar os fornecedores.' : 'Nenhum fornecedor ativo encontrado.'}
         renderOption={({ key, ...props }, opcao) => (
           <li key={key} {...props}>
-            <ListItemText primary={textoDaOpcao(opcao)} secondary={opcao.cnpj ? formatarCnpj(opcao.cnpj) : undefined}
-              slotProps={{ primary: { variant: 'body2', sx: { overflowWrap: 'anywhere', ...(opcao.cadastrar && { color: 'primary.main', fontWeight: 600 }) } } }} />
+            <ListItemText
+              primary={textoDaOpcao(opcao)}
+              secondary={opcao.cnpj ? formatarCnpj(opcao.cnpj) : undefined}
+              slotProps={{
+                primary: {
+                  variant: 'body2',
+                  sx: { overflowWrap: 'anywhere', ...(opcao.cadastrar && { color: 'primary.main', fontWeight: 600 }) },
+                },
+              }}
+            />
           </li>
         )}
         renderInput={(parametros) => (
-          <TextField {...parametros} label="Fornecedor *" error={isError || Boolean(erro)} helperText={ajuda()}
-            slotProps={{ ...parametros.slotProps, htmlInput: { ...parametros.slotProps.htmlInput, maxLength: 150, 'aria-required': true } }} />
+          <TextField
+            {...parametros}
+            label="Fornecedor *"
+            error={isError || Boolean(erro)}
+            helperText={ajuda()}
+            slotProps={{
+              ...parametros.slotProps,
+              htmlInput: { ...parametros.slotProps.htmlInput, maxLength: 150, 'aria-required': true },
+            }}
+          />
         )}
       />
       {cadastro && (

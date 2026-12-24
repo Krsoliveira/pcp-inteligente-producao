@@ -55,13 +55,18 @@ export function EstornarConsumoDialog({ consumo, nomeDoMaterial, ordemId, onFech
     mutationFn: (texto: string) => estornarConsumo(ordemId, consumo.id, texto),
     onSuccess: onFechar,
     // Na recusa também: ela costuma vir de mudança feita por outra pessoa.
-    onSettled: () => { invalidarDadosDaOrdem(queryClient, ordemId) },
+    onSettled: () => {
+      invalidarDadosDaOrdem(queryClient, ordemId)
+    },
   })
 
   const estornar = (evento: FormEvent) => {
     evento.preventDefault()
     if (isPending || !lotesQuery.isSuccess) return
-    if (!motivo.trim()) { setErroDoMotivo('Informe o motivo do estorno.'); return }
+    if (!motivo.trim()) {
+      setErroDoMotivo('Informe o motivo do estorno.')
+      return
+    }
     mutate(motivo.trim())
   }
 
@@ -82,14 +87,25 @@ export function EstornarConsumoDialog({ consumo, nomeDoMaterial, ordemId, onFech
               : 'A linha volta a ficar pendente e precisa ser lançada de novo para concluir a ordem.'}
           </DialogContentText>
 
-          {lotesQuery.isPending && <Skeleton variant="rounded" height={72} role="status" aria-label="Carregando os lotes" />}
+          {lotesQuery.isPending && (
+            <Skeleton variant="rounded" height={72} role="status" aria-label="Carregando os lotes" />
+          )}
           {lotesQuery.isError && (
-            <Alert severity="error" action={<Button color="inherit" size="small" onClick={() => lotesQuery.refetch()}>Tentar de novo</Button>}>
+            <Alert
+              severity="error"
+              action={
+                <Button color="inherit" size="small" onClick={() => lotesQuery.refetch()}>
+                  Tentar de novo
+                </Button>
+              }
+            >
               {mensagemDeErroAoCarregar(lotesQuery.error, 'Não foi possível carregar os lotes deste consumo.')}
             </Alert>
           )}
           {lotesQuery.data?.length === 0 && (
-            <Typography variant="body2" sx={{ color: 'text.secondary' }}>Nenhum lote recebe saldo: o consumo não saiu de nenhum lote.</Typography>
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+              Nenhum lote recebe saldo: o consumo não saiu de nenhum lote.
+            </Typography>
           )}
           {!!lotesQuery.data?.length && (
             <Table size="small" aria-label="Lotes que recebem o saldo">
@@ -104,7 +120,9 @@ export function EstornarConsumoDialog({ consumo, nomeDoMaterial, ordemId, onFech
                 {lotesQuery.data.map((lote) => (
                   <TableRow key={lote.loteId}>
                     <TableCell sx={{ fontFamily: 'monospace', overflowWrap: 'anywhere' }}>{lote.numeroLote}</TableCell>
-                    <TableCell><StatusLoteBadge status={lote.status} /></TableCell>
+                    <TableCell>
+                      <StatusLoteBadge status={lote.status} />
+                    </TableCell>
                     <TableCell align="right">{formatarQuantidade(lote.quantidade, lote.unidadeDeMedida)}</TableCell>
                   </TableRow>
                 ))}
@@ -115,15 +133,23 @@ export function EstornarConsumoDialog({ consumo, nomeDoMaterial, ordemId, onFech
           <TextField
             label="Motivo do estorno *"
             value={motivo}
-            onChange={(e) => { setMotivo(e.target.value); setErroDoMotivo(null) }}
+            onChange={(e) => {
+              setMotivo(e.target.value)
+              setErroDoMotivo(null)
+            }}
             error={!!erroDoMotivo}
             helperText={erroDoMotivo ?? `Fica no histórico, em seu nome. ${motivo.length}/${MOTIVO_MAXIMO}`}
-            fullWidth multiline minRows={2} sx={{ mt: 3 }}
+            fullWidth
+            multiline
+            minRows={2}
+            sx={{ mt: 3 }}
             slotProps={{ htmlInput: { maxLength: MOTIVO_MAXIMO, 'aria-required': true } }}
           />
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2 }}>
-          <Button onClick={onFechar} disabled={isPending}>Cancelar</Button>
+          <Button onClick={onFechar} disabled={isPending}>
+            Cancelar
+          </Button>
           <Button type="submit" color="error" variant="contained" disabled={isPending || !lotesQuery.isSuccess}>
             {isPending ? 'Estornando…' : 'Estornar consumo'}
           </Button>

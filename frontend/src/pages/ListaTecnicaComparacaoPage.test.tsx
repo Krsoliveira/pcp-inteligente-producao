@@ -15,8 +15,24 @@ vi.mock('../api/materiais', () => ({ listarMateriais: vi.fn() }))
 const compararMock = vi.mocked(compararListasTecnicas)
 const ROTA = '/listas-tecnicas/comparar'
 
-const versaoA = { id: 'l-1', listaId: 'lista-1', numeroLista: 'LT-0001', materialId: 'm-1', versao: 'v1', quantidadeBase: 1, status: 'ATIVA' as const }
-const versaoB = { id: 'l-2', listaId: 'lista-1', numeroLista: 'LT-0001', materialId: 'm-1', versao: 'v2', quantidadeBase: 1, status: 'EM_REVISAO' as const }
+const versaoA = {
+  id: 'l-1',
+  listaId: 'lista-1',
+  numeroLista: 'LT-0001',
+  materialId: 'm-1',
+  versao: 'v1',
+  quantidadeBase: 1,
+  status: 'ATIVA' as const,
+}
+const versaoB = {
+  id: 'l-2',
+  listaId: 'lista-1',
+  numeroLista: 'LT-0001',
+  materialId: 'm-1',
+  versao: 'v2',
+  quantidadeBase: 1,
+  status: 'EM_REVISAO' as const,
+}
 
 const comDiferencas: ComparacaoDeVersoes = {
   versaoA,
@@ -37,7 +53,9 @@ describe('ListaTecnicaComparacaoPage', () => {
     compararMock.mockReset()
     compararMock.mockResolvedValue(comDiferencas)
     vi.mocked(listarListasTecnicas).mockResolvedValue([
-      listaTecnica({ id: 'l-1', versao: 'v1' }), listaTecnica({ id: 'l-2', versao: 'v2' }), listaTecnica({ id: 'l-3', versao: 'v3' }),
+      listaTecnica({ id: 'l-1', versao: 'v1' }),
+      listaTecnica({ id: 'l-2', versao: 'v2' }),
+      listaTecnica({ id: 'l-3', versao: 'v3' }),
     ])
     vi.mocked(listarMateriais).mockResolvedValue([
       material({ id: 'm-1', codigo: '103000001', descricao: 'Viga metálica' }),
@@ -113,13 +131,22 @@ describe('ListaTecnicaComparacaoPage', () => {
     montar()
     await screen.findByText('Aço inox')
 
-    const situacoes = screen.getAllByRole('row').slice(1).map((r) => within(r).getAllByRole('cell')[0].textContent)
+    const situacoes = screen
+      .getAllByRole('row')
+      .slice(1)
+      .map((r) => within(r).getAllByRole('cell')[0].textContent)
 
     expect(situacoes).toEqual(['Alterado', 'Adicionado em B', 'Removido em B', 'Igual'])
   })
 
   it('avisa quando as versões são idênticas', async () => {
-    compararMock.mockResolvedValue({ ...comDiferencas, temDiferencas: false, alterados: [], adicionados: [], removidos: [] })
+    compararMock.mockResolvedValue({
+      ...comDiferencas,
+      temDiferencas: false,
+      alterados: [],
+      adicionados: [],
+      removidos: [],
+    })
     montar()
 
     expect(await screen.findByText(/têm os mesmos componentes e quantidades/i)).toBeInTheDocument()
@@ -172,7 +199,9 @@ describe('ListaTecnicaComparacaoPage', () => {
   it('se a nova comparação falhar, os seletores continuam na tela para escolher outra versão', async () => {
     montar()
     await screen.findByText('Aço inox')
-    compararMock.mockRejectedValueOnce(erroHttp(422, { detail: 'Só é possível comparar versões da mesma lista técnica.' }))
+    compararMock.mockRejectedValueOnce(
+      erroHttp(422, { detail: 'Só é possível comparar versões da mesma lista técnica.' }),
+    )
 
     await userEvent.click(screen.getByRole('combobox', { name: 'Versão B' }))
     await userEvent.click(screen.getByRole('option', { name: 'v3' }))
@@ -200,7 +229,13 @@ describe('ListaTecnicaComparacaoPage', () => {
 describe('ListaTecnicaComparacaoPage: mais de duas versões (#231)', () => {
   const versaoDe = (n: number, sobrescritas = {}) => ({ ...versaoA, id: `l-${n}`, versao: `v${n}`, ...sobrescritas })
   const igual = { materialComponenteId: 'm-5', quantidadeA: 4, unidadeA: 'un', quantidadeB: 4, unidadeB: 'un' }
-  const acoCom = (quantidadeB: number) => ({ materialComponenteId: 'm-2', quantidadeA: 2.5, unidadeA: 'kg', quantidadeB, unidadeB: 'kg' })
+  const acoCom = (quantidadeB: number) => ({
+    materialComponenteId: 'm-2',
+    quantidadeA: 2.5,
+    unidadeA: 'kg',
+    quantidadeB,
+    unidadeB: 'kg',
+  })
   const vazia = { temDiferencas: true, alterados: [], adicionados: [], removidos: [], iguais: [] }
 
   /** v2 altera o aço; v3 mantém o aço e adiciona o parafuso; as demais são iguais à v1. */
@@ -215,7 +250,9 @@ describe('ListaTecnicaComparacaoPage: mais de duas versões (#231)', () => {
   beforeEach(() => {
     compararMock.mockReset()
     compararMock.mockImplementation(async (a, b) => respostaPara(a, b))
-    vi.mocked(listarListasTecnicas).mockResolvedValue([1, 2, 3, 4, 5, 6].map((n) => listaTecnica({ id: `l-${n}`, versao: `v${n}` })))
+    vi.mocked(listarListasTecnicas).mockResolvedValue(
+      [1, 2, 3, 4, 5, 6].map((n) => listaTecnica({ id: `l-${n}`, versao: `v${n}` })),
+    )
     vi.mocked(listarMateriais).mockResolvedValue([
       material({ id: 'm-1', codigo: '103000001', descricao: 'Viga metálica' }),
       material({ id: 'm-2', codigo: '110000001', descricao: 'Aço inox', tipo: 'MATERIA_PRIMA' }),
@@ -225,17 +262,33 @@ describe('ListaTecnicaComparacaoPage: mais de duas versões (#231)', () => {
   })
 
   const celulas = (descricao: string) =>
-    within(screen.getByText(descricao).closest('tr') as HTMLElement).getAllByRole('cell').slice(2).map((c) => c.textContent)
-  const cabecalhos = () => screen.getAllByRole('columnheader').slice(2).map((c) => c.textContent)
+    within(screen.getByText(descricao).closest('tr') as HTMLElement)
+      .getAllByRole('cell')
+      .slice(2)
+      .map((c) => c.textContent)
+  const cabecalhos = () =>
+    screen
+      .getAllByRole('columnheader')
+      .slice(2)
+      .map((c) => c.textContent)
 
   it('compara cada versão com a primeira e marca só a célula que muda', async () => {
     montar(`${ROTA}?a=l-1&b=l-2&mais=l-3`)
     await screen.findByRole('columnheader', { name: /Versão v3/ })
     await screen.findByRole('columnheader', { name: /Versão v2/ })
 
-    expect(compararMock.mock.calls).toEqual(expect.arrayContaining([['l-1', 'l-2'], ['l-1', 'l-3']]))
+    expect(compararMock.mock.calls).toEqual(
+      expect.arrayContaining([
+        ['l-1', 'l-2'],
+        ['l-1', 'l-3'],
+      ]),
+    )
     expect(compararMock).toHaveBeenCalledTimes(2)
-    expect(cabecalhos()).toEqual([expect.stringContaining('Versão v1 (referência)'), expect.stringContaining('Versão v2'), expect.stringContaining('Versão v3')])
+    expect(cabecalhos()).toEqual([
+      expect.stringContaining('Versão v1 (referência)'),
+      expect.stringContaining('Versão v2'),
+      expect.stringContaining('Versão v3'),
+    ])
     expect(celulas('Aço inox')).toEqual(['2,5 kg', '3 kgAlterado', '2,5 kg'])
     expect(celulas('Parafuso')).toEqual(['—', '—', '8 unAdicionado'])
     expect(celulas('Arruela')).toEqual(['4 un', '4 un', '4 un'])
@@ -245,7 +298,8 @@ describe('ListaTecnicaComparacaoPage: mais de duas versões (#231)', () => {
 
   it('componente que não existe em uma versão aparece como removido nela, e as linhas que mudam vêm antes', async () => {
     compararMock.mockImplementation(async (a, b) => ({
-      ...respostaPara(a, 'l-4'), versaoB: versaoDe(Number(b.slice(2))),
+      ...respostaPara(a, 'l-4'),
+      versaoB: versaoDe(Number(b.slice(2))),
       ...(b === 'l-3' && { iguais: [igual], removidos: [{ ...acoCom(0), quantidadeB: null, unidadeB: null }] }),
     }))
     montar(`${ROTA}?a=l-1&b=l-2&mais=l-3`)
@@ -312,7 +366,10 @@ describe('ListaTecnicaComparacaoPage: mais de duas versões (#231)', () => {
   })
 
   it('avisa quando alguma versão usa outra base e quando todas são iguais', async () => {
-    compararMock.mockImplementation(async (a, b) => ({ ...respostaPara(a, 'l-4'), versaoB: versaoDe(Number(b.slice(2)), { quantidadeBase: b === 'l-3' ? 100 : 1 }) }))
+    compararMock.mockImplementation(async (a, b) => ({
+      ...respostaPara(a, 'l-4'),
+      versaoB: versaoDe(Number(b.slice(2)), { quantidadeBase: b === 'l-3' ? 100 : 1 }),
+    }))
     montar(`${ROTA}?a=l-1&b=l-2&mais=l-3`)
 
     expect(await screen.findByText(/v1 vale para 1, v2 vale para 1, v3 vale para 100/)).toBeInTheDocument()

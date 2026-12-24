@@ -35,7 +35,10 @@ describe('PageHeader', () => {
   })
 
   it('volta para a tela de origem quando há histórico', async () => {
-    renderizarTela(<PageHeader titulo="OP-1" breadcrumbs={comPai} />, { rotas: ['/dashboard', '/ordens/1'], padrao: '/ordens/1' })
+    renderizarTela(<PageHeader titulo="OP-1" breadcrumbs={comPai} />, {
+      rotas: ['/dashboard', '/ordens/1'],
+      padrao: '/ordens/1',
+    })
 
     await userEvent.click(screen.getByRole('button', { name: /voltar/i }))
 

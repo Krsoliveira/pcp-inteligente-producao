@@ -38,13 +38,19 @@ export function useCameraDeQr(aoLer: (texto: string) => void) {
 
     const abrir = async () => {
       // Sem HTTPS o navegador nem oferece a câmera.
-      if (!navigator.mediaDevices?.getUserMedia) { setEstado('ausente'); return }
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setEstado('ausente')
+        return
+      }
       try {
         fluxo = await navigator.mediaDevices.getUserMedia(CAMERA_TRASEIRA)
         const { criarLeitorDeVideo } = await import('../utils/leitorDeQr')
         const video = videoRef.current
         // A pessoa pode fechar a janela antes de responder ao pedido de permissão.
-        if (saiu || !video) { desligar(); return }
+        if (saiu || !video) {
+          desligar()
+          return
+        }
         video.srcObject = fluxo
         await video.play()
         if (saiu) return
@@ -61,7 +67,10 @@ export function useCameraDeQr(aoLer: (texto: string) => void) {
     }
     void abrir()
 
-    return () => { saiu = true; desligar() }
+    return () => {
+      saiu = true
+      desligar()
+    }
   }, [])
 
   return { videoRef, estado }

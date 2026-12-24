@@ -1,11 +1,6 @@
 // ---- Ordens de produção ----
 
-export type StatusOrdem =
-  | 'PLANEJADA'
-  | 'LIBERADA'
-  | 'EM_PRODUCAO'
-  | 'CONCLUIDA'
-  | 'CANCELADA'
+export type StatusOrdem = 'PLANEJADA' | 'LIBERADA' | 'EM_PRODUCAO' | 'CONCLUIDA' | 'CANCELADA'
 
 export interface OrdemProducao {
   id: string
@@ -16,8 +11,8 @@ export interface OrdemProducao {
   centroDeTrabalho: string
   quantidade: number
   quantidadeProduzida: number | null
-  inicioPlanejado: string  // "YYYY-MM-DD"
-  fimPlanejado: string     // "YYYY-MM-DD"
+  inicioPlanejado: string // "YYYY-MM-DD"
+  fimPlanejado: string // "YYYY-MM-DD"
   status: StatusOrdem
   atrasada: boolean
   criadaEm: string
@@ -337,9 +332,19 @@ export interface RegistrarConsumoRequest {
 /** Lançamento do consumo de uma ordem de uma vez, tudo ou nada (ADR-0026). */
 export interface LancarConsumoRequest {
   /** Linhas da lista técnica (as de quantidade em branco ficam de fora). */
-  consumos: Array<{ consumoId: string; quantidadeConsumida: number; justificativa?: string; alocacoes: AlocacaoLoteRequest[] }>
+  consumos: Array<{
+    consumoId: string
+    quantidadeConsumida: number
+    justificativa?: string
+    alocacoes: AlocacaoLoteRequest[]
+  }>
   /** Itens que não estão na lista técnica (justificativa obrigatória). */
-  itensAdicionais: Array<{ materialId: string; quantidadeConsumida: number; justificativa: string; alocacoes: AlocacaoLoteRequest[] }>
+  itensAdicionais: Array<{
+    materialId: string
+    quantidadeConsumida: number
+    justificativa: string
+    alocacoes: AlocacaoLoteRequest[]
+  }>
 }
 
 /** Um lote de onde saiu o consumo; `quantidade` é o que volta a ele no estorno. */
@@ -711,19 +716,42 @@ export interface FiltroFornecedores {
 /** Capacidades que um perfil pode ter; os nomes são os do catálogo do servidor. */
 export type Permissao =
   | 'DASHBOARD_VISUALIZAR'
-  | 'MATERIAL_VISUALIZAR' | 'MATERIAL_CADASTRAR' | 'MATERIAL_DEFINIR_ESTOQUE_MINIMO'
-  | 'LISTA_VISUALIZAR_ATIVAS' | 'LISTA_VISUALIZAR_TODAS' | 'LISTA_COMPARAR' | 'LISTA_CADASTRAR'
-  | 'LISTA_ATIVAR' | 'LISTA_RETIRAR_DE_USO'
-  | 'ORDEM_VISUALIZAR' | 'ORDEM_CRIAR' | 'ORDEM_EDITAR' | 'ORDEM_ATUALIZAR_STATUS' | 'ORDEM_CONCLUIR'
-  | 'CONSUMO_VISUALIZAR' | 'CONSUMO_REGISTRAR' | 'CONSUMO_ADICIONAR_ITEM' | 'CONSUMO_ESTORNAR'
-  | 'TIPO_ORDEM_VISUALIZAR' | 'TIPO_ORDEM_GERENCIAR'
-  | 'CENTRO_VISUALIZAR' | 'CENTRO_CADASTRAR' | 'CENTRO_EDITAR' | 'CENTRO_DESATIVAR'
-  | 'FORNECEDOR_VISUALIZAR' | 'FORNECEDOR_CADASTRAR' | 'FORNECEDOR_EDITAR' | 'FORNECEDOR_DESATIVAR'
-  | 'NOTA_FISCAL_VISUALIZAR' | 'NOTA_FISCAL_REGISTRAR'
+  | 'MATERIAL_VISUALIZAR'
+  | 'MATERIAL_CADASTRAR'
+  | 'MATERIAL_DEFINIR_ESTOQUE_MINIMO'
+  | 'LISTA_VISUALIZAR_ATIVAS'
+  | 'LISTA_VISUALIZAR_TODAS'
+  | 'LISTA_COMPARAR'
+  | 'LISTA_CADASTRAR'
+  | 'LISTA_ATIVAR'
+  | 'LISTA_RETIRAR_DE_USO'
+  | 'ORDEM_VISUALIZAR'
+  | 'ORDEM_CRIAR'
+  | 'ORDEM_EDITAR'
+  | 'ORDEM_ATUALIZAR_STATUS'
+  | 'ORDEM_CONCLUIR'
+  | 'CONSUMO_VISUALIZAR'
+  | 'CONSUMO_REGISTRAR'
+  | 'CONSUMO_ADICIONAR_ITEM'
+  | 'CONSUMO_ESTORNAR'
+  | 'TIPO_ORDEM_VISUALIZAR'
+  | 'TIPO_ORDEM_GERENCIAR'
+  | 'CENTRO_VISUALIZAR'
+  | 'CENTRO_CADASTRAR'
+  | 'CENTRO_EDITAR'
+  | 'CENTRO_DESATIVAR'
+  | 'FORNECEDOR_VISUALIZAR'
+  | 'FORNECEDOR_CADASTRAR'
+  | 'FORNECEDOR_EDITAR'
+  | 'FORNECEDOR_DESATIVAR'
+  | 'NOTA_FISCAL_VISUALIZAR'
+  | 'NOTA_FISCAL_REGISTRAR'
   | 'ESTOQUE_VISUALIZAR'
   | 'AUDITORIA_VISUALIZAR'
   | 'RELATORIO_CONSUMO_VISUALIZAR'
-  | 'ACESSO_VISUALIZAR' | 'PERFIL_GERENCIAR' | 'USUARIO_GERENCIAR'
+  | 'ACESSO_VISUALIZAR'
+  | 'PERFIL_GERENCIAR'
+  | 'USUARIO_GERENCIAR'
 
 /** Quem está logado e o que pode fazer (GET /acessos/eu). */
 export interface UsuarioLogado {

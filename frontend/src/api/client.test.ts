@@ -8,7 +8,9 @@ const localizacaoOriginal = window.location
 
 function responder(status: number, data: unknown): AxiosAdapter {
   return (config: InternalAxiosRequestConfig) =>
-    Promise.reject(new AxiosError('falha', 'ERR_BAD_RESPONSE', config, null, { status, statusText: '', data, headers: {}, config }))
+    Promise.reject(
+      new AxiosError('falha', 'ERR_BAD_RESPONSE', config, null, { status, statusText: '', data, headers: {}, config }),
+    )
 }
 
 function simularLocalizacao(pathname: string) {
@@ -27,7 +29,10 @@ describe('apiClient: resposta do servidor', () => {
 
   it('403 com codigo TROCAR_SENHA leva à tela de troca de senha e repassa o erro', async () => {
     const local = simularLocalizacao('/ordens')
-    apiClient.defaults.adapter = responder(403, { codigo: 'TROCAR_SENHA', detail: 'Defina uma nova senha para continuar.' })
+    apiClient.defaults.adapter = responder(403, {
+      codigo: 'TROCAR_SENHA',
+      detail: 'Defina uma nova senha para continuar.',
+    })
 
     await expect(apiClient.get('/v1/ordens')).rejects.toBeInstanceOf(AxiosError)
 
@@ -94,15 +99,17 @@ describe('apiClient: sessão recusada (401)', () => {
     expect(sessaoGuardada()).toBeNull()
   })
 
-  it.each([['sem corpo', ''], ['com outro código', { codigo: 'OUTRO' }]])(
-    'CA-09: 401 comum (%s) leva ao login sem motivo', async (_caso, corpo) => {
-      apiClient.defaults.adapter = responder(401, corpo)
+  it.each([
+    ['sem corpo', ''],
+    ['com outro código', { codigo: 'OUTRO' }],
+  ])('CA-09: 401 comum (%s) leva ao login sem motivo', async (_caso, corpo) => {
+    apiClient.defaults.adapter = responder(401, corpo)
 
-      await expect(apiClient.get('/v1/ordens')).rejects.toBeInstanceOf(AxiosError)
+    await expect(apiClient.get('/v1/ordens')).rejects.toBeInstanceOf(AxiosError)
 
-      expect(local.href).toBe('/login')
-      expect(sessaoGuardada()).toBeNull()
-    })
+    expect(local.href).toBe('/login')
+    expect(sessaoGuardada()).toBeNull()
+  })
 
   it('CA-10: com sessão nova aberta em outra aba, recarrega para usá-la e não a apaga', async () => {
     outraAbaGuarda('token-novo')
@@ -115,16 +122,18 @@ describe('apiClient: sessão recusada (401)', () => {
     expect(sessaoGuardada()).toBe('token-novo')
   })
 
-  it.each([['a outra aba saiu', () => outraAbaGuarda(null)], ['o valor guardado está corrompido', () => localStorage.setItem('pcp-auth', '{')]])(
-    'sem sessão nova para usar (%s), vai ao login em vez de recarregar', async (_caso, preparar) => {
-      preparar()
-      apiClient.defaults.adapter = responder(401, '')
+  it.each([
+    ['a outra aba saiu', () => outraAbaGuarda(null)],
+    ['o valor guardado está corrompido', () => localStorage.setItem('pcp-auth', '{')],
+  ])('sem sessão nova para usar (%s), vai ao login em vez de recarregar', async (_caso, preparar) => {
+    preparar()
+    apiClient.defaults.adapter = responder(401, '')
 
-      await expect(apiClient.get('/v1/ordens')).rejects.toBeInstanceOf(AxiosError)
+    await expect(apiClient.get('/v1/ordens')).rejects.toBeInstanceOf(AxiosError)
 
-      expect(local.reload).not.toHaveBeenCalled()
-      expect(local.href).toBe('/login')
-    })
+    expect(local.reload).not.toHaveBeenCalled()
+    expect(local.href).toBe('/login')
+  })
 
   it('CA-11: 401 de uma requisição anterior ao login novo não desloga', async () => {
     const recusar = responder(401, { codigo: 'SESSAO_SUBSTITUIDA' })

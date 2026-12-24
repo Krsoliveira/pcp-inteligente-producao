@@ -16,7 +16,9 @@ vi.mock('../api/ordens', async (importarOriginal) => ({
 // O formulário tem os próprios testes; aqui interessa o aviso depois de criar.
 vi.mock('../components/CriarOrdemDialog', () => ({
   CriarOrdemDialog: ({ aberto, onCriada }: { aberto: boolean; onCriada: (o: OrdemProducao) => void }) =>
-    aberto ? <button onClick={() => onCriada(ordem({ id: 'o-9', codigo: 'PRD-000001' }))}>simular criação</button> : null,
+    aberto ? (
+      <button onClick={() => onCriada(ordem({ id: 'o-9', codigo: 'PRD-000001' }))}>simular criação</button>
+    ) : null,
 }))
 
 const pesquisarMock = vi.mocked(pesquisarOrdens)
@@ -28,10 +30,9 @@ function montar() {
 describe('OrdensPage (consulta)', () => {
   beforeEach(() => {
     pesquisarMock.mockReset()
-    pesquisarMock.mockResolvedValue(pagina([
-      ordem({ id: '1', codigo: 'OP-2026-0002' }),
-      ordem({ id: '2', codigo: 'OP-2026-0001' }),
-    ]))
+    pesquisarMock.mockResolvedValue(
+      pagina([ordem({ id: '1', codigo: 'OP-2026-0002' }), ordem({ id: '2', codigo: 'OP-2026-0001' })]),
+    )
   })
 
   it('pede ao servidor apenas as 10 ordens mais recentes', async () => {
@@ -76,7 +77,9 @@ describe('OrdensPage (consulta)', () => {
     await userEvent.type(screen.getByLabelText('até'), '2026-09-30')
     await userEvent.click(screen.getByRole('button', { name: 'Pesquisar' }))
 
-    await waitFor(() => expect(screen.getByTestId('rota')).toHaveTextContent('/ordens/resultados?de=2026-09-01&ate=2026-09-30'))
+    await waitFor(() =>
+      expect(screen.getByTestId('rota')).toHaveTextContent('/ordens/resultados?de=2026-09-01&ate=2026-09-30'),
+    )
   })
 
   it('não sai da tela com o período invertido', async () => {

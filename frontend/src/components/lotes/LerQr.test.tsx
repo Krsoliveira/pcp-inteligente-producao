@@ -41,9 +41,12 @@ describe('LerQr', () => {
     await abrir()
 
     expect(await screen.findByText(/Aponte para o QR code/)).toBeInTheDocument()
-    expect(abrirCamera).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
-      audio: false, video: expect.objectContaining({ facingMode: { ideal: 'environment' } }),
-    }))
+    expect(abrirCamera).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        audio: false,
+        video: expect.objectContaining({ facingMode: { ideal: 'environment' } }),
+      }),
+    )
   })
 
   it('abre o lote da etiqueta e desliga a câmera', async () => {
@@ -74,7 +77,11 @@ describe('LerQr', () => {
 
   it('desliga a câmera liberada depois que a janela já fechou', async () => {
     let liberar = (_fluxo: unknown) => {}
-    abrirCamera.mockReturnValue(new Promise((resolve) => { liberar = resolve }))
+    abrirCamera.mockReturnValue(
+      new Promise((resolve) => {
+        liberar = resolve
+      }),
+    )
     await abrir()
     await userEvent.click(screen.getByRole('button', { name: 'Fechar' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())

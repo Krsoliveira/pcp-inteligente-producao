@@ -31,7 +31,14 @@ interface OrdemTableProps {
 }
 
 /** Colunas que a tela de resultados ordena e filtra; o texto é o que aparece na célula. */
-const SO_PARA_LEITOR_DE_TELA = { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' }
+const SO_PARA_LEITOR_DE_TELA = {
+  position: 'absolute',
+  width: '1px',
+  height: '1px',
+  overflow: 'hidden',
+  clipPath: 'inset(50%)',
+  whiteSpace: 'nowrap',
+}
 
 export const colunasDeOrdens: Coluna<OrdemProducao>[] = [
   { chave: 'codigo', rotulo: 'Código', valor: (o) => o.codigo },
@@ -67,18 +74,19 @@ export function OrdemTable({ ordens, onAtualizarStatus, controle }: OrdemTablePr
             <CelulaDeCabecalho chave="inicio" rotulo="Início" controle={controle} />
             <CelulaDeCabecalho chave="fim" rotulo="Fim" controle={controle} />
             <CelulaDeCabecalho chave="status" rotulo="Status" controle={controle} />
-            <TableCell align="center" sx={{ width: 40, position: 'relative' }}><Box component="span" sx={SO_PARA_LEITOR_DE_TELA}>Atraso</Box></TableCell>
-            <TableCell align="right" sx={{ width: 80 }}>Ações</TableCell>
+            <TableCell align="center" sx={{ width: 40, position: 'relative' }}>
+              <Box component="span" sx={SO_PARA_LEITOR_DE_TELA}>
+                Atraso
+              </Box>
+            </TableCell>
+            <TableCell align="right" sx={{ width: 80 }}>
+              Ações
+            </TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
           {ordens.map((ordem) => (
-            <TableRow
-              key={ordem.id}
-              hover
-              onClick={() => navigate(`/ordens/${ordem.id}`)}
-              sx={{ cursor: 'pointer' }}
-            >
+            <TableRow key={ordem.id} hover onClick={() => navigate(`/ordens/${ordem.id}`)} sx={{ cursor: 'pointer' }}>
               <TableCell>
                 <LinkDaLinha para={`/ordens/${ordem.id}`}>{ordem.codigo}</LinkDaLinha>
               </TableCell>
@@ -112,8 +120,13 @@ export function OrdemTable({ ordens, onAtualizarStatus, controle }: OrdemTablePr
                 <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end' }}>
                   {ordem.status === 'EM_PRODUCAO' && tem('CONSUMO_REGISTRAR') && (
                     <Tooltip title="Lançar consumo">
-                      <IconButton size="small" color="primary" component={RouterLink} to={`/ordens/${ordem.id}/lancar-consumo`}
-                        aria-label={`Lançar consumo da ordem ${ordem.codigo}`}>
+                      <IconButton
+                        size="small"
+                        color="primary"
+                        component={RouterLink}
+                        to={`/ordens/${ordem.id}/lancar-consumo`}
+                        aria-label={`Lançar consumo da ordem ${ordem.codigo}`}
+                      >
                         <PlaylistAddOutlinedIcon sx={{ fontSize: 16 }} />
                       </IconButton>
                     </Tooltip>
@@ -122,7 +135,10 @@ export function OrdemTable({ ordens, onAtualizarStatus, controle }: OrdemTablePr
                     <Tooltip title="Atualizar status">
                       <IconButton
                         size="small"
-                        onClick={(e) => { e.stopPropagation(); onAtualizarStatus(ordem) }}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          onAtualizarStatus(ordem)
+                        }}
                         color="primary"
                         aria-label={`Atualizar status da ordem ${ordem.codigo}`}
                       >

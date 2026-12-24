@@ -7,12 +7,13 @@ export interface PaginaLida {
   altura: number
 }
 
-const comoBytes = (arquivo: Blob) => new Promise<Uint8Array>((ok, falha) => {
-  const leitor = new FileReader()
-  leitor.onload = () => ok(new Uint8Array(leitor.result as ArrayBuffer))
-  leitor.onerror = () => falha(leitor.error)
-  leitor.readAsArrayBuffer(arquivo)
-})
+const comoBytes = (arquivo: Blob) =>
+  new Promise<Uint8Array>((ok, falha) => {
+    const leitor = new FileReader()
+    leitor.onload = () => ok(new Uint8Array(leitor.result as ArrayBuffer))
+    leitor.onerror = () => falha(leitor.error)
+    leitor.readAsArrayBuffer(arquivo)
+  })
 
 /** Abre o PDF com um leitor independente de quem o gerou: confere o que uma pessoa leria, e não o que foi pedido. */
 export async function lerPdf(arquivo: Blob): Promise<PaginaLida[]> {

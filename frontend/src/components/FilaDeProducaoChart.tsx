@@ -38,7 +38,10 @@ export function FilaDeProducaoChart({ contagem = {}, onSelecionar }: FilaDeProdu
         barWidth: 28,
         cursor: onSelecionar ? 'pointer' : 'default',
         label: { show: true, position: 'right', fontWeight: 600 },
-        data: ETAPAS_DA_FILA.map((etapa, i) => ({ value: quantidades[i], itemStyle: { color: etapa.cor, borderRadius: [0, 4, 4, 0] } })),
+        data: ETAPAS_DA_FILA.map((etapa, i) => ({
+          value: quantidades[i],
+          itemStyle: { color: etapa.cor, borderRadius: [0, 4, 4, 0] },
+        })),
       },
     ],
   }
@@ -49,24 +52,28 @@ export function FilaDeProducaoChart({ contagem = {}, onSelecionar }: FilaDeProdu
         <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
           Fila de produção
         </Typography>
-        <Typography
-          variant="caption"
-          sx={{ color: 'text.secondary', display: 'block', mb: 1 }}>
+        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1 }}>
           {totalAberto} {totalAberto === 1 ? 'ordem aberta' : 'ordens abertas'}
           {onSelecionar ? ' · clique numa barra para ver as ordens' : ''}
         </Typography>
         {totalAberto === 0 ? (
-          <Typography
-            sx={{ color: 'text.secondary', mt: 4, textAlign: 'center' }}>
+          <Typography sx={{ color: 'text.secondary', mt: 4, textAlign: 'center' }}>
             Nenhuma ordem em andamento
           </Typography>
         ) : (
           <>
-            <Box role="img" aria-label={`Fila de produção: ${ETAPAS_DA_FILA.map((etapa, i) => `${etapa.rotulo} ${quantidades[i]}`).join(', ')}.`}>
+            <Box
+              role="img"
+              aria-label={`Fila de produção: ${ETAPAS_DA_FILA.map((etapa, i) => `${etapa.rotulo} ${quantidades[i]}`).join(', ')}.`}
+            >
               <ReactECharts
                 option={option}
                 style={{ height: 220 }}
-                onEvents={onSelecionar ? { click: (e: { dataIndex: number }) => onSelecionar(ETAPAS_DA_FILA[e.dataIndex].status) } : undefined}
+                onEvents={
+                  onSelecionar
+                    ? { click: (e: { dataIndex: number }) => onSelecionar(ETAPAS_DA_FILA[e.dataIndex].status) }
+                    : undefined
+                }
               />
             </Box>
             <DadosDoGrafico
@@ -81,10 +88,9 @@ export function FilaDeProducaoChart({ contagem = {}, onSelecionar }: FilaDeProdu
             />
           </>
         )}
-        <Typography
-          variant="caption"
-          sx={{ color: 'text.secondary', display: 'block', mt: 1 }}>
-          {encerradas} {encerradas === 1 ? 'ordem encerrada' : 'ordens encerradas'} (concluídas ou canceladas) não entram na fila.
+        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 1 }}>
+          {encerradas} {encerradas === 1 ? 'ordem encerrada' : 'ordens encerradas'} (concluídas ou canceladas) não
+          entram na fila.
         </Typography>
       </CardContent>
     </Card>

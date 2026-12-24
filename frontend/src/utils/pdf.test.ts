@@ -3,9 +3,13 @@ import { lerPdf } from '../test/lerPdf'
 import { montarPdf, type DocumentoPdf } from './pdf'
 
 const documento = (extras: Partial<DocumentoPdf> = {}): DocumentoPdf => ({
-  titulo: 'Consumo de ordens', filtros: ['Desvio mínimo de 5%', 'Produto contém "eixo"'], emitidoEm: '24/12/2026, 10:30', orientacao: 'PAISAGEM',
+  titulo: 'Consumo de ordens',
+  filtros: ['Desvio mínimo de 5%', 'Produto contém "eixo"'],
+  emitidoEm: '24/12/2026, 10:30',
+  orientacao: 'PAISAGEM',
   colunas: [{ rotulo: 'Ordem' }, { rotulo: 'Descrição' }, { rotulo: 'Consumido', numerica: true }],
-  linhas: [['OP-1', 'Aço', '1.234,5']], ...extras,
+  linhas: [['OP-1', 'Aço', '1.234,5']],
+  ...extras,
 })
 const ler = (extras?: Partial<DocumentoPdf>) => lerPdf(montarPdf(documento(extras)))
 const descricaoLida = async (descricao: string) => {
@@ -18,8 +22,16 @@ describe('montarPdf', () => {
     const [{ textos }] = await ler()
 
     expect(textos).toEqual([
-      'Consumo de ordens', 'Emitido em 24/12/2026, 10:30', 'Filtros: Desvio mínimo de 5% · Produto contém "eixo"',
-      'Ordem', 'Descrição', 'Consumido', 'OP-1', 'Aço', '1.234,5', 'Página 1 de 1',
+      'Consumo de ordens',
+      'Emitido em 24/12/2026, 10:30',
+      'Filtros: Desvio mínimo de 5% · Produto contém "eixo"',
+      'Ordem',
+      'Descrição',
+      'Consumido',
+      'OP-1',
+      'Aço',
+      '1.234,5',
+      'Página 1 de 1',
     ])
   })
 
@@ -34,16 +46,23 @@ describe('montarPdf', () => {
 
     expect(paginas.length).toBeGreaterThan(2)
     paginas.forEach(({ textos }, i) => {
-      expect(textos).toEqual(expect.arrayContaining(['Ordem', 'Descrição', 'Consumido', `Página ${i + 1} de ${paginas.length}`]))
+      expect(textos).toEqual(
+        expect.arrayContaining(['Ordem', 'Descrição', 'Consumido', `Página ${i + 1} de ${paginas.length}`]),
+      )
       expect(textos.includes('Consumo de ordens')).toBe(i === 0)
     })
-    expect(paginas.flatMap(({ textos }) => textos.filter((t) => t.startsWith('OP-')))).toEqual(linhas.map(([ordem]) => ordem))
+    expect(paginas.flatMap(({ textos }) => textos.filter((t) => t.startsWith('OP-')))).toEqual(
+      linhas.map(([ordem]) => ordem),
+    )
   })
 
-  it.each(['Ø40 × 3 ≥ 10 µm', 'Ação “à prova” – 25 °C ± 0,5 ½ nº 2ª', 'Eixo\u00a0R50'])('CA-05: %j sai como foi escrito', async (texto) => {
-    // O micro e a letra grega mi têm o mesmo desenho na fonte, e o leitor devolve sempre a letra.
-    expect((await descricaoLida(texto)).replace(/\s/g, ' ')).toBe(texto.replace(/\s/g, ' ').replace('µ', 'μ'))
-  })
+  it.each(['Ø40 × 3 ≥ 10 µm', 'Ação “à prova” – 25 °C ± 0,5 ½ nº 2ª', 'Eixo\u00a0R50'])(
+    'CA-05: %j sai como foi escrito',
+    async (texto) => {
+      // O micro e a letra grega mi têm o mesmo desenho na fonte, e o leitor devolve sempre a letra.
+      expect((await descricaoLida(texto)).replace(/\s/g, ' ')).toBe(texto.replace(/\s/g, ' ').replace('µ', 'μ'))
+    },
+  )
 
   it('CA-05: acento em dois caracteres sai como um só', async () => {
     expect(await descricaoLida('Ac\u0327a\u0303o')).toBe('Ação')

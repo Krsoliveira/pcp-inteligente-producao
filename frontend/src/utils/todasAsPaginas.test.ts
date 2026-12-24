@@ -3,8 +3,10 @@ import { pagina } from '../test/fabricas'
 import { MAXIMO_DE_ITENS, buscarTodasAsPaginas } from './todasAsPaginas'
 
 const itens = Array.from({ length: 250 }, (_, i) => `item-${i}`)
-const servidor = (lista: string[]) => vi.fn(async (p: { pagina: number; tamanho: number }) =>
-  pagina(lista.slice(p.pagina * p.tamanho, (p.pagina + 1) * p.tamanho), { total: lista.length }))
+const servidor = (lista: string[]) =>
+  vi.fn(async (p: { pagina: number; tamanho: number }) =>
+    pagina(lista.slice(p.pagina * p.tamanho, (p.pagina + 1) * p.tamanho), { total: lista.length }),
+  )
 const identificar = (item: string) => item
 
 describe('buscarTodasAsPaginas', () => {
@@ -14,7 +16,11 @@ describe('buscarTodasAsPaginas', () => {
 
     expect(await buscarTodasAsPaginas({ consultar, identificar, aoAvancar })).toEqual(itens)
     expect(consultar.mock.calls.map(([p]) => p)).toEqual([0, 1, 2].map((n) => ({ pagina: n, tamanho: 100 })))
-    expect(aoAvancar.mock.calls).toEqual([[100, 250], [200, 250], [250, 250]])
+    expect(aoAvancar.mock.calls).toEqual([
+      [100, 250],
+      [200, 250],
+      [250, 250],
+    ])
   })
 
   it.each([0, 100])('com %i itens faz uma consulta só', async (quantidade) => {
@@ -36,8 +42,13 @@ describe('buscarTodasAsPaginas', () => {
     ['um item troca de página e sai repetido', pagina(itens.slice(99, 199), { total: 250 })],
     ['a página vem vazia antes do fim', pagina<string>([], { total: 250 })],
   ])('falha quando %s no meio da busca', async (_, segunda) => {
-    const consultar = vi.fn().mockResolvedValueOnce(pagina(itens.slice(0, 100), { total: 250 })).mockResolvedValue(segunda)
+    const consultar = vi
+      .fn()
+      .mockResolvedValueOnce(pagina(itens.slice(0, 100), { total: 250 }))
+      .mockResolvedValue(segunda)
 
-    await expect(buscarTodasAsPaginas({ consultar, identificar })).rejects.toThrow('Os dados mudaram durante a exportação')
+    await expect(buscarTodasAsPaginas({ consultar, identificar })).rejects.toThrow(
+      'Os dados mudaram durante a exportação',
+    )
   })
 })

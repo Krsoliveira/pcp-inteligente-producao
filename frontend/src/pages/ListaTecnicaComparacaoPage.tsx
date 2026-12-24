@@ -51,7 +51,9 @@ export function ListaTecnicaComparacaoPage() {
   const url = useParametrosDaUrl()
   const a = url.texto('a')
   const b = url.texto('b')
-  const mais = [...new Set(url.texto('mais').split(','))].filter((id) => id && id !== a && id !== b).slice(0, MAXIMO_DE_VERSOES - 2)
+  const mais = [...new Set(url.texto('mais').split(','))]
+    .filter((id) => id && id !== a && id !== b)
+    .slice(0, MAXIMO_DE_VERSOES - 2)
   const escolhidas = [a, b, ...mais]
   const varias = mais.length > 0
 
@@ -99,9 +101,19 @@ export function ListaTecnicaComparacaoPage() {
     mostrar(escolhidas.map((atual, i) => (i === posicao ? id : atual === id ? escolhidas[posicao] : atual)))
 
   const seletor = (posicao: number) => (
-    <TextField select size="small" label={`Versão ${LETRAS[posicao]}`} value={versoes.some((v) => v.id === escolhidas[posicao]) ? escolhidas[posicao] : ''}
-      onChange={(e) => escolher(posicao, e.target.value)} sx={{ minWidth: varias ? 120 : 200 }}>
-      {versoes.map((v) => <MenuItem key={v.id} value={v.id}>{v.versao}</MenuItem>)}
+    <TextField
+      select
+      size="small"
+      label={`Versão ${LETRAS[posicao]}`}
+      value={versoes.some((v) => v.id === escolhidas[posicao]) ? escolhidas[posicao] : ''}
+      onChange={(e) => escolher(posicao, e.target.value)}
+      sx={{ minWidth: varias ? 120 : 200 }}
+    >
+      {versoes.map((v) => (
+        <MenuItem key={v.id} value={v.id}>
+          {v.versao}
+        </MenuItem>
+      ))}
     </TextField>
   )
 
@@ -110,7 +122,11 @@ export function ListaTecnicaComparacaoPage() {
       <PageHeader
         titulo="Comparar versões"
         subtitulo={material ? `${codigo} — ${material.descricao}` : 'Escolha duas versões da mesma lista técnica'}
-        breadcrumbs={[{ label: 'Cadastros' }, { label: 'Listas técnicas', href: '/listas-tecnicas' }, { label: 'Comparar' }]}
+        breadcrumbs={[
+          { label: 'Cadastros' },
+          { label: 'Listas técnicas', href: '/listas-tecnicas' },
+          { label: 'Comparar' },
+        ]}
       />
 
       {(!a || !b) && <Alert severity="info">Abra uma lista técnica e use "Comparar" em uma das outras versões.</Alert>}
@@ -128,14 +144,20 @@ export function ListaTecnicaComparacaoPage() {
             <Box key={id} sx={{ display: 'flex', alignItems: 'center' }}>
               {seletor(i + 2)}
               <Tooltip title="Tirar da comparação">
-                <IconButton aria-label={`Tirar a versão ${rotuloDaVersao(id)} da comparação`} size="small" onClick={() => mostrar(escolhidas.filter((v) => v !== id))}>
+                <IconButton
+                  aria-label={`Tirar a versão ${rotuloDaVersao(id)} da comparação`}
+                  size="small"
+                  onClick={() => mostrar(escolhidas.filter((v) => v !== id))}
+                >
                   <CloseIcon fontSize="small" />
                 </IconButton>
               </Tooltip>
             </Box>
           ))}
           {proximaLivre && escolhidas.length < MAXIMO_DE_VERSOES && (
-            <Button size="small" startIcon={<AddIcon />} onClick={() => mostrar([...escolhidas, proximaLivre.id])}>Adicionar versão</Button>
+            <Button size="small" startIcon={<AddIcon />} onClick={() => mostrar([...escolhidas, proximaLivre.id])}>
+              Adicionar versão
+            </Button>
           )}
           {!varias && comparacao && !comparacaoQuery.isError && (
             <>
@@ -146,16 +168,23 @@ export function ListaTecnicaComparacaoPage() {
         </Box>
       )}
 
-      {(varias ? prontas.length === 0 && (comparacaoQuery.isFetching || extras.some((e) => e.isLoading)) : comparacaoQuery.isLoading) && <Skeleton variant="rounded" height={240} />}
+      {(varias
+        ? prontas.length === 0 && (comparacaoQuery.isFetching || extras.some((e) => e.isLoading))
+        : comparacaoQuery.isLoading) && <Skeleton variant="rounded" height={240} />}
       {comparacaoQuery.isError && (
-        <Alert severity="error">{mensagemDeErroDaApi(comparacaoQuery.error, 'Não foi possível comparar as versões.')}</Alert>
+        <Alert severity="error">
+          {mensagemDeErroDaApi(comparacaoQuery.error, 'Não foi possível comparar as versões.')}
+        </Alert>
       )}
 
-      {extras.map((e, i) => e.isError && (
-        <Alert key={mais[i]} severity="error" sx={{ mt: 1 }}>
-          Versão {rotuloDaVersao(mais[i])}: {mensagemDeErroDaApi(e.error, 'não foi possível comparar.')}
-        </Alert>
-      ))}
+      {extras.map(
+        (e, i) =>
+          e.isError && (
+            <Alert key={mais[i]} severity="error" sx={{ mt: 1 }}>
+              Versão {rotuloDaVersao(mais[i])}: {mensagemDeErroDaApi(e.error, 'não foi possível comparar.')}
+            </Alert>
+          ),
+      )}
 
       {varias && prontas.length > 0 && (
         <Box sx={{ mt: prontas.length < escolhidas.length - 1 ? 2 : 0 }}>
@@ -174,15 +203,17 @@ export function ListaTecnicaComparacaoPage() {
 
           {comparacao.versaoA.quantidadeBase !== comparacao.versaoB.quantidadeBase && (
             <Alert severity="info" sx={{ mb: 2 }}>
-              As versões usam bases diferentes: a {comparacao.versaoA.versao} vale para {formatarQuantidade(comparacao.versaoA.quantidadeBase)} e a{' '}
-              {comparacao.versaoB.versao} para {formatarQuantidade(comparacao.versaoB.quantidadeBase)}. A comparação é por unidade produzida; as
+              As versões usam bases diferentes: a {comparacao.versaoA.versao} vale para{' '}
+              {formatarQuantidade(comparacao.versaoA.quantidadeBase)} e a {comparacao.versaoB.versao} para{' '}
+              {formatarQuantidade(comparacao.versaoB.quantidadeBase)}. A comparação é por unidade produzida; as
               quantidades abaixo são as de cada versão.
             </Alert>
           )}
 
           {!comparacao.temDiferencas && (
             <Alert severity="success" sx={{ mb: 2 }}>
-              As versões {comparacao.versaoA.versao} e {comparacao.versaoB.versao} têm os mesmos componentes e quantidades.
+              As versões {comparacao.versaoA.versao} e {comparacao.versaoB.versao} têm os mesmos componentes e
+              quantidades.
             </Alert>
           )}
 
@@ -205,19 +236,36 @@ export function ListaTecnicaComparacaoPage() {
                     return (
                       <TableRow key={`${situacao}-${item.materialComponenteId}`} hover>
                         <TableCell>
-                          <Chip label={ROTULO[situacao]} size="small" sx={(t) => ({ bgcolor: alpha(cor(t.palette), 0.08), color: cor(t.palette), fontWeight: 600, fontSize: '0.7rem', border: 'none' })} />
+                          <Chip
+                            label={ROTULO[situacao]}
+                            size="small"
+                            sx={(t) => ({
+                              bgcolor: alpha(cor(t.palette), 0.08),
+                              color: cor(t.palette),
+                              fontWeight: 600,
+                              fontSize: '0.7rem',
+                              border: 'none',
+                            })}
+                          />
                         </TableCell>
                         <TableCell>
-                          <Typography
-                            variant="body2"
-                            noWrap
-                            sx={{ fontWeight: 600, fontFamily: 'monospace' }}>
+                          <Typography variant="body2" noWrap sx={{ fontWeight: 600, fontFamily: 'monospace' }}>
                             {componente ? formatarCodigoMaterial(componente.codigo) : '—'}
                           </Typography>
                         </TableCell>
-                        <TableCell>{componente?.descricao ?? `${item.materialComponenteId.substring(0, 8)}…`}</TableCell>
-                        <TableCell align="right">{item.quantidadeA === null ? '—' : formatarQuantidade(item.quantidadeA, item.unidadeA ?? undefined)}</TableCell>
-                        <TableCell align="right">{item.quantidadeB === null ? '—' : formatarQuantidade(item.quantidadeB, item.unidadeB ?? undefined)}</TableCell>
+                        <TableCell>
+                          {componente?.descricao ?? `${item.materialComponenteId.substring(0, 8)}…`}
+                        </TableCell>
+                        <TableCell align="right">
+                          {item.quantidadeA === null
+                            ? '—'
+                            : formatarQuantidade(item.quantidadeA, item.unidadeA ?? undefined)}
+                        </TableCell>
+                        <TableCell align="right">
+                          {item.quantidadeB === null
+                            ? '—'
+                            : formatarQuantidade(item.quantidadeB, item.unidadeB ?? undefined)}
+                        </TableCell>
                       </TableRow>
                     )
                   })}

@@ -41,9 +41,21 @@ type Sentido = 'subir' | 'descer'
 const idDoBotao = (chave: string, sentido: Sentido) => `pdf-${sentido}-${chave}`
 
 /** Escolhe as colunas do PDF, a ordem delas e a orientação da página. */
-export function JanelaDePdf({ layouts, colunas, onColunas, orientacao, onOrientacao, gerando, andamento, erro, onGerar, onFechar }: JanelaDePdfProps) {
+export function JanelaDePdf({
+  layouts,
+  colunas,
+  onColunas,
+  orientacao,
+  onOrientacao,
+  gerando,
+  andamento,
+  erro,
+  onGerar,
+  onFechar,
+}: JanelaDePdfProps) {
   const marcadas = colunas.filter((c) => c.marcada).length
-  const marcar = (chave: string, marcada: boolean) => onColunas(colunas.map((c) => (c.chave === chave ? { ...c, marcada } : c)))
+  const marcar = (chave: string, marcada: boolean) =>
+    onColunas(colunas.map((c) => (c.chave === chave ? { ...c, marcada } : c)))
 
   const mover = (posicao: number, sentido: Sentido) => {
     const destino = sentido === 'subir' ? posicao - 1 : posicao + 1
@@ -67,33 +79,69 @@ export function JanelaDePdf({ layouts, colunas, onColunas, orientacao, onOrienta
             <FormLabel component="legend">Colunas, na ordem em que aparecem</FormLabel>
             <FormControlLabel
               label="Todas as colunas"
-              control={(
-                <Checkbox size="small" checked={marcadas === colunas.length} indeterminate={marcadas > 0 && marcadas < colunas.length}
-                  onChange={(e) => onColunas(colunas.map((c) => ({ ...c, marcada: e.target.checked })))} />
-              )}
+              control={
+                <Checkbox
+                  size="small"
+                  checked={marcadas === colunas.length}
+                  indeterminate={marcadas > 0 && marcadas < colunas.length}
+                  onChange={(e) => onColunas(colunas.map((c) => ({ ...c, marcada: e.target.checked })))}
+                />
+              }
             />
-            <Box component="ol" aria-label="Colunas do PDF" sx={{ listStyle: 'none', m: 0, p: 0, borderTop: '1px solid', borderColor: 'divider' }}>
+            <Box
+              component="ol"
+              aria-label="Colunas do PDF"
+              sx={{ listStyle: 'none', m: 0, p: 0, borderTop: '1px solid', borderColor: 'divider' }}
+            >
               {colunas.map(({ chave, rotulo, marcada }, i) => (
                 <Box component="li" key={chave} sx={{ display: 'flex', alignItems: 'center' }}>
-                  <FormControlLabel sx={{ flex: 1, mr: 1 }} label={rotulo}
-                    control={<Checkbox size="small" checked={marcada} onChange={(e) => marcar(chave, e.target.checked)} />} />
+                  <FormControlLabel
+                    sx={{ flex: 1, mr: 1 }}
+                    label={rotulo}
+                    control={
+                      <Checkbox size="small" checked={marcada} onChange={(e) => marcar(chave, e.target.checked)} />
+                    }
+                  />
                   {/* aria-disabled em vez de disabled: ao chegar à ponta, o botão continua com o foco. */}
-                  <IconButton id={idDoBotao(chave, 'subir')} size="small" aria-label={`Subir ${rotulo}`} disabled={gerando}
-                    aria-disabled={i === 0} sx={{ opacity: i === 0 ? 0.3 : 1 }} onClick={() => mover(i, 'subir')}>
+                  <IconButton
+                    id={idDoBotao(chave, 'subir')}
+                    size="small"
+                    aria-label={`Subir ${rotulo}`}
+                    disabled={gerando}
+                    aria-disabled={i === 0}
+                    sx={{ opacity: i === 0 ? 0.3 : 1 }}
+                    onClick={() => mover(i, 'subir')}
+                  >
                     <ArrowUpwardIcon fontSize="small" />
                   </IconButton>
-                  <IconButton id={idDoBotao(chave, 'descer')} size="small" aria-label={`Descer ${rotulo}`} disabled={gerando}
-                    aria-disabled={i === colunas.length - 1} sx={{ opacity: i === colunas.length - 1 ? 0.3 : 1 }} onClick={() => mover(i, 'descer')}>
+                  <IconButton
+                    id={idDoBotao(chave, 'descer')}
+                    size="small"
+                    aria-label={`Descer ${rotulo}`}
+                    disabled={gerando}
+                    aria-disabled={i === colunas.length - 1}
+                    sx={{ opacity: i === colunas.length - 1 ? 0.3 : 1 }}
+                    onClick={() => mover(i, 'descer')}
+                  >
                     <ArrowDownwardIcon fontSize="small" />
                   </IconButton>
                 </Box>
               ))}
             </Box>
-            {marcadas === 0 && <FormHelperText role="alert" sx={{ mx: 0 }}>Marque ao menos uma coluna.</FormHelperText>}
+            {marcadas === 0 && (
+              <FormHelperText role="alert" sx={{ mx: 0 }}>
+                Marque ao menos uma coluna.
+              </FormHelperText>
+            )}
           </FormControl>
           <FormControl disabled={gerando}>
             <FormLabel id="pdf-orientacao">Página (A4)</FormLabel>
-            <RadioGroup row aria-labelledby="pdf-orientacao" value={orientacao} onChange={(e) => onOrientacao(e.target.value as Orientacao)}>
+            <RadioGroup
+              row
+              aria-labelledby="pdf-orientacao"
+              value={orientacao}
+              onChange={(e) => onOrientacao(e.target.value as Orientacao)}
+            >
               <FormControlLabel value="PAISAGEM" control={<Radio size="small" />} label="Paisagem" />
               <FormControlLabel value="RETRATO" control={<Radio size="small" />} label="Retrato" />
             </RadioGroup>
@@ -101,8 +149,12 @@ export function JanelaDePdf({ layouts, colunas, onColunas, orientacao, onOrienta
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onFechar} disabled={gerando}>Cancelar</Button>
-        <Button variant="contained" onClick={onGerar} disabled={gerando || marcadas === 0}>{gerando ? andamento : 'Gerar PDF'}</Button>
+        <Button onClick={onFechar} disabled={gerando}>
+          Cancelar
+        </Button>
+        <Button variant="contained" onClick={onGerar} disabled={gerando || marcadas === 0}>
+          {gerando ? andamento : 'Gerar PDF'}
+        </Button>
       </DialogActions>
     </Dialog>
   )

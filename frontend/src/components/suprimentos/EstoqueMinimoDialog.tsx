@@ -36,20 +36,29 @@ export function EstoqueMinimoDialog({ posicao, onFechar }: EstoqueMinimoDialogPr
   const temMinimo = lida.estoqueMinimo !== null
 
   const { mutate: salvar, isPending: salvando } = useMutation({
-    mutationFn: (quantidade: number | null) => definirEstoqueMinimo(lida.materialId, { quantidade, versao: lida.versaoDoMaterial }),
+    mutationFn: (quantidade: number | null) =>
+      definirEstoqueMinimo(lida.materialId, { quantidade, versao: lida.versaoDoMaterial }),
     onSuccess: onFechar,
     onError: (err: unknown) => {
       setConflito(ehEdicaoConcorrente(err))
       setErro(mensagemDeErroDaApi(err, 'Não foi possível salvar o estoque mínimo. Tente novamente.'))
     },
     // Na recusa também: ela costuma vir de mudança feita por outra pessoa.
-    onSettled: () => { invalidarEstoqueMinimo(queryClient) },
+    onSettled: () => {
+      invalidarEstoqueMinimo(queryClient)
+    },
   })
 
   /** Vem da consulta do estoque, e não do material: quem define o mínimo pode não ter acesso ao cadastro. */
   const { mutate: carregarValorAtual, isPending: recarregando } = useMutation({
     mutationFn: () => consultarEstoqueDoMaterial(lida.materialId),
-    onSuccess: (atual) => { setLida(atual); setTexto(paraDigitar(atual.estoqueMinimo)); setErroDoCampo(null); setErro(null); setConflito(false) },
+    onSuccess: (atual) => {
+      setLida(atual)
+      setTexto(paraDigitar(atual.estoqueMinimo))
+      setErroDoCampo(null)
+      setErro(null)
+      setConflito(false)
+    },
     onError: (err: unknown) => {
       setErro(mensagemDeErroDaApi(err, 'Não foi possível carregar o valor atual. Tente novamente.'))
     },
@@ -67,43 +76,84 @@ export function EstoqueMinimoDialog({ posicao, onFechar }: EstoqueMinimoDialogPr
     evento.preventDefault()
     if (bloqueado) return
     const lido = lerQuantidadeDigitada(texto)
-    if ('erro' in lido) { setErroDoCampo(lido.erro); return }
-    if (lido.valor === lida.estoqueMinimo) { onFechar(); return }
+    if ('erro' in lido) {
+      setErroDoCampo(lido.erro)
+      return
+    }
+    if (lido.valor === lida.estoqueMinimo) {
+      onFechar()
+      return
+    }
     salvar(lido.valor)
   }
 
   return (
-    <Dialog open onClose={salvando ? undefined : onFechar} fullWidth maxWidth="xs" aria-labelledby="titulo-estoque-minimo">
-      <DialogTitle id="titulo-estoque-minimo">{posicao.estoqueMinimo === null ? 'Definir estoque mínimo' : 'Alterar estoque mínimo'}</DialogTitle>
+    <Dialog
+      open
+      onClose={salvando ? undefined : onFechar}
+      fullWidth
+      maxWidth="xs"
+      aria-labelledby="titulo-estoque-minimo"
+    >
+      <DialogTitle id="titulo-estoque-minimo">
+        {posicao.estoqueMinimo === null ? 'Definir estoque mínimo' : 'Alterar estoque mínimo'}
+      </DialogTitle>
       <Box component="form" onSubmit={enviar} noValidate sx={{ display: 'contents' }}>
         <DialogContent dividers>
           <Stack spacing={2}>
             {erro && (
               // O botão desce para a linha de baixo, em vez de espremer a mensagem.
-              <Alert severity={conflito ? 'warning' : 'error'} sx={{ flexWrap: 'wrap', '& .MuiAlert-message': { flex: '1 1 240px' } }}
-                action={conflito ? (
-                  <Button color="inherit" size="small" sx={{ whiteSpace: 'nowrap' }} onClick={() => carregarValorAtual()} disabled={recarregando}>
-                    {recarregando ? 'Carregando…' : 'Carregar valor atual'}
-                  </Button>
-                ) : undefined}>
+              <Alert
+                severity={conflito ? 'warning' : 'error'}
+                sx={{ flexWrap: 'wrap', '& .MuiAlert-message': { flex: '1 1 240px' } }}
+                action={
+                  conflito ? (
+                    <Button
+                      color="inherit"
+                      size="small"
+                      sx={{ whiteSpace: 'nowrap' }}
+                      onClick={() => carregarValorAtual()}
+                      disabled={recarregando}
+                    >
+                      {recarregando ? 'Carregando…' : 'Carregar valor atual'}
+                    </Button>
+                  ) : undefined
+                }
+              >
                 {erro}
               </Alert>
             )}
             <DialogContentText variant="body2" sx={{ overflowWrap: 'anywhere' }}>
-              {posicao.descricao}. O estoque avisa quando o saldo disponível fica menor que o mínimo. Ordens e consumos não são bloqueados.
+              {posicao.descricao}. O estoque avisa quando o saldo disponível fica menor que o mínimo. Ordens e consumos
+              não são bloqueados.
             </DialogContentText>
-            <TextField label="Estoque mínimo *" value={texto} onChange={(e) => alterar(e.target.value)} fullWidth autoFocus
-              error={erroDoCampo !== null} helperText={erroDoCampo ?? 'Ex.: 1500 ou 1500,5'}
+            <TextField
+              label="Estoque mínimo *"
+              value={texto}
+              onChange={(e) => alterar(e.target.value)}
+              fullWidth
+              autoFocus
+              error={erroDoCampo !== null}
+              helperText={erroDoCampo ?? 'Ex.: 1500 ou 1500,5'}
               slotProps={{
                 input: { endAdornment: <InputAdornment position="end">{posicao.unidadeDeMedida}</InputAdornment> },
                 htmlInput: { inputMode: 'decimal', autoComplete: 'off', 'aria-required': true },
-              }} />
+              }}
+            />
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2, flexWrap: 'wrap', rowGap: 1 }}>
-          {temMinimo && <Button color="warning" onClick={() => salvar(null)} disabled={bloqueado} sx={{ mr: 'auto' }}>Remover mínimo</Button>}
-          <Button onClick={onFechar} disabled={salvando}>Cancelar</Button>
-          <Button type="submit" variant="contained" disabled={bloqueado}>{salvando ? 'Salvando…' : 'Salvar'}</Button>
+          {temMinimo && (
+            <Button color="warning" onClick={() => salvar(null)} disabled={bloqueado} sx={{ mr: 'auto' }}>
+              Remover mínimo
+            </Button>
+          )}
+          <Button onClick={onFechar} disabled={salvando}>
+            Cancelar
+          </Button>
+          <Button type="submit" variant="contained" disabled={bloqueado}>
+            {salvando ? 'Salvando…' : 'Salvar'}
+          </Button>
         </DialogActions>
       </Box>
     </Dialog>

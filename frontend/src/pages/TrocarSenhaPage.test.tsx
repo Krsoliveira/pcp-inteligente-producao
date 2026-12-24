@@ -28,7 +28,11 @@ vi.mock('../api/auth', () => ({
 }))
 
 function montar(obrigatoria: boolean) {
-  return renderizarTela(<TrocarSenhaPage />, { rotas: ['/minha-senha'], padrao: '/minha-senha', usuario: { deveTrocarSenha: obrigatoria } })
+  return renderizarTela(<TrocarSenhaPage />, {
+    rotas: ['/minha-senha'],
+    padrao: '/minha-senha',
+    usuario: { deveTrocarSenha: obrigatoria },
+  })
 }
 
 async function preencher(atual: string, nova: string, confirmacao: string) {
@@ -57,7 +61,12 @@ describe('validarNovaSenha', () => {
 })
 
 describe('TrocarSenhaPage', () => {
-  beforeEach(() => { trocarMock.mockReset(); rejeitarCom = null; loginMock.mockClear(); loginFalha = false })
+  beforeEach(() => {
+    trocarMock.mockReset()
+    rejeitarCom = null
+    loginMock.mockClear()
+    loginFalha = false
+  })
 
   it('no primeiro acesso explica que a senha é provisória e pede a provisória como senha atual', () => {
     montar(true)

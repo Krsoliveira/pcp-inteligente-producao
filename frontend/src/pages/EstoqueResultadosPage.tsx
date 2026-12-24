@@ -35,14 +35,29 @@ export function EstoqueResultadosPage() {
   const [somenteComSaldo, setSomenteComSaldo] = useState(saldoAplicado)
   const [abaixoDoMinimo, setAbaixoDoMinimo] = useState(minimoAplicado)
   useSincronizarAoMudar([buscaAplicada, tipoAplicado, saldoAplicado, minimoAplicado], () => {
-    setBusca(buscaAplicada); setTipo(tipoAplicado ?? 'TODOS'); setSomenteComSaldo(saldoAplicado); setAbaixoDoMinimo(minimoAplicado)
+    setBusca(buscaAplicada)
+    setTipo(tipoAplicado ?? 'TODOS')
+    setSomenteComSaldo(saldoAplicado)
+    setAbaixoDoMinimo(minimoAplicado)
   })
 
   const filtro = {
-    busca: buscaAplicada || undefined, tipo: tipoAplicado,
-    somenteComSaldo: saldoAplicado || undefined, abaixoDoMinimo: minimoAplicado || undefined,
+    busca: buscaAplicada || undefined,
+    tipo: tipoAplicado,
+    somenteComSaldo: saldoAplicado || undefined,
+    abaixoDoMinimo: minimoAplicado || undefined,
   }
-  const { itens: posicoes, total, pagina, tamanho, isLoading, isError, error, isPlaceholderData, falhouSemDados } = usePesquisaPaginada({
+  const {
+    itens: posicoes,
+    total,
+    pagina,
+    tamanho,
+    isLoading,
+    isError,
+    error,
+    isPlaceholderData,
+    falhouSemDados,
+  } = usePesquisaPaginada({
     url,
     chave: ['estoque', 'pesquisa', buscaAplicada, tipoAplicado, saldoAplicado, minimoAplicado],
     consultar: ({ pagina, tamanho }) => pesquisarEstoque({ ...filtro, pagina, tamanho }),
@@ -50,40 +65,80 @@ export function EstoqueResultadosPage() {
   const tabela = useTabelaInterativa(posicoes, colunasDeEstoque)
   const filtrando = buscaAplicada !== '' || tipoAplicado !== undefined || saldoAplicado || minimoAplicado
 
-  const aplicar = ({ comSaldo = somenteComSaldo, abaixo = abaixoDoMinimo } = {}) => url.atualizar({
-    busca: busca.trim(),
-    tipo: tipo === 'TODOS' ? undefined : tipo,
-    somenteComSaldo: comSaldo ? 'true' : undefined,
-    abaixoDoMinimo: abaixo ? 'true' : undefined,
-    pagina: undefined,
-  })
+  const aplicar = ({ comSaldo = somenteComSaldo, abaixo = abaixoDoMinimo } = {}) =>
+    url.atualizar({
+      busca: busca.trim(),
+      tipo: tipo === 'TODOS' ? undefined : tipo,
+      somenteComSaldo: comSaldo ? 'true' : undefined,
+      abaixoDoMinimo: abaixo ? 'true' : undefined,
+      pagina: undefined,
+    })
   const pesquisar = () => aplicar()
   // Os interruptores aplicam na hora, com o que já estiver digitado, como se apertasse Pesquisar.
-  const alternarSaldo = (comSaldo: boolean) => { setSomenteComSaldo(comSaldo); aplicar({ comSaldo }) }
-  const alternarMinimo = (abaixo: boolean) => { setAbaixoDoMinimo(abaixo); aplicar({ abaixo }) }
+  const alternarSaldo = (comSaldo: boolean) => {
+    setSomenteComSaldo(comSaldo)
+    aplicar({ comSaldo })
+  }
+  const alternarMinimo = (abaixo: boolean) => {
+    setAbaixoDoMinimo(abaixo)
+    aplicar({ abaixo })
+  }
   const limpar = () => {
-    setBusca(''); setTipo('TODOS'); setSomenteComSaldo(false); setAbaixoDoMinimo(false)
-    url.atualizar({ busca: undefined, tipo: undefined, somenteComSaldo: undefined, abaixoDoMinimo: undefined, pagina: undefined })
+    setBusca('')
+    setTipo('TODOS')
+    setSomenteComSaldo(false)
+    setAbaixoDoMinimo(false)
+    url.atualizar({
+      busca: undefined,
+      tipo: undefined,
+      somenteComSaldo: undefined,
+      abaixoDoMinimo: undefined,
+      pagina: undefined,
+    })
   }
 
   return (
     <Box>
       <PageHeader
         titulo="Estoque"
-        subtitulo={isLoading ? '…' : falhouSemDados ? undefined : `${filtrando ? contagem(total, 'material encontrado', 'materiais encontrados') : contagem(total, 'material', 'materiais')} · saldo calculado a partir dos lotes`}
+        subtitulo={
+          isLoading
+            ? '…'
+            : falhouSemDados
+              ? undefined
+              : `${filtrando ? contagem(total, 'material encontrado', 'materiais encontrados') : contagem(total, 'material', 'materiais')} · saldo calculado a partir dos lotes`
+        }
         breadcrumbs={[{ label: 'Suprimentos' }, { label: 'Estoque', href: '/estoque' }, { label: 'Resultados' }]}
-        action={<ExportarEstoque filtro={filtro} aplicarColunas={tabela.aplicar} filtrosDasColunas={descreverFiltros(tabela.controle)} desabilitado={total === 0 || isPlaceholderData} />}
+        action={
+          <ExportarEstoque
+            filtro={filtro}
+            aplicarColunas={tabela.aplicar}
+            filtrosDasColunas={descreverFiltros(tabela.controle)}
+            desabilitado={total === 0 || isPlaceholderData}
+          />
+        }
       />
 
       <AlertaDeEstoque />
 
       <PainelDeConsulta onPesquisar={pesquisar} onLimpar={limpar}>
-        <CamposFiltroEstoque busca={busca} onBusca={setBusca} tipo={tipo} onTipo={setTipo}
-          somenteComSaldo={somenteComSaldo} onSomenteComSaldo={alternarSaldo}
-          abaixoDoMinimo={abaixoDoMinimo} onAbaixoDoMinimo={alternarMinimo} />
+        <CamposFiltroEstoque
+          busca={busca}
+          onBusca={setBusca}
+          tipo={tipo}
+          onTipo={setTipo}
+          somenteComSaldo={somenteComSaldo}
+          onSomenteComSaldo={alternarSaldo}
+          abaixoDoMinimo={abaixoDoMinimo}
+          onAbaixoDoMinimo={alternarMinimo}
+        />
       </PainelDeConsulta>
 
-      {isError && <Alert severity="error" sx={{ mb: 2 }}>{mensagemDeErroAoCarregar(error, 'Não foi possível carregar o estoque.')}</Alert>}
+      {isError && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {mensagemDeErroAoCarregar(error, 'Não foi possível carregar o estoque.')}
+        </Alert>
+      )}
 
       {!falhouSemDados && (
         <Card>
@@ -93,11 +148,20 @@ export function EstoqueResultadosPage() {
             <EmptyState
               Icone={WarehouseIcon}
               titulo={filtrando ? 'Nenhum material encontrado com os filtros' : 'Nenhum material cadastrado'}
-              descricao={filtrando ? 'Tente ajustar os filtros de busca.' : 'O estoque nasce das entradas de notas fiscais e das ordens de produção concluídas.'}
+              descricao={
+                filtrando
+                  ? 'Tente ajustar os filtros de busca.'
+                  : 'O estoque nasce das entradas de notas fiscais e das ordens de produção concluídas.'
+              }
             />
           ) : (
             <Box sx={{ opacity: isPlaceholderData ? 0.6 : 1, transition: 'opacity 150ms' }}>
-              <ResumoDaTabela exibidas={tabela.linhas.length} naPagina={posicoes.length} filtrando={tabela.controle.filtrando} onLimpar={tabela.controle.limparFiltros} />
+              <ResumoDaTabela
+                exibidas={tabela.linhas.length}
+                naPagina={posicoes.length}
+                filtrando={tabela.controle.filtrando}
+                onLimpar={tabela.controle.limparFiltros}
+              />
               <EstoqueTable posicoes={tabela.linhas} controle={tabela.controle} />
               <PaginacaoTabela
                 total={total}

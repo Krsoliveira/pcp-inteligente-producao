@@ -11,7 +11,11 @@ export function formatarData(data: string | null | undefined): string {
 export function formatarDataHora(instante: string | null | undefined): string {
   if (!instante) return '—'
   return new Date(instante).toLocaleString('pt-BR', {
-    day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
   })
 }
 
@@ -47,14 +51,16 @@ export function diaDaquiA(dias: number): string {
 const DIAS_ALERTA_DE_VENCIMENTO = 30
 
 /** "Vence hoje", "Vence em 1 dia", "Vence em 30 dias". */
-export const prazoDeValidade = (dias: number) => (dias === 0 ? 'Vence hoje' : `Vence em ${contagem(dias, 'dia', 'dias')}`)
+export const prazoDeValidade = (dias: number) =>
+  dias === 0 ? 'Vence hoje' : `Vence em ${contagem(dias, 'dia', 'dias')}`
 
 /** O aviso de validade do lote, ou `null` quando não há o que avisar: longe de vencer, ou já consumido. */
 export function avisoDeValidade(lote: Lote): { texto: string; vencido: boolean } | null {
   const dias = diasAte(lote.dataValidade)
   if (lote.status === 'CONSUMIDO') return null
   if (lote.validadeExpirada) return { texto: `Venceu há ${contagem(Math.max(1, -dias), 'dia', 'dias')}`, vencido: true }
-  if (lote.status === 'DISPONIVEL' && dias >= 0 && dias <= DIAS_ALERTA_DE_VENCIMENTO) return { texto: prazoDeValidade(dias), vencido: false }
+  if (lote.status === 'DISPONIVEL' && dias >= 0 && dias <= DIAS_ALERTA_DE_VENCIMENTO)
+    return { texto: prazoDeValidade(dias), vencido: false }
   return null
 }
 

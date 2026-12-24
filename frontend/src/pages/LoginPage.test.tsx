@@ -151,13 +151,19 @@ describe('LoginPage', () => {
     expect(await screen.findByText(/aguarde 3 segundos/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Entrar' })).toBeDisabled()
 
-    act(() => { vi.advanceTimersByTime(1000) })
+    act(() => {
+      vi.advanceTimersByTime(1000)
+    })
     expect(await screen.findByText(/aguarde 2 segundos/i)).toBeInTheDocument()
 
-    act(() => { vi.advanceTimersByTime(1000) })
+    act(() => {
+      vi.advanceTimersByTime(1000)
+    })
     expect(await screen.findByText(/aguarde 1 segundo para/i)).toBeInTheDocument()
 
-    act(() => { vi.advanceTimersByTime(1000) })
+    act(() => {
+      vi.advanceTimersByTime(1000)
+    })
     await waitFor(() => expect(screen.queryByText(/aguarde/i)).not.toBeInTheDocument())
     expect(screen.getByRole('button', { name: 'Entrar' })).toBeEnabled()
   })

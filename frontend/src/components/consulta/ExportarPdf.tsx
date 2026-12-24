@@ -29,7 +29,16 @@ const PAUSA_PARA_DESENHAR_MS = 50
 const ORIENTACAO_INICIAL: Orientacao = 'PAISAGEM'
 
 /** Botão que abre a escolha de colunas e gera o PDF no navegador. A escolha vale enquanto a tela estiver aberta. */
-export function ExportarPdf<T>({ relatorio, titulo, nomeDoArquivo, colunas, filtros, obterLinhas, mensagemDeErro, desabilitado }: ExportarPdfProps<T>) {
+export function ExportarPdf<T>({
+  relatorio,
+  titulo,
+  nomeDoArquivo,
+  colunas,
+  filtros,
+  obterLinhas,
+  mensagemDeErro,
+  desabilitado,
+}: ExportarPdfProps<T>) {
   const [aberta, setAberta] = useState(false)
   const [escolha, setEscolha] = useState(() => todasAsColunas(colunas))
   const [orientacao, setOrientacao] = useState(ORIENTACAO_INICIAL)
@@ -44,38 +53,62 @@ export function ExportarPdf<T>({ relatorio, titulo, nomeDoArquivo, colunas, filt
       setAndamento('')
       const { montarPdf } = await import('../../utils/pdf')
       await new Promise((continuar) => setTimeout(continuar, PAUSA_PARA_DESENHAR_MS))
-      baixarArquivo(nomeDoArquivo, montarPdf({
-        titulo, filtros, orientacao, colunas: escolhidas,
-        emitidoEm: formatarDataHora(new Date().toISOString()),
-        linhas: itens.map((item) => escolhidas.map((c) => textoParaLeitura(c.valor(item)))),
-      }))
+      baixarArquivo(
+        nomeDoArquivo,
+        montarPdf({
+          titulo,
+          filtros,
+          orientacao,
+          colunas: escolhidas,
+          emitidoEm: formatarDataHora(new Date().toISOString()),
+          linhas: itens.map((item) => escolhidas.map((c) => textoParaLeitura(c.valor(item)))),
+        }),
+      )
     },
     onSuccess: () => setAberta(false),
   })
   const marcadas = chavesMarcadas(escolha)
-  const mudouOLayout = layout !== null && (orientacao !== layout.orientacao
-    || marcadas.join() !== chavesMarcadas(aplicarLayout(colunas, layout)).join())
+  const mudouOLayout =
+    layout !== null &&
+    (orientacao !== layout.orientacao || marcadas.join() !== chavesMarcadas(aplicarLayout(colunas, layout)).join())
   const aplicar = (novo: LayoutDeRelatorio | null) => {
     setLayout(novo)
     setEscolha(novo ? aplicarLayout(colunas, novo) : todasAsColunas(colunas))
     setOrientacao(novo?.orientacao ?? ORIENTACAO_INICIAL)
   }
-  const abrir = () => { geracao.reset(); setAberta(true) }
+  const abrir = () => {
+    geracao.reset()
+    setAberta(true)
+  }
 
   return (
     <>
-      <Button variant="outlined" startIcon={<PictureAsPdfIcon />} onClick={abrir} disabled={desabilitado}>Exportar PDF</Button>
+      <Button variant="outlined" startIcon={<PictureAsPdfIcon />} onClick={abrir} disabled={desabilitado}>
+        Exportar PDF
+      </Button>
       {aberta && (
         <JanelaDePdf
-          layouts={(
-            <LayoutsSalvos relatorio={relatorio} colunas={marcadas} orientacao={orientacao} escolhido={layout} mudou={mudouOLayout}
-              onAplicar={aplicar} onEscolhido={setLayout} desabilitado={geracao.isPending} />
-          )}
-          colunas={escolha} onColunas={setEscolha}
-          orientacao={orientacao} onOrientacao={setOrientacao}
-          gerando={geracao.isPending} andamento={`Gerando PDF…${andamento}`}
+          layouts={
+            <LayoutsSalvos
+              relatorio={relatorio}
+              colunas={marcadas}
+              orientacao={orientacao}
+              escolhido={layout}
+              mudou={mudouOLayout}
+              onAplicar={aplicar}
+              onEscolhido={setLayout}
+              desabilitado={geracao.isPending}
+            />
+          }
+          colunas={escolha}
+          onColunas={setEscolha}
+          orientacao={orientacao}
+          onOrientacao={setOrientacao}
+          gerando={geracao.isPending}
+          andamento={`Gerando PDF…${andamento}`}
           erro={geracao.isError ? mensagemDeErro(geracao.error) : null}
-          onGerar={() => geracao.mutate()} onFechar={() => setAberta(false)}
+          onGerar={() => geracao.mutate()}
+          onFechar={() => setAberta(false)}
         />
       )}
     </>

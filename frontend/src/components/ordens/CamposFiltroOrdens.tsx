@@ -8,8 +8,10 @@ import { rotuloDoStatusDeOrdem } from '../StatusBadge'
 
 const STATUS_OPCOES: Array<{ label: string; value: StatusOrdem | 'TODAS' }> = [
   { label: 'Todos os status', value: 'TODAS' },
-  ...(['PLANEJADA', 'LIBERADA', 'EM_PRODUCAO', 'CONCLUIDA', 'CANCELADA'] as const)
-    .map((value) => ({ label: rotuloDoStatusDeOrdem(value), value })),
+  ...(['PLANEJADA', 'LIBERADA', 'EM_PRODUCAO', 'CONCLUIDA', 'CANCELADA'] as const).map((value) => ({
+    label: rotuloDoStatusDeOrdem(value),
+    value,
+  })),
 ]
 
 /** Status aceitos na URL; qualquer outro valor é ignorado. */
@@ -26,7 +28,16 @@ interface CamposFiltroOrdensProps {
   onAte: (valor: string) => void
 }
 
-export function CamposFiltroOrdens({ busca, onBusca, status, onStatus, de, onDe, ate, onAte }: CamposFiltroOrdensProps) {
+export function CamposFiltroOrdens({
+  busca,
+  onBusca,
+  status,
+  onStatus,
+  de,
+  onDe,
+  ate,
+  onAte,
+}: CamposFiltroOrdensProps) {
   return (
     <>
       <TextField
@@ -35,11 +46,27 @@ export function CamposFiltroOrdens({ busca, onBusca, status, onStatus, de, onDe,
         value={busca}
         onChange={(e) => onBusca(e.target.value)}
         sx={{ flex: 1, minWidth: 240 }}
-        slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" color="action" /></InputAdornment> } }}
+        slotProps={{
+          input: {
+            startAdornment: (
+              <InputAdornment position="start">
+                <SearchIcon fontSize="small" color="action" />
+              </InputAdornment>
+            ),
+          },
+        }}
       />
-      <TextField select label="Status" value={status} onChange={(e) => onStatus(e.target.value as StatusOrdem | 'TODAS')} sx={{ minWidth: 200 }}>
+      <TextField
+        select
+        label="Status"
+        value={status}
+        onChange={(e) => onStatus(e.target.value as StatusOrdem | 'TODAS')}
+        sx={{ minWidth: 200 }}
+      >
         {STATUS_OPCOES.map((op) => (
-          <MenuItem key={op.value} value={op.value}>{op.label}</MenuItem>
+          <MenuItem key={op.value} value={op.value}>
+            {op.label}
+          </MenuItem>
         ))}
       </TextField>
       <CamposDePeriodo rotuloDe="Início de" de={de} onDe={onDe} ate={ate} onAte={onAte} />

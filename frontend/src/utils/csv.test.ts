@@ -5,7 +5,15 @@ const celula = (valor: CelulaCsv) => montarCsv(['A'], [[valor]]).split('\r\n')[1
 
 describe('montarCsv', () => {
   it('começa com a marca de UTF-8, separa por ponto e vírgula e termina cada linha', () => {
-    expect(montarCsv(['Código', 'Saldo'], [['103', 1.5], ['105', null]])).toBe('\uFEFFCódigo;Saldo\r\n103;1,5\r\n105;\r\n')
+    expect(
+      montarCsv(
+        ['Código', 'Saldo'],
+        [
+          ['103', 1.5],
+          ['105', null],
+        ],
+      ),
+    ).toBe('\uFEFFCódigo;Saldo\r\n103;1,5\r\n105;\r\n')
   })
 
   it('número usa vírgula decimal, sem separador de milhar, e negativo continua número', () => {

@@ -1,7 +1,13 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ativarListaTecnica, buscarListaTecnicaPorId, cadastrarListaTecnica, listarListasTecnicas, retirarListaTecnicaDeUso } from '../api/listasTecnicas'
+import {
+  ativarListaTecnica,
+  buscarListaTecnicaPorId,
+  cadastrarListaTecnica,
+  listarListasTecnicas,
+  retirarListaTecnicaDeUso,
+} from '../api/listasTecnicas'
 import { consultarEventosAuditoria } from '../api/auditoria'
 import { listarMateriais } from '../api/materiais'
 import { erroDeRede, erroHttp } from '../test/erros'
@@ -18,7 +24,7 @@ vi.mock('../api/listasTecnicas', () => ({
   cadastrarListaTecnica: vi.fn(),
 }))
 vi.mock('../api/auditoria', () => ({ consultarEventosAuditoria: vi.fn() }))
-vi.mock('../api/materiais', () => ({ listarMateriais: vi.fn(), listarUnidades: vi.fn()}))
+vi.mock('../api/materiais', () => ({ listarMateriais: vi.fn(), listarUnidades: vi.fn() }))
 
 const buscarMock = vi.mocked(buscarListaTecnicaPorId)
 const ativarMock = vi.mocked(ativarListaTecnica)
@@ -30,8 +36,14 @@ const materiaisMock = vi.mocked(listarMateriais)
 const auditoriaMock = vi.mocked(consultarEventosAuditoria)
 
 const evento = (acao: AcaoAuditoria): EventoAuditoria => ({
-  id: `e-${acao}`, tipoEntidade: 'LISTA_TECNICA', entidadeId: 'l-1', referencia: 'LT-0001', acao,
-  usuario: 'ana', ocorridoEm: '2026-10-01T10:00:00Z', detalhes: { versao: 'v1' },
+  id: `e-${acao}`,
+  tipoEntidade: 'LISTA_TECNICA',
+  entidadeId: 'l-1',
+  referencia: 'LT-0001',
+  acao,
+  usuario: 'ana',
+  ocorridoEm: '2026-10-01T10:00:00Z',
+  detalhes: { versao: 'v1' },
 })
 
 const PADRAO = '/listas-tecnicas/:id'
@@ -80,10 +92,17 @@ describe('ListaTecnicaDetalhePage', () => {
   it('sem acesso ao catálogo de materiais, nomeia o produto e os componentes com o que vem na lista', async () => {
     materiaisMock.mockRejectedValue(erroHttp(403, { detail: 'Você não tem permissão para fazer isso.' }))
     const base = listaTecnica()
-    buscarMock.mockResolvedValue(listaTecnica({
-      materialCodigo: '103000009', materialDescricao: 'Pórtico soldado',
-      itens: base.itens.map((item) => ({ ...item, componenteCodigo: '110000009', componenteDescricao: 'Tubo quadrado' })),
-    }))
+    buscarMock.mockResolvedValue(
+      listaTecnica({
+        materialCodigo: '103000009',
+        materialDescricao: 'Pórtico soldado',
+        itens: base.itens.map((item) => ({
+          ...item,
+          componenteCodigo: '110000009',
+          componenteDescricao: 'Tubo quadrado',
+        })),
+      }),
+    )
     montar()
 
     expect(await screen.findByRole('heading', { name: 'Pórtico soldado' })).toBeInTheDocument()
@@ -106,12 +125,16 @@ describe('ListaTecnicaDetalhePage', () => {
 
     expect(await screen.findByText('Histórico desta versão')).toBeInTheDocument()
     expect(await screen.findByText('Criado')).toBeInTheDocument()
-    expect(auditoriaMock).toHaveBeenCalledWith(expect.objectContaining({ tipoEntidade: 'LISTA_TECNICA', entidadeId: 'l-1' }))
+    expect(auditoriaMock).toHaveBeenCalledWith(
+      expect.objectContaining({ tipoEntidade: 'LISTA_TECNICA', entidadeId: 'l-1' }),
+    )
   })
 
   it('sem AUDITORIA_VISUALIZAR não mostra nem pede o histórico', async () => {
     renderizarTela(<ListaTecnicaDetalhePage />, {
-      rotas: ['/listas-tecnicas/l-1'], padrao: PADRAO, permissoes: ['LISTA_VISUALIZAR_TODAS'],
+      rotas: ['/listas-tecnicas/l-1'],
+      padrao: PADRAO,
+      permissoes: ['LISTA_VISUALIZAR_TODAS'],
     })
 
     await screen.findByRole('heading', { name: 'Viga metálica' })
@@ -121,7 +144,9 @@ describe('ListaTecnicaDetalhePage', () => {
   })
 
   it('ao ativar, o histórico mostra o evento novo sem recarregar a página', async () => {
-    ativarMock.mockImplementation(async () => { auditoriaMock.mockResolvedValue(pagina([evento('CRIADO'), evento('ATIVADA')])) })
+    ativarMock.mockImplementation(async () => {
+      auditoriaMock.mockResolvedValue(pagina([evento('CRIADO'), evento('ATIVADA')]))
+    })
     montar()
     await screen.findByText('Criado')
 
@@ -132,7 +157,9 @@ describe('ListaTecnicaDetalhePage', () => {
 
   it('ao retirar de uso, o histórico mostra o evento novo sem recarregar a página', async () => {
     buscarMock.mockResolvedValue(listaTecnica({ status: 'ATIVA' }))
-    retirarMock.mockImplementation(async () => { auditoriaMock.mockResolvedValue(pagina([evento('CRIADO'), evento('OBSOLETADA')])) })
+    retirarMock.mockImplementation(async () => {
+      auditoriaMock.mockResolvedValue(pagina([evento('CRIADO'), evento('OBSOLETADA')]))
+    })
     montar()
     await screen.findByText('Criado')
 
@@ -215,7 +242,9 @@ describe('ListaTecnicaDetalhePage', () => {
 
   it('sem LISTA_CADASTRAR não oferece criar uma nova versão', async () => {
     renderizarTela(<ListaTecnicaDetalhePage />, {
-      rotas: ['/listas-tecnicas/l-1'], padrao: PADRAO, permissoes: ['LISTA_VISUALIZAR_TODAS', 'LISTA_ATIVAR'],
+      rotas: ['/listas-tecnicas/l-1'],
+      padrao: PADRAO,
+      permissoes: ['LISTA_VISUALIZAR_TODAS', 'LISTA_ATIVAR'],
     })
 
     await screen.findByRole('heading', { name: 'Viga metálica' })
@@ -229,7 +258,9 @@ describe('ListaTecnicaDetalhePage', () => {
     const v2 = listaTecnica({ id: 'l-9', versao: 'v2' })
     let criada = false
     versoesMock.mockImplementation(async () => (criada ? [v1, v2] : [v1]))
-    cadastrarMock.mockImplementation(async () => { criada = true })
+    cadastrarMock.mockImplementation(async () => {
+      criada = true
+    })
     montar()
 
     await userEvent.click(await screen.findByRole('button', { name: 'Nova versão a partir desta' }))

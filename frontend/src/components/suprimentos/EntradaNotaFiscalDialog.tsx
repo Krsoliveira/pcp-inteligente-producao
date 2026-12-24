@@ -46,7 +46,12 @@ const SEM_ERROS: ErrosFormulario = { cabecalho: {}, itens: {} }
 
 let proximaChave = 1
 const novoItem = (): ItemFormulario => ({
-  chave: proximaChave++, materialId: '', numeroLote: '', quantidade: '', dataFabricacao: '', dataValidade: '',
+  chave: proximaChave++,
+  materialId: '',
+  numeroLote: '',
+  quantidade: '',
+  dataFabricacao: '',
+  dataValidade: '',
 })
 
 /**
@@ -83,7 +88,10 @@ export function EntradaNotaFiscalDialog({ aberto, onFechar, onRegistrada }: Entr
       if (axios.isAxiosError<ApiError>(err) && err.response?.status === 400 && err.response.data?.erros) {
         setErros(errosDoServidor(err.response.data.erros, itens))
       } else {
-        setErros({ ...SEM_ERROS, geral: mensagemDeErroDaApi(err, 'Não foi possível registrar a nota fiscal. Tente novamente.') })
+        setErros({
+          ...SEM_ERROS,
+          geral: mensagemDeErroDaApi(err, 'Não foi possível registrar a nota fiscal. Tente novamente.'),
+        })
       }
     },
   })
@@ -95,8 +103,8 @@ export function EntradaNotaFiscalDialog({ aberto, onFechar, onRegistrada }: Entr
   const alterarCabecalho = (campo: keyof CabecalhoFormulario) => (e: React.ChangeEvent<HTMLInputElement>) =>
     definirCabecalho(campo, e.target.value)
 
-  const alterarItem = (chave: number, campo: keyof Omit<ItemFormulario, 'chave'>) =>
-    (e: React.ChangeEvent<HTMLInputElement>) => {
+  const alterarItem =
+    (chave: number, campo: keyof Omit<ItemFormulario, 'chave'>) => (e: React.ChangeEvent<HTMLInputElement>) => {
       const valor = campo === 'numeroLote' ? e.target.value.toUpperCase() : e.target.value
       setItens((atuais) => atuais.map((i) => (i.chave === chave ? { ...i, [campo]: valor } : i)))
       setErros((atuais) => ({
@@ -126,35 +134,65 @@ export function EntradaNotaFiscalDialog({ aberto, onFechar, onRegistrada }: Entr
     <Dialog open={aberto} onClose={fechar} fullWidth maxWidth="md">
       <DialogTitle>Entrada de nota fiscal</DialogTitle>
       <DialogContent dividers>
-        {erros.geral && <Alert severity="error" sx={{ mb: 2 }}>{erros.geral}</Alert>}
+        {erros.geral && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {erros.geral}
+          </Alert>
+        )}
         {!carregandoMateriais && materiasPrimas.length === 0 && (
           <Alert severity="info" sx={{ mb: 2 }}>
             Nenhuma matéria-prima cadastrada. Cadastre em Materiais antes de registrar notas.
           </Alert>
         )}
 
-        <Typography variant="overline" sx={{ color: 'text.secondary' }}>Nota fiscal</Typography>
+        <Typography variant="overline" sx={{ color: 'text.secondary' }}>
+          Nota fiscal
+        </Typography>
         <Grid container spacing={2} sx={{ mb: 2, mt: 0.5 }}>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <CampoFornecedor valor={cabecalho.fornecedor} onChange={(nome) => definirCabecalho('fornecedor', nome)}
-              erro={erros.cabecalho.fornecedor} />
+            <CampoFornecedor
+              valor={cabecalho.fornecedor}
+              onChange={(nome) => definirCabecalho('fornecedor', nome)}
+              erro={erros.cabecalho.fornecedor}
+            />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField label="Número da nota *" value={cabecalho.numero} onChange={alterarCabecalho('numero')}
-              error={!!erros.cabecalho.numero} helperText={erros.cabecalho.numero ?? 'Número ou chave de acesso.'}
-              fullWidth slotProps={{ htmlInput: { maxLength: 44 } }} />
+            <TextField
+              label="Número da nota *"
+              value={cabecalho.numero}
+              onChange={alterarCabecalho('numero')}
+              error={!!erros.cabecalho.numero}
+              helperText={erros.cabecalho.numero ?? 'Número ou chave de acesso.'}
+              fullWidth
+              slotProps={{ htmlInput: { maxLength: 44 } }}
+            />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField label="Emissão *" type="date" value={cabecalho.dataEmissao} onChange={alterarCabecalho('dataEmissao')}
-              error={!!erros.cabecalho.dataEmissao} helperText={erros.cabecalho.dataEmissao} fullWidth
-              slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: hoje } }} />
+            <TextField
+              label="Emissão *"
+              type="date"
+              value={cabecalho.dataEmissao}
+              onChange={alterarCabecalho('dataEmissao')}
+              error={!!erros.cabecalho.dataEmissao}
+              helperText={erros.cabecalho.dataEmissao}
+              fullWidth
+              slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: hoje } }}
+            />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField label="Recebimento *" type="date" value={cabecalho.dataRecebimento}
+            <TextField
+              label="Recebimento *"
+              type="date"
+              value={cabecalho.dataRecebimento}
               onChange={alterarCabecalho('dataRecebimento')}
               error={!!erros.cabecalho.dataRecebimento}
-              helperText={erros.cabecalho.dataRecebimento ?? 'Dia em que o material chegou.'} fullWidth
-              slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: cabecalho.dataEmissao || undefined, max: hoje } }} />
+              helperText={erros.cabecalho.dataRecebimento ?? 'Dia em que o material chegou.'}
+              fullWidth
+              slotProps={{
+                inputLabel: { shrink: true },
+                htmlInput: { min: cabecalho.dataEmissao || undefined, max: hoje },
+              }}
+            />
           </Grid>
         </Grid>
 
@@ -172,15 +210,22 @@ export function EntradaNotaFiscalDialog({ aberto, onFechar, onRegistrada }: Entr
           const e = erros.itens[item.chave] ?? {}
           const unidade = unidadeDe(item.materialId)
           return (
-            <Box key={item.chave} sx={{ p: 1.5, mb: 1.5, border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }}>
+            <Box
+              key={item.chave}
+              sx={{ p: 1.5, mb: 1.5, border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }}
+            >
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-                <Typography
-                  variant="caption"
-                  sx={{ fontWeight: 600, color: 'text.secondary' }}>Item {indice + 1}</Typography>
+                <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary' }}>
+                  Item {indice + 1}
+                </Typography>
                 <Tooltip title={itens.length === 1 ? 'A nota precisa de pelo menos um item' : 'Remover item'}>
                   <span>
-                    <IconButton size="small" aria-label={`Remover item ${indice + 1}`}
-                      onClick={() => removerItem(item.chave)} disabled={itens.length === 1}>
+                    <IconButton
+                      size="small"
+                      aria-label={`Remover item ${indice + 1}`}
+                      onClick={() => removerItem(item.chave)}
+                      disabled={itens.length === 1}
+                    >
                       <DeleteOutlineIcon fontSize="small" />
                     </IconButton>
                   </span>
@@ -188,39 +233,73 @@ export function EntradaNotaFiscalDialog({ aberto, onFechar, onRegistrada }: Entr
               </Box>
               <Grid container spacing={1.5}>
                 <Grid size={{ xs: 12, sm: 7 }}>
-                  <TextField select label="Matéria-prima *" value={item.materialId}
-                    onChange={alterarItem(item.chave, 'materialId')} error={!!e.materialId} helperText={e.materialId}
-                    fullWidth disabled={carregandoMateriais}>
+                  <TextField
+                    select
+                    label="Matéria-prima *"
+                    value={item.materialId}
+                    onChange={alterarItem(item.chave, 'materialId')}
+                    error={!!e.materialId}
+                    helperText={e.materialId}
+                    fullWidth
+                    disabled={carregandoMateriais}
+                  >
                     {materiasPrimas.map((m) => (
-                      <MenuItem key={m.id} value={m.id}>{formatarCodigoMaterial(m.codigo)} — {m.descricao}</MenuItem>
+                      <MenuItem key={m.id} value={m.id}>
+                        {formatarCodigoMaterial(m.codigo)} — {m.descricao}
+                      </MenuItem>
                     ))}
                   </TextField>
                 </Grid>
                 <Grid size={{ xs: 12, sm: 5 }}>
-                  <TextField label="Lote do fornecedor *" value={item.numeroLote}
-                    onChange={alterarItem(item.chave, 'numeroLote')} error={!!e.numeroLote}
-                    helperText={e.numeroLote ?? 'Como impresso na embalagem (até 20).'} fullWidth
-                    slotProps={{ htmlInput: { maxLength: 20, style: { fontFamily: 'monospace' } } }} />
+                  <TextField
+                    label="Lote do fornecedor *"
+                    value={item.numeroLote}
+                    onChange={alterarItem(item.chave, 'numeroLote')}
+                    error={!!e.numeroLote}
+                    helperText={e.numeroLote ?? 'Como impresso na embalagem (até 20).'}
+                    fullWidth
+                    slotProps={{ htmlInput: { maxLength: 20, style: { fontFamily: 'monospace' } } }}
+                  />
                 </Grid>
                 <Grid size={{ xs: 12, sm: 4 }}>
-                  <TextField label="Quantidade *" value={item.quantidade} onChange={alterarItem(item.chave, 'quantidade')}
-                    error={!!e.quantidade} helperText={e.quantidade} fullWidth
+                  <TextField
+                    label="Quantidade *"
+                    value={item.quantidade}
+                    onChange={alterarItem(item.chave, 'quantidade')}
+                    error={!!e.quantidade}
+                    helperText={e.quantidade}
+                    fullWidth
                     slotProps={{
                       htmlInput: { inputMode: 'decimal' },
-                      input: unidade ? { endAdornment: <InputAdornment position="end">{unidade}</InputAdornment> } : undefined,
-                    }} />
+                      input: unidade
+                        ? { endAdornment: <InputAdornment position="end">{unidade}</InputAdornment> }
+                        : undefined,
+                    }}
+                  />
                 </Grid>
                 <Grid size={{ xs: 12, sm: 4 }}>
-                  <TextField label="Fabricação *" type="date" value={item.dataFabricacao}
-                    onChange={alterarItem(item.chave, 'dataFabricacao')} error={!!e.dataFabricacao}
-                    helperText={e.dataFabricacao} fullWidth
-                    slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: cabecalho.dataRecebimento || hoje } }} />
+                  <TextField
+                    label="Fabricação *"
+                    type="date"
+                    value={item.dataFabricacao}
+                    onChange={alterarItem(item.chave, 'dataFabricacao')}
+                    error={!!e.dataFabricacao}
+                    helperText={e.dataFabricacao}
+                    fullWidth
+                    slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: cabecalho.dataRecebimento || hoje } }}
+                  />
                 </Grid>
                 <Grid size={{ xs: 12, sm: 4 }}>
-                  <TextField label="Validade *" type="date" value={item.dataValidade}
-                    onChange={alterarItem(item.chave, 'dataValidade')} error={!!e.dataValidade}
-                    helperText={e.dataValidade} fullWidth
-                    slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: item.dataFabricacao || undefined } }} />
+                  <TextField
+                    label="Validade *"
+                    type="date"
+                    value={item.dataValidade}
+                    onChange={alterarItem(item.chave, 'dataValidade')}
+                    error={!!e.dataValidade}
+                    helperText={e.dataValidade}
+                    fullWidth
+                    slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: item.dataFabricacao || undefined } }}
+                  />
                 </Grid>
               </Grid>
             </Box>
@@ -228,7 +307,9 @@ export function EntradaNotaFiscalDialog({ aberto, onFechar, onRegistrada }: Entr
         })}
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 2 }}>
-        <Button onClick={fechar} disabled={isPending}>Cancelar</Button>
+        <Button onClick={fechar} disabled={isPending}>
+          Cancelar
+        </Button>
         <Button variant="contained" onClick={registrar} disabled={isPending}>
           {isPending ? 'Registrando…' : 'Registrar nota'}
         </Button>

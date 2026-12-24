@@ -55,6 +55,8 @@ export function diferencaDaSoma(
 
 /** "A soma dos componentes (950 G) é diferente da quantidade base (1 KG)." */
 export function mensagemDaSoma(diferenca: DiferencaDaSoma, quantidadeBase: number): string {
-  return `A soma dos componentes (${formatarQuantidade(diferenca.soma, diferenca.unidade)}) é diferente da quantidade base `
-    + `(${formatarQuantidade(quantidadeBase, diferenca.unidade)}).`
+  return (
+    `A soma dos componentes (${formatarQuantidade(diferenca.soma, diferenca.unidade)}) é diferente da quantidade base ` +
+    `(${formatarQuantidade(quantidadeBase, diferenca.unidade)}).`
+  )
 }

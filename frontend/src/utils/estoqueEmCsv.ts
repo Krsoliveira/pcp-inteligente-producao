@@ -15,7 +15,11 @@ export const COLUNAS_DO_ESTOQUE: ColunaDeExportacao<PosicaoEstoque>[] = [
   { chave: 'minimo', rotulo: 'Mínimo', valor: (p) => p.estoqueMinimo, numerica: true },
   { chave: 'lotes', rotulo: 'Lotes', valor: (p) => p.lotesDisponiveis, numerica: true },
   { chave: 'indisponivel', rotulo: 'Indisponível', valor: (p) => p.saldoIndisponivel, numerica: true },
-  { chave: 'proximoVencimento', rotulo: 'Próximo vencimento', valor: (p) => p.proximoVencimento && formatarData(p.proximoVencimento) },
+  {
+    chave: 'proximoVencimento',
+    rotulo: 'Próximo vencimento',
+    valor: (p) => p.proximoVencimento && formatarData(p.proximoVencimento),
+  },
   { chave: 'ultimaEntrada', rotulo: 'Última entrada', valor: (p) => p.ultimaEntrada && dataEHora(p.ultimaEntrada) },
 ]
 

@@ -16,7 +16,13 @@ const ROTA = '/lotes/resultados'
 
 const lotes = [
   lote({ id: 'lt-1', numeroLote: 'ACO-1', materialCodigo: '110000001', materialDescricao: 'Aço inox' }),
-  lote({ id: 'lt-2', numeroLote: 'COLA-1', materialCodigo: '110000002', materialDescricao: 'Cola', status: 'BLOQUEADO' }),
+  lote({
+    id: 'lt-2',
+    numeroLote: 'COLA-1',
+    materialCodigo: '110000002',
+    materialDescricao: 'Cola',
+    status: 'BLOQUEADO',
+  }),
 ]
 
 const montar = (url = ROTA) => renderizarTela(<LotesResultadosPage />, { rotas: [url], padrao: ROTA })
@@ -41,7 +47,13 @@ describe('LotesResultadosPage', () => {
 
     await screen.findByText('2 lotes encontrados')
 
-    expect(pesquisarMock).toHaveBeenCalledWith({ busca: 'aco', status: undefined, vencendo: true, pagina: 1, tamanho: 25 })
+    expect(pesquisarMock).toHaveBeenCalledWith({
+      busca: 'aco',
+      status: undefined,
+      vencendo: true,
+      pagina: 1,
+      tamanho: 25,
+    })
     expect(screen.getByRole('switch', { name: 'Vencendo em até 30 dias' })).toBeChecked()
   })
 
@@ -52,8 +64,15 @@ describe('LotesResultadosPage', () => {
     await userEvent.type(screen.getByLabelText('Lote, nota fiscal ou fornecedor'), 'aco')
     await userEvent.click(screen.getByRole('switch', { name: 'Vencendo em até 30 dias' }))
 
-    await waitFor(() => expect(pesquisarMock).toHaveBeenLastCalledWith(
-      { busca: 'aco', status: undefined, vencendo: true, pagina: 0, tamanho: 25 }))
+    await waitFor(() =>
+      expect(pesquisarMock).toHaveBeenLastCalledWith({
+        busca: 'aco',
+        status: undefined,
+        vencendo: true,
+        pagina: 0,
+        tamanho: 25,
+      }),
+    )
   })
 
   it('mantém a ordem do servidor até a pessoa pedir outra', async () => {
@@ -80,10 +99,25 @@ describe('LotesResultadosPage', () => {
   describe('etiquetas (issue 233)', () => {
     const marcar = (nome: string) => userEvent.click(screen.getByRole('checkbox', { name: nome }))
     const area = () => document.body.querySelector(':scope > .etiqueta-area-de-impressao')!
-    const tres = [...lotes, lote({ id: 'lt-3', numeroLote: 'VIGA-1', materialCodigo: '105000001', materialDescricao: 'Viga',
-      origem: 'PRODUCAO', ordemProducaoId: 'o-7', ordemProducaoCodigo: 'OP-2026-0304', fornecedor: null, notaFiscal: null, notaFiscalId: null })]
+    const tres = [
+      ...lotes,
+      lote({
+        id: 'lt-3',
+        numeroLote: 'VIGA-1',
+        materialCodigo: '105000001',
+        materialDescricao: 'Viga',
+        origem: 'PRODUCAO',
+        ordemProducaoId: 'o-7',
+        ordemProducaoCodigo: 'OP-2026-0304',
+        fornecedor: null,
+        notaFiscal: null,
+        notaFiscalId: null,
+      }),
+    ]
 
-    beforeEach(() => { pesquisarMock.mockResolvedValue(pagina(tres)) })
+    beforeEach(() => {
+      pesquisarMock.mockResolvedValue(pagina(tres))
+    })
 
     it('3 lotes marcados: sai uma etiqueta por lote, na ordem da tela, sem uma consulta por ordem', async () => {
       const imprimir = vi.spyOn(window, 'print').mockImplementation(() => {})
@@ -93,10 +127,16 @@ describe('LotesResultadosPage', () => {
 
       await marcar('Marcar todos os lotes da tela')
       await userEvent.click(screen.getByRole('button', { name: 'Imprimir etiquetas (3)' }))
-      await userEvent.click(within(screen.getByRole('dialog', { name: 'Etiquetas de 3 lotes' })).getByRole('button', { name: 'Imprimir' }))
+      await userEvent.click(
+        within(screen.getByRole('dialog', { name: 'Etiquetas de 3 lotes' })).getByRole('button', { name: 'Imprimir' }),
+      )
 
       expect(imprimir).toHaveBeenCalledTimes(1)
-      expect([...area().children].map((etiqueta) => /ACO-1|COLA-1|VIGA-1/.exec(etiqueta.textContent!)?.[0])).toEqual(['ACO-1', 'COLA-1', 'VIGA-1'])
+      expect([...area().children].map((etiqueta) => /ACO-1|COLA-1|VIGA-1/.exec(etiqueta.textContent!)?.[0])).toEqual([
+        'ACO-1',
+        'COLA-1',
+        'VIGA-1',
+      ])
       expect(area().children[2]).toHaveTextContent('Ordem OP-2026-0304')
       expect(area().children[0]).toHaveTextContent('110.000.001Aço inox')
       expect(buscarOrdemPorId).not.toHaveBeenCalled()
@@ -128,7 +168,10 @@ describe('LotesResultadosPage', () => {
     })
 
     it('trocar de página recomeça a seleção', async () => {
-      pesquisarMock.mockImplementation(async (filtro) => ({ ...pagina(filtro.pagina === 1 ? [lote({ id: 'lt-9', numeroLote: 'OUTRO-1' })] : tres), total: 26 }))
+      pesquisarMock.mockImplementation(async (filtro) => ({
+        ...pagina(filtro.pagina === 1 ? [lote({ id: 'lt-9', numeroLote: 'OUTRO-1' })] : tres),
+        total: 26,
+      }))
       montar()
       await screen.findByRole('link', { name: 'ACO-1' })
       await marcar('Marcar o lote ACO-1')

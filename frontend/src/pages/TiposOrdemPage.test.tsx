@@ -15,15 +15,29 @@ vi.mock('../api/tiposOrdem', async (importarOriginal) => ({
 }))
 
 const tipo = (extras: Record<string, unknown>) => ({
-  id: 't-1', nome: 'Produção Normal', descricao: 'Ordem planejada', cor: '#1565c0', sigla: 'PRD', siglaEditavel: true, conversao: false,
-  criadoEm: '2026-10-01T10:00:00Z', atualizadoEm: '2026-10-01T10:00:00Z', criadoPor: 'admin', atualizadoPor: 'admin', versao: 0, ...extras,
+  id: 't-1',
+  nome: 'Produção Normal',
+  descricao: 'Ordem planejada',
+  cor: '#1565c0',
+  sigla: 'PRD',
+  siglaEditavel: true,
+  conversao: false,
+  criadoEm: '2026-10-01T10:00:00Z',
+  atualizadoEm: '2026-10-01T10:00:00Z',
+  criadoPor: 'admin',
+  atualizadoPor: 'admin',
+  versao: 0,
+  ...extras,
 })
 
 describe('TiposOrdemPage: tipo de sistema Conversão', () => {
   beforeEach(() => {
-    vi.mocked(listarTiposOrdem).mockReset().mockResolvedValue([
-      tipo({}), tipo({ id: 't-conv', nome: 'Conversão', descricao: 'Acabado em semiacabado', cor: '#6a1b9a', conversao: true }),
-    ] as never)
+    vi.mocked(listarTiposOrdem)
+      .mockReset()
+      .mockResolvedValue([
+        tipo({}),
+        tipo({ id: 't-conv', nome: 'Conversão', descricao: 'Acabado em semiacabado', cor: '#6a1b9a', conversao: true }),
+      ] as never)
   })
 
   it('o tipo Conversão aparece como do sistema e não tem o botão de editar', async () => {
@@ -48,9 +62,15 @@ describe('TiposOrdemPage: tipo de sistema Conversão', () => {
 
 describe('TiposOrdemPage: sigla (ADR-0042)', () => {
   beforeEach(() => {
-    vi.mocked(listarTiposOrdem).mockReset().mockResolvedValue([tipo({})] as never)
-    vi.mocked(cadastrarTipoOrdem).mockReset().mockResolvedValue(tipo({}) as never)
-    vi.mocked(atualizarTipoOrdem).mockReset().mockResolvedValue(tipo({}) as never)
+    vi.mocked(listarTiposOrdem)
+      .mockReset()
+      .mockResolvedValue([tipo({})] as never)
+    vi.mocked(cadastrarTipoOrdem)
+      .mockReset()
+      .mockResolvedValue(tipo({}) as never)
+    vi.mocked(atualizarTipoOrdem)
+      .mockReset()
+      .mockResolvedValue(tipo({}) as never)
   })
 
   async function abrirNovo() {
@@ -73,17 +93,20 @@ describe('TiposOrdemPage: sigla (ADR-0042)', () => {
     expect(screen.getByRole('row', { name: /Antigo —/ })).toBeInTheDocument()
   })
 
-  it.each([['', /2 a 4 letras/], ['M', /2 a 4 letras/], ['OP', /reservada/]])(
-    'CA-14: tipo novo com a sigla "%s" avisa e não envia', async (sigla, aviso) => {
-      renderizarTela(<TiposOrdemPage />)
-      await abrirNovo()
-      if (sigla) await userEvent.type(screen.getByLabelText(/^Sigla/), sigla)
+  it.each([
+    ['', /2 a 4 letras/],
+    ['M', /2 a 4 letras/],
+    ['OP', /reservada/],
+  ])('CA-14: tipo novo com a sigla "%s" avisa e não envia', async (sigla, aviso) => {
+    renderizarTela(<TiposOrdemPage />)
+    await abrirNovo()
+    if (sigla) await userEvent.type(screen.getByLabelText(/^Sigla/), sigla)
 
-      await userEvent.click(screen.getByRole('button', { name: 'Criar' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Criar' }))
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(aviso)
-      expect(cadastrarTipoOrdem).not.toHaveBeenCalled()
-    })
+    expect(await screen.findByRole('alert')).toHaveTextContent(aviso)
+    expect(cadastrarTipoOrdem).not.toHaveBeenCalled()
+  })
 
   it('CA-14: aceita só letras, em maiúsculas, e envia a sigla', async () => {
     renderizarTela(<TiposOrdemPage />)
@@ -132,7 +155,9 @@ describe('TiposOrdemPage: sigla (ADR-0042)', () => {
 
 describe('TiposOrdemPage: edição', () => {
   beforeEach(() => {
-    vi.mocked(listarTiposOrdem).mockReset().mockResolvedValue([tipo({})] as never)
+    vi.mocked(listarTiposOrdem)
+      .mockReset()
+      .mockResolvedValue([tipo({})] as never)
   })
 
   it('abre a edição com os dados do tipo escolhido', async () => {
@@ -146,22 +171,33 @@ describe('TiposOrdemPage: edição', () => {
 
   it('envia a versão do tipo que abriu, para o servidor recusar a edição sobre dados antigos', async () => {
     vi.mocked(listarTiposOrdem).mockResolvedValue([tipo({ versao: 4 })] as never)
-    vi.mocked(atualizarTipoOrdem).mockReset().mockResolvedValue(tipo({}) as never)
+    vi.mocked(atualizarTipoOrdem)
+      .mockReset()
+      .mockResolvedValue(tipo({}) as never)
     renderizarTela(<TiposOrdemPage />)
 
     await userEvent.click(await screen.findByRole('button', { name: /^Editar tipo / }))
     await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
 
     await waitFor(() => expect(atualizarTipoOrdem).toHaveBeenCalled())
-    expect(vi.mocked(atualizarTipoOrdem).mock.calls[0]).toEqual(['t-1', expect.objectContaining({ nome: 'Produção Normal', versao: 4 })])
+    expect(vi.mocked(atualizarTipoOrdem).mock.calls[0]).toEqual([
+      't-1',
+      expect.objectContaining({ nome: 'Produção Normal', versao: 4 }),
+    ])
   })
 
   it('outra pessoa salvou antes: avisa, mantém o que foi digitado e carrega a versão atual quando pedido', async () => {
-    vi.mocked(atualizarTipoOrdem).mockReset().mockRejectedValueOnce(erroHttp(409, {
-      detail: 'O tipo de ordem "Produção Normal" foi alterado por outra pessoa enquanto você editava.',
-      codigo: 'EDICAO_CONCORRENTE',
-    }))
-    vi.mocked(buscarTipoOrdem).mockReset().mockResolvedValue(tipo({ descricao: 'Mudado pela Ana', versao: 1 }) as never)
+    vi.mocked(atualizarTipoOrdem)
+      .mockReset()
+      .mockRejectedValueOnce(
+        erroHttp(409, {
+          detail: 'O tipo de ordem "Produção Normal" foi alterado por outra pessoa enquanto você editava.',
+          codigo: 'EDICAO_CONCORRENTE',
+        }),
+      )
+    vi.mocked(buscarTipoOrdem)
+      .mockReset()
+      .mockResolvedValue(tipo({ descricao: 'Mudado pela Ana', versao: 1 }) as never)
     renderizarTela(<TiposOrdemPage />)
     await userEvent.click(await screen.findByRole('button', { name: /^Editar tipo / }))
     const descricao = await screen.findByLabelText('Descrição')
@@ -183,7 +219,9 @@ describe('TiposOrdemPage: edição', () => {
   })
 
   it('outro conflito (nome repetido) mostra o motivo sem oferecer carregar a versão atual', async () => {
-    vi.mocked(atualizarTipoOrdem).mockReset().mockRejectedValue(erroHttp(409, { detail: 'Já existe um tipo com esse nome.' }))
+    vi.mocked(atualizarTipoOrdem)
+      .mockReset()
+      .mockRejectedValue(erroHttp(409, { detail: 'Já existe um tipo com esse nome.' }))
     renderizarTela(<TiposOrdemPage />)
     await userEvent.click(await screen.findByRole('button', { name: /^Editar tipo / }))
 

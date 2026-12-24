@@ -11,7 +11,11 @@ export const COLUNAS_DO_CONSUMO: ColunaDeExportacao<LinhaDeConsumoDeOrdem>[] = [
   { chave: 'fimPlanejado', rotulo: 'Fim planejado', valor: (l) => formatarData(l.fimPlanejado) },
   { chave: 'produtoCodigo', rotulo: 'Código do produto', valor: (l) => formatarCodigoMaterial(l.produtoCodigo) },
   { chave: 'produto', rotulo: 'Produto', valor: (l) => l.produtoDescricao },
-  { chave: 'componenteCodigo', rotulo: 'Código do componente', valor: (l) => formatarCodigoMaterial(l.componenteCodigo) },
+  {
+    chave: 'componenteCodigo',
+    rotulo: 'Código do componente',
+    valor: (l) => formatarCodigoMaterial(l.componenteCodigo),
+  },
   { chave: 'componente', rotulo: 'Componente', valor: (l) => l.componenteDescricao },
   { chave: 'unidade', rotulo: 'Unidade', valor: (l) => l.unidadeDeMedida },
   { chave: 'planejado', rotulo: 'Planejado', valor: (l) => l.quantidadePlanejada, numerica: true },

@@ -51,7 +51,10 @@ export function MateriaisPage() {
   const verResultados = (filtros: Record<string, string | undefined> = {}) =>
     navigate({ pathname: '/materiais/resultados', search: montarBusca(filtros) })
   const pesquisar = () => verResultados({ busca: busca.trim(), tipo: tipo === 'TODOS' ? undefined : tipo })
-  const limpar = () => { setBusca(''); setTipo('TODOS') }
+  const limpar = () => {
+    setBusca('')
+    setTipo('TODOS')
+  }
 
   return (
     <Box>
@@ -76,13 +79,26 @@ export function MateriaisPage() {
         {recentes.isLoading ? (
           <Skeleton variant="rounded" height={320} sx={{ m: 2 }} />
         ) : recentes.isError ? (
-          <Alert severity="error" sx={{ m: 2 }}>{mensagemDeErroAoCarregar(recentes.error, 'Não foi possível carregar os materiais.')}</Alert>
+          <Alert severity="error" sx={{ m: 2 }}>
+            {mensagemDeErroAoCarregar(recentes.error, 'Não foi possível carregar os materiais.')}
+          </Alert>
         ) : (recentes.data?.itens.length ?? 0) === 0 ? (
-          <EmptyState Icone={InventoryIcon} titulo="Nenhum material cadastrado" descricao="Cadastre materiais: produtos acabados, semiacabados e matérias-primas." acaoLabel={tem('MATERIAL_CADASTRAR') ? 'Novo material' : undefined} onAcao={() => setDialogAberto(true)} />
+          <EmptyState
+            Icone={InventoryIcon}
+            titulo="Nenhum material cadastrado"
+            descricao="Cadastre materiais: produtos acabados, semiacabados e matérias-primas."
+            acaoLabel={tem('MATERIAL_CADASTRAR') ? 'Novo material' : undefined}
+            onAcao={() => setDialogAberto(true)}
+          />
         ) : (
           <>
-          <ResumoDaTabela exibidas={tabela.linhas.length} naPagina={itensRecentes.length} filtrando={tabela.controle.filtrando} onLimpar={tabela.controle.limparFiltros} />
-          <MaterialTable materiais={tabela.linhas} controle={tabela.controle} />
+            <ResumoDaTabela
+              exibidas={tabela.linhas.length}
+              naPagina={itensRecentes.length}
+              filtrando={tabela.controle.filtrando}
+              onLimpar={tabela.controle.limparFiltros}
+            />
+            <MaterialTable materiais={tabela.linhas} controle={tabela.controle} />
           </>
         )}
       </CartaoDeRecentes>
@@ -94,7 +110,10 @@ export function MateriaisPage() {
 
 // ---- Dialog de cadastro ----
 
-interface CriarMaterialDialogProps { aberto: boolean; onFechar: () => void }
+interface CriarMaterialDialogProps {
+  aberto: boolean
+  onFechar: () => void
+}
 
 const VAZIO: CadastrarMaterialRequest = { descricao: '', tipo: 'PRODUTO_ACABADO', unidadeDeMedida: '' }
 
@@ -116,7 +135,9 @@ function CriarMaterialDialog({ aberto, onFechar }: CriarMaterialDialogProps) {
       queryClient.invalidateQueries({ queryKey: ['materiais-todos'] })
       queryClient.invalidateQueries({ queryKey: ['materiais'] })
       queryClient.invalidateQueries({ queryKey: ['unidades'] })
-      setForm(VAZIO); setErro(null); onFechar()
+      setForm(VAZIO)
+      setErro(null)
+      onFechar()
     },
     onError: (err: unknown) => {
       setErro(mensagemDeErroDaApi(err, 'Não foi possível cadastrar o material. Tente novamente.'))
@@ -124,36 +145,73 @@ function CriarMaterialDialog({ aberto, onFechar }: CriarMaterialDialogProps) {
   })
 
   const handleSubmit = () => {
-    if (!form.descricao.trim() || !form.unidadeDeMedida.trim()) { setErro('Preencha todos os campos.'); return }
+    if (!form.descricao.trim() || !form.unidadeDeMedida.trim()) {
+      setErro('Preencha todos os campos.')
+      return
+    }
     mutate(form)
   }
 
-  const handleFechar = () => { setForm(VAZIO); setErro(null); onFechar() }
+  const handleFechar = () => {
+    setForm(VAZIO)
+    setErro(null)
+    onFechar()
+  }
 
   return (
     <Dialog open={aberto} onClose={handleFechar} fullWidth maxWidth="sm">
       <DialogTitle>Novo material</DialogTitle>
       <DialogContent dividers>
-        {erro && <Alert severity="error" sx={{ mb: 2 }}>{erro}</Alert>}
+        {erro && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {erro}
+          </Alert>
+        )}
         <Grid container spacing={2} sx={{ mt: 0 }}>
           <Grid size={12}>
-            <TextField label="Descrição *" value={form.descricao} onChange={(e) => setForm(p => ({ ...p, descricao: e.target.value }))} fullWidth autoFocus slotProps={{ htmlInput: { maxLength: 200 } }} />
+            <TextField
+              label="Descrição *"
+              value={form.descricao}
+              onChange={(e) => setForm((p) => ({ ...p, descricao: e.target.value }))}
+              fullWidth
+              autoFocus
+              slotProps={{ htmlInput: { maxLength: 200 } }}
+            />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField select label="Tipo *" value={form.tipo} onChange={(e) => setForm(p => ({ ...p, tipo: e.target.value as TipoMaterial }))} fullWidth helperText={`Código gerado automaticamente: ${FAIXA_CODIGO[form.tipo]}`}>
+            <TextField
+              select
+              label="Tipo *"
+              value={form.tipo}
+              onChange={(e) => setForm((p) => ({ ...p, tipo: e.target.value as TipoMaterial }))}
+              fullWidth
+              helperText={`Código gerado automaticamente: ${FAIXA_CODIGO[form.tipo]}`}
+            >
               {(Object.keys(TIPO_MATERIAL_LABEL) as TipoMaterial[]).map((t) => (
-                <MenuItem key={t} value={t}>{TIPO_MATERIAL_LABEL[t]}</MenuItem>
+                <MenuItem key={t} value={t}>
+                  {TIPO_MATERIAL_LABEL[t]}
+                </MenuItem>
               ))}
             </TextField>
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <CampoUnidadeDeMedida label="Unidade de medida *" value={form.unidadeDeMedida} onChange={(unidade) => setForm(p => ({ ...p, unidadeDeMedida: unidade }))} placeholder="UN, KG, M…" helperText={form.tipo === 'MATERIA_PRIMA' ? 'Matéria-prima não possui lista técnica.' : ''} />
+            <CampoUnidadeDeMedida
+              label="Unidade de medida *"
+              value={form.unidadeDeMedida}
+              onChange={(unidade) => setForm((p) => ({ ...p, unidadeDeMedida: unidade }))}
+              placeholder="UN, KG, M…"
+              helperText={form.tipo === 'MATERIA_PRIMA' ? 'Matéria-prima não possui lista técnica.' : ''}
+            />
           </Grid>
         </Grid>
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 2 }}>
-        <Button onClick={handleFechar} disabled={isPending}>Cancelar</Button>
-        <Button variant="contained" onClick={handleSubmit} disabled={isPending}>{isPending ? 'Salvando…' : 'Cadastrar'}</Button>
+        <Button onClick={handleFechar} disabled={isPending}>
+          Cancelar
+        </Button>
+        <Button variant="contained" onClick={handleSubmit} disabled={isPending}>
+          {isPending ? 'Salvando…' : 'Cadastrar'}
+        </Button>
       </DialogActions>
     </Dialog>
   )

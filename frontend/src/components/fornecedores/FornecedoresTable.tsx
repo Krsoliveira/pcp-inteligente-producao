@@ -12,14 +12,19 @@ import EditIcon from '@mui/icons-material/EditOutlined'
 import HistoryIcon from '@mui/icons-material/HistoryOutlined'
 import type { Fornecedor } from '../../types'
 import { formatarCnpj } from '../../utils/cnpj'
-import { CelulaDeCabecalho, LARGURA_MINIMA_DA_DESCRICAO, type Coluna, type ControleDaTabela } from '../consulta/TabelaInterativa'
+import {
+  CelulaDeCabecalho,
+  LARGURA_MINIMA_DA_DESCRICAO,
+  type Coluna,
+  type ControleDaTabela,
+} from '../consulta/TabelaInterativa'
 import { SePermitido } from '../SePermitido'
 import { SituacaoDoCadastroBadge } from '../StatusBadge'
 
 export const colunasDeFornecedores: Coluna<Fornecedor>[] = [
   { chave: 'nome', rotulo: 'Nome', valor: (f) => f.nome },
-  { chave: 'cnpj', rotulo: 'CNPJ', valor: (f) => f.cnpj ? formatarCnpj(f.cnpj) : '' },
-  { chave: 'situacao', rotulo: 'Situação', valor: (f) => f.ativo ? 'Ativo' : 'Inativo' },
+  { chave: 'cnpj', rotulo: 'CNPJ', valor: (f) => (f.cnpj ? formatarCnpj(f.cnpj) : '') },
+  { chave: 'situacao', rotulo: 'Situação', valor: (f) => (f.ativo ? 'Ativo' : 'Inativo') },
 ]
 
 export type AcaoDoFornecedor = 'editar' | 'situacao' | 'historico'
@@ -45,27 +50,45 @@ export function FornecedoresTable({ fornecedores, controle, onAcao }: Fornecedor
         <TableBody>
           {fornecedores.map((f) => (
             <TableRow key={f.id} hover>
-              <TableCell sx={{ fontWeight: 600, overflowWrap: 'anywhere', minWidth: LARGURA_MINIMA_DA_DESCRICAO }}>{f.nome}</TableCell>
-              <TableCell sx={{ color: 'text.secondary', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{f.cnpj ? formatarCnpj(f.cnpj) : '—'}</TableCell>
-              <TableCell><SituacaoDoCadastroBadge ativo={f.ativo} /></TableCell>
+              <TableCell sx={{ fontWeight: 600, overflowWrap: 'anywhere', minWidth: LARGURA_MINIMA_DA_DESCRICAO }}>
+                {f.nome}
+              </TableCell>
+              <TableCell sx={{ color: 'text.secondary', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                {f.cnpj ? formatarCnpj(f.cnpj) : '—'}
+              </TableCell>
+              <TableCell>
+                <SituacaoDoCadastroBadge ativo={f.ativo} />
+              </TableCell>
               <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
                 <SePermitido qualquer={['AUDITORIA_VISUALIZAR']}>
                   <Tooltip title="Ver histórico">
-                    <IconButton size="small" onClick={() => onAcao('historico', f)} aria-label={`Ver histórico do fornecedor ${f.nome}`}>
+                    <IconButton
+                      size="small"
+                      onClick={() => onAcao('historico', f)}
+                      aria-label={`Ver histórico do fornecedor ${f.nome}`}
+                    >
                       <HistoryIcon fontSize="small" />
                     </IconButton>
                   </Tooltip>
                 </SePermitido>
                 <SePermitido qualquer={['FORNECEDOR_EDITAR']}>
                   <Tooltip title="Editar">
-                    <IconButton size="small" onClick={() => onAcao('editar', f)} aria-label={`Editar fornecedor ${f.nome}`}>
+                    <IconButton
+                      size="small"
+                      onClick={() => onAcao('editar', f)}
+                      aria-label={`Editar fornecedor ${f.nome}`}
+                    >
                       <EditIcon fontSize="small" />
                     </IconButton>
                   </Tooltip>
                 </SePermitido>
                 <SePermitido qualquer={['FORNECEDOR_DESATIVAR']}>
                   <Tooltip title={f.ativo ? 'Desativar' : 'Reativar'}>
-                    <IconButton size="small" onClick={() => onAcao('situacao', f)} aria-label={`${f.ativo ? 'Desativar' : 'Reativar'} fornecedor ${f.nome}`}>
+                    <IconButton
+                      size="small"
+                      onClick={() => onAcao('situacao', f)}
+                      aria-label={`${f.ativo ? 'Desativar' : 'Reativar'} fornecedor ${f.nome}`}
+                    >
                       {f.ativo ? <BlockIcon fontSize="small" /> : <ReativarIcon fontSize="small" />}
                     </IconButton>
                   </Tooltip>

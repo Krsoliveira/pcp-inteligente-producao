@@ -5,7 +5,9 @@ import { describe, expect, it } from 'vitest'
 import { useParametrosDaUrl } from './useParametrosDaUrl'
 
 function montar(url: string) {
-  const wrapper = ({ children }: { children: ReactNode }) => <MemoryRouter initialEntries={[url]}>{children}</MemoryRouter>
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <MemoryRouter initialEntries={[url]}>{children}</MemoryRouter>
+  )
   return renderHook(() => ({ url: useParametrosDaUrl(), local: useLocation() }), { wrapper })
 }
 

@@ -35,9 +35,9 @@ export const normalizarLote = (valor: string) => valor.trim().toUpperCase()
 const paraNumero = (valor: string) => Number(valor.replace(',', '.'))
 
 export const temErros = (erros: ErrosFormulario) =>
-  Object.keys(erros.cabecalho).length > 0
-  || Object.values(erros.itens).some((e) => Object.keys(e).length > 0)
-  || !!erros.geral
+  Object.keys(erros.cabecalho).length > 0 ||
+  Object.values(erros.itens).some((e) => Object.keys(e).length > 0) ||
+  !!erros.geral
 
 /** Mesmas regras do backend (RegistrarNotaFiscalRequest + RegistrarEntradaNotaFiscal + Lote). */
 export function validarNotaFiscal(cabecalho: CabecalhoFormulario, itens: ItemFormulario[]): ErrosFormulario {

@@ -35,8 +35,11 @@ export function PaginacaoTabela({ total, pagina, tamanho, onPagina, onTamanho }:
       onRowsPerPageChange={(e) => onTamanho(Number(e.target.value))}
       labelRowsPerPage="Linhas por página"
       labelDisplayedRows={({ from, to, count, page }) =>
-        `${from}–${to} de ${count} · página ${page + 1} de ${totalDePaginas(count, tamanho)}`}
-      getItemAriaLabel={(tipo) => ({ first: 'Primeira página', last: 'Última página', next: 'Próxima página', previous: 'Página anterior' })[tipo]}
+        `${from}–${to} de ${count} · página ${page + 1} de ${totalDePaginas(count, tamanho)}`
+      }
+      getItemAriaLabel={(tipo) =>
+        ({ first: 'Primeira página', last: 'Última página', next: 'Próxima página', previous: 'Página anterior' })[tipo]
+      }
     />
   )
 }

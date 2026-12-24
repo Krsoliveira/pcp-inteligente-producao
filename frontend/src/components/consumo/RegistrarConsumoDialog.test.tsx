@@ -13,9 +13,23 @@ vi.mock('../../api/consumos', () => ({ registrarConsumo: vi.fn() }))
 vi.mock('../../api/lotes', () => ({ listarLotesDisponiveis: vi.fn() }))
 
 const CONSUMO: ConsumoMaterial = {
-  id: 'c-1', ordemProducaoId: 'o-1', materialId: 'm-aco', quantidadePlanejada: 25, quantidadeConsumida: null, desvio: null,
-  unidadeDeMedida: 'kg', registrado: false, justificado: false, naoPlanejado: false, justificativa: null, justificadoPor: null,
-  justificadoEm: null, criadoEm: '', criadoPor: '', atualizadoEm: '', atualizadoPor: '',
+  id: 'c-1',
+  ordemProducaoId: 'o-1',
+  materialId: 'm-aco',
+  quantidadePlanejada: 25,
+  quantidadeConsumida: null,
+  desvio: null,
+  unidadeDeMedida: 'kg',
+  registrado: false,
+  justificado: false,
+  naoPlanejado: false,
+  justificativa: null,
+  justificadoPor: null,
+  justificadoEm: null,
+  criadoEm: '',
+  criadoPor: '',
+  atualizadoEm: '',
+  atualizadoPor: '',
 }
 
 const onFechar = vi.fn()
@@ -23,8 +37,13 @@ const onSucesso = vi.fn()
 
 function montar() {
   return renderizarTela(
-    <RegistrarConsumoDialog consumo={CONSUMO} material={material({ id: 'm-aco', codigo: '110000001' })} ordemId="o-1"
-      onFechar={onFechar} onSucesso={onSucesso} />,
+    <RegistrarConsumoDialog
+      consumo={CONSUMO}
+      material={material({ id: 'm-aco', codigo: '110000001' })}
+      ordemId="o-1"
+      onFechar={onFechar}
+      onSucesso={onSucesso}
+    />,
   )
 }
 
@@ -40,10 +59,27 @@ describe('RegistrarConsumoDialog', () => {
     onFechar.mockReset()
     onSucesso.mockReset()
     vi.mocked(registrarConsumo).mockReset().mockResolvedValue(CONSUMO)
-    vi.mocked(listarLotesDisponiveis).mockReset().mockResolvedValue([
-      lote({ id: 'l-1', numeroLote: 'L1', materialId: 'm-aco', saldo: 20, dataValidade: '2027-01-01', origem: 'COMPRA', notaFiscal: 'NF-77' }),
-      lote({ id: 'l-2', numeroLote: 'L2', materialId: 'm-aco', saldo: 500, dataValidade: '2028-01-01', origem: 'PRODUCAO' }),
-    ])
+    vi.mocked(listarLotesDisponiveis)
+      .mockReset()
+      .mockResolvedValue([
+        lote({
+          id: 'l-1',
+          numeroLote: 'L1',
+          materialId: 'm-aco',
+          saldo: 20,
+          dataValidade: '2027-01-01',
+          origem: 'COMPRA',
+          notaFiscal: 'NF-77',
+        }),
+        lote({
+          id: 'l-2',
+          numeroLote: 'L2',
+          materialId: 'm-aco',
+          saldo: 500,
+          dataValidade: '2028-01-01',
+          origem: 'PRODUCAO',
+        }),
+      ])
   })
 
   it('sugere os lotes pela regra FEFO, mostra a origem e registra com a distribuição sugerida', async () => {
@@ -58,11 +94,16 @@ describe('RegistrarConsumoDialog', () => {
 
     await usuario.click(screen.getByRole('button', { name: 'Registrar' }))
 
-    await waitFor(() => expect(registrarConsumo).toHaveBeenCalledWith('o-1', 'c-1', {
-      quantidadeConsumida: 25,
-      justificativa: undefined,
-      alocacoes: [{ loteId: 'l-1', quantidade: 20 }, { loteId: 'l-2', quantidade: 5 }],
-    }))
+    await waitFor(() =>
+      expect(registrarConsumo).toHaveBeenCalledWith('o-1', 'c-1', {
+        quantidadeConsumida: 25,
+        justificativa: undefined,
+        alocacoes: [
+          { loteId: 'l-1', quantidade: 20 },
+          { loteId: 'l-2', quantidade: 5 },
+        ],
+      }),
+    )
     await waitFor(() => expect(onSucesso).toHaveBeenCalled())
   })
 
@@ -104,7 +145,9 @@ describe('RegistrarConsumoDialog', () => {
   })
 
   it('recusado pelo servidor, mostra o motivo e busca de novo o saldo dos lotes, que pode ter mudado', async () => {
-    vi.mocked(registrarConsumo).mockRejectedValue(erroHttp(422, { detail: 'Só é possível registrar o consumo de uma ordem em produção.' }))
+    vi.mocked(registrarConsumo).mockRejectedValue(
+      erroHttp(422, { detail: 'Só é possível registrar o consumo de uma ordem em produção.' }),
+    )
     montar()
     const usuario = await informarQuantidade('25')
     const consultasAntes = vi.mocked(listarLotesDisponiveis).mock.calls.length
@@ -126,9 +169,13 @@ describe('RegistrarConsumoDialog', () => {
     expect(screen.queryByText('De quais lotes saiu?')).not.toBeInTheDocument()
     await usuario.click(screen.getByRole('button', { name: 'Registrar' }))
 
-    await waitFor(() => expect(registrarConsumo).toHaveBeenCalledWith('o-1', 'c-1', {
-      quantidadeConsumida: 0, justificativa: 'Não foi usado', alocacoes: [],
-    }))
+    await waitFor(() =>
+      expect(registrarConsumo).toHaveBeenCalledWith('o-1', 'c-1', {
+        quantidadeConsumida: 0,
+        justificativa: 'Não foi usado',
+        alocacoes: [],
+      }),
+    )
   })
 
   it('sem lote disponível, avisa e orienta o que fazer', async () => {

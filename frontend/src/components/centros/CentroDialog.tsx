@@ -42,20 +42,29 @@ export function CentroDialog({ centro, onFechar }: CentroDialogProps) {
   const mudou = lido === undefined || mudouONome || descricao !== (lido.descricao ?? '')
 
   const { mutate: salvar, isPending: salvando } = useMutation({
-    mutationFn: () => lido ? editarCentro(lido.id, { nome, descricao, versao: lido.versao }) : cadastrarCentro({ nome, descricao }),
+    mutationFn: () =>
+      lido ? editarCentro(lido.id, { nome, descricao, versao: lido.versao }) : cadastrarCentro({ nome, descricao }),
     onSuccess: onFechar,
     onError: (err: unknown) => {
       setConflito(ehEdicaoConcorrente(err))
       setErro(mensagemDeErroDaApi(err, 'Não foi possível salvar o centro de trabalho. Tente novamente.'))
     },
     // Na recusa também: ela costuma vir de mudança feita por outra pessoa.
-    onSettled: () => { invalidarCentros(queryClient) },
+    onSettled: () => {
+      invalidarCentros(queryClient)
+    },
   })
 
   /** Troca o formulário pelo centro como está agora no servidor. */
   const { mutate: carregarVersaoAtual, isPending: recarregando } = useMutation({
     mutationFn: (id: string) => buscarCentro(id),
-    onSuccess: (atual) => { setLido(atual); setCampos(camposDe(atual)); setNomeFaltando(false); setErro(null); setConflito(false) },
+    onSuccess: (atual) => {
+      setLido(atual)
+      setCampos(camposDe(atual))
+      setNomeFaltando(false)
+      setErro(null)
+      setConflito(false)
+    },
     onError: (err: unknown) => {
       setErro(mensagemDeErroDaApi(err, 'Não foi possível carregar a versão atual do centro. Tente novamente.'))
     },
@@ -71,9 +80,15 @@ export function CentroDialog({ centro, onFechar }: CentroDialogProps) {
   const enviar = (evento: FormEvent) => {
     evento.preventDefault()
     if (salvando || recarregando || conflito) return
-    if (!nome) { setNomeFaltando(true); return }
+    if (!nome) {
+      setNomeFaltando(true)
+      return
+    }
     // Sem mudança não há o que salvar: enviar deixaria um "Alterado" vazio no histórico.
-    if (!mudou) { onFechar(); return }
+    if (!mudou) {
+      onFechar()
+      return
+    }
     salvar()
   }
 
@@ -85,29 +100,58 @@ export function CentroDialog({ centro, onFechar }: CentroDialogProps) {
           <Stack spacing={2}>
             {erro && (
               // O botão desce para a linha de baixo, em vez de espremer a mensagem.
-              <Alert severity={conflito ? 'warning' : 'error'} sx={{ flexWrap: 'wrap', '& .MuiAlert-message': { flex: '1 1 240px' } }}
-                action={conflito && lido ? (
-                  <Button color="inherit" size="small" sx={{ whiteSpace: 'nowrap' }} onClick={() => carregarVersaoAtual(lido.id)} disabled={recarregando}>
-                    {recarregando ? 'Carregando…' : 'Carregar versão atual'}
-                  </Button>
-                ) : undefined}>
+              <Alert
+                severity={conflito ? 'warning' : 'error'}
+                sx={{ flexWrap: 'wrap', '& .MuiAlert-message': { flex: '1 1 240px' } }}
+                action={
+                  conflito && lido ? (
+                    <Button
+                      color="inherit"
+                      size="small"
+                      sx={{ whiteSpace: 'nowrap' }}
+                      onClick={() => carregarVersaoAtual(lido.id)}
+                      disabled={recarregando}
+                    >
+                      {recarregando ? 'Carregando…' : 'Carregar versão atual'}
+                    </Button>
+                  ) : undefined
+                }
+              >
                 {erro}
               </Alert>
             )}
-            <TextField label="Nome *" value={campos.nome} onChange={(e) => alterar('nome', e.target.value)} fullWidth autoFocus
-              placeholder="Ex.: Montagem" error={nomeFaltando} helperText={nomeFaltando ? 'Informe o nome do centro.' : undefined}
-              slotProps={{ htmlInput: { maxLength: TAMANHO_MAXIMO_DO_NOME, 'aria-required': true } }} />
+            <TextField
+              label="Nome *"
+              value={campos.nome}
+              onChange={(e) => alterar('nome', e.target.value)}
+              fullWidth
+              autoFocus
+              placeholder="Ex.: Montagem"
+              error={nomeFaltando}
+              helperText={nomeFaltando ? 'Informe o nome do centro.' : undefined}
+              slotProps={{ htmlInput: { maxLength: TAMANHO_MAXIMO_DO_NOME, 'aria-required': true } }}
+            />
             {mudouONome && (
               <Alert severity="info">
-                O nome novo aparece em todas as ordens deste centro, inclusive as antigas. O nome anterior fica no histórico.
+                O nome novo aparece em todas as ordens deste centro, inclusive as antigas. O nome anterior fica no
+                histórico.
               </Alert>
             )}
-            <TextField label="Descrição" value={campos.descricao} onChange={(e) => alterar('descricao', e.target.value)} fullWidth multiline
-              rows={2} slotProps={{ htmlInput: { maxLength: TAMANHO_MAXIMO_DA_DESCRICAO } }} />
+            <TextField
+              label="Descrição"
+              value={campos.descricao}
+              onChange={(e) => alterar('descricao', e.target.value)}
+              fullWidth
+              multiline
+              rows={2}
+              slotProps={{ htmlInput: { maxLength: TAMANHO_MAXIMO_DA_DESCRICAO } }}
+            />
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2 }}>
-          <Button onClick={onFechar} disabled={salvando}>Cancelar</Button>
+          <Button onClick={onFechar} disabled={salvando}>
+            Cancelar
+          </Button>
           <Button type="submit" variant="contained" disabled={salvando || recarregando || conflito}>
             {salvando ? 'Salvando…' : centro ? 'Salvar' : 'Cadastrar'}
           </Button>

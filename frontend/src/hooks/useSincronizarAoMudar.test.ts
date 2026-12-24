@@ -7,7 +7,9 @@ import { useSincronizarAoMudar } from './useSincronizarAoMudar'
 function useRascunho(aplicado: string, naTela: string[]) {
   const [rascunho, setRascunho] = useState('inicial')
   useSincronizarAoMudar([aplicado], () => setRascunho(aplicado))
-  useLayoutEffect(() => { naTela.push(rascunho) })
+  useLayoutEffect(() => {
+    naTela.push(rascunho)
+  })
   return { rascunho, setRascunho }
 }
 
@@ -23,7 +25,9 @@ describe('useSincronizarAoMudar', () => {
   it('não sincroniza de novo enquanto os valores forem os mesmos, mesmo em array novo', () => {
     const sincronizar = vi.fn()
 
-    const { rerender } = renderHook(({ valor }) => useSincronizarAoMudar([valor, 1], sincronizar), { initialProps: { valor: 'a' } })
+    const { rerender } = renderHook(({ valor }) => useSincronizarAoMudar([valor, 1], sincronizar), {
+      initialProps: { valor: 'a' },
+    })
     rerender({ valor: 'a' })
 
     expect(sincronizar).toHaveBeenCalledTimes(1)
@@ -32,14 +36,18 @@ describe('useSincronizarAoMudar', () => {
   it('sincroniza quando qualquer um dos valores muda', () => {
     const sincronizar = vi.fn()
 
-    const { rerender } = renderHook(({ a, b }) => useSincronizarAoMudar([a, b], sincronizar), { initialProps: { a: 'a', b: 'b' } })
+    const { rerender } = renderHook(({ a, b }) => useSincronizarAoMudar([a, b], sincronizar), {
+      initialProps: { a: 'a', b: 'b' },
+    })
     rerender({ a: 'a', b: 'outro' })
 
     expect(sincronizar).toHaveBeenCalledTimes(2)
   })
 
   it('não desfaz o que o usuário digitou enquanto o valor aplicado não muda', () => {
-    const { result, rerender } = renderHook(({ aplicado }) => useRascunho(aplicado, []), { initialProps: { aplicado: 'x' } })
+    const { result, rerender } = renderHook(({ aplicado }) => useRascunho(aplicado, []), {
+      initialProps: { aplicado: 'x' },
+    })
 
     act(() => result.current.setRascunho('digitado'))
     rerender({ aplicado: 'x' })
@@ -48,7 +56,9 @@ describe('useSincronizarAoMudar', () => {
   })
 
   it('substitui o que foi digitado quando o valor aplicado muda', () => {
-    const { result, rerender } = renderHook(({ aplicado }) => useRascunho(aplicado, []), { initialProps: { aplicado: 'x' } })
+    const { result, rerender } = renderHook(({ aplicado }) => useRascunho(aplicado, []), {
+      initialProps: { aplicado: 'x' },
+    })
 
     act(() => result.current.setRascunho('digitado'))
     rerender({ aplicado: 'y' })
@@ -59,7 +69,9 @@ describe('useSincronizarAoMudar', () => {
   it('a tela nunca recebe o valor antigo, nem na primeira renderização nem na mudança', () => {
     const naTela: string[] = []
 
-    const { rerender } = renderHook(({ aplicado }) => useRascunho(aplicado, naTela), { initialProps: { aplicado: 'x' } })
+    const { rerender } = renderHook(({ aplicado }) => useRascunho(aplicado, naTela), {
+      initialProps: { aplicado: 'x' },
+    })
     rerender({ aplicado: 'y' })
 
     // Com useEffect seriam ['inicial', 'x', 'x', 'y']: cada mudança pintaria primeiro o valor antigo.

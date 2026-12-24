@@ -35,21 +35,30 @@ export function RetirarDeUsoDialog({ lista, nomeDoMaterial, onFechar }: RetirarD
     onError: (e: unknown) => setErro(mensagemDeErroDaApi(e, 'Não foi possível retirar a versão de uso.')),
   })
 
-  const fechar = () => { setErro(null); onFechar() }
+  const fechar = () => {
+    setErro(null)
+    onFechar()
+  }
 
   return (
     <Dialog open={lista !== null} onClose={isPending ? undefined : fechar} fullWidth maxWidth="xs">
       <DialogTitle>Retirar a versão {lista?.versao} de uso?</DialogTitle>
       <DialogContent>
-        {erro && <Alert severity="error" sx={{ mb: 2 }}>{erro}</Alert>}
+        {erro && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {erro}
+          </Alert>
+        )}
         <DialogContentText>
-          {nomeDoMaterial}, versão {lista?.versao}. Ela deixa de aparecer ao criar ordens e <strong>não pode
-          ser ativada de novo</strong>. As ordens que já usam essa versão não são afetadas. As outras
+          {nomeDoMaterial}, versão {lista?.versao}. Ela deixa de aparecer ao criar ordens e{' '}
+          <strong>não pode ser ativada de novo</strong>. As ordens que já usam essa versão não são afetadas. As outras
           versões do material continuam como estão.
         </DialogContentText>
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2 }}>
-        <Button onClick={fechar} disabled={isPending}>Cancelar</Button>
+        <Button onClick={fechar} disabled={isPending}>
+          Cancelar
+        </Button>
         <Button color="warning" variant="contained" onClick={() => lista && mutate(lista.id)} disabled={isPending}>
           {isPending ? 'Retirando…' : 'Retirar de uso'}
         </Button>

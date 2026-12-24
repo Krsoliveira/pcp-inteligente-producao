@@ -40,7 +40,8 @@ const camposDe = (ordem: OrdemProducao) => ({
 type Campos = ReturnType<typeof camposDe>
 
 function erroDosCampos(campos: Campos): string | null {
-  if (!campos.centroDeTrabalho || !campos.inicioPlanejado || !campos.fimPlanejado) return 'Preencha todos os campos obrigatórios.'
+  if (!campos.centroDeTrabalho || !campos.inicioPlanejado || !campos.fimPlanejado)
+    return 'Preencha todos os campos obrigatórios.'
   if (Number(campos.quantidade) < 1) return 'Informe a quantidade (número inteiro maior que zero).'
   // Datas ISO: a ordem alfabética é a cronológica.
   if (campos.fimPlanejado < campos.inicioPlanejado) return 'O fim planejado não pode ser antes do início.'
@@ -65,7 +66,8 @@ export function EditarOrdemDialog({ ordem, versaoDaListaAtual, unidadeDeMedida, 
   const listas = listasQuery.data ?? []
   const outrasVersoesEmUso = listas.filter((l) => l.status === 'ATIVA' && l.id !== lida.listaTecnicaId)
   const listaLida = listas.find((l) => l.id === lida.listaTecnicaId)
-  const nomeDaListaLida = listaLida?.versao ?? (lida.listaTecnicaId === ordem.listaTecnicaId ? versaoDaListaAtual : undefined)
+  const nomeDaListaLida =
+    listaLida?.versao ?? (lida.listaTecnicaId === ordem.listaTecnicaId ? versaoDaListaAtual : undefined)
   const listaEscolhida = listas.find((l) => l.id === campos.listaTecnicaId)
   const originais = camposDe(lida)
   const mudou = (Object.keys(originais) as (keyof Campos)[]).some((campo) => campos[campo] !== originais[campo])
@@ -81,13 +83,20 @@ export function EditarOrdemDialog({ ordem, versaoDaListaAtual, unidadeDeMedida, 
       queryClient.invalidateQueries({ queryKey: ['centros-de-trabalho'] })
     },
     // Na recusa também: ela costuma vir de mudança feita por outra pessoa.
-    onSettled: () => { invalidarDadosDaOrdem(queryClient, ordem.id) },
+    onSettled: () => {
+      invalidarDadosDaOrdem(queryClient, ordem.id)
+    },
   })
 
   /** Troca o formulário pela ordem como está agora no servidor. */
   const { mutate: carregarVersaoAtual, isPending: recarregando } = useMutation({
     mutationFn: () => buscarOrdemPorId(ordem.id),
-    onSuccess: (atual) => { setLida(atual); setCampos(camposDe(atual)); setErro(null); setConflito(false) },
+    onSuccess: (atual) => {
+      setLida(atual)
+      setCampos(camposDe(atual))
+      setErro(null)
+      setConflito(false)
+    },
     onError: (err: unknown) => {
       setErro(mensagemDeErroDaApi(err, 'Não foi possível carregar a versão atual da ordem. Tente novamente.'))
     },
@@ -103,26 +112,48 @@ export function EditarOrdemDialog({ ordem, versaoDaListaAtual, unidadeDeMedida, 
     evento.preventDefault()
     if (salvando || recarregando || conflito) return
     // Sem mudança não há o que salvar: enviar deixaria um "Alterado" vazio no histórico.
-    if (!mudou) { onFechar(); return }
+    if (!mudou) {
+      onFechar()
+      return
+    }
     const invalido = erroDosCampos(campos)
-    if (invalido) { setErro(invalido); return }
+    if (invalido) {
+      setErro(invalido)
+      return
+    }
     salvar()
   }
 
   return (
-    <Dialog open onClose={salvando ? undefined : onFechar} fullWidth maxWidth="sm" aria-labelledby="titulo-editar-ordem">
+    <Dialog
+      open
+      onClose={salvando ? undefined : onFechar}
+      fullWidth
+      maxWidth="sm"
+      aria-labelledby="titulo-editar-ordem"
+    >
       <DialogTitle id="titulo-editar-ordem">Editar ordem {ordem.codigo}</DialogTitle>
       <Box component="form" onSubmit={enviar} noValidate sx={{ display: 'contents' }}>
         <DialogContent dividers>
           {erro && (
             // Em tela estreita o botão desce para a linha de baixo, em vez de espremer a mensagem.
-            <Alert severity={conflito ? 'warning' : 'error'}
+            <Alert
+              severity={conflito ? 'warning' : 'error'}
               sx={{ mb: 2, flexWrap: 'wrap', '& .MuiAlert-message': { flex: '1 1 160px' } }}
-              action={conflito ? (
-                <Button color="inherit" size="small" sx={{ whiteSpace: 'nowrap' }} onClick={() => carregarVersaoAtual()} disabled={recarregando}>
-                  {recarregando ? 'Carregando…' : 'Carregar versão atual'}
-                </Button>
-              ) : undefined}>
+              action={
+                conflito ? (
+                  <Button
+                    color="inherit"
+                    size="small"
+                    sx={{ whiteSpace: 'nowrap' }}
+                    onClick={() => carregarVersaoAtual()}
+                    disabled={recarregando}
+                  >
+                    {recarregando ? 'Carregando…' : 'Carregar versão atual'}
+                  </Button>
+                ) : undefined
+              }
+            >
               {erro}
             </Alert>
           )}
@@ -131,22 +162,38 @@ export function EditarOrdemDialog({ ordem, versaoDaListaAtual, unidadeDeMedida, 
           </Typography>
           <Grid container spacing={2}>
             <Grid size={{ xs: 12, sm: 6 }}>
-              <TextField label="Quantidade *" value={campos.quantidade} fullWidth
+              <TextField
+                label="Quantidade *"
+                value={campos.quantidade}
+                fullWidth
                 onChange={(e) => alterar('quantidade', apenasDigitosSemZeroAEsquerda(e.target.value))}
                 slotProps={{
                   htmlInput: { inputMode: 'numeric', maxLength: 9, 'aria-required': true },
-                  input: unidadeDeMedida ? { endAdornment: <InputAdornment position="end">{unidadeDeMedida}</InputAdornment> } : undefined,
-                }} />
+                  input: unidadeDeMedida
+                    ? { endAdornment: <InputAdornment position="end">{unidadeDeMedida}</InputAdornment> }
+                    : undefined,
+                }}
+              />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
-              <TextField select label="Versão da lista técnica (BOM) *" value={campos.listaTecnicaId} fullWidth
+              <TextField
+                select
+                label="Versão da lista técnica (BOM) *"
+                value={campos.listaTecnicaId}
+                fullWidth
                 onChange={(e) => alterar('listaTecnicaId', e.target.value)}
                 error={listasQuery.isError}
-                helperText={listasQuery.isError ? 'Não foi possível carregar as outras versões da lista.' : undefined}>
+                helperText={listasQuery.isError ? 'Não foi possível carregar as outras versões da lista.' : undefined}
+              >
                 <MenuItem value={lida.listaTecnicaId}>
-                  {nomeDaListaLida ?? 'Versão atual'}{listaLida?.status === 'OBSOLETA' ? ' (fora de uso)' : ''}
+                  {nomeDaListaLida ?? 'Versão atual'}
+                  {listaLida?.status === 'OBSOLETA' ? ' (fora de uso)' : ''}
                 </MenuItem>
-                {outrasVersoesEmUso.map((l) => <MenuItem key={l.id} value={l.id}>{l.versao}</MenuItem>)}
+                {outrasVersoesEmUso.map((l) => (
+                  <MenuItem key={l.id} value={l.id}>
+                    {l.versao}
+                  </MenuItem>
+                ))}
               </TextField>
             </Grid>
             {refazConsumo && (
@@ -160,21 +207,38 @@ export function EditarOrdemDialog({ ordem, versaoDaListaAtual, unidadeDeMedida, 
               </Grid>
             )}
             <Grid size={12}>
-              <CampoCentroDeTrabalho atual={lida.centroDeTrabalho} valor={campos.centroDeTrabalho}
-                onChange={(centro) => alterar('centroDeTrabalho', centro)} />
+              <CampoCentroDeTrabalho
+                atual={lida.centroDeTrabalho}
+                valor={campos.centroDeTrabalho}
+                onChange={(centro) => alterar('centroDeTrabalho', centro)}
+              />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
-              <TextField label="Início planejado *" type="date" value={campos.inicioPlanejado} fullWidth
-                onChange={(e) => alterar('inicioPlanejado', e.target.value)} slotProps={{ inputLabel: { shrink: true } }} />
+              <TextField
+                label="Início planejado *"
+                type="date"
+                value={campos.inicioPlanejado}
+                fullWidth
+                onChange={(e) => alterar('inicioPlanejado', e.target.value)}
+                slotProps={{ inputLabel: { shrink: true } }}
+              />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
-              <TextField label="Fim planejado *" type="date" value={campos.fimPlanejado} fullWidth
-                onChange={(e) => alterar('fimPlanejado', e.target.value)} slotProps={{ inputLabel: { shrink: true } }} />
+              <TextField
+                label="Fim planejado *"
+                type="date"
+                value={campos.fimPlanejado}
+                fullWidth
+                onChange={(e) => alterar('fimPlanejado', e.target.value)}
+                slotProps={{ inputLabel: { shrink: true } }}
+              />
             </Grid>
           </Grid>
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2 }}>
-          <Button onClick={onFechar} disabled={salvando}>Cancelar</Button>
+          <Button onClick={onFechar} disabled={salvando}>
+            Cancelar
+          </Button>
           <Button type="submit" variant="contained" disabled={salvando || recarregando || conflito}>
             {salvando ? 'Salvando…' : 'Salvar'}
           </Button>

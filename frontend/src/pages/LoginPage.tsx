@@ -63,16 +63,18 @@ export function LoginPage() {
   return (
     <AuthLayout
       titulo="Entrar na plataforma"
-      rodape={autocadastroHabilitado() ? (
-        <>
-          Não tem conta?{' '}
-          <Link component={RouterLink} to="/cadastro">
-            Criar conta
-          </Link>
-        </>
-      ) : (
-        'Para ter acesso, fale com um gestor do sistema.'
-      )}
+      rodape={
+        autocadastroHabilitado() ? (
+          <>
+            Não tem conta?{' '}
+            <Link component={RouterLink} to="/cadastro">
+              Criar conta
+            </Link>
+          </>
+        ) : (
+          'Para ter acesso, fale com um gestor do sistema.'
+        )
+      }
     >
       {aviso ? (
         <Alert severity="warning" sx={{ mb: 2 }}>

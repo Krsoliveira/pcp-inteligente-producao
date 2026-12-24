@@ -40,21 +40,28 @@ export function KpiCard({ titulo, valor, subtitulo, tom, link, acao }: KpiCardPr
         <Typography variant="body2" gutterBottom sx={{ color: 'text.secondary' }}>
           {titulo}
         </Typography>
-        <Typography variant="h4" component="p" sx={{ color: corDoValor ?? 'text.primary', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+        <Typography
+          variant="h4"
+          component="p"
+          sx={{ color: corDoValor ?? 'text.primary', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}
+        >
           {valor}
         </Typography>
         {subtitulo && (
-          <Typography
-            variant="caption"
-            sx={{ color: 'text.secondary', display: 'block' }}>
+          <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
             {subtitulo}
           </Typography>
         )}
       </Box>
       {acao && <Box sx={{ mt: 'auto', pt: 1.5 }}>{acao}</Box>}
       {link && (
-        <Box className="kpi-acao" sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 'auto', pt: 1.5, color: 'text.secondary' }}>
-          <Typography variant="caption" sx={{ fontWeight: 600 }}>{link.rotulo}</Typography>
+        <Box
+          className="kpi-acao"
+          sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 'auto', pt: 1.5, color: 'text.secondary' }}
+        >
+          <Typography variant="caption" sx={{ fontWeight: 600 }}>
+            {link.rotulo}
+          </Typography>
           <ArrowForwardIcon sx={{ fontSize: 14 }} />
         </Box>
       )}
@@ -67,7 +74,11 @@ export function KpiCard({ titulo, valor, subtitulo, tom, link, acao }: KpiCardPr
         <CardActionArea
           component={RouterLink}
           to={link.para}
-          sx={{ height: '100%', '&.Mui-focusVisible': { outlineOffset: -2 }, '&:hover .kpi-acao, &:focus-visible .kpi-acao': { color: 'primary.main' } }}
+          sx={{
+            height: '100%',
+            '&.Mui-focusVisible': { outlineOffset: -2 },
+            '&:hover .kpi-acao, &:focus-visible .kpi-acao': { color: 'primary.main' },
+          }}
         >
           {conteudo}
         </CardActionArea>
