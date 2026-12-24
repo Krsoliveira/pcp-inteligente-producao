@@ -11,6 +11,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -41,6 +43,16 @@ class ConsultarOrdensProducaoTest {
         assertThat(pagina.itens()).hasSize(5);
         assertThat(pagina.total()).isEqualTo(8);
         assertThat(pagina.totalPaginas()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("devolve o código de cada ordem pedida e ignora a que não existe")
+    void codigosPorId() {
+        var conhecida = repositorio.salvar(ordem("OP-C-001"));
+
+        assertThat(casoDeUso.codigosPorId(List.of(conhecida.getId(), UUID.randomUUID())))
+                .containsOnly(Map.entry(conhecida.getId(), "OP-C-001"));
+        assertThat(casoDeUso.codigosPorId(List.of())).isEmpty();
     }
 
     @Test

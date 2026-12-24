@@ -9,12 +9,14 @@ import { EmptyState } from '../components/EmptyState'
 import { PageHeader } from '../components/PageHeader'
 import { PaginacaoTabela } from '../components/PaginacaoTabela'
 import { STATUS_DE_LOTE_VALIDOS } from '../components/StatusBadge'
+import { ImprimirEtiquetas } from '../components/lotes/ImprimirEtiquetas'
 import { PainelDeConsulta } from '../components/consulta/PainelDeConsulta'
 import { ResumoDaTabela, useTabelaInterativa } from '../components/consulta/TabelaInterativa'
 import { CamposFiltroLotes } from '../components/suprimentos/CamposFiltroLotes'
 import { TabelaLotes, colunasDeLotes } from '../components/suprimentos/TabelaLotes'
 import { useParametrosDaUrl } from '../hooks/useParametrosDaUrl'
 import { usePesquisaPaginada } from '../hooks/usePesquisaPaginada'
+import { useSelecaoDeLinhas } from '../hooks/useSelecaoDeLinhas'
 import { useSincronizarAoMudar } from '../hooks/useSincronizarAoMudar'
 import { contagem } from '../utils/formatacao'
 import { mensagemDeErroAoCarregar } from '../utils/mensagensDeErro'
@@ -43,6 +45,7 @@ export function LotesResultadosPage() {
     }),
   })
   const tabela = useTabelaInterativa(lotes, colunasDeLotes)
+  const selecao = useSelecaoDeLinhas(tabela.linhas.map((l) => l.id))
   const filtrando = buscaAplicada !== '' || statusAplicado !== undefined || vencendoAplicado
 
   const aplicar = (soVencendo: boolean) => url.atualizar({
@@ -85,7 +88,8 @@ export function LotesResultadosPage() {
           ) : (
             <Box sx={{ opacity: isPlaceholderData ? 0.6 : 1, transition: 'opacity 150ms' }}>
               <ResumoDaTabela exibidas={tabela.linhas.length} naPagina={lotes.length} filtrando={tabela.controle.filtrando} onLimpar={tabela.controle.limparFiltros} />
-              <TabelaLotes lotes={tabela.linhas} coluna="material" controle={tabela.controle} />
+              <Box sx={{ px: 2, py: 1 }}><ImprimirEtiquetas lotes={tabela.linhas.filter((l) => selecao.marcada(l.id))} /></Box>
+              <TabelaLotes lotes={tabela.linhas} coluna="material" controle={tabela.controle} selecao={selecao} />
               <PaginacaoTabela
                 total={total}
                 pagina={pagina}

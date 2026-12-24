@@ -36,15 +36,23 @@ public record LoteResponse(UUID id,
                            String materialDescricao,
                            @Schema(description = "A validade é anterior a hoje, seja qual for o status. O lote bloqueado "
                                    + "que passa da validade continua BLOQUEADO; é este campo que avisa.")
-                           boolean validadeExpirada) {
+                           boolean validadeExpirada,
+                           @Schema(description = "Código da ordem que produziu o lote. Só na pesquisa de lotes; nas demais "
+                                   + "respostas e nos lotes de compra vem nulo.")
+                           String ordemProducaoCodigo) {
 
     /** @param hoje dia usado para decidir se o lote está vencido */
     public static LoteResponse de(Lote lote, LocalDate hoje) {
-        return de(lote, null, hoje);
+        return de(lote, null, null, hoje);
     }
 
-    /** @param material o material do lote, para quem lista lotes de vários materiais; {@code null} não o descreve */
-    public static LoteResponse de(Lote lote, Material material, LocalDate hoje) {
+    /**
+     * Para quem lista lotes de vários materiais e ordens.
+     *
+     * @param material            o material do lote; {@code null} não o descreve
+     * @param ordemProducaoCodigo o código da ordem que o produziu; {@code null} no lote de compra
+     */
+    public static LoteResponse de(Lote lote, Material material, String ordemProducaoCodigo, LocalDate hoje) {
         return new LoteResponse(
                 lote.getId(),
                 lote.getNumeroLote(),
@@ -68,6 +76,7 @@ public record LoteResponse(UUID id,
                 lote.getNotaFiscalId(),
                 material == null ? null : material.getCodigo(),
                 material == null ? null : material.getDescricao(),
-                lote.passouDaValidade(hoje));
+                lote.passouDaValidade(hoje),
+                ordemProducaoCodigo);
     }
 }

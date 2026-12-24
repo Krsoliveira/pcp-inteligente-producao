@@ -7,8 +7,11 @@ import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducaoRepository;
 import com.krsoliveira.pcp.domain.ordem.OrdenacaoDeOrdens;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Caso de uso: consultas de ordens de produção (por id e listagem).
@@ -28,6 +31,12 @@ public class ConsultarOrdensProducao {
 
     public List<OrdemProducao> listar() {
         return repositorio.listarTodas();
+    }
+
+    /** O código de cada ordem, numa consulta só, para quem lista registros ligados a várias ordens. */
+    public Map<UUID, String> codigosPorId(Collection<UUID> ids) {
+        return repositorio.buscarPorIds(ids).stream()
+                .collect(Collectors.toMap(OrdemProducao::getId, OrdemProducao::getCodigo));
     }
 
     /** Uma página das ordens mais recentes para as mais antigas. */

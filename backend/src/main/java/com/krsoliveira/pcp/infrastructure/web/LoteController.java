@@ -8,6 +8,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import com.krsoliveira.pcp.application.lote.ConsultarLotes;
 import com.krsoliveira.pcp.application.lote.RastrearLote;
 import com.krsoliveira.pcp.application.material.ConsultarMateriais;
+import com.krsoliveira.pcp.application.ordem.ConsultarOrdensProducao;
 import com.krsoliveira.pcp.domain.lote.Lote;
 import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.infrastructure.web.dto.LoteResponse;
@@ -24,6 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.time.Clock;
@@ -41,13 +43,15 @@ public class LoteController {
     private final ConsultarLotes consultarLotes;
     private final RastrearLote rastrearLote;
     private final ConsultarMateriais consultarMateriais;
+    private final ConsultarOrdensProducao consultarOrdens;
     private final Clock relogio;
 
     public LoteController(ConsultarLotes consultarLotes, RastrearLote rastrearLote,
-                          ConsultarMateriais consultarMateriais, Clock relogio) {
+                          ConsultarMateriais consultarMateriais, ConsultarOrdensProducao consultarOrdens, Clock relogio) {
         this.consultarLotes = consultarLotes;
         this.rastrearLote = rastrearLote;
         this.consultarMateriais = consultarMateriais;
+        this.consultarOrdens = consultarOrdens;
         this.relogio = relogio;
     }
 
@@ -81,7 +85,7 @@ public class LoteController {
     @Operation(summary = "Pesquisa lotes com filtro e paginação",
             description = "Filtra no servidor por trecho do número do lote (busca), por status e por material, dos mais "
                     + "recentes para os mais antigos. O disponível que passou da validade conta como VENCIDO. Com vencendo=true devolve só os disponíveis, com saldo e que vencem nos "
-                    + "próximos 30 dias, do que vence primeiro para o último. Cada lote traz o código e a descrição do material. "
+                    + "próximos 30 dias, do que vence primeiro para o último. Cada lote traz o código e a descrição do material, e o de produção, o código da ordem. "
                     + "Tamanho padrão 25, máximo 100; valores fora desses limites são corrigidos.")
     public PaginaResponse<LoteResponse> pesquisar(
             @RequestParam(required = false) String busca,
@@ -95,7 +99,10 @@ public class LoteController {
                 PedidoDePagina.de(pagina, tamanho));
         Map<UUID, Material> materiais = consultarMateriais.porIds(
                 resultado.itens().stream().map(Lote::getMaterialId).collect(Collectors.toSet()));
-        return PaginaResponse.de(resultado, lote -> LoteResponse.de(lote, materiais.get(lote.getMaterialId()), hoje));
+        Map<UUID, String> codigosDasOrdens = consultarOrdens.codigosPorId(
+                resultado.itens().stream().map(Lote::getOrdemProducaoId).filter(Objects::nonNull).collect(Collectors.toSet()));
+        return PaginaResponse.de(resultado, lote -> LoteResponse.de(lote, materiais.get(lote.getMaterialId()),
+                lote.ehDeCompra() ? null : codigosDasOrdens.get(lote.getOrdemProducaoId()), hoje));
     }
 
     @GetMapping("/{id}/rastreabilidade")
