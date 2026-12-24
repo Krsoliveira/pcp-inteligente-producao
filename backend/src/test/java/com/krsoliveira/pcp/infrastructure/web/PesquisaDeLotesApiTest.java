@@ -13,6 +13,7 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +22,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -41,6 +43,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class PesquisaDeLotesApiTest {
 
     private static final String PESQUISA = "/api/v1/lotes/pesquisa";
+    private static final String ESTOQUE = "/api/v1/estoque/";
     private static final String SENHA = "Senha@123";
     private static final int TOTAL_DE_LOTES = 14;
     private static final String ORDENS = "/api/v1/ordens-producao";
@@ -104,6 +107,53 @@ class PesquisaDeLotesApiTest {
         assertThat(numeros(pesquisar("?materialId=" + aco))).containsExactlyInAnyOrder("ACO-1", "ACO-2");
         assertThat(numeros(pesquisar("?busca=cola"))).containsExactly("COLA-1");
         assertThat(numeros(pesquisar("?status=DISPONIVEL&materialId=" + cola))).containsExactly("COLA-1");
+    }
+
+    @Test
+    @DisplayName("a busca também acha pela nota fiscal e pelo fornecedor")
+    void buscaPorNotaEFornecedor() {
+        rest.postForEntity("/api/v1/notas-fiscais", comToken(token, Map.of(
+                "fornecedor", "Metais Sul", "numero", "NF-OUTRA", "dataEmissao", "2026-08-01", "dataRecebimento", "2026-08-02",
+                "itens", List.of(item(material("Zinco"), "ZIN-1")))), Void.class);
+        try {
+            assertThat(numeros(pesquisar("?busca=nf-outra"))).containsExactly("ZIN-1");
+            assertThat(numeros(pesquisar("?busca=METAIS"))).containsExactly("ZIN-1");
+            assertThat(numeros(pesquisar("?busca=metais&materialId=" + aco))).isEmpty();
+        } finally {
+            jdbc.update("DELETE FROM lote WHERE numero_lote = 'ZIN-1'");
+        }
+    }
+
+    @Test
+    @DisplayName("indisponiveis=true: bloqueados ou vencidos, só com saldo; a soma é o saldo indisponível do estoque")
+    void indisponiveis() {
+        Map<String, Object> pagina = pesquisar("?indisponiveis=true&materialId=" + tinta);
+
+        assertThat(numeros(pagina)).containsExactlyInAnyOrder("TIN-ONTEM", "TIN-BLOQUEADO-ONTEM", "TIN-VENCIDO-GRAVADO", "TIN-BLOQUEADO");
+        double soma = ((List<Map<String, Object>>) pagina.get("itens")).stream().mapToDouble(l -> ((Number) l.get("saldo")).doubleValue()).sum();
+        assertThat(((Number) obter(ESTOQUE + tinta).get("saldoIndisponivel")).doubleValue()).isEqualTo(soma);
+    }
+
+    @Test
+    @DisplayName("estoque de um material: igual ao da pesquisa e conta todos os lotes; a página de lotes não traz todos")
+    void estoqueDeUmMaterial() {
+        Map<String, Object> posicao = obter(ESTOQUE + tinta);
+
+        assertThat(posicao).containsEntry("lotesDisponiveis", 4).containsEntry("totalDeLotes", 10)
+                .containsEntry("proximoVencimento", HOJE.toString());
+        assertThat((List<Object>) obter(ESTOQUE + "pesquisa?busca=Tinta").get("itens")).containsExactly(posicao);
+        assertThat(numeros(pesquisar("?tamanho=3&materialId=" + tinta))).hasSize(3);
+        assertThat(pesquisar("?tamanho=3&materialId=" + tinta)).containsEntry("total", posicao.get("totalDeLotes"));
+    }
+
+    @Test
+    @DisplayName("estoque de um material: sem lote vem zerado; inexistente é 404; id inválido é 400; sem login, 401")
+    void estoqueDeUmMaterialRecusas() {
+        assertThat(obter(ESTOQUE + material("Sem lote"))).containsEntry("totalDeLotes", 0).containsEntry("saldoDisponivel", 0)
+                .containsEntry("ultimaEntrada", null);
+        assertThat(statusDaBusca(token, UUID.randomUUID().toString())).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(statusDaBusca(token, "nao-e-id")).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(rest.getForEntity(ESTOQUE + tinta, String.class).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
     @Test
@@ -186,6 +236,11 @@ class PesquisaDeLotesApiTest {
 
         assertThat(rest.exchange(PESQUISA, HttpMethod.GET, comToken(semPermissao, null), String.class).getStatusCode())
                 .isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(statusDaBusca(semPermissao, tinta)).isEqualTo(HttpStatus.FORBIDDEN);
+    }
+
+    private HttpStatusCode statusDaBusca(String quem, String materialId) {
+        return rest.exchange(ESTOQUE + materialId, HttpMethod.GET, comToken(quem, null), String.class).getStatusCode();
     }
 
     /** Uma ordem do começo ao fim, com 2 kg do lote ACO-2; devolve o número do lote que ela gerou. */

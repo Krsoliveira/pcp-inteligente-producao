@@ -1,5 +1,6 @@
 package com.krsoliveira.pcp.application.estoque;
 
+import com.krsoliveira.pcp.application.material.MaterialNaoEncontradoException;
 import com.krsoliveira.pcp.domain.estoque.ConsultaEstoque;
 import com.krsoliveira.pcp.domain.estoque.PosicaoEstoque;
 import com.krsoliveira.pcp.domain.lote.FiltroLotes;
@@ -48,6 +49,13 @@ public class ConsultarEstoque {
                 .sorted(Comparator.comparing(Material::getCodigo))
                 .map(m -> new ItemEstoque(m, posicoes.getOrDefault(m.getId(), PosicaoEstoque.vazia(m.getId()))))
                 .toList();
+    }
+
+    /** O estoque de um material só, sem ler os lotes dos outros. */
+    public ItemEstoque porMaterial(UUID materialId, LocalDate hoje) {
+        Material material = materialRepository.buscarPorId(materialId)
+                .orElseThrow(() -> new MaterialNaoEncontradoException(materialId));
+        return new ItemEstoque(material, consultaEstoque.posicaoDe(materialId, hoje));
     }
 
     /**

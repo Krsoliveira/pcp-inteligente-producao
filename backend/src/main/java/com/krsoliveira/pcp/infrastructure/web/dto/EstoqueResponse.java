@@ -14,6 +14,7 @@ import java.util.UUID;
  * @param estoqueMinimo    nulo quando o material não tem mínimo
  * @param abaixoDoMinimo   saldo disponível menor que o mínimo; bloqueado e vencido não contam como saldo
  * @param versaoDoMaterial a versão que a tela devolve ao mudar o mínimo (ADR-0034)
+ * @param totalDeLotes     todos os lotes do material, de qualquer status
  */
 public record EstoqueResponse(UUID materialId,
                               String codigo,
@@ -27,13 +28,15 @@ public record EstoqueResponse(UUID materialId,
                               Instant ultimaEntrada,
                               BigDecimal estoqueMinimo,
                               boolean abaixoDoMinimo,
-                              long versaoDoMaterial) {
+                              long versaoDoMaterial,
+                              int totalDeLotes) {
 
     public static EstoqueResponse de(ConsultarEstoque.ItemEstoque item) {
         var m = item.material();
         var p = item.posicao();
         return new EstoqueResponse(m.getId(), m.getCodigo(), m.getDescricao(), m.getTipo(),
                 m.getUnidadeDeMedida(), p.saldoDisponivel(), p.lotesDisponiveis(), p.saldoIndisponivel(),
-                p.proximoVencimento(), p.ultimaEntrada(), m.getEstoqueMinimo(), item.abaixoDoMinimo(), m.getVersao());
+                p.proximoVencimento(), p.ultimaEntrada(), m.getEstoqueMinimo(), item.abaixoDoMinimo(), m.getVersao(),
+                p.totalDeLotes());
     }
 }

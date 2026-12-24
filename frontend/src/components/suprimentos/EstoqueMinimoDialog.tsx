@@ -11,7 +11,7 @@ import InputAdornment from '@mui/material/InputAdornment'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { consultarEstoque, invalidarEstoqueMinimo } from '../../api/estoque'
+import { consultarEstoqueDoMaterial, invalidarEstoqueMinimo } from '../../api/estoque'
 import { definirEstoqueMinimo } from '../../api/materiais'
 import type { PosicaoEstoque } from '../../types'
 import { ehEdicaoConcorrente, mensagemDeErroDaApi } from '../../utils/mensagensDeErro'
@@ -48,11 +48,7 @@ export function EstoqueMinimoDialog({ posicao, onFechar }: EstoqueMinimoDialogPr
 
   /** Vem da consulta do estoque, e não do material: quem define o mínimo pode não ter acesso ao cadastro. */
   const { mutate: carregarValorAtual, isPending: recarregando } = useMutation({
-    mutationFn: async () => {
-      const atual = (await consultarEstoque()).find((p) => p.materialId === lida.materialId)
-      if (!atual) throw new Error('O material não veio na consulta do estoque.')
-      return atual
-    },
+    mutationFn: () => consultarEstoqueDoMaterial(lida.materialId),
     onSuccess: (atual) => { setLida(atual); setTexto(paraDigitar(atual.estoqueMinimo)); setErroDoCampo(null); setErro(null); setConflito(false) },
     onError: (err: unknown) => {
       setErro(mensagemDeErroDaApi(err, 'Não foi possível carregar o valor atual. Tente novamente.'))

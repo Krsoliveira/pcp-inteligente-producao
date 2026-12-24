@@ -11,29 +11,30 @@ import Skeleton from '@mui/material/Skeleton'
 import Alert from '@mui/material/Alert'
 import Typography from '@mui/material/Typography'
 import AllInboxIcon from '@mui/icons-material/AllInboxOutlined'
-import { useQuery } from '@tanstack/react-query'
-import { consultarEstoque } from '../api/estoque'
-import { listarLotesPorMaterial } from '../api/lotes'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { consultarEstoqueDoMaterial } from '../api/estoque'
+import { pesquisarLotes } from '../api/lotes'
 import { PageHeader } from '../components/PageHeader'
 import { EmptyState } from '../components/EmptyState'
 import { PaginacaoTabela } from '../components/PaginacaoTabela'
-import { usePaginacaoLocal } from '../hooks/usePaginacaoLocal'
+import { useValorAssentado } from '../hooks/useValorAssentado'
 import { KpiCard } from '../components/KpiCard'
 import { usePermissoes } from '../hooks/usePermissoes'
 import { EstoqueMinimoDialog } from '../components/suprimentos/EstoqueMinimoDialog'
 import { TabelaLotes } from '../components/suprimentos/TabelaLotes'
 import { formatarCodigoMaterial, formatarData, formatarQuantidade } from '../utils/formatacao'
-import { TIPO_MATERIAL_LABEL, type Lote, type PosicaoEstoque, type StatusLote } from '../types'
+import { TIPO_MATERIAL_LABEL, type FiltroLotes, type PosicaoEstoque, type StatusLote } from '../types'
 import { mensagemDeErroAoCarregar } from '../utils/mensagensDeErro'
 
 /** Um status só, todos, ou os lotes que formam o saldo indisponível. */
 type FiltroDeLotes = StatusLote | 'TODOS' | 'INDISPONIVEIS'
 
-/** A mesma conta do servidor para o saldo indisponível. */
-const estaIndisponivel = (lote: Lote) => lote.saldo > 0 && (lote.status !== 'DISPONIVEL' || lote.validadeExpirada)
+const TAMANHO_PADRAO = 25
 
-const atendeAoFiltro = (lote: Lote, filtro: FiltroDeLotes) =>
-  filtro === 'TODOS' || (filtro === 'INDISPONIVEIS' ? estaIndisponivel(lote) : lote.status === filtro)
+function criterioDoServidor(filtro: FiltroDeLotes): Pick<FiltroLotes, 'status' | 'indisponiveis'> {
+  if (filtro === 'TODOS') return {}
+  return filtro === 'INDISPONIVEIS' ? { indisponiveis: true } : { status: filtro }
+}
 
 function situacaoDoMinimo({ estoqueMinimo, abaixoDoMinimo }: PosicaoEstoque) {
   if (estoqueMinimo === null) return 'Sem aviso de saldo baixo'
@@ -48,21 +49,28 @@ export function EstoqueMaterialPage() {
   const [definindoMinimo, setDefinindoMinimo] = useState(false)
   const cartaoDosLotes = useRef<HTMLDivElement>(null)
   const [busca, setBusca] = useState('')
+  const buscaAssentada = useValorAssentado(busca.trim())
+  // Limpar vale na hora: não há mais nada a digitar, e esperar consultaria uma vez com a busca antiga.
+  const termo = busca.trim() === '' ? '' : buscaAssentada
+  const [pagina, setPagina] = useState(0)
+  const [tamanho, setTamanho] = useState(TAMANHO_PADRAO)
 
-  const estoqueQuery = useQuery({ queryKey: ['estoque'], queryFn: consultarEstoque })
+  const estoqueQuery = useQuery({ queryKey: ['estoque', 'material', materialId], queryFn: () => consultarEstoqueDoMaterial(materialId!), enabled: !!materialId })
   const lotesQuery = useQuery({
-    queryKey: ['lotes', 'material', materialId],
-    queryFn: () => listarLotesPorMaterial(materialId!),
+    queryKey: ['lotes', 'material', materialId, status, termo, pagina, tamanho],
+    queryFn: () => pesquisarLotes({ materialId, ...criterioDoServidor(status), busca: termo || undefined, pagina, tamanho }),
     enabled: !!materialId,
+    placeholderData: keepPreviousData,
   })
-  const posicao = estoqueQuery.data?.find((p) => p.materialId === materialId)
-  const lotes = lotesQuery.data ?? []
-  const termo = busca.trim().toLowerCase()
-  const filtrados = lotes.filter((l) => atendeAoFiltro(l, status)
-    && (termo === '' || l.numeroLote.toLowerCase().includes(termo) || (l.notaFiscal ?? '').toLowerCase().includes(termo)
-      || (l.fornecedor ?? '').toLowerCase().includes(termo)))
+  const posicao = estoqueQuery.data
+  const { itens: lotes = [], total = 0, totalPaginas = 0 } = lotesQuery.data ?? {}
 
-  const paginacao = usePaginacaoLocal(filtrados)
+  // A lista encolheu e a página pedida deixou de existir: vai para a última que existe.
+  const ultimaPagina = Math.max(0, totalPaginas - 1)
+  if (lotesQuery.data && !lotesQuery.isPlaceholderData && pagina > ultimaPagina) setPagina(ultimaPagina)
+
+  const filtrarPorStatus = (novo: FiltroDeLotes) => { setStatus(novo); setPagina(0) }
+  const buscar = (texto: string) => { setBusca(texto); setPagina(0) }
 
   if (estoqueQuery.isLoading) return <Skeleton variant="rounded" height={320} />
   if (estoqueQuery.isError || !posicao) return <Alert severity="error">{mensagemDeErroAoCarregar(estoqueQuery.error, 'Material não encontrado.')}</Alert>
@@ -72,8 +80,8 @@ export function EstoqueMaterialPage() {
   const temMinimo = posicao.estoqueMinimo !== null
 
   const verLotesIndisponiveis = () => {
-    setStatus('INDISPONIVEIS')
-    setBusca('')
+    filtrarPorStatus('INDISPONIVEIS')
+    buscar('')
     // O foco leva junto quem usa teclado ou leitor de tela, e o navegador rola até lá.
     cartaoDosLotes.current?.focus()
   }
@@ -108,7 +116,7 @@ export function EstoqueMaterialPage() {
             subtitulo="Entre os lotes disponíveis" />
         </Grid>
         <Grid size={{ xs: 12, md: 6 }}>
-          <KpiCard titulo="Lotes" valor={String(lotes.length)} subtitulo="De qualquer status" />
+          <KpiCard titulo="Lotes" valor={String(posicao.totalDeLotes)} subtitulo="De qualquer status" />
         </Grid>
       </Grid>
 
@@ -124,8 +132,8 @@ export function EstoqueMaterialPage() {
         sx={{ '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main' } }}>
         <CardContent sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', borderBottom: '1px solid', borderColor: 'divider' }}>
           <TextField placeholder="Buscar por lote, nota fiscal ou fornecedor…" value={busca}
-            onChange={(e) => setBusca(e.target.value)} sx={{ flex: 1, minWidth: 220 }} />
-          <TextField select label="Status" value={status} onChange={(e) => setStatus(e.target.value as FiltroDeLotes)}
+            onChange={(e) => buscar(e.target.value)} sx={{ flex: 1, minWidth: 220 }} />
+          <TextField select label="Status" value={status} onChange={(e) => filtrarPorStatus(e.target.value as FiltroDeLotes)}
             sx={{ minWidth: 160 }}>
             <MenuItem value="TODOS">Todos</MenuItem>
             <MenuItem value="DISPONIVEL">Disponível</MenuItem>
@@ -139,20 +147,20 @@ export function EstoqueMaterialPage() {
           <Skeleton variant="rounded" height={240} sx={{ m: 2 }} />
         ) : lotesQuery.isError ? (
           <Alert severity="error" sx={{ m: 2 }}>Não foi possível carregar os lotes.</Alert>
-        ) : filtrados.length === 0 ? (
+        ) : lotes.length === 0 ? (
           <EmptyState Icone={AllInboxIcon} titulo="Nenhum lote"
-            descricao={lotes.length > 0 ? 'Nenhum lote atende aos filtros.' : 'Este material ainda não teve entrada.'} />
+            descricao={posicao.totalDeLotes > 0 ? 'Nenhum lote atende aos filtros.' : 'Este material ainda não teve entrada.'} />
         ) : (
-          <>
-            <TabelaLotes lotes={paginacao.visiveis} coluna="origem" />
-            <PaginacaoTabela total={paginacao.total} pagina={paginacao.pagina} tamanho={paginacao.tamanho}
-              onPagina={paginacao.setPagina} onTamanho={paginacao.setTamanho} />
+          <Box sx={{ opacity: lotesQuery.isPlaceholderData ? 0.6 : 1, transition: 'opacity 150ms' }}>
+            <TabelaLotes lotes={lotes} coluna="origem" />
+            <PaginacaoTabela total={total} pagina={Math.min(pagina, ultimaPagina)} tamanho={tamanho}
+              onPagina={setPagina} onTamanho={(novo) => { setTamanho(novo); setPagina(0) }} />
             <Typography
               variant="caption"
               sx={{ color: 'text.secondary', display: 'block', px: 2, pb: 1 }}>
-              {filtrados.length} de {lotes.length} lotes
+              {total} de {posicao.totalDeLotes} lotes
             </Typography>
-          </>
+          </Box>
         )}
       </Card>
 

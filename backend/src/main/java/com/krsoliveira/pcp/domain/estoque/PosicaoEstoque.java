@@ -14,15 +14,17 @@ import java.util.UUID;
  * @param saldoIndisponivel saldo parado em lotes bloqueados ou vencidos
  * @param proximoVencimento validade mais próxima entre os lotes disponíveis
  * @param ultimaEntrada     quando o último lote do material entrou (compra ou produção)
+ * @param totalDeLotes      todos os lotes do material, de qualquer status e saldo
  */
 public record PosicaoEstoque(UUID materialId,
                              BigDecimal saldoDisponivel,
                              int lotesDisponiveis,
                              BigDecimal saldoIndisponivel,
                              LocalDate proximoVencimento,
-                             Instant ultimaEntrada) {
+                             Instant ultimaEntrada,
+                             int totalDeLotes) {
 
     public static PosicaoEstoque vazia(UUID materialId) {
-        return new PosicaoEstoque(materialId, BigDecimal.ZERO, 0, BigDecimal.ZERO, null, null);
+        return new PosicaoEstoque(materialId, BigDecimal.ZERO, 0, BigDecimal.ZERO, null, null, 0);
     }
 }

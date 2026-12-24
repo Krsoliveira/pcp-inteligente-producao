@@ -161,6 +161,7 @@ export function posicaoEstoque(sobrescritas: Partial<PosicaoEstoque> = {}): Posi
     estoqueMinimo: null,
     abaixoDoMinimo: false,
     versaoDoMaterial: 0,
+    totalDeLotes: 3,
     ...sobrescritas,
   }
 }
