@@ -9,7 +9,7 @@ consumo real × planejado e base de dados preparada para análise com IA.
 
 [![CI](https://github.com/Krsoliveira/pcp-inteligente-producao/actions/workflows/ci.yml/badge.svg)](https://github.com/Krsoliveira/pcp-inteligente-producao/actions/workflows/ci.yml)
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1-6DB33F?logo=springboot&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2-6DB33F?logo=springboot&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white)
@@ -44,10 +44,10 @@ fornecedor até o lote do produto acabado. É a base de dados sobre a qual o mó
 | 🔁 **Regras de negócio reais** | BOM multinível com várias versões em uso e quantidade base (receita "por 100 kg"), conclusão de ordem bloqueada sem consumos registrados e justificados, produto acabado só consumido em ordem de **Conversão**, lançamento de consumo **tudo ou nada** numa transação, lote com origem única (produção **ou** compra) garantida no banco. |
 | 🔎 **Auditoria** | Todo registro assinado (quem criou/alterou e quando) e trilha de eventos **imutável** — um trigger no PostgreSQL bloqueia `UPDATE`, `DELETE` e `TRUNCATE`. Ação e evento gravados na mesma transação. |
 | 🔐 **Segurança** | JWT + BCrypt, com **uma sessão por conta** (o login novo encerra a anterior); **controle de acesso por perfis e permissões** (o servidor confere cada requisição; "só se concede o que se tem"); troca de senha obrigatória no primeiro acesso; autocadastro nunca concede privilégio; rate limiting por IP, limite de corpo e CORS restrito; credenciais do administrador só em variáveis de ambiente; erros no padrão RFC 9457. |
-| 🧪 **Qualidade** | Quase 900 testes automáticos: backend com unidade + integração com **Testcontainers** (PostgreSQL real, mais de 540) e frontend com **Vitest + Testing Library** (mais de 350). Um teste carrega o dataset inteiro e valida as invariantes do domínio; outro força a falha na última linha de um lançamento e prova que nada foi gravado. |
+| 🧪 **Qualidade** | Mais de 1.600 testes automáticos: backend com unidade + integração com **Testcontainers** (PostgreSQL real, mais de 980) e frontend com **Vitest + Testing Library** (mais de 620). Um teste carrega o dataset inteiro e valida as invariantes do domínio; outro força a falha na última linha de um lançamento e prova que nada foi gravado. |
 | 🛡️ **DevSecOps** | CI com CodeQL, Semgrep, Gitleaks, Trivy, OWASP Dependency-Check (job próprio) e `npm audit`; **DAST** com o ZAP na aplicação rodando ([ADR-0040](docs/adr/0040-dast-com-zap-em-ambiente-descartavel.md)); Dependabot semanal; **SBOM** em CycloneDX ([onde encontrar](#sbom)). |
 | 📊 **Engenharia de dados** | Gerador Python determinístico (pipeline load → transform → validate → export) com sazonalidade, gargalos e desvios — sinal real para a IA. Datas ancoradas no dia da carga. |
-| 📝 **Decisões documentadas** | [30 ADRs](docs/README.md#índice-de-adrs) registram o *porquê* de cada escolha de arquitetura. |
+| 📝 **Decisões documentadas** | [Mais de 40 ADRs](docs/README.md#índice-de-adrs) registram o *porquê* de cada escolha de arquitetura. |
 
 ## Funcionalidades
 
@@ -58,10 +58,18 @@ fornecedor até o lote do produto acabado. É a base de dados sobre a qual o mó
 - **Ordens de produção** — ciclo `Planejada → Liberada → Em produção → Concluída`, com
   consumo projetado automaticamente a partir da BOM (item ÷ base × quantidade da ordem). Produto acabado
   nunca é componente de outro acabado: só pode ser consumido numa ordem do tipo **Conversão**, que gera semiacabado.
+- **Código automático da ordem** — gerado a partir da sigla do tipo (`PRD-000001`), com uma sequência por sigla. Criações
+  simultâneas nunca recebem o mesmo número.
+- **Edição da ordem** — permitida só enquanto ela está planejada; se duas pessoas editam ao mesmo tempo, a segunda é
+  avisada em vez de apagar a alteração da primeira.
+- **Centros de trabalho** — cadastro com histórico. Ordem nova só aceita centro ativo; desativar um centro não mexe nas
+  ordens que já existem.
 - **Lançamento de consumo** — uma tela por ordem com todos os componentes, os lotes de onde cada um saiu
   (sugestão FEFO) e a justificativa de cada desvio. Tudo é gravado de uma vez: se uma linha for recusada,
   nada é lançado. Item fora da lista entra com justificativa e permissão própria.
 - **Consumo de materiais** — planejado × consumido; todo desvio exige justificativa, registrada em nome do usuário logado.
+- **Estorno de consumo** — desfaz um consumo lançado por engano, com motivo obrigatório: cada lote recebe de volta o que
+  saiu dele, a linha volta a pendente e a trilha guarda quem, quando e por quê.
 - **Entrada de notas** — nota fiscal de compra com vários itens; cada item vira um lote de
   matéria-prima com o lote do fornecedor. A mesma nota ou o mesmo lote não entram duas vezes.
 - **Estoque** — posição por material calculada a partir dos lotes (disponível, indisponível,
@@ -89,24 +97,33 @@ fornecedor até o lote do produto acabado. É a base de dados sobre a qual o mó
   usar o sistema; há "Alterar minha senha" no menu e "Redefinir senha" para o gestor. Nenhuma senha
   aparece na trilha de auditoria.
 
+## Onde ver funcionando
+
+| Onde | Situação |
+|---|---|
+| [Demonstração no GCP](docs/demonstracao-gcp.md) | Telas, recursos criados e verificações da subida de 22/12/2026. Não precisa de conta |
+| [Staging](https://frontend-staging-7ed9c118.up.railway.app) | No ar, atualizado a cada merge na `develop`. A entrada exige uma conta criada por um gestor |
+| Produção | Desligada, para não gerar custo. Como religar está no [runbook](docs/runbook.md) |
+| No seu computador | [Como rodar](#como-rodar), com dados fictícios já prontos |
+
 ## Telas
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/imagens/lancamento-consumo.png" alt="Lançamento de consumo com lotes e justificativa de desvio"><br><sub><b>Lançamento de consumo</b> — todos os componentes, lotes (FEFO) e desvio justificado, tudo ou nada</sub></td>
-    <td width="50%"><img src="docs/imagens/relatorio-consumo.png" alt="Relatório de consumo de ordens por período"><br><sub><b>Relatório de consumo</b> — planejado × consumido por ordem e componente</sub></td>
+    <td width="50%"><img src="docs/imagens/lancamento-consumo-2026-12.png" alt="Lançamento de consumo com lotes e justificativa de desvio"><br><sub><b>Lançamento de consumo</b> — todos os componentes, lotes (FEFO) e desvio justificado, tudo ou nada</sub></td>
+    <td width="50%"><img src="docs/imagens/relatorio-consumo-2026-12.png" alt="Relatório de consumo de ordens por período"><br><sub><b>Relatório de consumo</b> — planejado × consumido por ordem e componente</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/imagens/ordem-detalhe-2026-10.png" alt="Detalhe da ordem com BOM, consumo e lote"><br><sub><b>Ordem de produção</b> — BOM utilizada, consumo e lote gerado</sub></td>
-    <td width="50%"><img src="docs/imagens/listas-tecnicas-2026-10.png" alt="Listas técnicas versionadas"><br><sub><b>Listas técnicas</b> — versões em uso e obsoletas por material</sub></td>
+    <td width="50%"><img src="docs/imagens/ordem-detalhe-2026-12.png" alt="Detalhe da ordem com BOM, consumo e lote"><br><sub><b>Ordem de produção</b> — BOM utilizada, consumo e lote gerado</sub></td>
+    <td width="50%"><img src="docs/imagens/listas-tecnicas-2026-12.png" alt="Listas técnicas versionadas"><br><sub><b>Listas técnicas</b> — versões em uso e obsoletas por material</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/imagens/entrada-notas.png" alt="Entrada de nota fiscal com itens"><br><sub><b>Entrada de notas</b> — nota fiscal com vários itens; cada item vira um lote</sub></td>
-    <td width="50%"><img src="docs/imagens/estoque.png" alt="Estoque por material"><br><sub><b>Estoque</b> — saldo por material, com filtro e ordenação por coluna</sub></td>
+    <td width="50%"><img src="docs/imagens/entrada-notas-2026-12.png" alt="Entrada de nota fiscal com itens"><br><sub><b>Entrada de notas</b> — nota fiscal com vários itens; cada item vira um lote</sub></td>
+    <td width="50%"><img src="docs/imagens/estoque-2026-12.png" alt="Estoque por material"><br><sub><b>Estoque</b> — saldo por material, com filtro e ordenação por coluna</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/imagens/perfil-permissoes.png" alt="Catálogo de permissões ao criar um perfil de acesso"><br><sub><b>Perfis de acesso</b> — permissões por área; só se marca o que se possui</sub></td>
-    <td width="50%"></td>
+    <td width="50%"><img src="docs/imagens/perfil-permissoes-2026-12.png" alt="Catálogo de permissões ao criar um perfil de acesso"><br><sub><b>Perfis de acesso</b> — permissões por área; só se marca o que se possui</sub></td>
+    <td width="50%"><img src="docs/imagens/centros-de-trabalho-2026-12.png" alt="Cadastro de centros de trabalho"><br><sub><b>Centros de trabalho</b> — cadastro com situação e histórico</sub></td>
   </tr>
 </table>
 
@@ -126,7 +143,7 @@ flowchart LR
         JPA[infrastructure/persistence<br/>Adaptadores JPA] -. implementa .-> DOM
     end
     RQ -->|HTTPS · JSON · JWT| WEB
-    JPA --> DB[(PostgreSQL 18<br/>Flyway V1–V19)]
+    JPA --> DB[(PostgreSQL 18<br/>Flyway V1–V27)]
 ```
 
 ### Modelo de domínio
@@ -138,6 +155,7 @@ erDiagram
     MATERIAL ||--o{ ITEM_LISTA_TECNICA : "é componente"
     MATERIAL ||--o{ ORDEM_PRODUCAO : "é fabricado por"
     LISTA_TECNICA ||--o{ ORDEM_PRODUCAO : "receita usada"
+    CENTRO_TRABALHO ||--o{ ORDEM_PRODUCAO : "executa"
     ORDEM_PRODUCAO ||--|{ CONSUMO_MATERIAL : "consome"
     ORDEM_PRODUCAO ||--o| LOTE : "gera (produção)"
     MATERIAL ||--o{ LOTE : "rastreado em"
@@ -278,10 +296,12 @@ do frontend, e é varrida de novo toda semana contra CVEs novas.
 | 5b+ | Rastreabilidade (auditoria e genealogia de lotes) e suprimentos (entrada de notas e estoque) | ✅ |
 | 5b++ | Consulta em duas etapas, filtro e ordenação por coluna, versões de lista técnica, controle de acesso por perfis e troca de senha | ✅ |
 | 5b+++ | Dashboard acionável, relatório de consumo, ordem de Conversão, lançamento de consumo por ordem e quantidade base da lista | ✅ |
+| 5b++++ | Estorno de consumo, código automático e edição da ordem, centros de trabalho, sessão única e painel Precisa de atenção | ✅ |
 | 5c | **Interface** — visual com sombras e brilho (neon) | 🔜 |
 | 5d | **Módulo de IA** — previsão de demanda, análise de atrasos e recomendações | 🔜 |
 | 6 | **Qualidade** — inspeção do lote após a produção (plano, laudo, aprovação ou reprova) | 🔜 |
-| 7 | Integrações simuladas (SAP, Power BI) e deploy no Railway ([ADR-0013](docs/adr/0013-deploy-railway.md)) | 🔜 |
+| 7a | Deploy no Railway ([ADR-0013](docs/adr/0013-deploy-railway.md)) e demonstração no GCP com Terraform ([ADR-0039](docs/adr/0039-demonstracao-no-gcp-com-terraform.md)) | ✅ |
+| 7b | Integrações simuladas (SAP, Power BI) | 🔜 |
 
 Planejado para as próximas fases: cache com Redis e eventos com RabbitMQ (já provisionados no Docker
 Compose, ainda sem consumidores). Backlog nas [issues do GitHub](https://github.com/Krsoliveira/pcp-inteligente-producao/issues).
@@ -293,6 +313,8 @@ Compose, ainda sem consumidores). Backlog nas [issues do GitHub](https://github.
 - [Glossário](docs/glossario.md) — termos de PCP e técnicos
 - [Design system](docs/design-system.md) — tokens, componentes e padrões de interface
 - [ADRs](docs/README.md#índice-de-adrs) — registro das decisões de arquitetura
+- [Runbook](docs/runbook.md) — ambientes, publicação, rollback e backup
+- [Como contribuir](CONTRIBUTING.md) — branches, issues, PRs e checks do CI
 - [Dados](data/README.md) — como o dataset sintético é gerado
 - [Política de segurança](SECURITY.md) — como relatar uma vulnerabilidade em privado
 
