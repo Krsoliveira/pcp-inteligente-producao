@@ -60,7 +60,11 @@ proxy, o que desliga o HSTS e faria todos os usuários dividirem um único bucke
   frontend passa a exibir a mensagem do 429.
 - **Negativas / riscos**:
   - O limite é **por instância**: com mais de uma réplica, cada uma conta
-    separado. Revisitar (Redis) quando houver escala horizontal.
+    separado e o limite dobra. **Decisão (2026-12-24, #235):** a API roda com uma réplica só,
+    como registra o `docs/deploy.md`. Somar no PostgreSQL ou no Redis custaria uma gravação por
+    tentativa ou mais um serviço, para um caso que não existe. Revisitar quando for preciso uma
+    segunda réplica; `RateLimitingFilterTest` mostra o comportamento atual.
+  - A contagem recomeça quando a API reinicia ou recebe um deploy.
   - Usuários atrás do mesmo NAT compartilham o bucket.
   - **Pendente de validação no primeiro deploy:** a faixa de IPs do proxy do Railway.
     Se ela não estiver no padrão de `PROXIES_CONFIAVEIS`, o Tomcat ignora

@@ -24,6 +24,7 @@ services:
       timeout: 5s
       retries: 10
 
+  # Uma instância só: o limite de tentativas de login fica na memória da API (ADR-0014).
   backend:
     build: ./backend
     depends_on:
