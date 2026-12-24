@@ -2,8 +2,9 @@ import type { QueryClient } from '@tanstack/react-query'
 import { apiClient } from './client'
 import type { FiltroEstoque, PaginaDe, PosicaoEstoque, ResumoEstoque } from '../types'
 
-export const consultarEstoque = async (): Promise<PosicaoEstoque[]> => {
-  const { data } = await apiClient.get<PosicaoEstoque[]>('/v1/estoque')
+/** A posição de um material, sem baixar a dos outros. */
+export const consultarEstoqueDoMaterial = async (materialId: string): Promise<PosicaoEstoque> => {
+  const { data } = await apiClient.get<PosicaoEstoque>(`/v1/estoque/${materialId}`)
   return data
 }
 

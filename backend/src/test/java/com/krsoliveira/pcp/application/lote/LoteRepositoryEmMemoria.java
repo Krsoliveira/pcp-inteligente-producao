@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 import com.krsoliveira.pcp.domain.lote.StatusLote;
 import java.util.Objects;
 import java.util.Comparator;
@@ -64,12 +65,18 @@ public class LoteRepositoryEmMemoria implements LoteRepository {
         return dados.values().stream().filter(l -> l.statusEm(hoje) == status).count();
     }
 
+    private static boolean contemBusca(Lote lote, String busca) {
+        return Stream.of(lote.getNumeroLote(), lote.getNotaFiscal(), lote.getFornecedor())
+                .anyMatch(texto -> texto != null && texto.toLowerCase().contains(busca));
+    }
+
     @Override
     public Pagina<Lote> pesquisar(FiltroLotes filtro, PedidoDePagina pedido) {
         List<Lote> filtrados = listarTodos().stream()
                 .filter(l -> filtro.status() == null || l.statusEm(filtro.hoje()) == filtro.status())
                 .filter(l -> filtro.materialId() == null || filtro.materialId().equals(l.getMaterialId()))
-                .filter(l -> filtro.busca() == null || l.getNumeroLote().toLowerCase().contains(filtro.busca().toLowerCase()))
+                .filter(l -> filtro.busca() == null || contemBusca(l, filtro.busca().toLowerCase()))
+                .filter(l -> !filtro.indisponiveis() || (l.getSaldo().signum() > 0 && l.statusEm(filtro.hoje()) != StatusLote.DISPONIVEL))
                 .filter(l -> !filtro.vencendo() || (l.statusEm(filtro.hoje()) == StatusLote.DISPONIVEL && l.getSaldo().signum() > 0
                         && !l.getDataValidade().isAfter(filtro.vencendoAte())))
                 .toList();

@@ -1,7 +1,9 @@
 package com.krsoliveira.pcp.application.estoque;
 
+import com.krsoliveira.pcp.application.material.MaterialNaoEncontradoException;
 import com.krsoliveira.pcp.application.material.MaterialRepositoryEmMemoria;
 import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
+import com.krsoliveira.pcp.domain.estoque.ConsultaEstoque;
 import com.krsoliveira.pcp.domain.estoque.FiltroEstoque;
 import com.krsoliveira.pcp.domain.estoque.PosicaoEstoque;
 import com.krsoliveira.pcp.domain.material.FiltroMateriais;
@@ -14,12 +16,30 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ConsultarEstoqueTest {
 
     private static final LocalDate HOJE = LocalDate.of(2026, 10, 3);
+
+    /** Posições já calculadas, para testar só a regra do caso de uso. */
+    private record PosicoesProntas(List<PosicaoEstoque> todas) implements ConsultaEstoque {
+
+        @Override
+        public List<PosicaoEstoque> posicoes(LocalDate hoje) {
+            assertThat(hoje).isEqualTo(HOJE);
+            return todas;
+        }
+
+        @Override
+        public PosicaoEstoque posicaoDe(UUID materialId, LocalDate hoje) {
+            return posicoes(hoje).stream().filter(p -> p.materialId().equals(materialId)).findFirst()
+                    .orElseGet(() -> PosicaoEstoque.vazia(materialId));
+        }
+    }
 
     @Test
     @DisplayName("lista todos os materiais por código; sem lote, a posição vem zerada")
@@ -30,12 +50,9 @@ class ConsultarEstoqueTest {
         materiais.salvar(aco);
         materiais.salvar(viga);
         var posicaoAco = new PosicaoEstoque(aco.getId(), new BigDecimal("120"), 2, BigDecimal.ONE,
-                HOJE.plusDays(30), null);
+                HOJE.plusDays(30), null, 2);
 
-        var estoque = new ConsultarEstoque(hoje -> {
-            assertThat(hoje).isEqualTo(HOJE);
-            return List.of(posicaoAco);
-        }, materiais).executar(HOJE);
+        var estoque = new ConsultarEstoque(new PosicoesProntas(List.of(posicaoAco)), materiais).executar(HOJE);
 
         assertThat(estoque).extracting(i -> i.material().getCodigo()).containsExactly("103000001", "110000001");
         assertThat(estoque.get(0).posicao()).isEqualTo(PosicaoEstoque.vazia(viga.getId()));
@@ -59,10 +76,21 @@ class ConsultarEstoqueTest {
         List.of(aco, cobre, zinco, viga).forEach(materiais::salvar);
         var posicoes = List.of(
                 new PosicaoEstoque(aco.getId(), new BigDecimal("50"), 1, BigDecimal.ZERO, HOJE.plusDays(10),
-                        Instant.parse("2026-10-02T10:00:00Z")),
+                        Instant.parse("2026-10-02T10:00:00Z"), 1),
                 new PosicaoEstoque(cobre.getId(), BigDecimal.ZERO, 0, new BigDecimal("5"), null,
-                        Instant.parse("2026-09-01T10:00:00Z")));
-        return new ConsultarEstoque(hoje -> posicoes, materiais);
+                        Instant.parse("2026-09-01T10:00:00Z"), 1));
+        return new ConsultarEstoque(new PosicoesProntas(posicoes), materiais);
+    }
+
+    @Test
+    @DisplayName("um material só: a mesma posição da lista; sem lote vem zerada; inexistente é recusado")
+    void umMaterial() {
+        var consulta = estoqueDeExemplo();
+
+        assertThat(consulta.porMaterial(aco.getId(), HOJE))
+                .isEqualTo(consulta.executar(HOJE).stream().filter(i -> i.material().equals(aco)).findFirst().orElseThrow());
+        assertThat(consulta.porMaterial(viga.getId(), HOJE).posicao()).isEqualTo(PosicaoEstoque.vazia(viga.getId()));
+        assertThatThrownBy(() -> consulta.porMaterial(UUID.randomUUID(), HOJE)).isInstanceOf(MaterialNaoEncontradoException.class);
     }
 
     @Test
@@ -141,10 +169,10 @@ class ConsultarEstoqueTest {
         materiaisLimite.salvar(a);
         materiaisLimite.salvar(b);
         var posicoes = List.of(
-                new PosicaoEstoque(a.getId(), BigDecimal.ONE, 1, BigDecimal.ZERO, HOJE.plusDays(30), null),
-                new PosicaoEstoque(b.getId(), BigDecimal.ONE, 1, BigDecimal.ZERO, HOJE.plusDays(31), null));
+                new PosicaoEstoque(a.getId(), BigDecimal.ONE, 1, BigDecimal.ZERO, HOJE.plusDays(30), null, 1),
+                new PosicaoEstoque(b.getId(), BigDecimal.ONE, 1, BigDecimal.ZERO, HOJE.plusDays(31), null, 1));
 
-        var resumo = new ConsultarEstoque(hoje -> posicoes, materiaisLimite).resumo(HOJE);
+        var resumo = new ConsultarEstoque(new PosicoesProntas(posicoes), materiaisLimite).resumo(HOJE);
 
         assertThat(resumo.materiaisVencendo()).isEqualTo(1);
     }

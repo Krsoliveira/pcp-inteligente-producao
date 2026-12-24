@@ -13,12 +13,14 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 import java.time.Clock;
 
 /** Estoque por material (ADR-0012): saldo calculado a partir dos lotes. */
@@ -38,12 +40,21 @@ public class EstoqueController {
 
     @GetMapping
     @Operation(summary = "Posição de estoque",
-            description = "Todos os materiais com saldo disponível (lotes disponíveis e dentro da validade), "
+            description = "Devolve todos os materiais de uma vez: esse uso é obsoleto, prefira GET /api/v1/estoque/pesquisa, que "
+                    + "pagina, ou GET /api/v1/estoque/{materialId}. Continua disponível porque o contrato só cresce. "
+                    + "Traz o saldo disponível (lotes disponíveis e dentro da validade), "
                     + "saldo indisponível (bloqueado ou vencido), próximo vencimento, última entrada e estoque mínimo. "
                     + "Só o saldo disponível é comparado com o mínimo.")
     public ResponseEntity<List<EstoqueResponse>> listar() {
         return ResponseEntity.ok(consultarEstoque.executar(LocalDate.now(relogio)).stream()
                 .map(EstoqueResponse::de).toList());
+    }
+
+    @GetMapping("/{materialId}")
+    @Operation(summary = "Posição de estoque de um material",
+            description = "Os mesmos dados da pesquisa, para um material só. Material sem nenhum lote vem com saldo zero.")
+    public EstoqueResponse buscar(@PathVariable UUID materialId) {
+        return EstoqueResponse.de(consultarEstoque.porMaterial(materialId, LocalDate.now(relogio)));
     }
 
     @GetMapping("/pesquisa")

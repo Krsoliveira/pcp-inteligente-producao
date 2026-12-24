@@ -297,6 +297,8 @@ export interface PosicaoEstoque {
   abaixoDoMinimo: boolean
   /** Vai de volta ao definir o mínimo (ADR-0034). */
   versaoDoMaterial: number
+  /** De qualquer status. */
+  totalDeLotes: number
 }
 
 // ---- Consumo de Material ----
@@ -607,9 +609,12 @@ export interface FiltroNotasFiscais {
 }
 
 export interface FiltroLotes {
-  /** Trecho do número do lote. */
+  /** Trecho do número do lote, da nota fiscal ou do fornecedor. */
   busca?: string
   status?: StatusLote
+  materialId?: string
+  /** Bloqueados ou vencidos, com saldo: os que formam o saldo indisponível. */
+  indisponiveis?: boolean
   /** Disponíveis, com saldo e que vencem nos próximos 30 dias, do que vence primeiro ao último. */
   vencendo?: boolean
   pagina?: number

@@ -775,6 +775,10 @@
             ],
             "type" : "string"
           },
+          "totalDeLotes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "ultimaEntrada" : {
             "format" : "date-time",
             "type" : "string"
@@ -3227,7 +3231,7 @@
     },
     "/api/v1/estoque" : {
       "get" : {
-        "description" : "Todos os materiais com saldo disponível (lotes disponíveis e dentro da validade), saldo indisponível (bloqueado ou vencido), próximo vencimento, última entrada e estoque mínimo. Só o saldo disponível é comparado com o mínimo.",
+        "description" : "Devolve todos os materiais de uma vez: esse uso é obsoleto, prefira GET /api/v1/estoque/pesquisa, que pagina, ou GET /api/v1/estoque/{materialId}. Continua disponível porque o contrato só cresce. Traz o saldo disponível (lotes disponíveis e dentro da validade), saldo indisponível (bloqueado ou vencido), próximo vencimento, última entrada e estoque mínimo. Só o saldo disponível é comparado com o mínimo.",
         "operationId" : "listar_7",
         "responses" : {
           "200" : {
@@ -3346,6 +3350,39 @@
           }
         },
         "summary" : "Alertas do estoque",
+        "tags" : [
+          "Estoque"
+        ]
+      }
+    },
+    "/api/v1/estoque/{materialId}" : {
+      "get" : {
+        "description" : "Os mesmos dados da pesquisa, para um material só. Material sem nenhum lote vem com saldo zero.",
+        "operationId" : "buscar_5",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "materialId",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EstoqueResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Posição de estoque de um material",
         "tags" : [
           "Estoque"
         ]
@@ -3738,7 +3775,7 @@
     },
     "/api/v1/lotes" : {
       "get" : {
-        "description" : "Sem filtro, devolve todos os lotes de uma vez: esse uso é obsoleto, prefira GET /api/v1/lotes/pesquisa, que filtra e pagina no servidor. Continua disponível porque o contrato só cresce (ADR-0015). Filtros: ordemProducaoId (lote gerado pela ordem); materialId (todos os lotes do material, do mais novo ao mais antigo); materialId com disponiveis=true (lotes que podem ser alocados a um consumo: disponíveis, com saldo e dentro da validade, em ordem FEFO).",
+        "description" : "Sem filtro, devolve todos os lotes de uma vez: esse uso é obsoleto, prefira GET /api/v1/lotes/pesquisa, que filtra e pagina no servidor. Continua disponível porque o contrato só cresce (ADR-0015). Filtros: ordemProducaoId (lote gerado pela ordem); materialId (todos os lotes do material, do mais novo ao mais antigo; obsoleto, a pesquisa pagina); materialId com disponiveis=true (lotes que podem ser alocados a um consumo: disponíveis, com saldo e dentro da validade, em ordem FEFO).",
         "operationId" : "listar_6",
         "parameters" : [
           {
@@ -3792,7 +3829,7 @@
     },
     "/api/v1/lotes/pesquisa" : {
       "get" : {
-        "description" : "Filtra no servidor por trecho do número do lote (busca), por status e por material, dos mais recentes para os mais antigos. O disponível que passou da validade conta como VENCIDO. Com vencendo=true devolve só os disponíveis, com saldo e que vencem nos próximos 30 dias, do que vence primeiro para o último. Cada lote traz o código e a descrição do material, e o de produção, o código da ordem. Tamanho padrão 25, máximo 100; valores fora desses limites são corrigidos.",
+        "description" : "Filtra no servidor por trecho do número do lote, da nota fiscal ou do fornecedor (busca), por status e por material, dos mais recentes para os mais antigos. O disponível que passou da validade conta como VENCIDO. Com vencendo=true devolve só os disponíveis, com saldo e que vencem nos próximos 30 dias, do que vence primeiro para o último. Com indisponiveis=true devolve só os bloqueados ou vencidos que têm saldo. Cada lote traz o código e a descrição do material, e o de produção, o código da ordem. Tamanho padrão 25, máximo 100; valores fora desses limites são corrigidos.",
         "operationId" : "pesquisar_3",
         "parameters" : [
           {
@@ -3829,6 +3866,14 @@
           {
             "in" : "query",
             "name" : "vencendo",
+            "required" : false,
+            "schema" : {
+              "type" : "boolean"
+            }
+          },
+          {
+            "in" : "query",
+            "name" : "indisponiveis",
             "required" : false,
             "schema" : {
               "type" : "boolean"

@@ -61,5 +61,5 @@ Regras:
   - Um clique a mais para ver "tudo" (mitigado pelos 10 mais recentes e pelo "Ver todos").
   - O subfiltro só enxerga a página atual; é preciso dizer isso na tela (já diz).
   - O comportamento de tela é coberto por testes de componente (ADR-0017), não por E2E.
-  - Os lotes de um material (dentro de Estoque) ainda baixam a lista do material e paginam só na
-    tela (ver `proximos-passos.md`).
+  - Os lotes de um material (dentro de Estoque) baixavam a lista inteira e paginavam só na tela. Desde 2026-12-24 (#236),
+    a tela lê só a posição do material e uma página de lotes, filtrada no servidor.

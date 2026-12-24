@@ -60,7 +60,7 @@ public class LoteController {
             description = "Sem filtro, devolve todos os lotes de uma vez: esse uso é obsoleto, prefira GET /api/v1/lotes/pesquisa, "
                     + "que filtra e pagina no servidor. Continua disponível porque o contrato só cresce (ADR-0015). "
                     + "Filtros: ordemProducaoId (lote gerado pela ordem); "
-                    + "materialId (todos os lotes do material, do mais novo ao mais antigo); "
+                    + "materialId (todos os lotes do material, do mais novo ao mais antigo; obsoleto, a pesquisa pagina); "
                     + "materialId com disponiveis=true (lotes que podem ser alocados a um consumo: "
                     + "disponíveis, com saldo e dentro da validade, em ordem FEFO).")
     public ResponseEntity<List<LoteResponse>> listar(
@@ -83,19 +83,22 @@ public class LoteController {
 
     @GetMapping("/pesquisa")
     @Operation(summary = "Pesquisa lotes com filtro e paginação",
-            description = "Filtra no servidor por trecho do número do lote (busca), por status e por material, dos mais "
+            description = "Filtra no servidor por trecho do número do lote, da nota fiscal ou do fornecedor (busca), por status e por material, dos mais "
                     + "recentes para os mais antigos. O disponível que passou da validade conta como VENCIDO. Com vencendo=true devolve só os disponíveis, com saldo e que vencem nos "
-                    + "próximos 30 dias, do que vence primeiro para o último. Cada lote traz o código e a descrição do material, e o de produção, o código da ordem. "
+                    + "próximos 30 dias, do que vence primeiro para o último. "
+                    + "Com indisponiveis=true devolve só os bloqueados ou vencidos que têm saldo. Cada lote traz o código e a descrição do material, e o de produção, o código da ordem. "
                     + "Tamanho padrão 25, máximo 100; valores fora desses limites são corrigidos.")
     public PaginaResponse<LoteResponse> pesquisar(
             @RequestParam(required = false) String busca,
             @RequestParam(required = false) StatusLote status,
             @RequestParam(required = false) UUID materialId,
             @RequestParam(required = false) Boolean vencendo,
+            @RequestParam(required = false) Boolean indisponiveis,
             @RequestParam(required = false) Integer pagina,
             @RequestParam(required = false) Integer tamanho) {
         LocalDate hoje = LocalDate.now(relogio);
-        var resultado = consultarLotes.pesquisar(new FiltroLotes(busca, status, materialId, Boolean.TRUE.equals(vencendo), hoje),
+        var resultado = consultarLotes.pesquisar(new FiltroLotes(busca, status, materialId, Boolean.TRUE.equals(vencendo),
+                        Boolean.TRUE.equals(indisponiveis), hoje),
                 PedidoDePagina.de(pagina, tamanho));
         Map<UUID, Material> materiais = consultarMateriais.porIds(
                 resultado.itens().stream().map(Lote::getMaterialId).collect(Collectors.toSet()));

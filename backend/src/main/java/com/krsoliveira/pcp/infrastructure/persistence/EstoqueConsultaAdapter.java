@@ -25,10 +25,19 @@ public class EstoqueConsultaAdapter implements ConsultaEstoque {
 
     @Override
     public List<PosicaoEstoque> posicoes(LocalDate hoje) {
-        return lotes.posicoesDeEstoque(hoje).stream()
-                .map(l -> new PosicaoEstoque((UUID) l[0], decimal(l[1]), ((Number) l[2]).intValue(),
-                        decimal(l[3]), (LocalDate) l[4], (Instant) l[5]))
-                .toList();
+        return lotes.posicoesDeEstoque(hoje).stream().map(EstoqueConsultaAdapter::posicao).toList();
+    }
+
+    @Override
+    public PosicaoEstoque posicaoDe(UUID materialId, LocalDate hoje) {
+        // Lista de no máximo uma linha: sem lote, o GROUP BY não devolve nenhuma.
+        return lotes.posicaoDeEstoque(materialId, hoje).stream().map(EstoqueConsultaAdapter::posicao)
+                .findFirst().orElseGet(() -> PosicaoEstoque.vazia(materialId));
+    }
+
+    private static PosicaoEstoque posicao(Object[] linha) {
+        return new PosicaoEstoque((UUID) linha[0], decimal(linha[1]), ((Number) linha[2]).intValue(),
+                decimal(linha[3]), (LocalDate) linha[4], (Instant) linha[5], ((Number) linha[6]).intValue());
     }
 
     private static BigDecimal decimal(Object valor) {

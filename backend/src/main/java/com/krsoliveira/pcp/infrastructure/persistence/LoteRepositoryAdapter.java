@@ -21,6 +21,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 /**
  * ADAPTADOR: implementa a porta {@link LoteRepository} usando JPA/PostgreSQL.
@@ -102,8 +103,16 @@ public class LoteRepositoryAdapter implements LoteRepository {
                 condicoes.add(cb.greaterThan(lote.get("saldo"), BigDecimal.ZERO));
                 condicoes.add(cb.between(lote.get("dataValidade"), filtro.hoje(), filtro.vencendoAte()));
             }
+            if (filtro.indisponiveis()) {
+                condicoes.add(cb.greaterThan(lote.get("saldo"), BigDecimal.ZERO));
+                condicoes.add(cb.or(cb.notEqual(lote.get("status"), StatusLote.DISPONIVEL),
+                        cb.lessThan(lote.get("dataValidade"), filtro.hoje())));
+            }
             if (filtro.busca() != null) {
-                condicoes.add(cb.like(cb.lower(lote.get("numeroLote")), PesquisaJpa.contem(filtro.busca()), PesquisaJpa.ESCAPE));
+                String trecho = PesquisaJpa.contem(filtro.busca());
+                condicoes.add(cb.or(Stream.of("numeroLote", "notaFiscal", "fornecedor")
+                        .map(campo -> cb.like(cb.lower(lote.get(campo)), trecho, PesquisaJpa.ESCAPE))
+                        .toArray(Predicate[]::new)));
             }
             return cb.and(condicoes.toArray(new Predicate[0]));
         };

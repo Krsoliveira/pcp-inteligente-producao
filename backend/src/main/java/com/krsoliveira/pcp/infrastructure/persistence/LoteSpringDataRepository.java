@@ -47,8 +47,8 @@ public interface LoteSpringDataRepository extends JpaRepository<LoteJpaEntity, U
             + "AND l.numeroLote LIKE CONCAT(:prefixo, '%')")
     Optional<String> ultimoLoteProducaoDoDia(@Param("prefixo") String prefixo);
 
-    /** Posição de estoque por material (ver {@link EstoqueConsultaAdapter}). */
-    @Query("SELECT l.materialId, "
+    /** A conta da posição de estoque (ver {@link EstoqueConsultaAdapter}), a mesma para um material e para todos. */
+    String SELECIONAR_POSICAO = "SELECT l.materialId, "
             + "SUM(CASE WHEN l.status = com.krsoliveira.pcp.domain.lote.StatusLote.DISPONIVEL "
             + "         AND l.dataValidade >= :hoje THEN l.saldo ELSE 0 END), "
             + "SUM(CASE WHEN l.status = com.krsoliveira.pcp.domain.lote.StatusLote.DISPONIVEL "
@@ -57,7 +57,11 @@ public interface LoteSpringDataRepository extends JpaRepository<LoteJpaEntity, U
             + "         OR l.dataValidade < :hoje) THEN l.saldo ELSE 0 END), "
             + "MIN(CASE WHEN l.status = com.krsoliveira.pcp.domain.lote.StatusLote.DISPONIVEL "
             + "         AND l.dataValidade >= :hoje AND l.saldo > 0 THEN l.dataValidade ELSE NULL END), "
-            + "MAX(l.criadoEm) "
-            + "FROM LoteJpaEntity l GROUP BY l.materialId")
+            + "MAX(l.criadoEm), COUNT(l) ";
+
+    @Query(SELECIONAR_POSICAO + "FROM LoteJpaEntity l GROUP BY l.materialId")
     List<Object[]> posicoesDeEstoque(@Param("hoje") LocalDate hoje);
+
+    @Query(SELECIONAR_POSICAO + "FROM LoteJpaEntity l WHERE l.materialId = :materialId GROUP BY l.materialId")
+    List<Object[]> posicaoDeEstoque(@Param("materialId") UUID materialId, @Param("hoje") LocalDate hoje);
 }

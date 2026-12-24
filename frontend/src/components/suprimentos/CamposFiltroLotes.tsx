@@ -20,7 +20,7 @@ export function CamposFiltroLotes({ busca, onBusca, status, onStatus, vencendo, 
   return (
     <>
       <TextField
-        label="Número do lote"
+        label="Lote, nota fiscal ou fornecedor"
         value={busca}
         onChange={(e) => onBusca(e.target.value)}
         sx={{ flex: 1, minWidth: 260 }}

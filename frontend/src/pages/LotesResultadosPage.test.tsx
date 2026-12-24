@@ -49,7 +49,7 @@ describe('LotesResultadosPage', () => {
     montar(`${ROTA}?pagina=1`)
     await screen.findByRole('link', { name: 'COLA-1' })
 
-    await userEvent.type(screen.getByLabelText('Número do lote'), 'aco')
+    await userEvent.type(screen.getByLabelText('Lote, nota fiscal ou fornecedor'), 'aco')
     await userEvent.click(screen.getByRole('switch', { name: 'Vencendo em até 30 dias' }))
 
     await waitFor(() => expect(pesquisarMock).toHaveBeenLastCalledWith(
