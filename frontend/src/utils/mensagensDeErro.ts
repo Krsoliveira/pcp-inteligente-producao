@@ -42,6 +42,12 @@ export function mensagemDeErroDaApi(error: unknown, padrao: string): string {
   return typeof detalhe === 'string' && detalhe.trim() ? detalhe : padrao
 }
 
+/** Mensagem do servidor para cada campo recusado (400); vazio nos demais erros. */
+export function errosPorCampo(error: unknown): Record<string, string> {
+  if (!axios.isAxiosError(error) || error.response?.status !== 400) return {}
+  return (error.response.data as { erros?: Record<string, string> } | undefined)?.erros ?? {}
+}
+
 /** Código que o servidor põe no 409 de edição sobre uma versão antiga, para diferenciá-lo do nome repetido (ADR-0034). */
 const CODIGO_EDICAO_CONCORRENTE = 'EDICAO_CONCORRENTE'
 

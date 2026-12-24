@@ -11,9 +11,11 @@ import InputAdornment from '@mui/material/InputAdornment'
 import MenuItem from '@mui/material/MenuItem'
 import Skeleton from '@mui/material/Skeleton'
 import TextField from '@mui/material/TextField'
+import AddIcon from '@mui/icons-material/Add'
 import FornecedorIcon from '@mui/icons-material/LocalShippingOutlined'
 import SearchIcon from '@mui/icons-material/Search'
 import { pesquisarFornecedores } from '../api/fornecedores'
+import { FornecedorDialog } from '../components/fornecedores/FornecedorDialog'
 import { FornecedoresTable, colunasDeFornecedores, type AcaoDoFornecedor } from '../components/fornecedores/FornecedoresTable'
 import { SituacaoDoFornecedorDialog } from '../components/fornecedores/SituacaoDoFornecedorDialog'
 import { PainelDeConsulta } from '../components/consulta/PainelDeConsulta'
@@ -22,7 +24,9 @@ import { EmptyState } from '../components/EmptyState'
 import { HistoricoAuditoria } from '../components/HistoricoAuditoria'
 import { PageHeader } from '../components/PageHeader'
 import { PaginacaoTabela } from '../components/PaginacaoTabela'
+import { SePermitido } from '../components/SePermitido'
 import { useParametrosDaUrl } from '../hooks/useParametrosDaUrl'
+import { usePermissoes } from '../hooks/usePermissoes'
 import { usePesquisaPaginada } from '../hooks/usePesquisaPaginada'
 import { useSincronizarAoMudar } from '../hooks/useSincronizarAoMudar'
 import type { Fornecedor } from '../types'
@@ -32,11 +36,12 @@ import { mensagemDeErroAoCarregar } from '../utils/mensagensDeErro'
 /** Situação na URL → filtro da API; qualquer outro valor mostra todas. */
 const ATIVO_POR_SITUACAO = new Map([['ATIVO', true], ['INATIVO', false]])
 
-/** Ação aberta agora sobre um fornecedor. */
-type Aberto = { acao: AcaoDoFornecedor; fornecedor: Fornecedor }
+/** Aberto agora: o cadastro, ou uma ação sobre um fornecedor. */
+type Aberto = { acao: 'cadastrar' } | { acao: AcaoDoFornecedor; fornecedor: Fornecedor }
 
-/** Empresas de quem se compra material (ADR-0050): consulta, situação e histórico. */
+/** Empresas de quem se compra material (ADR-0050): consulta, cadastro, edição, situação e histórico. */
 export function FornecedoresPage() {
+  const { tem } = usePermissoes()
   const url = useParametrosDaUrl()
   const buscaAplicada = url.texto('busca')
   const ativo = ATIVO_POR_SITUACAO.get(url.texto('situacao'))
@@ -71,6 +76,11 @@ export function FornecedoresPage() {
         titulo="Fornecedores"
         subtitulo={subtitulo()}
         breadcrumbs={[{ label: 'Cadastros' }, { label: 'Fornecedores' }]}
+        action={
+          <SePermitido qualquer={['FORNECEDOR_CADASTRAR']}>
+            <Button variant="contained" startIcon={<AddIcon />} onClick={() => setAberto({ acao: 'cadastrar' })}>Novo fornecedor</Button>
+          </SePermitido>
+        }
       />
 
       <PainelDeConsulta onPesquisar={pesquisar} onLimpar={limpar}>
@@ -94,7 +104,8 @@ export function FornecedoresPage() {
               acaoLabel="Limpar filtros" onAcao={limpar} />
           ) : fornecedores.length === 0 ? (
             <EmptyState Icone={FornecedorIcon} titulo="Nenhum fornecedor cadastrado"
-              descricao="As empresas de quem você compra material aparecem aqui. Toda nota fiscal precisa de um fornecedor ativo." />
+              descricao="Cadastre as empresas de quem você compra material. Toda nota fiscal precisa de um fornecedor ativo."
+              acaoLabel={tem('FORNECEDOR_CADASTRAR') ? 'Cadastrar primeiro fornecedor' : undefined} onAcao={() => setAberto({ acao: 'cadastrar' })} />
           ) : (
             <Box sx={{ opacity: isPlaceholderData ? 0.6 : 1, transition: 'opacity 150ms' }}>
               <ResumoDaTabela exibidas={tabela.linhas.length} naPagina={fornecedores.length} filtrando={tabela.controle.filtrando} onLimpar={tabela.controle.limparFiltros} />
@@ -106,6 +117,8 @@ export function FornecedoresPage() {
         </Card>
       )}
 
+      {aberto?.acao === 'cadastrar' && <FornecedorDialog onFechar={fechar} />}
+      {aberto?.acao === 'editar' && <FornecedorDialog fornecedor={aberto.fornecedor} onFechar={fechar} />}
       {aberto?.acao === 'situacao' && <SituacaoDoFornecedorDialog fornecedor={aberto.fornecedor} onFechar={fechar} />}
       {aberto?.acao === 'historico' && (
         <Dialog open onClose={fechar} fullWidth maxWidth="sm" aria-labelledby="titulo-historico-fornecedor">

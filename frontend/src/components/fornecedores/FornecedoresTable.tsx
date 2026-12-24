@@ -8,6 +8,7 @@ import TableRow from '@mui/material/TableRow'
 import Tooltip from '@mui/material/Tooltip'
 import BlockIcon from '@mui/icons-material/BlockOutlined'
 import ReativarIcon from '@mui/icons-material/CheckCircleOutlined'
+import EditIcon from '@mui/icons-material/EditOutlined'
 import HistoryIcon from '@mui/icons-material/HistoryOutlined'
 import type { Fornecedor } from '../../types'
 import { formatarCnpj } from '../../utils/cnpj'
@@ -21,7 +22,7 @@ export const colunasDeFornecedores: Coluna<Fornecedor>[] = [
   { chave: 'situacao', rotulo: 'Situação', valor: (f) => f.ativo ? 'Ativo' : 'Inativo' },
 ]
 
-export type AcaoDoFornecedor = 'situacao' | 'historico'
+export type AcaoDoFornecedor = 'editar' | 'situacao' | 'historico'
 
 interface FornecedoresTableProps {
   fornecedores: Fornecedor[]
@@ -52,6 +53,13 @@ export function FornecedoresTable({ fornecedores, controle, onAcao }: Fornecedor
                   <Tooltip title="Ver histórico">
                     <IconButton size="small" onClick={() => onAcao('historico', f)} aria-label={`Ver histórico do fornecedor ${f.nome}`}>
                       <HistoryIcon fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                </SePermitido>
+                <SePermitido qualquer={['FORNECEDOR_EDITAR']}>
+                  <Tooltip title="Editar">
+                    <IconButton size="small" onClick={() => onAcao('editar', f)} aria-label={`Editar fornecedor ${f.nome}`}>
+                      <EditIcon fontSize="small" />
                     </IconButton>
                   </Tooltip>
                 </SePermitido>

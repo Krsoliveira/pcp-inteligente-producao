@@ -1,12 +1,27 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { apiClient } from './client'
-import type { FiltroFornecedores, Fornecedor, PaginaDe } from '../types'
+import type { CadastrarFornecedorRequest, EditarFornecedorRequest, FiltroFornecedores, Fornecedor, PaginaDe } from '../types'
 
 const ROTA = '/v1/fornecedores'
 
 /** Uma página de fornecedores em ordem alfabética, já filtrada pelo servidor. */
 export const pesquisarFornecedores = async (filtro: FiltroFornecedores): Promise<PaginaDe<Fornecedor>> => {
   const { data } = await apiClient.get<PaginaDe<Fornecedor>>(ROTA, { params: filtro })
+  return data
+}
+
+export const buscarFornecedor = async (id: string): Promise<Fornecedor> => {
+  const { data } = await apiClient.get<Fornecedor>(`${ROTA}/${id}`)
+  return data
+}
+
+export const cadastrarFornecedor = async (payload: CadastrarFornecedorRequest): Promise<Fornecedor> => {
+  const { data } = await apiClient.post<Fornecedor>(ROTA, payload)
+  return data
+}
+
+export const editarFornecedor = async (id: string, payload: EditarFornecedorRequest): Promise<Fornecedor> => {
+  const { data } = await apiClient.put<Fornecedor>(`${ROTA}/${id}`, payload)
   return data
 }
 
