@@ -8,7 +8,7 @@ Do recebimento da matéria-prima ao lote do produto acabado — com lista técni
 consumo real × planejado e base de dados preparada para análise com IA.
 
 [![CI](https://github.com/Krsoliveira/pcp-inteligente-producao/actions/workflows/ci.yml/badge.svg)](https://github.com/Krsoliveira/pcp-inteligente-producao/actions/workflows/ci.yml)
-![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
+![Java](https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2-6DB33F?logo=springboot&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)
@@ -200,7 +200,7 @@ flowchart LR
 
 | Camada | Tecnologias |
 |---|---|
-| **Backend** | Java 21, Spring Boot 4.2, Spring Security, JPA/Hibernate, Flyway, Bean Validation, springdoc-openapi (Swagger) |
+| **Backend** | Java 25, Spring Boot 4.2, Spring Security, JPA/Hibernate, Flyway, Bean Validation, springdoc-openapi (Swagger) |
 | **Frontend** | React 19, TypeScript, Vite, Material UI 9, TanStack Query, Zustand, ECharts |
 | **Dados** | PostgreSQL 18, gerador Python (biblioteca padrão) |
 | **Testes** | JUnit 5, AssertJ, Testcontainers (backend); Vitest, Testing Library (frontend) |
@@ -208,7 +208,7 @@ flowchart LR
 
 ## Como rodar
 
-**Pré-requisitos:** Docker Desktop, JDK 21, Maven e Node.js 26, o mesmo do CI e da imagem (o 24.15+ também serve).
+**Pré-requisitos:** Docker Desktop, JDK 25, Maven e Node.js 26, o mesmo do CI e da imagem (o 24.15+ também serve).
 
 ```bash
 # 1. Infraestrutura

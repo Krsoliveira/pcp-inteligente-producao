@@ -16,6 +16,8 @@ permissions:
 # Coordenadas completas e versão fixa: com o prefixo (dependency:resolve) e um 429 do Maven Central, o Maven tentava
 # plugin por plugin até o job estourar o tempo (#250).
 env:
+  # O mesmo do pom.xml e das imagens do backend/Dockerfile; o job do backend reprova se ficarem diferentes (ADR-0051).
+  JAVA_VERSION: '25'
   MAVEN_DEPENDENCY_PLUGIN: org.apache.maven.plugins:maven-dependency-plugin:3.10.0
 
 jobs:
@@ -25,12 +27,15 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up JDK 21
+      - name: Set up JDK
         if: hashFiles('backend/pom.xml') != ''
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: ${{ env.JAVA_VERSION }}
+      - name: Mesmo Java no CI, no pom.xml e nas imagens
+        if: hashFiles('backend/pom.xml') != ''
+        run: bash .github/scripts/conferir-versao-do-java.sh "$JAVA_VERSION"
       # Cache do ~/.m2 com restauração parcial: PR que muda o pom.xml parte do cache da develop e baixa só a diferença.
       # O cache: maven do setup-java não tem restore-keys; sem chave exata baixava tudo e levava 429 do Maven Central.
       # Só este job salva: ele baixa tudo (o verify e o passo do plugin de dependências). Os outros só restauram; se
@@ -71,11 +76,11 @@ jobs:
       NOTA_QUE_REPROVA: 7
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up JDK 21
+      - name: Set up JDK
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: ${{ env.JAVA_VERSION }}
       # Só restaura o ~/.m2; quem salva é o job backend (ver o comentário lá).
       - name: Cache do Maven
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -188,12 +193,12 @@ jobs:
         language: ['java', 'javascript']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up JDK 21
+      - name: Set up JDK
         if: matrix.language == 'java'
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: ${{ env.JAVA_VERSION }}
       # Só restaura o ~/.m2; quem salva é o job backend (ver o comentário lá).
       - name: Cache do Maven
         if: matrix.language == 'java'
@@ -237,11 +242,11 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up JDK 21
+      - name: Set up JDK
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: ${{ env.JAVA_VERSION }}
       # Só restaura o ~/.m2; quem salva é o job backend (ver o comentário lá).
       - name: Cache do Maven
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
