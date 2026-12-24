@@ -4241,7 +4241,7 @@
         ]
       },
       "post" : {
-        "description" : "Cabeçalho (fornecedor, número, emissão, recebimento) e itens: matéria-prima, quantidade, lote do fornecedor (até 20 caracteres), fabricação e validade. Cada item gera um lote DISPONIVEL ligado à nota.",
+        "description" : "Cabeçalho (fornecedor, número, emissão, recebimento) e itens: matéria-prima, quantidade, lote do fornecedor (até 20 caracteres), fabricação e validade. Cada item gera um lote DISPONIVEL ligado à nota. O fornecedor precisa estar cadastrado e ativo.",
         "operationId" : "registrar",
         "requestBody" : {
           "content" : {

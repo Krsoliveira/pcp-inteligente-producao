@@ -4,6 +4,7 @@ import com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria;
 import com.krsoliveira.pcp.application.consumo.ConsumoMaterialRepositoryEmMemoria;
 import com.krsoliveira.pcp.application.lista.ListaTecnicaRepositoryEmMemoria;
 import com.krsoliveira.pcp.application.lote.AlocacaoLoteRepositoryEmMemoria;
+import com.krsoliveira.pcp.application.fornecedor.FornecedorRepositoryEmMemoria;
 import com.krsoliveira.pcp.application.lote.LoteRepositoryEmMemoria;
 import com.krsoliveira.pcp.application.notafiscal.NotaFiscalEntradaRepositoryEmMemoria;
 import com.krsoliveira.pcp.application.material.MaterialRepositoryEmMemoria;
@@ -13,6 +14,7 @@ import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
 import com.krsoliveira.pcp.domain.auditoria.EventoAuditoria;
 import com.krsoliveira.pcp.domain.auditoria.TipoEntidade;
 import com.krsoliveira.pcp.domain.consumo.ConsumoMaterial;
+import com.krsoliveira.pcp.domain.fornecedor.Fornecedor;
 import com.krsoliveira.pcp.domain.lista.ListaTecnica;
 import com.krsoliveira.pcp.domain.lista.StatusListaTecnica;
 import com.krsoliveira.pcp.domain.lote.AlocacaoLote;
@@ -20,6 +22,7 @@ import com.krsoliveira.pcp.domain.lote.Lote;
 import com.krsoliveira.pcp.domain.lote.StatusLote;
 import com.krsoliveira.pcp.domain.material.TipoMaterial;
 import com.krsoliveira.pcp.domain.material.Material;
+import com.krsoliveira.pcp.domain.notafiscal.NotaFiscalEntrada;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.StatusOrdemProducao;
 import org.junit.jupiter.api.DisplayName;
@@ -58,11 +61,13 @@ class DataLoaderTest {
     private final LoteRepositoryEmMemoria lotes = new LoteRepositoryEmMemoria();
     private final AlocacaoLoteRepositoryEmMemoria alocacoes = new AlocacaoLoteRepositoryEmMemoria();
     private final NotaFiscalEntradaRepositoryEmMemoria notas = new NotaFiscalEntradaRepositoryEmMemoria();
+    private final FornecedorRepositoryEmMemoria fornecedores = new FornecedorRepositoryEmMemoria();
     private final TrilhaDeAuditoriaEmMemoria trilha = new TrilhaDeAuditoriaEmMemoria();
 
     private DataLoader loaderEm(LocalDate hoje) {
         Clock relogio = Clock.fixed(hoje.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneId.of("UTC"));
-        return new DataLoader(materiais, tipos, listas, ordens, consumos, lotes, alocacoes, notas, trilha, relogio);
+        return new DataLoader(materiais, tipos, listas, ordens, consumos, lotes, alocacoes, notas, fornecedores,
+                trilha, relogio);
     }
 
     @Test
@@ -74,6 +79,16 @@ class DataLoaderTest {
         assertThat(tipos.listarTodos()).hasSize(4);
         assertThat(ordens.contarTodas()).isGreaterThan(500);
         assertThat(lotes.listarTodos()).isNotEmpty();
+    }
+
+    @Test
+    @DisplayName("cadastra uma vez cada fornecedor das notas, ativo")
+    void cadastraOsFornecedoresDasNotas() {
+        loaderEm(DATA_REFERENCIA).run();
+
+        assertThat(fornecedores.listarTodos()).allMatch(Fornecedor::ativo).extracting(Fornecedor::nome)
+                .doesNotHaveDuplicates()
+                .containsAll(notas.listarTodas().stream().map(NotaFiscalEntrada::getFornecedor).toList());
     }
 
     @Test
