@@ -207,9 +207,13 @@ public class DataLoader implements CommandLineRunner {
             // criar() valida as invariantes; reconstituir() data o cadastro no passado.
             Material criado = Material.criar(linha.get("codigo"), linha.get("descricao"),
                     TipoMaterial.valueOf(linha.get("tipo")), linha.get("unidade_de_medida"), RESPONSAVEL);
+            String minimo = linha.get("estoque_minimo");
+            BigDecimal estoqueMinimo = minimo.isBlank() ? null : new BigDecimal(minimo);
+            Instant alteradoEm = estoqueMinimo == null ? cadastradoEm : cadastradoEm.plus(INTERVALO_ENTRE_EVENTOS);
+            Material comMinimo = estoqueMinimo == null ? criado : criado.comEstoqueMinimo(estoqueMinimo, RESPONSAVEL);
             Material material = Material.reconstituir(criado.getId(), criado.getCodigo(),
                     criado.getDescricao(), criado.getTipo(), criado.getUnidadeDeMedida(),
-                    assinatura(cadastradoEm, cadastradoEm));
+                    assinatura(cadastradoEm, alteradoEm), comMinimo.getEstoqueMinimo(), comMinimo.getVersao());
             materialRepository.salvar(material);
             registrar(TipoEntidade.MATERIAL, material.getId(), material.getCodigo(), AcaoAuditoria.CRIADO,
                     RESPONSAVEL, cadastradoEm,
@@ -217,6 +221,11 @@ public class DataLoader implements CommandLineRunner {
                             .e("descricao", material.getDescricao())
                             .e("tipo", material.getTipo())
                             .e("unidadeDeMedida", material.getUnidadeDeMedida()));
+            if (estoqueMinimo != null) {
+                registrar(TipoEntidade.MATERIAL, material.getId(), material.getCodigo(), AcaoAuditoria.ALTERADO,
+                        RESPONSAVEL, alteradoEm,
+                        Detalhes.com("codigo", material.getCodigo()).mudanca("estoqueMinimo", null, estoqueMinimo));
+            }
             materiais.put(material.getCodigo(), material);
         }
         return materiais;

@@ -5,6 +5,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
@@ -103,6 +104,14 @@ class MaterialTest {
             assertThat(com.getAssinatura().criadoPor()).isEqualTo(USUARIO);
 
             assertThat(com.comEstoqueMinimo(null, USUARIO).getEstoqueMinimo()).isNull();
+        }
+
+        @ParameterizedTest
+        @CsvSource({"99.9999, true", "100, false", "100.0000, false", "100.0001, false", "0, true"})
+        @DisplayName("CA-03, CA-05: abaixo é só menor que o mínimo; sem mínimo nunca está abaixo")
+        void abaixoDoMinimo(BigDecimal saldo, boolean esperado) {
+            assertThat(material.comEstoqueMinimo(new BigDecimal("100"), USUARIO).estaAbaixoDoMinimo(saldo)).isEqualTo(esperado);
+            assertThat(material.estaAbaixoDoMinimo(saldo)).isFalse();
         }
 
         @ParameterizedTest

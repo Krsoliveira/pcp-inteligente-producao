@@ -33,7 +33,13 @@ public class ConsultarEstoque {
         this.materialRepository = materialRepository;
     }
 
-    public record ItemEstoque(Material material, PosicaoEstoque posicao) {}
+    public record ItemEstoque(Material material, PosicaoEstoque posicao) {
+
+        /** A única conta de "abaixo do mínimo": lista, filtro e resumo têm sempre o mesmo total. */
+        public boolean abaixoDoMinimo() {
+            return material.estaAbaixoDoMinimo(posicao.saldoDisponivel());
+        }
+    }
 
     public List<ItemEstoque> executar(LocalDate hoje) {
         Map<UUID, PosicaoEstoque> posicoes = consultaEstoque.posicoes(hoje).stream()
@@ -53,6 +59,7 @@ public class ConsultarEstoque {
         List<ItemEstoque> filtrados = executar(hoje).stream()
                 .filter(item -> filtro.material().aceita(item.material()))
                 .filter(item -> !filtro.somenteComSaldo() || item.posicao().saldoDisponivel().signum() > 0)
+                .filter(item -> !filtro.abaixoDoMinimo() || item.abaixoDoMinimo())
                 .sorted(Comparator
                         .comparing((ItemEstoque item) -> item.posicao().ultimaEntrada(),
                                 Comparator.nullsLast(Comparator.reverseOrder()))
@@ -73,6 +80,7 @@ public class ConsultarEstoque {
                 .filter(i -> i.material().getTipo() == TipoMaterial.MATERIA_PRIMA
                         && i.posicao().saldoDisponivel().signum() <= 0)
                 .count();
-        return new ResumoEstoque(itens.size(), vencendo, semSaldo);
+        long abaixoDoMinimo = itens.stream().filter(ItemEstoque::abaixoDoMinimo).count();
+        return new ResumoEstoque(itens.size(), vencendo, semSaldo, abaixoDoMinimo);
     }
 }

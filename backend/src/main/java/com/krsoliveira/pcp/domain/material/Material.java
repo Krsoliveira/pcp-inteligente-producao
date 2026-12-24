@@ -69,6 +69,15 @@ public class Material {
         return new Material(id, codigo, descricao, tipo, unidadeDeMedida, assinatura.alterada(usuario), quantidade, versao + 1);
     }
 
+    /**
+     * O saldo está abaixo do mínimo? Igual ao mínimo não está, e material sem mínimo nunca está.
+     *
+     * @param saldoDisponivel só o que pode ser usado: bloqueado e vencido não contam
+     */
+    public boolean estaAbaixoDoMinimo(BigDecimal saldoDisponivel) {
+        return estoqueMinimo != null && saldoDisponivel.compareTo(estoqueMinimo) < 0;
+    }
+
     private static void validarEstoqueMinimo(BigDecimal quantidade) {
         if (quantidade == null) {
             return;

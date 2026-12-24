@@ -77,6 +77,22 @@ class DataLoaderTest {
     }
 
     @Test
+    @DisplayName("alguns materiais têm estoque mínimo, registrado na trilha, e ao menos um está abaixo dele")
+    void estoqueMinimo() {
+        loaderEm(DATA_REFERENCIA).run();
+        Map<UUID, BigDecimal> saldos = lotes.listarTodos().stream().filter(l -> l.getStatus() == StatusLote.DISPONIVEL)
+                .collect(Collectors.groupingBy(Lote::getMaterialId, Collectors.reducing(BigDecimal.ZERO, Lote::getSaldo, BigDecimal::add)));
+
+        List<Material> comMinimo = materiais.listarTodos().stream().filter(m -> m.getEstoqueMinimo() != null).toList();
+
+        assertThat(comMinimo).isNotEmpty().hasSizeLessThan(21).allSatisfy(m -> assertThat(m.getVersao()).isEqualTo(1));
+        assertThat(comMinimo).anyMatch(m -> m.estaAbaixoDoMinimo(saldos.getOrDefault(m.getId(), BigDecimal.ZERO)))
+                .anyMatch(m -> !m.estaAbaixoDoMinimo(saldos.getOrDefault(m.getId(), BigDecimal.ZERO)));
+        assertThat(trilha.eventos(AcaoAuditoria.ALTERADO)).extracting(EventoAuditoria::getEntidadeId)
+                .containsExactlyInAnyOrderElementsOf(comMinimo.stream().map(Material::getId).toList());
+    }
+
+    @Test
     @DisplayName("é idempotente — segunda execução não duplica dados")
     void idempotente() {
         DataLoader loader = loaderEm(DATA_REFERENCIA);
