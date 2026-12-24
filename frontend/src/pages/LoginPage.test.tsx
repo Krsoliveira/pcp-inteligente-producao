@@ -10,12 +10,14 @@ import { LoginPage } from './LoginPage'
 vi.mock('../api/auth', () => ({ login: vi.fn(), registrar: vi.fn() }))
 
 const loginMock = vi.mocked(login)
+const SESSAO_SUBSTITUIDA =
+  'Sua conta foi acessada em outro lugar, e esta sessão foi encerrada. Se não foi você, entre e troque a senha.'
 
 /** `origem` é a página que a pessoa tentou abrir antes de ser mandada ao login (estado da rota). */
-function montar(origem?: unknown) {
+function montar(origem?: unknown, endereco = '/login') {
   // Com os temporizadores simulados, o relógio do usuário simulado precisa avançar junto.
   const usuario = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
-  const rota = origem === undefined ? '/login' : { pathname: '/login', state: { from: origem } }
+  const rota = origem === undefined ? endereco : { pathname: '/login', state: { from: origem } }
   renderizarTela(<LoginPage />, { rotas: [rota], padrao: '/login' })
   return usuario
 }
@@ -59,6 +61,21 @@ describe('LoginPage', () => {
 
     expect(screen.getByText('Preencha e-mail e senha.')).toBeInTheDocument()
     expect(loginMock).not.toHaveBeenCalled()
+  })
+
+  it('CA-09: explica que a sessão foi aberta em outro lugar', async () => {
+    const usuario = montar(undefined, '/login?motivo=sessao-substituida')
+
+    expect(screen.getByRole('alert')).toHaveTextContent(SESSAO_SUBSTITUIDA)
+
+    await usuario.click(screen.getByRole('button', { name: 'Entrar' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Preencha e-mail e senha.')
+  })
+
+  it.each(['/login', '/login?motivo=outro'])('em %s não mostra aviso de sessão', (rota) => {
+    montar(undefined, rota)
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('guarda o token e vai para o dashboard quando o login dá certo', async () => {

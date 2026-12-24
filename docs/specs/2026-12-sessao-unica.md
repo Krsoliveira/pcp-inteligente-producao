@@ -92,7 +92,7 @@ Vale para toda conta. Não há permissão nova, nem exceção por perfil. (P1)
 
 | # | Tarefa (um PR) | Critérios | Status | PR |
 |---|---|---|---|---|
-| T1 | Frontend: 401 de token antigo não apaga a sessão nova, e o login explica a substituição | CA-09, CA-10, CA-11 | A fazer | |
+| T1 | Frontend: 401 de token antigo não apaga a sessão nova, e o login explica a substituição | CA-09, CA-10, CA-11 | Concluída | [#324](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/324) |
 | T2 | Backend: V27, `sid`, recusa, log de segurança, ADR-0046, contrato e execução do DAST | CA-01 a CA-08, CA-12 | A fazer | |
 
 O frontend vai primeiro: sem o código novo ele não muda nada para o usuário, e quando o backend entrar a explicação já existe.
@@ -100,3 +100,9 @@ O frontend vai primeiro: sem o código novo ele não muda nada para o usuário, 
 ## Rastreabilidade
 
 Completada em cada PR.
+
+| Critério | Teste |
+|---|---|
+| CA-09 | `client.test.ts`, `LoginPage.test.tsx` |
+| CA-10 | `client.test.ts` |
+| CA-11 | `client.test.ts` |
