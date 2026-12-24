@@ -64,6 +64,8 @@ fornecedor até o lote do produto acabado. É a base de dados sobre a qual o mó
   avisada em vez de apagar a alteração da primeira.
 - **Centros de trabalho** — cadastro com histórico. Ordem nova só aceita centro ativo; desativar um centro não mexe nas
   ordens que já existem.
+- **Fornecedores** — cadastro com CNPJ opcional, numérico ou alfanumérico, e histórico. Nota nova só aceita fornecedor
+  ativo; mudar o nome vale também para as notas e os lotes antigos.
 - **Lançamento de consumo** — uma tela por ordem com todos os componentes, os lotes de onde cada um saiu
   (sugestão FEFO) e a justificativa de cada desvio. Tudo é gravado de uma vez: se uma linha for recusada,
   nada é lançado. Item fora da lista entra com justificativa e permissão própria.

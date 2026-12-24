@@ -18,6 +18,7 @@ const ListasTecnicasResultadosPage = lazy(() => import('./pages/ListasTecnicasRe
 const ListaTecnicaDetalhePage = lazy(() => import('./pages/ListaTecnicaDetalhePage').then((m) => ({ default: m.ListaTecnicaDetalhePage })))
 const ListaTecnicaComparacaoPage = lazy(() => import('./pages/ListaTecnicaComparacaoPage').then((m) => ({ default: m.ListaTecnicaComparacaoPage })))
 const TiposOrdemPage = lazy(() => import('./pages/TiposOrdemPage').then((m) => ({ default: m.TiposOrdemPage })))
+const FornecedoresPage = lazy(() => import('./pages/FornecedoresPage').then((m) => ({ default: m.FornecedoresPage })))
 const CentrosDeTrabalhoPage = lazy(() => import('./pages/CentrosDeTrabalhoPage').then((m) => ({ default: m.CentrosDeTrabalhoPage })))
 const LoteDetalhePage = lazy(() => import('./pages/LoteDetalhePage').then((m) => ({ default: m.LoteDetalhePage })))
 const LotesResultadosPage = lazy(() => import('./pages/LotesResultadosPage').then((m) => ({ default: m.LotesResultadosPage })))
@@ -117,6 +118,10 @@ const router = createBrowserRouter([
           {
             element: <ExigirPermissao qualquer={['CENTRO_VISUALIZAR']} />,
             children: [{ path: '/centros-de-trabalho', element: <CentrosDeTrabalhoPage /> }],
+          },
+          {
+            element: <ExigirPermissao qualquer={['FORNECEDOR_VISUALIZAR']} />,
+            children: [{ path: '/fornecedores', element: <FornecedoresPage /> }],
           },
           // Relatórios (ADR-0023)
           {

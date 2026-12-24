@@ -7,6 +7,7 @@ import LabelOutlinedIcon from '@mui/icons-material/LabelOutlined'
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLongOutlined'
 import WarehouseIcon from '@mui/icons-material/WarehouseOutlined'
 import PrecisionManufacturingIcon from '@mui/icons-material/PrecisionManufacturingOutlined'
+import LocalShippingIcon from '@mui/icons-material/LocalShippingOutlined'
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettingsOutlined'
 import GroupsIcon from '@mui/icons-material/GroupsOutlined'
 import AssessmentIcon from '@mui/icons-material/AssessmentOutlined'
@@ -47,6 +48,7 @@ export const NAV_SECTIONS: NavSection[] = [
         label: 'Centros de trabalho', icon: <PrecisionManufacturingIcon fontSize="small" />, rota: '/centros-de-trabalho',
         permissoes: ['CENTRO_VISUALIZAR'],
       },
+      { label: 'Fornecedores', icon: <LocalShippingIcon fontSize="small" />, rota: '/fornecedores', permissoes: ['FORNECEDOR_VISUALIZAR'] },
     ],
   },
   {
