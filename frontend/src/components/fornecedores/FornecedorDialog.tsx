@@ -16,21 +16,26 @@ import { ehEdicaoConcorrente, errosPorCampo, mensagemDeErroDaApi } from '../../u
 
 const TAMANHO_MAXIMO_DO_NOME = 150
 
+/** O que já vem preenchido num cadastro novo. */
+export type DadosIniciais = Partial<Pick<Fornecedor, 'nome' | 'cnpj'>>
+
 interface FornecedorDialogProps {
   /** Fornecedor a editar; sem ele, cadastra um novo. */
   fornecedor?: Fornecedor
+  inicial?: DadosIniciais
+  onSalvo?: (salvo: Fornecedor) => void
   onFechar: () => void
 }
 
-const camposDe = (fornecedor?: Fornecedor) => ({ nome: fornecedor?.nome ?? '', cnpj: formatarCnpj(fornecedor?.cnpj ?? '') })
+const camposDe = (dados?: DadosIniciais) => ({ nome: dados?.nome ?? '', cnpj: formatarCnpj(dados?.cnpj ?? '') })
 
 /**
  * Cadastra ou edita um fornecedor. Monte só enquanto estiver aberto: guarda o fornecedor como estava ao abrir, e o servidor
  * recusa (409) se outra pessoa o alterou depois (ADR-0034).
  */
-export function FornecedorDialog({ fornecedor, onFechar }: FornecedorDialogProps) {
+export function FornecedorDialog({ fornecedor, inicial, onSalvo, onFechar }: FornecedorDialogProps) {
   const [lido, setLido] = useState(fornecedor)
-  const [campos, setCampos] = useState(() => camposDe(fornecedor))
+  const [campos, setCampos] = useState(() => camposDe(fornecedor ?? inicial))
   const [recusados, setRecusados] = useState<Partial<typeof campos>>({})
   const [erro, setErro] = useState<string | null>(null)
   const [conflito, setConflito] = useState(false)
@@ -45,7 +50,7 @@ export function FornecedorDialog({ fornecedor, onFechar }: FornecedorDialogProps
     mutationFn: () => lido
       ? editarFornecedor(lido.id, { nome, cnpj: cnpj || null, versao: lido.versao })
       : cadastrarFornecedor({ nome, cnpj: cnpj || null }),
-    onSuccess: onFechar,
+    onSuccess: (salvo) => { onSalvo?.(salvo); onFechar() },
     onError: (err: unknown) => {
       const { nome: erroNoNome, cnpj: erroNoCnpj } = errosPorCampo(err)
       if (erroNoNome || erroNoCnpj) { setRecusados({ nome: erroNoNome, cnpj: erroNoCnpj }); return }

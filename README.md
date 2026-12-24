@@ -73,7 +73,8 @@ fornecedor até o lote do produto acabado. É a base de dados sobre a qual o mó
 - **Estorno de consumo** — desfaz um consumo lançado por engano, com motivo obrigatório: cada lote recebe de volta o que
   saiu dele, a linha volta a pendente e a trilha guarda quem, quando e por quê.
 - **Entrada de notas** — nota fiscal de compra com vários itens; cada item vira um lote de
-  matéria-prima com o lote do fornecedor. A mesma nota ou o mesmo lote não entram duas vezes.
+  matéria-prima com o lote do fornecedor. A mesma nota ou o mesmo lote não entram duas vezes. O fornecedor
+  é escolhido entre os cadastrados e, se faltar, cadastrado ali mesmo.
 - **Estoque** — posição por material calculada a partir dos lotes (disponível, indisponível,
   próximo vencimento), com os lotes de cada material, alerta de vencimento e estoque mínimo
   opcional por material.
