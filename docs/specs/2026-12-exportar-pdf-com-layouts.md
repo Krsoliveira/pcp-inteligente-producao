@@ -27,7 +27,7 @@ Não há permissão nova. O layout é pessoal: ninguém vê nem altera o de outr
 - **RN-02** A pessoa escolhe quais colunas aparecem, em que ordem, e a orientação da página (retrato ou paisagem). É preciso ao menos uma coluna.
 - **RN-03** As colunas disponíveis são as mesmas do CSV de cada relatório. Na primeira vez, todas vêm marcadas, em paisagem.
 - **RN-04** O PDF, em A4, mostra o título, os filtros aplicados (inclusive os das colunas) e a data e hora de emissão. Cada página repete o cabeçalho da tabela e traz "Página X de Y".
-- **RN-05** Nenhum texto sai trocado ou some sem aviso. Um caractere que a fonte não tem aparece como `□`. Texto longo quebra em mais linhas, sem ser cortado.
+- **RN-05** Nenhum texto sai trocado ou some sem aviso. Um caractere que a fonte não tem aparece como `?`. Texto longo quebra em mais linhas, sem ser cortado.
 - **RN-06** Se a geração falhar, a tela avisa e nenhum arquivo é baixado.
 
 **Layout**
@@ -46,7 +46,7 @@ Não há permissão nova. O layout é pessoal: ninguém vê nem altera o de outr
 - **CA-02** (RN-02) Dadas três colunas marcadas e reordenadas, quando exporto, então o PDF traz só elas, nessa ordem; sem nenhuma marcada, não consigo gerar.
 - **CA-03** (RN-03) Dado o primeiro uso, quando abro a janela, então todas as colunas estão marcadas, na ordem do CSV, em paisagem.
 - **CA-04** (RN-04) Dado um PDF de várias páginas, então todas têm cabeçalho e "Página X de Y", e a primeira traz título, filtros e emissão.
-- **CA-05** (RN-05) Dada a descrição `Ø40 × 3 ≥ 10 µm`, então ela sai igual no PDF; dado um caractere sem suporte, sai `□`; dada uma descrição longa, ela aparece inteira.
+- **CA-05** (RN-05) Dada a descrição `Ø40 × 3 ≥ 10 µm`, então ela sai igual no PDF; dado um caractere sem suporte, sai `?`; dada uma descrição longa, ela aparece inteira.
 - **CA-06** (RN-06) Dada uma falha ao buscar uma página do estoque, então vejo o aviso e nada é baixado.
 - **CA-07** (RN-07) Dado um layout salvo, quando entro em outro computador e o escolho, então as colunas, a ordem e a orientação voltam como salvei.
 - **CA-08** (RN-07, RN-08) Dado o layout `Semanal`, quando salvo outro `semanal` no mesmo relatório, então recebo 409; no outro relatório, é aceito; com nome vazio, acima de 60 caracteres ou sem colunas, 400.
@@ -88,7 +88,7 @@ Comparação feita em 2026-12-24, em Node, nesta máquina, com 11 colunas. O `np
 
 **Escolha: jsPDF com AutoTable**, com dois cuidados:
 
-- **Fonte incorporada.** Com a fonte padrão, o jsPDF troca caracteres sem avisar: no teste, `≥ 10 ≤ 20` saiu como `"e 10 "d 20`. Com a Roboto incorporada, saiu certo, com cerca de 190 KB a mais e 3,7 s para 5.000 linhas (186 páginas). O que a fonte não tem some do texto, daí a troca por `□` da RN-05.
+- **Fonte incorporada.** Com a fonte padrão, o jsPDF troca caracteres sem avisar: no teste, `≥ 10 ≤ 20` saiu como `"e 10 "d 20`. Com a Roboto incorporada, saiu certo, com cerca de 190 KB a mais e 3,7 s para 5.000 linhas (186 páginas). O que a fonte não tem some do texto, daí a troca por `?` da RN-05.
 - **Carga sob demanda.** Biblioteca e fonte só são baixadas ao gerar o primeiro PDF, para não pesar nas telas. Os módulos opcionais do jsPDF (HTML e SVG) não são usados.
 
 A geração ocupa a página por alguns segundos no limite de linhas. A tela mostra "Gerando PDF…" antes de começar.
