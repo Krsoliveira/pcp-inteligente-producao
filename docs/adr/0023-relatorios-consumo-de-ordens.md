@@ -49,9 +49,10 @@ Nova área **Relatórios** no menu, com o primeiro relatório: **Consumo de orde
 - **Positivas**: o consumo de várias ordens numa tela, no mesmo padrão do restante do sistema; base para os
   próximos relatórios na mesma área e com a mesma permissão por relatório.
 - **Negativas / riscos**:
-  - Não há exportação (CSV/Excel) ainda; é o próximo passo natural.
+  - A exportação em CSV (issue #230) é gerada no navegador, a partir do relatório já carregado, com os filtros e a
+    ordenação da tela. Ela não fica na trilha de auditoria; se isso for exigido, precisa passar pelo servidor.
   - Perfis já existentes não ganham a permissão sozinhos (só o Administrador); é preciso concedê-la.
   - O relatório de um ano de ordens pode passar de 5000 linhas; o usuário precisa reduzir o período.
 - **Rollback**: reverter o PR. Não há migração; nenhum campo existente foi alterado ou removido.
-- **Pendências**: exportação; tela de lançamento de consumo por ordem (todos os componentes de uma vez); quantidade
+- **Pendências**: tela de lançamento de consumo por ordem (todos os componentes de uma vez); quantidade
   base da lista técnica (decisão de alto risco, com ADR próprio).

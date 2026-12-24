@@ -5,9 +5,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { consultarConsumoDeOrdens } from '../api/relatorios'
 import { erroHttp } from '../test/erros'
 import { renderizarTela } from '../test/renderizar'
+import { baixarCsv } from '../utils/csv'
 import type { LinhaDeConsumoDeOrdem, Permissao, RelatorioConsumoDeOrdens } from '../types'
 import { RelatorioConsumoOrdensPage, periodoLongoDemais } from './RelatorioConsumoOrdensPage'
 
+vi.mock('../utils/csv', async (original) => ({ ...await original<typeof import('../utils/csv')>(), baixarCsv: vi.fn() }))
 vi.mock('../api/relatorios', () => ({ consultarConsumoDeOrdens: vi.fn() }))
 
 const consultarMock = vi.mocked(consultarConsumoDeOrdens)
@@ -34,6 +36,77 @@ const RELATORIO: RelatorioConsumoDeOrdens = {
 function montar(url = ROTA, permissoes?: Permissao[]) {
   return renderizarTela(<RelatorioConsumoOrdensPage />, { rotas: [url], padrao: ROTA, permissoes })
 }
+
+describe('RelatorioConsumoOrdensPage: exportar CSV', () => {
+  const botao = () => screen.getByRole('button', { name: 'Exportar CSV' })
+  const linhasDoArquivo = () => vi.mocked(baixarCsv).mock.calls[0][1].replace('\uFEFF', '').trimEnd().split('\r\n')
+
+  beforeEach(() => {
+    vi.mocked(baixarCsv).mockReset()
+    consultarMock.mockReset().mockResolvedValue(RELATORIO)
+  })
+
+  it('exporta as linhas da tela, com a unidade e o percentual em colunas próprias', async () => {
+    montar(`${ROTA}?de=2026-09-01&ate=2026-09-30`)
+    await screen.findByText('Chapa de aço')
+
+    await userEvent.click(botao())
+
+    expect(baixarCsv).toHaveBeenCalledWith('consumo-de-ordens_2026-09-01_2026-09-30.csv', expect.any(String))
+    const linhas = linhasDoArquivo()
+    expect(linhas).toHaveLength(5)
+    expect(linhas[0]).toBe('Ordem;Fim planejado;Código do produto;Produto;Código do componente;Componente;Unidade;Planejado;Consumido;Desvio;Desvio (%)')
+    expect(linhas[2]).toBe('OP-2026-0001;10/09/2026;103.000.002;Redutor de velocidade R50;110.000.002;Chapa de aço;kg;25;26;1;4')
+    expect(linhas[3]).toContain(';40;38;-2;-5')
+  })
+
+  it('exporta o relatório inteiro, e não só a página visível', async () => {
+    const muitas = Array.from({ length: 120 }, (_, i) => linha({ ordemId: `o${i}`, ordemCodigo: `OP-${i}` }))
+    consultarMock.mockResolvedValue({ ...RELATORIO, linhas: muitas })
+    montar(`${ROTA}?de=2026-09-01&ate=2026-09-30`)
+    await screen.findByText('OP-0')
+
+    await userEvent.click(botao())
+
+    expect(screen.queryByText('OP-119')).not.toBeInTheDocument()
+    expect(linhasDoArquivo()).toHaveLength(121)
+  })
+
+  it('respeita a ordenação da tabela', async () => {
+    montar(`${ROTA}?de=2026-09-01&ate=2026-09-30`)
+    await screen.findByText('Chapa de aço')
+
+    await userEvent.click(screen.getByRole('button', { name: /ordenar.*consumido/i }))
+    await userEvent.click(botao())
+
+    expect(linhasDoArquivo().slice(1).map((l) => l.split(';')[8])).toEqual(['20', '20', '26', '38'])
+  })
+
+  it('item consumido sem estar planejado diz isso no lugar do percentual; sem consumo, fica vazio', async () => {
+    consultarMock.mockResolvedValue({ ...RELATORIO, linhas: [
+      linha({ quantidadePlanejada: 0, quantidadeConsumida: 3.5, desvio: 3.5, desvioPercentual: null }),
+      linha({ ordemId: 'o2', quantidadeConsumida: null, desvio: null, desvioPercentual: null }),
+    ] })
+    montar(`${ROTA}?de=2026-09-01&ate=2026-09-30`)
+    await screen.findByText('Não planejado')
+
+    await userEvent.click(botao())
+
+    expect(linhasDoArquivo()[1]).toMatch(/;0;3,5;3,5;Não planejado$/)
+    expect(linhasDoArquivo()[2]).toMatch(/;20;;;$/)
+  })
+
+  it('sem período ou sem linhas, o botão fica desabilitado', async () => {
+    const { unmount } = montar()
+    expect(botao()).toBeDisabled()
+    unmount()
+
+    consultarMock.mockResolvedValue({ ...RELATORIO, totalDeOrdens: 0, linhas: [] })
+    montar(`${ROTA}?de=2026-09-01&ate=2026-09-30`)
+    await screen.findByText('Nenhuma ordem concluída neste período')
+    expect(botao()).toBeDisabled()
+  })
+})
 
 describe('periodoLongoDemais', () => {
   it('366 dias inclusive é o limite', () => {

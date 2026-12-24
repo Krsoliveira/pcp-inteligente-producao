@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link as RouterLink } from 'react-router-dom'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import Link from '@mui/material/Link'
 import Skeleton from '@mui/material/Skeleton'
@@ -15,6 +16,7 @@ import TextField from '@mui/material/TextField'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import AssessmentIcon from '@mui/icons-material/AssessmentOutlined'
+import DownloadIcon from '@mui/icons-material/FileDownloadOutlined'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { consultarConsumoDeOrdens } from '../api/relatorios'
 import { EmptyState } from '../components/EmptyState'
@@ -28,6 +30,8 @@ import { useParametrosDaUrl } from '../hooks/useParametrosDaUrl'
 import { usePermissoes } from '../hooks/usePermissoes'
 import { formatarCodigoMaterial, formatarData, formatarQuantidade } from '../utils/formatacao'
 import { mensagemDeErroAoCarregar } from '../utils/mensagensDeErro'
+import { consumoEmCsv } from '../utils/consumoEmCsv'
+import { baixarCsv } from '../utils/csv'
 import { corDoDesvio, tamanhoDoDesvio, textoDoPercentual } from '../utils/desvio'
 import { formatarPercentual, lerPercentual } from '../utils/percentual'
 import type { LinhaDeConsumoDeOrdem } from '../types'
@@ -103,6 +107,10 @@ export function RelatorioConsumoOrdensPage() {
     url.atualizar({ de: undefined, ate: undefined, desvioMinimo: undefined })
   }
 
+  // Enquanto um período novo carrega, a tela ainda mostra as linhas do anterior: o arquivo sairia com o nome errado.
+  const podeExportar = periodoValido && !isPlaceholderData && tabela.linhas.length > 0
+  const exportar = () => baixarCsv(`consumo-de-ordens_${deAplicado}_${ateAplicado}.csv`, consumoEmCsv(tabela.linhas))
+
   return (
     <Box>
       <PageHeader
@@ -111,6 +119,9 @@ export function RelatorioConsumoOrdensPage() {
           ? `${data.linhas.length} ${data.linhas.length === 1 ? 'linha' : 'linhas'} de ${data.totalDeOrdens} ${data.totalDeOrdens === 1 ? 'ordem concluída' : 'ordens concluídas'}`
           : 'Consumo total por componente das ordens concluídas no período'}
         breadcrumbs={[{ label: 'Relatórios' }, { label: 'Consumo de ordens' }]}
+        action={
+          <Button variant="outlined" startIcon={<DownloadIcon />} onClick={exportar} disabled={!podeExportar}>Exportar CSV</Button>
+        }
       />
 
       <PainelDeConsulta titulo="Período e desvio" onPesquisar={pesquisar} onLimpar={limpar}>
