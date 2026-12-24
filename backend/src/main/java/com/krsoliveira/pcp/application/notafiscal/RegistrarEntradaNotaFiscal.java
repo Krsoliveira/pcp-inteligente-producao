@@ -6,6 +6,8 @@ import com.krsoliveira.pcp.application.material.MaterialNaoEncontradoException;
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
 import com.krsoliveira.pcp.domain.auditoria.TipoEntidade;
+import com.krsoliveira.pcp.domain.fornecedor.Fornecedor;
+import com.krsoliveira.pcp.domain.fornecedor.FornecedorRepository;
 import com.krsoliveira.pcp.domain.lote.Lote;
 import com.krsoliveira.pcp.domain.lote.LoteRepository;
 import com.krsoliveira.pcp.domain.material.Material;
@@ -26,7 +28,7 @@ import java.util.UUID;
  * Caso de uso: registrar a entrada de uma nota fiscal de compra (ADR-0012).
  *
  * Orquestração (atômica e auditada):
- * 1. A mesma nota (fornecedor + número) não entra duas vezes.
+ * 1. O fornecedor é cadastrado e ativo, e a mesma nota (fornecedor + número) não entra duas vezes.
  * 2. Cada item é uma matéria-prima com o lote do fornecedor (até 20 caracteres); o mesmo
  *    lote do mesmo material não pode repetir na nota nem já existir para o fornecedor.
  * 3. Grava a nota e um lote DISPONIVEL por item, ligado à nota — é a entrada no estoque.
@@ -37,15 +39,18 @@ public class RegistrarEntradaNotaFiscal {
     private final NotaFiscalEntradaRepository notaRepository;
     private final LoteRepository loteRepository;
     private final MaterialRepository materialRepository;
+    private final FornecedorRepository fornecedorRepository;
     private final ExecucaoAuditada execucao;
 
     public RegistrarEntradaNotaFiscal(NotaFiscalEntradaRepository notaRepository,
                                       LoteRepository loteRepository,
                                       MaterialRepository materialRepository,
+                                      FornecedorRepository fornecedorRepository,
                                       ExecucaoAuditada execucao) {
         this.notaRepository = notaRepository;
         this.loteRepository = loteRepository;
         this.materialRepository = materialRepository;
+        this.fornecedorRepository = fornecedorRepository;
         this.execucao = execucao;
     }
 
@@ -67,6 +72,7 @@ public class RegistrarEntradaNotaFiscal {
         return execucao.executar(ctx -> {
             NotaFiscalEntrada nota = NotaFiscalEntrada.registrar(comando.fornecedor(), comando.numero(),
                     comando.dataEmissao(), comando.dataRecebimento(), ctx.usuario());
+            exigirFornecedorAtivo(nota.getFornecedor());
             if (notaRepository.existe(nota.getFornecedor(), nota.getNumero())) {
                 throw new NotaFiscalDuplicadaException(nota.getNumero(), nota.getFornecedor());
             }
@@ -123,6 +129,16 @@ public class RegistrarEntradaNotaFiscal {
                             .e("lotes", String.join("; ", resumo)));
             return new Resultado(nota, List.copyOf(lotes));
         });
+    }
+
+    private void exigirFornecedorAtivo(String nome) {
+        Fornecedor fornecedor = fornecedorRepository.buscarPorNomeParaUso(nome)
+                .orElseThrow(() -> new RegraDeNegocioException(
+                        "O fornecedor \"%s\" não está cadastrado.".formatted(nome)));
+        if (!fornecedor.ativo()) {
+            throw new RegraDeNegocioException(
+                    "O fornecedor \"%s\" está desativado. Escolha outro.".formatted(nome));
+        }
     }
 
     private Material materialDoItem(Item item, int posicao) {

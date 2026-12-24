@@ -1,6 +1,7 @@
 package com.krsoliveira.pcp.application.notafiscal;
 
 import com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria;
+import com.krsoliveira.pcp.application.fornecedor.FornecedorRepositoryEmMemoria;
 import com.krsoliveira.pcp.application.lote.LoteRepositoryEmMemoria;
 import com.krsoliveira.pcp.application.material.MaterialRepositoryEmMemoria;
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
@@ -26,7 +27,7 @@ class ConsultarNotasFiscaisTest {
     private final LoteRepositoryEmMemoria lotes = new LoteRepositoryEmMemoria();
     private final NotaFiscalEntradaRepositoryEmMemoria notas = new NotaFiscalEntradaRepositoryEmMemoria();
     private final RegistrarEntradaNotaFiscal registrar = new RegistrarEntradaNotaFiscal(notas, lotes, materiais,
-            new TrilhaDeAuditoriaEmMemoria().execucao());
+            new FornecedorRepositoryEmMemoria().com("Fornecedor", true), new TrilhaDeAuditoriaEmMemoria().execucao());
     private final ConsultarNotasFiscais consultar = new ConsultarNotasFiscais(notas, lotes);
 
     private Material aco;

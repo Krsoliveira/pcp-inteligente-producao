@@ -8,6 +8,8 @@ import com.krsoliveira.pcp.domain.auditoria.TipoEntidade;
 import com.krsoliveira.pcp.domain.auditoria.TrilhaDeAuditoria;
 import com.krsoliveira.pcp.domain.consumo.ConsumoMaterial;
 import com.krsoliveira.pcp.domain.consumo.ConsumoMaterialRepository;
+import com.krsoliveira.pcp.domain.fornecedor.Fornecedor;
+import com.krsoliveira.pcp.domain.fornecedor.FornecedorRepository;
 import com.krsoliveira.pcp.domain.lista.ItemListaTecnica;
 import com.krsoliveira.pcp.domain.lista.ListaTecnica;
 import com.krsoliveira.pcp.domain.lista.ListaTecnicaRepository;
@@ -103,6 +105,7 @@ public class DataLoader implements CommandLineRunner {
     private final LoteRepository loteRepository;
     private final AlocacaoLoteRepository alocacaoRepository;
     private final NotaFiscalEntradaRepository notaFiscalRepository;
+    private final FornecedorRepository fornecedorRepository;
     private final TrilhaDeAuditoria trilha;
     private final Clock relogio;
     private final List<EventoAuditoria> eventos = new ArrayList<>();
@@ -117,9 +120,10 @@ public class DataLoader implements CommandLineRunner {
                       LoteRepository loteRepository,
                       AlocacaoLoteRepository alocacaoRepository,
                       NotaFiscalEntradaRepository notaFiscalRepository,
+                      FornecedorRepository fornecedorRepository,
                       TrilhaDeAuditoria trilha) {
         this(materialRepository, tipoOrdemRepository, listaTecnicaRepository, ordemRepository,
-                consumoRepository, loteRepository, alocacaoRepository, notaFiscalRepository, trilha,
+                consumoRepository, loteRepository, alocacaoRepository, notaFiscalRepository, fornecedorRepository, trilha,
                 Clock.systemDefaultZone());
     }
 
@@ -131,6 +135,7 @@ public class DataLoader implements CommandLineRunner {
                LoteRepository loteRepository,
                AlocacaoLoteRepository alocacaoRepository,
                NotaFiscalEntradaRepository notaFiscalRepository,
+               FornecedorRepository fornecedorRepository,
                TrilhaDeAuditoria trilha,
                Clock relogio) {
         this.materialRepository = materialRepository;
@@ -141,6 +146,7 @@ public class DataLoader implements CommandLineRunner {
         this.loteRepository = loteRepository;
         this.alocacaoRepository = alocacaoRepository;
         this.notaFiscalRepository = notaFiscalRepository;
+        this.fornecedorRepository = fornecedorRepository;
         this.trilha = trilha;
         this.relogio = relogio;
     }
@@ -166,6 +172,7 @@ public class DataLoader implements CommandLineRunner {
         Map<String, ConsumoCarga> consumos = carregarConsumos(materiais, ordens, deslocamentoDias);
         Map<String, LoteCarga> lotes = new LinkedHashMap<>();
         carregarLotesDeProducao(materiais, ordens, deslocamentoDias, lotes);
+        carregarFornecedores(cadastroMestre);
         int notas = carregarNotasFiscais(materiais, deslocamentoDias, lotes);
         List<AlocacaoLote> alocacoes = carregarAlocacoes(consumos, lotes);
         registrarConsumos(consumos);
@@ -502,6 +509,15 @@ public class DataLoader implements CommandLineRunner {
                             .e("dataFabricacao", fabricacao)
                             .e("dataValidade", validade));
         }
+    }
+
+    /** Os fornecedores das notas do dataset, sem CNPJ: um número inventado poderia ser o de uma empresa real. */
+    private void carregarFornecedores(Instant cadastradoEm) {
+        LeitorCsv.ler(DIRETORIO + "lotes_compra.csv").stream()
+                .map(linha -> linha.get("fornecedor").trim())
+                .distinct()
+                .forEach(nome -> fornecedorRepository.salvar(new Fornecedor(UUID.randomUUID(), nome, true,
+                        assinatura(cadastradoEm, cadastradoEm), 0)));
     }
 
     /**

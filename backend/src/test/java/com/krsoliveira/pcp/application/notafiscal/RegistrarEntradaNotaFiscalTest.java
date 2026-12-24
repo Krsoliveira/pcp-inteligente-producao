@@ -1,6 +1,7 @@
 package com.krsoliveira.pcp.application.notafiscal;
 
 import com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria;
+import com.krsoliveira.pcp.application.fornecedor.FornecedorRepositoryEmMemoria;
 import com.krsoliveira.pcp.application.lote.LoteRepositoryEmMemoria;
 import com.krsoliveira.pcp.application.material.MaterialNaoEncontradoException;
 import com.krsoliveira.pcp.application.material.MaterialRepositoryEmMemoria;
@@ -34,9 +35,12 @@ class RegistrarEntradaNotaFiscalTest {
     private final MaterialRepositoryEmMemoria materiais = new MaterialRepositoryEmMemoria();
     private final LoteRepositoryEmMemoria lotes = new LoteRepositoryEmMemoria();
     private final NotaFiscalEntradaRepositoryEmMemoria notas = new NotaFiscalEntradaRepositoryEmMemoria();
+    private final FornecedorRepositoryEmMemoria fornecedores = new FornecedorRepositoryEmMemoria()
+            .com("Aços Brasil Ltda", true).com("AÇOS BRASIL LTDA", true).com("Metalúrgica Sul", true)
+            .com("Aços Antigos", false);
     private final TrilhaDeAuditoriaEmMemoria trilha = new TrilhaDeAuditoriaEmMemoria();
     private final RegistrarEntradaNotaFiscal casoDeUso =
-            new RegistrarEntradaNotaFiscal(notas, lotes, materiais, trilha.execucao());
+            new RegistrarEntradaNotaFiscal(notas, lotes, materiais, fornecedores, trilha.execucao());
 
     private Material aco;
     private Material tinta;
@@ -108,6 +112,20 @@ class RegistrarEntradaNotaFiscalTest {
 
         assertThatThrownBy(() -> casoDeUso.executar(comando("AÇOS BRASIL LTDA", "12345", item(aco.getId(), "L2"))))
                 .isInstanceOf(NotaFiscalDuplicadaException.class);
+    }
+
+    @Test
+    @DisplayName("CA-04: fornecedor não cadastrado ou desativado é recusado, e nada é gravado")
+    void fornecedorForaDoCadastro() {
+        assertThatThrownBy(() -> casoDeUso.executar(comando("Aços Brazil", "1", item(aco.getId(), "L1"))))
+                .isInstanceOf(RegraDeNegocioException.class)
+                .hasMessage("O fornecedor \"Aços Brazil\" não está cadastrado.");
+        assertThatThrownBy(() -> casoDeUso.executar(comando("Aços Antigos", "1", item(aco.getId(), "L1"))))
+                .isInstanceOf(RegraDeNegocioException.class)
+                .hasMessage("O fornecedor \"Aços Antigos\" está desativado. Escolha outro.");
+
+        assertThat(notas.listarTodas()).isEmpty();
+        assertThat(lotes.listarTodos()).isEmpty();
     }
 
     @Test

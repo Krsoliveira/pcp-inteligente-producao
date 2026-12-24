@@ -3,7 +3,7 @@
 - **Status**: Aprovada (2026-12-24)
 - **Data**: 2026-12-24
 - **Issue**: [#227](https://github.com/Krsoliveira/pcp-inteligente-producao/issues/227)
-- **ADRs relacionados**: [0010](../adr/0010-entrada-de-material-por-compra.md) (deixou o fornecedor como texto), [0012](../adr/0012-suprimentos-nota-fiscal-estoque.md) (nota e lote de compra), [0020](../adr/0020-controle-de-acesso-por-perfil.md) (permissões), [0034](../adr/0034-bloqueio-otimista-na-edicao.md) (edição concorrente), [0043](../adr/0043-centro-de-trabalho-ligado-pelo-nome.md) (cadastro ligado pelo nome). A T1 cria o ADR-0050.
+- **ADRs relacionados**: [0010](../adr/0010-entrada-de-material-por-compra.md) (deixou o fornecedor como texto), [0012](../adr/0012-suprimentos-nota-fiscal-estoque.md) (nota e lote de compra), [0020](../adr/0020-controle-de-acesso-por-perfil.md) (permissões), [0034](../adr/0034-bloqueio-otimista-na-edicao.md) (edição concorrente), [0043](../adr/0043-centro-de-trabalho-ligado-pelo-nome.md) (cadastro ligado pelo nome), [0050](../adr/0050-fornecedor-ligado-pelo-nome.md) (fornecedor ligado pelo nome)
 - **Risco**: Alto (migração de banco, permissões, regra nova em endpoint público e dados de terceiros)
 
 ## Problema
@@ -58,7 +58,7 @@ As quatro permissões nascem só no Administrador, como manda o ADR-0020. Quem s
 - **Mudança de comportamento:** `POST` de nota fiscal passa a recusar com 422 um fornecedor não cadastrado, que hoje é aceito. (P3)
 - **Trilha:** entidade nova `FORNECEDOR`; `tipoEntidade` já é extensível na resposta (ADR-0043).
 - **Migração V30:** tabela `fornecedor` (`id`, `nome` único, `cnpj` único e opcional, `ativo`, `versao` e assinatura), carga dos nomes existentes, índices e chaves estrangeiras de `nota_fiscal_entrada.fornecedor` e `lote.fornecedor` para `fornecedor.nome`, com `ON UPDATE CASCADE`.
-- **Por que a chave é o nome:** é a escolha do ADR-0043, pelos mesmos motivos. A duplicidade de nota e a de lote já são índices sobre o nome e continuam valendo depois de uma troca, sem mudar consulta nem resposta. Com o `id`, seria preciso uma coluna nova em duas tabelas, refazer os dois índices e mudar as buscas. O custo é regravar notas e lotes do fornecedor ao renomear; a T1 mede.
+- **Por que a chave é o nome:** é a escolha do ADR-0043, pelos mesmos motivos. A duplicidade de nota e a de lote já são índices sobre o nome e continuam valendo depois de uma troca, sem mudar consulta nem resposta. Com o `id`, seria preciso uma coluna nova em duas tabelas, refazer os dois índices e mudar as buscas. O custo é regravar notas e lotes do fornecedor ao renomear: 0,8 s para 5 mil de cada, em teste local.
 - **Carga de demonstração:** cadastra os fornecedores antes das notas, sem CNPJ, para não usar o número de uma empresa real.
 - **Não muda:** etiqueta do lote, busca de notas e de lotes, rastreabilidade e estoque.
 
@@ -111,11 +111,17 @@ Esta seção registra controles técnicos. Ela não afirma conformidade com a LG
 
 | # | Tarefa (um PR) | Critérios | Status | PR |
 |---|---|---|---|---|
-| T1 | V30, ADR-0050, carga de demonstração e validação do fornecedor ao lançar a nota | CA-04 (API), CA-06 (desativação), CA-09 | A fazer | |
+| T1 | V30, ADR-0050, carga de demonstração e validação do fornecedor ao lançar a nota | CA-04 (API), CA-06 (desativação), CA-09 | Em revisão | |
 | T2 | Cadastro no backend, em dois PRs: domínio com CNPJ, casos de uso e persistência; depois, endpoints e permissões | CA-01, CA-02, CA-05 a CA-08, CA-10 (API), CA-11 | A fazer | |
 | T3 | Tela de fornecedores | CA-10 (tela), CA-12 | A fazer | |
 | T4 | Escolher o fornecedor na entrada de nota, com o atalho de cadastro | CA-03, CA-04 (tela), CA-13 | A fazer | |
 
 ## Rastreabilidade
 
-Completada em cada PR.
+| Critério | Teste |
+|---|---|
+| CA-04 (API) | `RegistrarEntradaNotaFiscalTest`, `FornecedorDaNotaApiTest` |
+| CA-06 (desativação) | `FornecedorDaNotaApiTest` |
+| CA-09 | `FornecedorMigracaoTest` |
+
+Os demais critérios entram com o PR da tarefa.

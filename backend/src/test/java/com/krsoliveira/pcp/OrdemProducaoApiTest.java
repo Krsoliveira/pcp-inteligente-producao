@@ -46,6 +46,7 @@ import com.krsoliveira.pcp.infrastructure.security.JwtService;
                 "app.admin.senha=Senha@123"
         })
 @BancoDeTesteIsolado
+@ComFornecedoresDeTeste
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @AutoConfigureTestRestTemplate

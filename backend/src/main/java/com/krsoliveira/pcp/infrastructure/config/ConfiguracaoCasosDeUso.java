@@ -67,6 +67,7 @@ import com.krsoliveira.pcp.domain.consumo.ConsumoMaterialRepository;
 import com.krsoliveira.pcp.domain.acesso.PerfilAcessoRepository;
 import com.krsoliveira.pcp.domain.lista.ListaTecnicaRepository;
 import com.krsoliveira.pcp.domain.lote.AlocacaoLoteRepository;
+import com.krsoliveira.pcp.domain.fornecedor.FornecedorRepository;
 import com.krsoliveira.pcp.domain.lote.LoteRepository;
 import com.krsoliveira.pcp.domain.material.MaterialRepository;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducaoRepository;
@@ -187,8 +188,10 @@ public class ConfiguracaoCasosDeUso {
     RegistrarEntradaNotaFiscal registrarEntradaNotaFiscal(NotaFiscalEntradaRepository notaRepository,
                                                           LoteRepository loteRepository,
                                                           MaterialRepository materialRepository,
+                                                          FornecedorRepository fornecedorRepository,
                                                           ExecucaoAuditada execucao) {
-        return new RegistrarEntradaNotaFiscal(notaRepository, loteRepository, materialRepository, execucao);
+        return new RegistrarEntradaNotaFiscal(notaRepository, loteRepository, materialRepository,
+                fornecedorRepository, execucao);
     }
 
     @Bean

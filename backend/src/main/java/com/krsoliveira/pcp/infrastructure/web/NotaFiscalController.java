@@ -53,7 +53,7 @@ public class NotaFiscalController {
     @Operation(summary = "Registrar entrada de nota fiscal",
             description = "Cabeçalho (fornecedor, número, emissão, recebimento) e itens: matéria-prima, "
                     + "quantidade, lote do fornecedor (até 20 caracteres), fabricação e validade. "
-                    + "Cada item gera um lote DISPONIVEL ligado à nota.")
+                    + "Cada item gera um lote DISPONIVEL ligado à nota. O fornecedor precisa estar cadastrado e ativo.")
     public ResponseEntity<NotaFiscalResponse> registrar(@Valid @RequestBody RegistrarNotaFiscalRequest request) {
         RegistrarEntradaNotaFiscal.Resultado resultado = registrarEntrada.executar(request.paraComando());
         URI local = ServletUriComponentsBuilder.fromCurrentContextPath()

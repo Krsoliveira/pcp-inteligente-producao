@@ -1,6 +1,7 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
+import com.krsoliveira.pcp.ComFornecedoresDeTeste;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +39,7 @@ import static org.assertj.core.api.Assertions.assertThat;
                 "pcp.seguranca.rate-limit.login=1000"
         })
 @BancoDeTesteIsolado
+@ComFornecedoresDeTeste
 @AutoConfigureTestRestTemplate
 @Import(RelogioDoSistemaApiTest.RelogioFixo.class)
 @SuppressWarnings({"unchecked", "rawtypes"})

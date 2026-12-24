@@ -50,6 +50,8 @@ class EstoqueEmSqlTest {
     @BeforeEach
     void limpar() {
         List.of("lote", "nota_fiscal_entrada", "material").forEach(tabela -> jdbc.update("DELETE FROM " + tabela));
+        jdbc.update("INSERT INTO fornecedor (id, nome, criado_em, atualizado_em, criado_por, atualizado_por) "
+                + "VALUES (gen_random_uuid(), 'F', now(), now(), 't', 't') ON CONFLICT (nome) DO NOTHING");
         jdbc.update("INSERT INTO nota_fiscal_entrada VALUES (?, 'F', 'NF', DATE '2026-01-01', DATE '2026-01-01', now(), now(), 't', 't')", nota);
     }
 
