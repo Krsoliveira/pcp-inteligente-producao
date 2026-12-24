@@ -2,7 +2,6 @@ package com.krsoliveira.pcp.application.ordem;
 
 import com.krsoliveira.pcp.domain.ordem.TipoOrdem;
 import com.krsoliveira.pcp.domain.ordem.TipoOrdemRepository;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -45,8 +44,7 @@ public class TipoOrdemRepositoryEmMemoria implements TipoOrdemRepository {
 
     @Override
     public boolean existePorNome(String nome) {
-        return dados.values().stream()
-                .anyMatch(t -> t.getNome().equalsIgnoreCase(nome));
+        return dados.values().stream().anyMatch(t -> t.getNome().equalsIgnoreCase(nome));
     }
 
     @Override

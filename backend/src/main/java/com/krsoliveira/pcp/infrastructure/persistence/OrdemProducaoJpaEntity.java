@@ -9,7 +9,6 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -104,9 +103,19 @@ public class OrdemProducaoJpaEntity {
     }
 
     public OrdemProducao paraDominio() {
-        return OrdemProducao.reconstituir(id, codigo, materialId, listaTecnicaId,
-                tipoOrdemId, centroDeTrabalho, quantidade, quantidadeProduzida,
-                inicioPlanejado, fimPlanejado, status,
-                new Assinatura(criadaPor, criadaEm, atualizadaPor, atualizadaEm), versao);
+        return OrdemProducao.reconstituir(
+                id,
+                codigo,
+                materialId,
+                listaTecnicaId,
+                tipoOrdemId,
+                centroDeTrabalho,
+                quantidade,
+                quantidadeProduzida,
+                inicioPlanejado,
+                fimPlanejado,
+                status,
+                new Assinatura(criadaPor, criadaEm, atualizadaPor, atualizadaEm),
+                versao);
     }
 }

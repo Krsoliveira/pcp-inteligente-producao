@@ -2,7 +2,6 @@ package com.krsoliveira.pcp.domain.fornecedor;
 
 import com.krsoliveira.pcp.domain.auditoria.Pagina;
 import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
-
 import java.util.Optional;
 import java.util.UUID;
 

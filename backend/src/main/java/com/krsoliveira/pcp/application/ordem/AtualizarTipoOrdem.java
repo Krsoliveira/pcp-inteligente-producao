@@ -7,7 +7,6 @@ import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
 import com.krsoliveira.pcp.domain.auditoria.TipoEntidade;
 import com.krsoliveira.pcp.domain.ordem.TipoOrdem;
 import com.krsoliveira.pcp.domain.ordem.TipoOrdemRepository;
-
 import java.util.Objects;
 import java.util.UUID;
 
@@ -35,10 +34,11 @@ public class AtualizarTipoOrdem {
 
     public TipoOrdem executar(Comando comando) {
         return execucao.executar(ctx -> {
-            TipoOrdem tipo = tipoOrdemRepository.buscarPorIdParaAtualizar(comando.id())
+            TipoOrdem tipo = tipoOrdemRepository
+                    .buscarPorIdParaAtualizar(comando.id())
                     .orElseThrow(() -> new TipoOrdemNaoEncontradoException(comando.id()));
-            EdicaoConcorrenteException.exigirVersaoAtual(comando.versao(), tipo.getVersao(),
-                    "O tipo de ordem \"%s\"".formatted(tipo.getNome()));
+            EdicaoConcorrenteException.exigirVersaoAtual(
+                    comando.versao(), tipo.getVersao(), "O tipo de ordem \"%s\"".formatted(tipo.getNome()));
 
             // Verifica unicidade do nome apenas se foi alterado
             if (!tipo.getNome().equalsIgnoreCase(comando.nome().trim())
@@ -57,8 +57,13 @@ public class AtualizarTipoOrdem {
             String corAntes = tipo.getCor();
             String siglaAntes = tipo.getSigla();
 
-            tipo.atualizar(comando.nome(), comando.descricao(), comando.cor(), novaSigla,
-                    tipoOrdemRepository.temOrdens(tipo.getId()), ctx.usuario());
+            tipo.atualizar(
+                    comando.nome(),
+                    comando.descricao(),
+                    comando.cor(),
+                    novaSigla,
+                    tipoOrdemRepository.temOrdens(tipo.getId()),
+                    ctx.usuario());
             TipoOrdem salvo = tipoOrdemRepository.salvar(tipo);
 
             Detalhes detalhes = Detalhes.com("nome", salvo.getNome());
@@ -74,8 +79,7 @@ public class AtualizarTipoOrdem {
             if (mudaSigla) {
                 detalhes.mudanca("sigla", siglaAntes, salvo.getSigla());
             }
-            ctx.registrar(TipoEntidade.TIPO_ORDEM, salvo.getId(), salvo.getNome(),
-                    AcaoAuditoria.ALTERADO, detalhes);
+            ctx.registrar(TipoEntidade.TIPO_ORDEM, salvo.getId(), salvo.getNome(), AcaoAuditoria.ALTERADO, detalhes);
             return salvo;
         });
     }

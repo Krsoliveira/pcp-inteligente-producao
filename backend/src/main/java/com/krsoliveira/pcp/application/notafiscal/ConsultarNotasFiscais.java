@@ -3,12 +3,11 @@ package com.krsoliveira.pcp.application.notafiscal;
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import com.krsoliveira.pcp.domain.auditoria.Pagina;
 import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
-import com.krsoliveira.pcp.domain.notafiscal.FiltroNotasFiscais;
 import com.krsoliveira.pcp.domain.lote.Lote;
 import com.krsoliveira.pcp.domain.lote.LoteRepository;
+import com.krsoliveira.pcp.domain.notafiscal.FiltroNotasFiscais;
 import com.krsoliveira.pcp.domain.notafiscal.NotaFiscalEntrada;
 import com.krsoliveira.pcp.domain.notafiscal.NotaFiscalEntradaRepository;
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -38,9 +37,12 @@ public class ConsultarNotasFiscais {
             throw new RegraDeNegocioException("O fim do período não pode ser anterior ao início.");
         }
         List<NotaFiscalEntrada> notas = notaRepository.listarPorRecebimento(de, ate);
-        Map<UUID, List<Lote>> lotesPorNota = loteRepository
-                .listarPorNotasFiscais(notas.stream().map(NotaFiscalEntrada::getId).toList()).stream()
-                .collect(Collectors.groupingBy(Lote::getNotaFiscalId));
+        Map<UUID, List<Lote>> lotesPorNota =
+                loteRepository
+                        .listarPorNotasFiscais(
+                                notas.stream().map(NotaFiscalEntrada::getId).toList())
+                        .stream()
+                        .collect(Collectors.groupingBy(Lote::getNotaFiscalId));
         return notas.stream()
                 .map(n -> new NotaComItens(n, lotesPorNota.getOrDefault(n.getId(), List.of())))
                 .toList();
@@ -49,9 +51,13 @@ public class ConsultarNotasFiscais {
     /** Uma página de notas já com seus itens (lotes buscados de uma vez, sem N+1). */
     public Pagina<NotaComItens> pesquisar(FiltroNotasFiscais filtro, PedidoDePagina pedido) {
         Pagina<NotaFiscalEntrada> pagina = notaRepository.pesquisar(filtro, pedido);
-        Map<UUID, List<Lote>> lotesPorNota = loteRepository
-                .listarPorNotasFiscais(pagina.itens().stream().map(NotaFiscalEntrada::getId).toList()).stream()
-                .collect(Collectors.groupingBy(Lote::getNotaFiscalId));
+        Map<UUID, List<Lote>> lotesPorNota =
+                loteRepository
+                        .listarPorNotasFiscais(pagina.itens().stream()
+                                .map(NotaFiscalEntrada::getId)
+                                .toList())
+                        .stream()
+                        .collect(Collectors.groupingBy(Lote::getNotaFiscalId));
         List<NotaComItens> itens = pagina.itens().stream()
                 .map(n -> new NotaComItens(n, lotesPorNota.getOrDefault(n.getId(), List.of())))
                 .toList();
@@ -59,8 +65,8 @@ public class ConsultarNotasFiscais {
     }
 
     public NotaComItens porId(UUID id) {
-        NotaFiscalEntrada nota = notaRepository.buscarPorId(id)
-                .orElseThrow(() -> new NotaFiscalNaoEncontradaException(id));
+        NotaFiscalEntrada nota =
+                notaRepository.buscarPorId(id).orElseThrow(() -> new NotaFiscalNaoEncontradaException(id));
         return new NotaComItens(nota, loteRepository.listarPorNotasFiscais(List.of(id)));
     }
 }

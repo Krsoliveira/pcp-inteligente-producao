@@ -1,24 +1,22 @@
 package com.krsoliveira.pcp.infrastructure.persistence;
 
-import com.krsoliveira.pcp.domain.notafiscal.NotaFiscalEntrada;
-import com.krsoliveira.pcp.domain.notafiscal.NotaFiscalEntradaRepository;
 import com.krsoliveira.pcp.domain.auditoria.Pagina;
 import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
 import com.krsoliveira.pcp.domain.notafiscal.FiltroNotasFiscais;
+import com.krsoliveira.pcp.domain.notafiscal.NotaFiscalEntrada;
+import com.krsoliveira.pcp.domain.notafiscal.NotaFiscalEntradaRepository;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
-
-import java.util.ArrayList;
-
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
 
 /** ADAPTADOR: implementa a porta {@link NotaFiscalEntradaRepository} com JPA/PostgreSQL. */
 @Repository
@@ -60,9 +58,11 @@ public class NotaFiscalEntradaRepositoryAdapter implements NotaFiscalEntradaRepo
                 // a nota também é encontrada pelo número de um dos lotes que ela trouxe
                 Subquery<UUID> lotesDaNota = consulta.subquery(UUID.class);
                 Root<LoteJpaEntity> lote = lotesDaNota.from(LoteJpaEntity.class);
-                lotesDaNota.select(lote.<UUID>get("id")).where(
-                        cb.equal(lote.get("notaFiscalId"), nota.get("id")),
-                        cb.like(cb.lower(lote.get("numeroLote")), padrao, PesquisaJpa.ESCAPE));
+                lotesDaNota
+                        .select(lote.<UUID>get("id"))
+                        .where(
+                                cb.equal(lote.get("notaFiscalId"), nota.get("id")),
+                                cb.like(cb.lower(lote.get("numeroLote")), padrao, PesquisaJpa.ESCAPE));
                 condicoes.add(cb.or(
                         cb.like(cb.lower(nota.get("numero")), padrao, PesquisaJpa.ESCAPE),
                         cb.like(cb.lower(nota.get("fornecedor")), padrao, PesquisaJpa.ESCAPE),
@@ -72,15 +72,22 @@ public class NotaFiscalEntradaRepositoryAdapter implements NotaFiscalEntradaRepo
         };
         Sort ordenacao = Sort.by(Sort.Order.desc("dataRecebimento"), Sort.Order.desc("criadoEm"));
 
-        Page<NotaFiscalEntradaJpaEntity> pagina = springData.findAll(criterios,
-                PesquisaJpa.pagina(pedido.pagina(), pedido.tamanho(), ordenacao));
+        Page<NotaFiscalEntradaJpaEntity> pagina =
+                springData.findAll(criterios, PesquisaJpa.pagina(pedido.pagina(), pedido.tamanho(), ordenacao));
 
-        return new Pagina<>(pagina.getContent().stream().map(NotaFiscalEntradaJpaEntity::paraDominio).toList(),
-                pedido.pagina(), pedido.tamanho(), pagina.getTotalElements());
+        return new Pagina<>(
+                pagina.getContent().stream()
+                        .map(NotaFiscalEntradaJpaEntity::paraDominio)
+                        .toList(),
+                pedido.pagina(),
+                pedido.tamanho(),
+                pagina.getTotalElements());
     }
 
     @Override
     public List<NotaFiscalEntrada> listarPorRecebimento(LocalDate de, LocalDate ate) {
-        return springData.porRecebimento(de, ate).stream().map(NotaFiscalEntradaJpaEntity::paraDominio).toList();
+        return springData.porRecebimento(de, ate).stream()
+                .map(NotaFiscalEntradaJpaEntity::paraDominio)
+                .toList();
     }
 }

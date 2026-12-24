@@ -9,6 +9,11 @@ import com.krsoliveira.pcp.infrastructure.security.CorpoGrandeDemaisException;
 import com.krsoliveira.pcp.infrastructure.security.EventosDeSeguranca;
 import com.krsoliveira.pcp.infrastructure.security.UsuarioDetailsService;
 import jakarta.servlet.http.HttpServletRequest;
+import java.net.URI;
+import java.sql.SQLException;
+import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.core.MethodParameter;
 import org.springframework.dao.DataAccessException;
@@ -38,12 +43,6 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-import java.net.URI;
-import java.sql.SQLException;
-import java.time.Instant;
-import java.util.LinkedHashMap;
-import java.util.Map;
-
 /**
  * Converte exceções em respostas HTTP padronizadas no formato Problem Details
  * (RFC 9457) — um JSON com {@code title}, {@code status} e {@code detail}.
@@ -64,6 +63,7 @@ public class TratadorGlobalDeErros extends ResponseEntityExceptionHandler implem
 
     /** Classe 22 do SQLSTATE, "exceção de dados": número acima da coluna, byte nulo em texto. */
     private static final String CLASSE_SQL_DADO_RECUSADO = "22";
+
     private static final String SQL_VIOLACAO_DE_UNICIDADE = "23505";
     /** Diferencia, para a tela, a edição sobre versão antiga dos demais conflitos (nome repetido) (ADR-0034). */
     static final String CODIGO_EDICAO_CONCORRENTE = "EDICAO_CONCORRENTE";
@@ -79,9 +79,13 @@ public class TratadorGlobalDeErros extends ResponseEntityExceptionHandler implem
      * cresce, então o campo continua presente (ADR-0030).
      */
     @Override
-    public ProblemDetail beforeBodyWrite(ProblemDetail problema, MethodParameter tipoDeRetorno, MediaType tipoDeConteudo,
-                                         Class<? extends HttpMessageConverter<?>> conversor,
-                                         ServerHttpRequest requisicao, ServerHttpResponse resposta) {
+    public ProblemDetail beforeBodyWrite(
+            ProblemDetail problema,
+            MethodParameter tipoDeRetorno,
+            MediaType tipoDeConteudo,
+            Class<? extends HttpMessageConverter<?>> conversor,
+            ServerHttpRequest requisicao,
+            ServerHttpResponse resposta) {
         if (problema != null && problema.getType() == null) {
             problema.setType(TIPO_PADRAO);
         }
@@ -130,19 +134,21 @@ public class TratadorGlobalDeErros extends ResponseEntityExceptionHandler implem
             return problema;
         }
         var autenticacao = SecurityContextHolder.getContext().getAuthentication();
-        EventosDeSeguranca.acessoNegado(autenticacao == null ? null : autenticacao.getName(),
-                requisicao.getMethod(), requisicao.getRequestURI());
-        problema.setDetail(ex instanceof AcessoNegadoException
-                ? ex.getMessage()
-                : "Você não tem permissão para fazer isso.");
+        EventosDeSeguranca.acessoNegado(
+                autenticacao == null ? null : autenticacao.getName(),
+                requisicao.getMethod(),
+                requisicao.getRequestURI());
+        problema.setDetail(
+                ex instanceof AcessoNegadoException ? ex.getMessage() : "Você não tem permissão para fazer isso.");
         return problema;
     }
 
     /** O usuário logado ainda precisa trocar a senha provisória (ADR-0021)? */
     private static boolean senhaProvisoriaPendente() {
         var autenticacao = SecurityContextHolder.getContext().getAuthentication();
-        return autenticacao != null && autenticacao.getAuthorities().stream()
-                .anyMatch(a -> UsuarioDetailsService.SENHA_PROVISORIA.equals(a.getAuthority()));
+        return autenticacao != null
+                && autenticacao.getAuthorities().stream()
+                        .anyMatch(a -> UsuarioDetailsService.SENHA_PROVISORIA.equals(a.getAuthority()));
     }
 
     /**
@@ -154,7 +160,8 @@ public class TratadorGlobalDeErros extends ResponseEntityExceptionHandler implem
         if (!(ex.getMostSpecificCause() instanceof SQLException erroSql) || erroSql.getSQLState() == null) {
             throw ex;
         }
-        // Duas requisições passaram juntas pela checagem de duplicado: quem chegou depois recebe conflito, como se tivesse chegado depois mesmo.
+        // Duas requisições passaram juntas pela checagem de duplicado: quem chegou depois recebe conflito, como se
+        // tivesse chegado depois mesmo.
         if (SQL_VIOLACAO_DE_UNICIDADE.equals(erroSql.getSQLState())) {
             ProblemDetail problema = ProblemDetail.forStatus(HttpStatus.CONFLICT);
             problema.setTitle("Conflito");
@@ -189,11 +196,10 @@ public class TratadorGlobalDeErros extends ResponseEntityExceptionHandler implem
     }
 
     @Override
-    protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex, HttpHeaders cabecalhos,
-                                                                  HttpStatusCode status, WebRequest requisicao) {
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(
+            MethodArgumentNotValidException ex, HttpHeaders cabecalhos, HttpStatusCode status, WebRequest requisicao) {
         Map<String, String> erros = new LinkedHashMap<>();
-        ex.getBindingResult().getFieldErrors()
-                .forEach(erro -> erros.put(erro.getField(), erro.getDefaultMessage()));
+        ex.getBindingResult().getFieldErrors().forEach(erro -> erros.put(erro.getField(), erro.getDefaultMessage()));
 
         ProblemDetail problema = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
         problema.setTitle("Requisição inválida");
@@ -208,8 +214,8 @@ public class TratadorGlobalDeErros extends ResponseEntityExceptionHandler implem
      * e os campos antigos continuam porque o contrato de {@code /api/v1} só cresce.
      */
     @Override
-    protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object corpo, HttpHeaders cabecalhos,
-                                                             HttpStatusCode status, WebRequest requisicao) {
+    protected ResponseEntity<Object> handleExceptionInternal(
+            Exception ex, Object corpo, HttpHeaders cabecalhos, HttpStatusCode status, WebRequest requisicao) {
         ResponseEntity<Object> resposta = super.handleExceptionInternal(ex, corpo, cabecalhos, status, requisicao);
         if (resposta != null && resposta.getBody() instanceof ProblemDetail problema) {
             completarErroDoFramework(problema, ex, status, requisicao);
@@ -217,7 +223,8 @@ public class TratadorGlobalDeErros extends ResponseEntityExceptionHandler implem
         return resposta;
     }
 
-    private static void completarErroDoFramework(ProblemDetail problema, Exception ex, HttpStatusCode status, WebRequest requisicao) {
+    private static void completarErroDoFramework(
+            ProblemDetail problema, Exception ex, HttpStatusCode status, WebRequest requisicao) {
         // O corpo chega aqui dentro de ResponseEntity, que o beforeBodyWrite acima não alcança.
         problema.setType(TIPO_PADRAO);
         problema.setTitle(tituloDoErro(status, problema.getTitle()));
@@ -245,10 +252,13 @@ public class TratadorGlobalDeErros extends ResponseEntityExceptionHandler implem
     /** A mensagem não repete o valor enviado pelo cliente, só o nome do parâmetro, que vem do código. */
     private static String mensagemDoErro(Exception ex) {
         return switch (ex) {
-            case MethodArgumentTypeMismatchException tipoErrado -> "O valor informado para '%s' é inválido.".formatted(tipoErrado.getName());
+            case MethodArgumentTypeMismatchException tipoErrado ->
+                "O valor informado para '%s' é inválido.".formatted(tipoErrado.getName());
             case TypeMismatchException tipoErrado -> "Um dos valores informados é inválido.";
-            case MissingServletRequestParameterException ausente -> "O parâmetro '%s' é obrigatório.".formatted(ausente.getParameterName());
-            case HttpMessageNotReadableException ilegivel -> "O corpo da requisição não pôde ser lido. Confira o formato dos dados.";
+            case MissingServletRequestParameterException ausente ->
+                "O parâmetro '%s' é obrigatório.".formatted(ausente.getParameterName());
+            case HttpMessageNotReadableException ilegivel ->
+                "O corpo da requisição não pôde ser lido. Confira o formato dos dados.";
             case HttpRequestMethodNotSupportedException metodo -> "Este método não é permitido neste endereço.";
             case NoResourceFoundException inexistente -> "O endereço pedido não existe.";
             default -> null;

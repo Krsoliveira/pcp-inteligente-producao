@@ -8,7 +8,6 @@ import com.krsoliveira.pcp.domain.acesso.PerfilAcesso;
 import com.krsoliveira.pcp.domain.acesso.PerfilAcessoRepository;
 import com.krsoliveira.pcp.domain.usuario.PoliticaDeSenha;
 import com.krsoliveira.pcp.domain.usuario.Usuario;
-
 import java.util.UUID;
 
 /**
@@ -23,8 +22,11 @@ public class CriarUsuarioPorGestor {
     private final PermissoesDoUsuarioAtual permissoesAtuais;
     private final UsuarioAtual usuarioAtual;
 
-    public CriarUsuarioPorGestor(PerfilAcessoRepository perfilRepository, RegistrarUsuario registrarUsuario,
-                                 PermissoesDoUsuarioAtual permissoesAtuais, UsuarioAtual usuarioAtual) {
+    public CriarUsuarioPorGestor(
+            PerfilAcessoRepository perfilRepository,
+            RegistrarUsuario registrarUsuario,
+            PermissoesDoUsuarioAtual permissoesAtuais,
+            UsuarioAtual usuarioAtual) {
         this.perfilRepository = perfilRepository;
         this.registrarUsuario = registrarUsuario;
         this.permissoesAtuais = permissoesAtuais;
@@ -32,10 +34,11 @@ public class CriarUsuarioPorGestor {
     }
 
     public Usuario executar(String nome, String email, String senhaProvisoria, UUID perfilId) {
-        PerfilAcesso perfil = perfilRepository.buscarPorId(perfilId)
-                .orElseThrow(() -> new PerfilNaoEncontradoException(perfilId));
+        PerfilAcesso perfil =
+                perfilRepository.buscarPorId(perfilId).orElseThrow(() -> new PerfilNaoEncontradoException(perfilId));
         Delegacao.exigirQueAbrange(permissoesAtuais.permissoes(), perfil.permissoesEfetivas());
         PoliticaDeSenha.validar(senhaProvisoria);
-        return registrarUsuario.executarComSenhaProvisoria(nome, email, senhaProvisoria, perfil, usuarioAtual.identificador());
+        return registrarUsuario.executarComSenhaProvisoria(
+                nome, email, senhaProvisoria, perfil, usuarioAtual.identificador());
     }
 }

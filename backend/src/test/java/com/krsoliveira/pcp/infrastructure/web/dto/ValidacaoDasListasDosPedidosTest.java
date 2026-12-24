@@ -1,20 +1,19 @@
 package com.krsoliveira.pcp.infrastructure.web.dto;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 /** Item inválido dentro de uma lista é recusado: a validação desce do pedido até cada item, e o campo vem no erro. */
 class ValidacaoDasListasDosPedidosTest {
@@ -40,8 +39,8 @@ class ValidacaoDasListasDosPedidosTest {
     @Test
     @DisplayName("lista técnica: componente sem material")
     void itemDaListaTecnica() {
-        var pedido = new CadastrarListaTecnicaRequest(UUID.randomUUID(), "1", null,
-                List.of(new ItemListaTecnicaRequest(null, QUANTIDADE, "kg")), null);
+        var pedido = new CadastrarListaTecnicaRequest(
+                UUID.randomUUID(), "1", null, List.of(new ItemListaTecnicaRequest(null, QUANTIDADE, "kg")), null);
 
         assertThat(camposRecusados(pedido)).containsExactly("itens[0].materialComponenteId");
     }
@@ -50,7 +49,11 @@ class ValidacaoDasListasDosPedidosTest {
     @DisplayName("nota fiscal: item sem material")
     void itemDaNotaFiscal() {
         LocalDate ontem = LocalDate.now().minusDays(1);
-        var pedido = new RegistrarNotaFiscalRequest("Fornecedor", "NF-1", ontem, ontem,
+        var pedido = new RegistrarNotaFiscalRequest(
+                "Fornecedor",
+                "NF-1",
+                ontem,
+                ontem,
                 List.of(new RegistrarNotaFiscalRequest.Item(null, QUANTIDADE, "L-1", ontem, ontem.plusYears(1))));
 
         assertThat(camposRecusados(pedido)).containsExactly("itens[0].materialId");
@@ -79,7 +82,8 @@ class ValidacaoDasListasDosPedidosTest {
                 List.of(new LancarConsumoRequest.Linha(null, QUANTIDADE, null, List.of())),
                 List.of(new LancarConsumoRequest.Item(null, QUANTIDADE, "Motivo", List.of())));
 
-        assertThat(camposRecusados(pedido)).containsExactlyInAnyOrder("consumos[0].consumoId", "itensAdicionais[0].materialId");
+        assertThat(camposRecusados(pedido))
+                .containsExactlyInAnyOrder("consumos[0].consumoId", "itensAdicionais[0].materialId");
     }
 
     @Test
@@ -89,8 +93,8 @@ class ValidacaoDasListasDosPedidosTest {
                 List.of(new LancarConsumoRequest.Linha(UUID.randomUUID(), QUANTIDADE, null, ALOCACAO_SEM_LOTE)),
                 List.of(new LancarConsumoRequest.Item(UUID.randomUUID(), QUANTIDADE, "Motivo", ALOCACAO_SEM_LOTE)));
 
-        assertThat(camposRecusados(pedido)).containsExactlyInAnyOrder(
-                "consumos[0].alocacoes[0].loteId", "itensAdicionais[0].alocacoes[0].loteId");
+        assertThat(camposRecusados(pedido))
+                .containsExactlyInAnyOrder("consumos[0].alocacoes[0].loteId", "itensAdicionais[0].alocacoes[0].loteId");
     }
 
     private static List<String> camposRecusados(Object pedido) {

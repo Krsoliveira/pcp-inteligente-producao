@@ -1,18 +1,18 @@
 package com.krsoliveira.pcp.infrastructure.persistence;
 
-import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import jakarta.persistence.LockModeType;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
-
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
-public interface LoteSpringDataRepository extends JpaRepository<LoteJpaEntity, UUID>, JpaSpecificationExecutor<LoteJpaEntity> {
+public interface LoteSpringDataRepository
+        extends JpaRepository<LoteJpaEntity, UUID>, JpaSpecificationExecutor<LoteJpaEntity> {
 
     List<LoteJpaEntity> findByOrdemProducaoId(UUID ordemProducaoId);
 
@@ -34,8 +34,10 @@ public interface LoteSpringDataRepository extends JpaRepository<LoteJpaEntity, U
 
     @Query("SELECT COUNT(l) > 0 FROM LoteJpaEntity l WHERE l.materialId = :materialId "
             + "AND l.numeroLote = :numeroLote AND COALESCE(l.fornecedor, '') = :fornecedor")
-    boolean existeLote(@Param("materialId") UUID materialId, @Param("numeroLote") String numeroLote,
-                       @Param("fornecedor") String fornecedor);
+    boolean existeLote(
+            @Param("materialId") UUID materialId,
+            @Param("numeroLote") String numeroLote,
+            @Param("fornecedor") String fornecedor);
 
     /** pg_advisory_xact_lock: liberado automaticamente no fim da transação. */
     @Query(value = "SELECT CAST(pg_advisory_xact_lock(:chave) AS TEXT)", nativeQuery = true)

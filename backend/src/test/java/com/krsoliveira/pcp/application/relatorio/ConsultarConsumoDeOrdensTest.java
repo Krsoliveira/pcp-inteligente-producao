@@ -1,5 +1,8 @@
 package com.krsoliveira.pcp.application.relatorio;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.application.consumo.ConsumoMaterialRepositoryEmMemoria;
 import com.krsoliveira.pcp.application.material.MaterialRepositoryEmMemoria;
 import com.krsoliveira.pcp.application.ordem.OrdemProducaoRepositoryEmMemoria;
@@ -10,17 +13,13 @@ import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.domain.material.TipoMaterial;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.StatusOrdemProducao;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 /** Relatório de consumo de ordens: uma linha por ordem concluída e componente, com o consumo total. */
 class ConsultarConsumoDeOrdensTest {
@@ -55,15 +54,36 @@ class ConsultarConsumoDeOrdensTest {
     }
 
     private OrdemProducao ordem(String codigo, StatusOrdemProducao status, LocalDate fim) {
-        Assinatura assinatura = new Assinatura("ana", Instant.parse("2026-01-01T12:00:00Z"), "ana", Instant.parse("2026-09-05T12:00:00Z"));
-        return ordens.salvar(OrdemProducao.reconstituir(UUID.randomUUID(), codigo, produto.getId(), UUID.randomUUID(), null,
-                "Usinagem", 10, BigDecimal.TEN, fim.minusDays(5), fim, status, assinatura, 0));
+        Assinatura assinatura = new Assinatura(
+                "ana", Instant.parse("2026-01-01T12:00:00Z"), "ana", Instant.parse("2026-09-05T12:00:00Z"));
+        return ordens.salvar(OrdemProducao.reconstituir(
+                UUID.randomUUID(),
+                codigo,
+                produto.getId(),
+                UUID.randomUUID(),
+                null,
+                "Usinagem",
+                10,
+                BigDecimal.TEN,
+                fim.minusDays(5),
+                fim,
+                status,
+                assinatura,
+                0));
     }
 
     private void consumo(OrdemProducao ordem, Material componente, String planejado, String consumido) {
-        consumos.salvar(ConsumoMaterial.reconstituir(UUID.randomUUID(), ordem.getId(), componente.getId(),
-                new BigDecimal(planejado), consumido == null ? null : new BigDecimal(consumido), componente.getUnidadeDeMedida(),
-                null, null, null, new Assinatura("ana", Instant.now(), "ana", Instant.now())));
+        consumos.salvar(ConsumoMaterial.reconstituir(
+                UUID.randomUUID(),
+                ordem.getId(),
+                componente.getId(),
+                new BigDecimal(planejado),
+                consumido == null ? null : new BigDecimal(consumido),
+                componente.getUnidadeDeMedida(),
+                null,
+                null,
+                null,
+                new Assinatura("ana", Instant.now(), "ana", Instant.now())));
     }
 
     @Test
@@ -76,9 +96,13 @@ class ConsultarConsumoDeOrdensTest {
         RelatorioConsumoDeOrdens relatorio = casoDeUso.executar(DE, ATE);
 
         assertThat(relatorio.linhas()).hasSize(2);
-        assertThat(relatorio.linhas()).extracting(LinhaDeConsumoDeOrdem::ordemCodigo).containsOnly("OP-1");
+        assertThat(relatorio.linhas())
+                .extracting(LinhaDeConsumoDeOrdem::ordemCodigo)
+                .containsOnly("OP-1");
         LinhaDeConsumoDeOrdem linhaDoParafuso = relatorio.linhas().stream()
-                .filter(l -> l.componenteCodigo().equals("110000007")).findFirst().orElseThrow();
+                .filter(l -> l.componenteCodigo().equals("110000007"))
+                .findFirst()
+                .orElseThrow();
         assertThat(linhaDoParafuso.componenteDescricao()).isEqualTo("Parafuso sextavado");
         assertThat(linhaDoParafuso.unidadeDeMedida()).isEqualTo("UN");
         assertThat(linhaDoParafuso.quantidadePlanejada()).isEqualByComparingTo("40");
@@ -99,13 +123,15 @@ class ConsultarConsumoDeOrdensTest {
 
         RelatorioConsumoDeOrdens relatorio = casoDeUso.executar(DE, ATE);
 
-        assertThat(relatorio.linhas()).extracting(l -> l.ordemCodigo() + "/" + l.componenteCodigo())
+        assertThat(relatorio.linhas())
+                .extracting(l -> l.ordemCodigo() + "/" + l.componenteCodigo())
                 .containsExactly("OP-1/110000002", "OP-1/110000007", "OP-2/110000007");
         assertThat(relatorio.totalDeOrdens()).isEqualTo(2);
     }
 
     @Test
-    @DisplayName("só entram ordens concluídas com fim planejado no período (limites inclusivos); abertas e canceladas ficam de fora")
+    @DisplayName(
+            "só entram ordens concluídas com fim planejado no período (limites inclusivos); abertas e canceladas ficam de fora")
     void soConcluidasNoPeriodo() {
         consumo(ordem("OP-NO-INICIO", StatusOrdemProducao.CONCLUIDA, DE), parafuso, "1", "1");
         consumo(ordem("OP-NO-FIM", StatusOrdemProducao.CONCLUIDA, ATE), parafuso, "1", "1");
@@ -114,12 +140,14 @@ class ConsultarConsumoDeOrdensTest {
         consumo(ordem("OP-ABERTA", StatusOrdemProducao.EM_PRODUCAO, LocalDate.of(2026, 9, 15)), parafuso, "1", null);
         consumo(ordem("OP-CANCELADA", StatusOrdemProducao.CANCELADA, LocalDate.of(2026, 9, 15)), parafuso, "1", null);
 
-        assertThat(casoDeUso.executar(DE, ATE).linhas()).extracting(LinhaDeConsumoDeOrdem::ordemCodigo)
+        assertThat(casoDeUso.executar(DE, ATE).linhas())
+                .extracting(LinhaDeConsumoDeOrdem::ordemCodigo)
                 .containsExactly("OP-NO-INICIO", "OP-NO-FIM");
     }
 
     @Test
-    @DisplayName("desvio mínimo: vale para mais e para menos, inclui o limite exato e o item sem planejado, e conta só as ordens listadas")
+    @DisplayName(
+            "desvio mínimo: vale para mais e para menos, inclui o limite exato e o item sem planejado, e conta só as ordens listadas")
     void desvioMinimo() {
         OrdemProducao op = ordem("OP-1", StatusOrdemProducao.CONCLUIDA, LocalDate.of(2026, 9, 10));
         consumo(op, parafuso, "100", "105");
@@ -130,12 +158,16 @@ class ConsultarConsumoDeOrdensTest {
 
         RelatorioConsumoDeOrdens relatorio = casoDeUso.executar(DE, ATE, new BigDecimal("5"));
 
-        assertThat(relatorio.linhas()).extracting(l -> l.ordemCodigo() + "/" + l.componenteCodigo())
+        assertThat(relatorio.linhas())
+                .extracting(l -> l.ordemCodigo() + "/" + l.componenteCodigo())
                 .containsExactly("OP-1/110000002", "OP-1/110000007", "OP-2/110000002");
-        assertThat(relatorio.linhas()).extracting(LinhaDeConsumoDeOrdem::desvioPercentual)
+        assertThat(relatorio.linhas())
+                .extracting(LinhaDeConsumoDeOrdem::desvioPercentual)
                 .containsExactly(null, new BigDecimal("5.00"), new BigDecimal("-5.00"));
         assertThat(relatorio.totalDeOrdens()).isEqualTo(2);
-        assertThat(casoDeUso.executar(DE, ATE, BigDecimal.ZERO).linhas()).as("0% traz qualquer desvio").hasSize(4);
+        assertThat(casoDeUso.executar(DE, ATE, BigDecimal.ZERO).linhas())
+                .as("0% traz qualquer desvio")
+                .hasSize(4);
     }
 
     @Test
@@ -154,9 +186,11 @@ class ConsultarConsumoDeOrdensTest {
     void validaOPeriodo() {
         assertThatThrownBy(() -> casoDeUso.executar(null, ATE)).isInstanceOf(RegraDeNegocioException.class);
         assertThatThrownBy(() -> casoDeUso.executar(DE, null)).isInstanceOf(RegraDeNegocioException.class);
-        assertThatThrownBy(() -> casoDeUso.executar(ATE, DE)).isInstanceOf(RegraDeNegocioException.class)
+        assertThatThrownBy(() -> casoDeUso.executar(ATE, DE))
+                .isInstanceOf(RegraDeNegocioException.class)
                 .hasMessageContaining("anterior");
-        assertThatThrownBy(() -> casoDeUso.executar(DE, DE.plusDays(366))).isInstanceOf(RegraDeNegocioException.class)
+        assertThatThrownBy(() -> casoDeUso.executar(DE, DE.plusDays(366)))
+                .isInstanceOf(RegraDeNegocioException.class)
                 .hasMessageContaining("366");
         assertThat(casoDeUso.executar(DE, DE.plusDays(365)).linhas()).isEmpty(); // exatamente 366 dias, inclusive
     }
@@ -169,7 +203,8 @@ class ConsultarConsumoDeOrdensTest {
             consumo(op, parafuso, "1", "1");
         }
 
-        assertThatThrownBy(() -> casoDeUso.executar(DE, ATE)).isInstanceOf(RegraDeNegocioException.class)
+        assertThatThrownBy(() -> casoDeUso.executar(DE, ATE))
+                .isInstanceOf(RegraDeNegocioException.class)
                 .hasMessageContaining("reduza o período");
     }
 }

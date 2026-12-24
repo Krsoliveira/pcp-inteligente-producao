@@ -1,5 +1,8 @@
 package com.krsoliveira.pcp.application.lote;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.application.consumo.ConsumoMaterialRepositoryEmMemoria;
 import com.krsoliveira.pcp.application.ordem.OrdemProducaoRepositoryEmMemoria;
 import com.krsoliveira.pcp.domain.consumo.ConsumoMaterial;
@@ -7,17 +10,13 @@ import com.krsoliveira.pcp.domain.lote.Lote;
 import com.krsoliveira.pcp.domain.lote.OrigemCompra;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.StatusOrdemProducao;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 /**
  * Cenário: o lote de compra de aço (NF-1) é consumido pela ordem OP-EIXO, que gera o
@@ -43,13 +42,20 @@ class RastrearLoteTest {
 
     @BeforeEach
     void cenario() {
-        loteAco = Lote.receberCompra("L-ACO", ACO,
-                new OrigemCompra("Aços Brasil", "NF-1", HOJE.minusDays(10), HOJE.minusDays(9)), UUID.randomUUID(),
-                new BigDecimal("100"), "kg", HOJE.minusDays(30), HOJE.plusYears(5), USUARIO);
+        loteAco = Lote.receberCompra(
+                "L-ACO",
+                ACO,
+                new OrigemCompra("Aços Brasil", "NF-1", HOJE.minusDays(10), HOJE.minusDays(9)),
+                UUID.randomUUID(),
+                new BigDecimal("100"),
+                "kg",
+                HOJE.minusDays(30),
+                HOJE.plusYears(5),
+                USUARIO);
         lotes.salvar(loteAco);
 
-        ordem = OrdemProducao.criar("OP-EIXO", EIXO, UUID.randomUUID(), null, "CNC", 10,
-                HOJE.minusDays(5), HOJE, USUARIO);
+        ordem = OrdemProducao.criar(
+                "OP-EIXO", EIXO, UUID.randomUUID(), null, "CNC", 10, HOJE.minusDays(5), HOJE, USUARIO);
         ordem.alterarStatusPara(StatusOrdemProducao.LIBERADA, USUARIO);
         ordem.alterarStatusPara(StatusOrdemProducao.EM_PRODUCAO, USUARIO);
         consumo = ConsumoMaterial.projetar(ordem.getId(), ACO, new BigDecimal("26"), "kg", USUARIO);
@@ -59,8 +65,8 @@ class RastrearLoteTest {
         ordem.concluir(new BigDecimal("10"), USUARIO);
         ordens.salvar(ordem);
 
-        loteEixo = Lote.criar("L-EIXO", EIXO, ordem.getId(), new BigDecimal("10"), "un",
-                HOJE, HOJE.plusYears(1), USUARIO);
+        loteEixo =
+                Lote.criar("L-EIXO", EIXO, ordem.getId(), new BigDecimal("10"), "un", HOJE, HOJE.plusYears(1), USUARIO);
         lotes.salvar(loteEixo);
     }
 
@@ -89,14 +95,14 @@ class RastrearLoteTest {
         assertThat(resultado.destinos()).singleElement().satisfies(destino -> {
             assertThat(destino.ordem().getCodigo()).isEqualTo("OP-EIXO");
             assertThat(destino.alocacao().getQuantidade()).isEqualByComparingTo("26");
-            assertThat(destino.loteGerado()).hasValueSatisfying(l -> assertThat(l.getNumeroLote()).isEqualTo("L-EIXO"));
+            assertThat(destino.loteGerado())
+                    .hasValueSatisfying(l -> assertThat(l.getNumeroLote()).isEqualTo("L-EIXO"));
         });
     }
 
     @Test
     @DisplayName("lote inexistente gera não encontrado")
     void inexistente() {
-        assertThatThrownBy(() -> casoDeUso.executar(UUID.randomUUID()))
-                .isInstanceOf(LoteNaoEncontradoException.class);
+        assertThatThrownBy(() -> casoDeUso.executar(UUID.randomUUID())).isInstanceOf(LoteNaoEncontradoException.class);
     }
 }

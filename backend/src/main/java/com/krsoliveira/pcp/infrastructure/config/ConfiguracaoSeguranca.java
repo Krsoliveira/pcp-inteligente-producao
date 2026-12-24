@@ -6,6 +6,8 @@ import com.krsoliveira.pcp.infrastructure.security.LimiteTamanhoCorpoFilter;
 import com.krsoliveira.pcp.infrastructure.security.RateLimitingFilter;
 import com.krsoliveira.pcp.infrastructure.security.RespostaDeNaoAutenticado;
 import com.krsoliveira.pcp.infrastructure.security.UsuarioDetailsService;
+import java.util.Arrays;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -14,8 +16,8 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
-import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -28,9 +30,6 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
-
-import java.util.Arrays;
-import java.util.List;
 
 /**
  * Configuração central do Spring Security.
@@ -72,11 +71,12 @@ public class ConfiguracaoSeguranca {
     @Value("${CORS_ORIGINS:http://localhost:3000}")
     private String corsOriginsConfig;
 
-    public ConfiguracaoSeguranca(UsuarioDetailsService usuarioDetailsService,
-                                 JwtAuthenticationFilter jwtFilter,
-                                 LimiteTamanhoCorpoFilter limiteTamanhoCorpoFilter,
-                                 RateLimitingFilter rateLimitingFilter,
-                                 AtividadeFilter atividadeFilter) {
+    public ConfiguracaoSeguranca(
+            UsuarioDetailsService usuarioDetailsService,
+            JwtAuthenticationFilter jwtFilter,
+            LimiteTamanhoCorpoFilter limiteTamanhoCorpoFilter,
+            RateLimitingFilter rateLimitingFilter,
+            AtividadeFilter atividadeFilter) {
         this.usuarioDetailsService = usuarioDetailsService;
         this.jwtFilter = jwtFilter;
         this.limiteTamanhoCorpoFilter = limiteTamanhoCorpoFilter;
@@ -96,31 +96,29 @@ public class ConfiguracaoSeguranca {
                 .headers(headers -> headers
                         // Explícito: força HTTPS por 1 ano e inclui subdomínios.
                         // Spring Security já aplica em HTTPS, mas tornamos visível aqui.
-                        .httpStrictTransportSecurity(hsts -> hsts
-                                .maxAgeInSeconds(31_536_000)
-                                .includeSubDomains(true))
+                        .httpStrictTransportSecurity(
+                                hsts -> hsts.maxAgeInSeconds(31_536_000).includeSubDomains(true))
                         // Evita vazamento da URL completa de referência para domínios externos.
-                        .referrerPolicy(referrer -> referrer
-                                .policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                        .referrerPolicy(referrer -> referrer.policy(
+                                ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
                         // Desabilita APIs de browser que esta aplicação não usa.
-                        .permissionsPolicyHeader(permissions -> permissions
-                                .policy("camera=(), microphone=(), geolocation=(), payment=()"))
-                )
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/v1/auth/**").permitAll()
+                        .permissionsPolicyHeader(permissions ->
+                                permissions.policy("camera=(), microphone=(), geolocation=(), payment=()")))
+                .authorizeHttpRequests(auth -> auth.requestMatchers("/api/v1/auth/**")
+                        .permitAll()
                         // Só o status, sem detalhes; o resto do Actuator exige login e nem está exposto.
-                        .requestMatchers("/actuator/health").permitAll()
+                        .requestMatchers("/actuator/health")
+                        .permitAll()
                         // /error é o forward interno do Spring para erros (ex.: 400 por
                         // parâmetro ausente). Protegido, ele virava um falso 401 e o
                         // frontend deslogava o usuário.
-                        .requestMatchers("/error").permitAll()
-                        .requestMatchers("/swagger-ui/**", "/swagger-ui.html",
-                                "/v3/api-docs/**").permitAll()
-                        .anyRequest().authenticated()
-                )
-                .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint(new RespostaDeNaoAutenticado())
-                )
+                        .requestMatchers("/error")
+                        .permitAll()
+                        .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**")
+                        .permitAll()
+                        .anyRequest()
+                        .authenticated())
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(new RespostaDeNaoAutenticado()))
                 // Limite de corpo e rate limiting ficam DEPOIS do CorsFilter: as respostas 413 e
                 // 429 também precisam dos cabeçalhos CORS, senão o navegador as descarta e o
                 // usuário vê "erro de conexão" em vez da mensagem real.
@@ -196,7 +194,7 @@ public class ConfiguracaoSeguranca {
         provider.setPasswordEncoder(passwordEncoder());
         // Usuário desativado só é recusado depois de conferir a senha: com senha errada ou certa, a resposta e o tempo
         // são os de "e-mail ou senha incorretos". Conferir antes deixaria descobrir que a conta existe.
-        provider.setPreAuthenticationChecks(usuario -> { });
+        provider.setPreAuthenticationChecks(usuario -> {});
         provider.setPostAuthenticationChecks(usuario -> {
             if (!usuario.isEnabled()) {
                 throw new DisabledException("Usuário desativado");

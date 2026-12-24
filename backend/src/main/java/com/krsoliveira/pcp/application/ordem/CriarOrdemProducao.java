@@ -17,7 +17,6 @@ import com.krsoliveira.pcp.domain.ordem.OrdemProducaoRepository;
 import com.krsoliveira.pcp.domain.ordem.SequenciaDeCodigoDaOrdem;
 import com.krsoliveira.pcp.domain.ordem.TipoOrdem;
 import com.krsoliveira.pcp.domain.ordem.TipoOrdemRepository;
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -37,14 +36,15 @@ public class CriarOrdemProducao {
     private final SequenciaDeCodigoDaOrdem sequencia;
     private final ExecucaoAuditada execucao;
 
-    public CriarOrdemProducao(OrdemProducaoRepository repositorio,
-                              ProjetarConsumoMaterial projetarConsumoMaterial,
-                              MaterialRepository materialRepository,
-                              ListaTecnicaRepository listaTecnicaRepository,
-                              TipoOrdemRepository tipoOrdemRepository,
-                              CentroDeTrabalhoRepository centroRepository,
-                              SequenciaDeCodigoDaOrdem sequencia,
-                              ExecucaoAuditada execucao) {
+    public CriarOrdemProducao(
+            OrdemProducaoRepository repositorio,
+            ProjetarConsumoMaterial projetarConsumoMaterial,
+            MaterialRepository materialRepository,
+            ListaTecnicaRepository listaTecnicaRepository,
+            TipoOrdemRepository tipoOrdemRepository,
+            CentroDeTrabalhoRepository centroRepository,
+            SequenciaDeCodigoDaOrdem sequencia,
+            ExecucaoAuditada execucao) {
         this.repositorio = repositorio;
         this.projetarConsumoMaterial = projetarConsumoMaterial;
         this.materialRepository = materialRepository;
@@ -57,7 +57,8 @@ public class CriarOrdemProducao {
 
     public OrdemProducao executar(Comando comando) {
         return execucao.executar(ctx -> {
-            boolean codigoInformado = comando.codigo() != null && !comando.codigo().isBlank();
+            boolean codigoInformado =
+                    comando.codigo() != null && !comando.codigo().isBlank();
             if (codigoInformado && repositorio.existePorCodigo(comando.codigo())) {
                 throw new CodigoJaUtilizadoException(comando.codigo());
             }
@@ -77,18 +78,21 @@ public class CriarOrdemProducao {
                     ctx.usuario());
             OrdemProducao ordemSalva = repositorio.salvar(ordem);
 
-            List<ConsumoMaterial> consumos = projetarConsumoMaterial.executar(
-                    new ProjetarConsumoMaterial.Comando(
-                            ordemSalva.getId(),
-                            ordemSalva.getListaTecnicaId(),
-                            ordemSalva.getQuantidade(),
-                            ctx.usuario()));
+            List<ConsumoMaterial> consumos = projetarConsumoMaterial.executar(new ProjetarConsumoMaterial.Comando(
+                    ordemSalva.getId(), ordemSalva.getListaTecnicaId(), ordemSalva.getQuantidade(), ctx.usuario()));
 
-            ctx.registrar(TipoEntidade.ORDEM_PRODUCAO, ordemSalva.getId(), ordemSalva.getCodigo(),
+            ctx.registrar(
+                    TipoEntidade.ORDEM_PRODUCAO,
+                    ordemSalva.getId(),
+                    ordemSalva.getCodigo(),
                     AcaoAuditoria.CRIADO,
                     Detalhes.com("codigo", ordemSalva.getCodigo())
-                            .e("material", materialRepository.buscarPorId(ordemSalva.getMaterialId())
-                                    .map(Material::getCodigo).orElse(null))
+                            .e(
+                                    "material",
+                                    materialRepository
+                                            .buscarPorId(ordemSalva.getMaterialId())
+                                            .map(Material::getCodigo)
+                                            .orElse(null))
                             .e("versaoListaTecnica", lista.getVersao())
                             .e("centroDeTrabalho", ordemSalva.getCentroDeTrabalho())
                             .e("quantidade", ordemSalva.getQuantidade())
@@ -101,8 +105,11 @@ public class CriarOrdemProducao {
     }
 
     private TipoOrdem buscarTipo(UUID tipoOrdemId) {
-        return tipoOrdemId == null ? null : tipoOrdemRepository.buscarPorIdParaUso(tipoOrdemId)
-                .orElseThrow(() -> new TipoOrdemNaoEncontradoException(tipoOrdemId));
+        return tipoOrdemId == null
+                ? null
+                : tipoOrdemRepository
+                        .buscarPorIdParaUso(tipoOrdemId)
+                        .orElseThrow(() -> new TipoOrdemNaoEncontradoException(tipoOrdemId));
     }
 
     /**
@@ -123,12 +130,13 @@ public class CriarOrdemProducao {
      * @param codigo      opcional e obsoleto (ADR-0042); sem ele, o código é gerado pela sigla do tipo
      * @param tipoOrdemId categorização opcional da ordem (pode ser {@code null})
      */
-    public record Comando(String codigo,
-                          UUID materialId,
-                          UUID listaTecnicaId,
-                          UUID tipoOrdemId,
-                          String centroDeTrabalho,
-                          int quantidade,
-                          LocalDate inicioPlanejado,
-                          LocalDate fimPlanejado) {}
+    public record Comando(
+            String codigo,
+            UUID materialId,
+            UUID listaTecnicaId,
+            UUID tipoOrdemId,
+            String centroDeTrabalho,
+            int quantidade,
+            LocalDate inicioPlanejado,
+            LocalDate fimPlanejado) {}
 }

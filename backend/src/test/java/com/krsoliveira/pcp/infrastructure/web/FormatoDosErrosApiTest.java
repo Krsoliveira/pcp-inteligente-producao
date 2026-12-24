@@ -1,8 +1,11 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
 import com.krsoliveira.pcp.ComApiDeTeste;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -15,10 +18,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-
 /**
  * Contrato das respostas de erro (RFC 9457) de {@code /api/v1}: todo erro traz {@code type}, {@code title},
  * {@code status}, {@code detail} e {@code instance}. O contrato só cresce — no Spring Framework 7 o {@code type}
@@ -27,11 +26,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
-                "app.admin.nome=Administrador de Teste",
-                "app.admin.email=admin@pcp.com",
-                "app.admin.senha=Senha@123",
-                "pcp.seguranca.rate-limit.login=1000",
-                "pcp.seguranca.rate-limit.registrar=1000"
+            "app.admin.nome=Administrador de Teste",
+            "app.admin.email=admin@pcp.com",
+            "app.admin.senha=Senha@123",
+            "pcp.seguranca.rate-limit.login=1000",
+            "pcp.seguranca.rate-limit.registrar=1000"
         })
 @BancoDeTesteIsolado
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -48,17 +47,23 @@ class FormatoDosErrosApiTest {
     void entrar() {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        token = (String) rest.postForEntity("/api/v1/auth/login",
-                new HttpEntity<>(Map.of("email", "admin@pcp.com", "senha", "Senha@123"), headers), Map.class)
-                .getBody().get("token");
+        token = (String) rest.postForEntity(
+                        "/api/v1/auth/login",
+                        new HttpEntity<>(Map.of("email", "admin@pcp.com", "senha", "Senha@123"), headers),
+                        Map.class)
+                .getBody()
+                .get("token");
     }
 
     @Test
     @DisplayName("404: recurso não encontrado traz todos os campos do RFC 9457, com type about:blank")
     void naoEncontrado() {
-        Map<String, Object> erro = chamar(HttpMethod.GET, "/api/v1/ordens-producao/00000000-0000-0000-0000-000000000000", null);
+        Map<String, Object> erro =
+                chamar(HttpMethod.GET, "/api/v1/ordens-producao/00000000-0000-0000-0000-000000000000", null);
 
-        assertThat(erro).containsEntry("type", "about:blank").containsEntry("status", 404)
+        assertThat(erro)
+                .containsEntry("type", "about:blank")
+                .containsEntry("status", 404)
                 .containsEntry("title", "Recurso não encontrado")
                 .containsEntry("instance", "/api/v1/ordens-producao/00000000-0000-0000-0000-000000000000")
                 .containsKey("detail");
@@ -67,9 +72,12 @@ class FormatoDosErrosApiTest {
     @Test
     @DisplayName("422: regra de negócio violada traz todos os campos do RFC 9457, com type about:blank")
     void regraDeNegocio() {
-        Map<String, Object> erro = chamar(HttpMethod.GET, "/api/v1/relatorios/consumo-de-ordens?de=2026-09-30&ate=2026-07-01", null);
+        Map<String, Object> erro =
+                chamar(HttpMethod.GET, "/api/v1/relatorios/consumo-de-ordens?de=2026-09-30&ate=2026-07-01", null);
 
-        assertThat(erro).containsEntry("type", "about:blank").containsEntry("status", 422)
+        assertThat(erro)
+                .containsEntry("type", "about:blank")
+                .containsEntry("status", 422)
                 .containsEntry("title", "Regra de negócio violada")
                 .containsEntry("detail", "O fim do período não pode ser anterior ao início.")
                 .containsEntry("instance", "/api/v1/relatorios/consumo-de-ordens");
@@ -80,12 +88,15 @@ class FormatoDosErrosApiTest {
     void validacao() {
         Map<String, Object> erro = chamar(HttpMethod.POST, "/api/v1/materiais", Map.of());
 
-        assertThat(erro).containsEntry("type", "about:blank").containsEntry("status", 400)
+        assertThat(erro)
+                .containsEntry("type", "about:blank")
+                .containsEntry("status", 400)
                 .containsKeys("title", "detail", "instance", "erros");
     }
 
     @Test
-    @DisplayName("400: identificador que não é UUID traz o RFC 9457, sem repetir o valor enviado, e mantém os campos antigos")
+    @DisplayName(
+            "400: identificador que não é UUID traz o RFC 9457, sem repetir o valor enviado, e mantém os campos antigos")
     void identificadorInvalido() {
         ResponseEntity<Map> resposta = chamarComResposta(HttpMethod.GET, "/api/v1/ordens-producao/nao-e-um-uuid", null);
 
@@ -97,7 +108,8 @@ class FormatoDosErrosApiTest {
     @Test
     @DisplayName("400: valor fora da lista num parâmetro traz o RFC 9457 e mantém os campos antigos")
     void parametroComValorInvalido() {
-        ResponseEntity<Map> resposta = chamarComResposta(HttpMethod.GET, "/api/v1/ordens-producao/pesquisa?status=INEXISTENTE", null);
+        ResponseEntity<Map> resposta =
+                chamarComResposta(HttpMethod.GET, "/api/v1/ordens-producao/pesquisa?status=INEXISTENTE", null);
 
         assertErroDoFramework(resposta, 400, "Requisição inválida", "/api/v1/ordens-producao/pesquisa");
         assertThat(resposta.getBody()).containsEntry("detail", "O valor informado para 'status' é inválido.");
@@ -118,7 +130,8 @@ class FormatoDosErrosApiTest {
         ResponseEntity<Map> resposta = chamarComResposta(HttpMethod.POST, "/api/v1/materiais", "{isto nao e json");
 
         assertErroDoFramework(resposta, 400, "Requisição inválida", "/api/v1/materiais");
-        assertThat(resposta.getBody()).containsEntry("detail", "O corpo da requisição não pôde ser lido. Confira o formato dos dados.");
+        assertThat(resposta.getBody())
+                .containsEntry("detail", "O corpo da requisição não pôde ser lido. Confira o formato dos dados.");
     }
 
     @Test
@@ -143,9 +156,14 @@ class FormatoDosErrosApiTest {
     private static void assertErroDoFramework(ResponseEntity<Map> resposta, int status, String titulo, String caminho) {
         assertThat(resposta.getStatusCode().value()).isEqualTo(status);
         assertThat(resposta.getHeaders().getContentType()).isEqualTo(MediaType.APPLICATION_PROBLEM_JSON);
-        assertThat(resposta.getBody()).containsEntry("type", "about:blank").containsEntry("status", status)
-                .containsEntry("title", titulo).containsEntry("instance", caminho).containsKey("detail")
-                .containsEntry("path", caminho).containsKeys("timestamp", "error");
+        assertThat(resposta.getBody())
+                .containsEntry("type", "about:blank")
+                .containsEntry("status", status)
+                .containsEntry("title", titulo)
+                .containsEntry("instance", caminho)
+                .containsKey("detail")
+                .containsEntry("path", caminho)
+                .containsKeys("timestamp", "error");
     }
 
     private Map<String, Object> chamar(HttpMethod metodo, String caminho, Object corpo) {

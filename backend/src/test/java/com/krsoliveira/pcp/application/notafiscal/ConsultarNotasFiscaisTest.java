@@ -1,5 +1,9 @@
 package com.krsoliveira.pcp.application.notafiscal;
 
+import static com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria.USUARIO_TESTE;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria;
 import com.krsoliveira.pcp.application.fornecedor.FornecedorRepositoryEmMemoria;
 import com.krsoliveira.pcp.application.lote.LoteRepositoryEmMemoria;
@@ -7,27 +11,26 @@ import com.krsoliveira.pcp.application.material.MaterialRepositoryEmMemoria;
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
 import com.krsoliveira.pcp.domain.material.Material;
-import com.krsoliveira.pcp.domain.notafiscal.FiltroNotasFiscais;
 import com.krsoliveira.pcp.domain.material.TipoMaterial;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
+import com.krsoliveira.pcp.domain.notafiscal.FiltroNotasFiscais;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
-
-import static com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria.USUARIO_TESTE;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class ConsultarNotasFiscaisTest {
 
     private final MaterialRepositoryEmMemoria materiais = new MaterialRepositoryEmMemoria();
     private final LoteRepositoryEmMemoria lotes = new LoteRepositoryEmMemoria();
     private final NotaFiscalEntradaRepositoryEmMemoria notas = new NotaFiscalEntradaRepositoryEmMemoria();
-    private final RegistrarEntradaNotaFiscal registrar = new RegistrarEntradaNotaFiscal(notas, lotes, materiais,
-            new FornecedorRepositoryEmMemoria().com("Fornecedor", true), new TrilhaDeAuditoriaEmMemoria().execucao());
+    private final RegistrarEntradaNotaFiscal registrar = new RegistrarEntradaNotaFiscal(
+            notas,
+            lotes,
+            materiais,
+            new FornecedorRepositoryEmMemoria().com("Fornecedor", true),
+            new TrilhaDeAuditoriaEmMemoria().execucao());
     private final ConsultarNotasFiscais consultar = new ConsultarNotasFiscais(notas, lotes);
 
     private Material aco;
@@ -40,11 +43,14 @@ class ConsultarNotasFiscaisTest {
 
     private UUID registrar(String numero, LocalDate recebimento, String... lotesDoFornecedor) {
         var itens = java.util.Arrays.stream(lotesDoFornecedor)
-                .map(l -> new RegistrarEntradaNotaFiscal.Item(aco.getId(), BigDecimal.TEN, l,
-                        recebimento.minusDays(5), recebimento.plusYears(1)))
+                .map(l -> new RegistrarEntradaNotaFiscal.Item(
+                        aco.getId(), BigDecimal.TEN, l, recebimento.minusDays(5), recebimento.plusYears(1)))
                 .toList();
-        return registrar.executar(new RegistrarEntradaNotaFiscal.Comando("Fornecedor", numero,
-                recebimento.minusDays(1), recebimento, itens)).nota().getId();
+        return registrar
+                .executar(new RegistrarEntradaNotaFiscal.Comando(
+                        "Fornecedor", numero, recebimento.minusDays(1), recebimento, itens))
+                .nota()
+                .getId();
     }
 
     @Test
@@ -73,7 +79,8 @@ class ConsultarNotasFiscaisTest {
     void porId() {
         UUID id = registrar("1", LocalDate.of(2026, 9, 1), "A1", "A2");
 
-        assertThat(consultar.porId(id).itens()).extracting(l -> l.getNumeroLote())
+        assertThat(consultar.porId(id).itens())
+                .extracting(l -> l.getNumeroLote())
                 .containsExactlyInAnyOrder("A1", "A2");
         assertThatThrownBy(() -> consultar.porId(UUID.randomUUID()))
                 .isInstanceOf(NotaFiscalNaoEncontradaException.class);
@@ -104,7 +111,8 @@ class ConsultarNotasFiscaisTest {
         var porNumero = consultar.pesquisar(new FiltroNotasFiscais("nf-2", null, null), PedidoDePagina.de(0, 25));
         var porFornecedor = consultar.pesquisar(new FiltroNotasFiscais("FORNEC", null, null), PedidoDePagina.de(0, 25));
         var porPeriodo = consultar.pesquisar(
-                new FiltroNotasFiscais(null, LocalDate.of(2026, 9, 1), LocalDate.of(2026, 9, 30)), PedidoDePagina.de(0, 25));
+                new FiltroNotasFiscais(null, LocalDate.of(2026, 9, 1), LocalDate.of(2026, 9, 30)),
+                PedidoDePagina.de(0, 25));
 
         assertThat(porNumero.itens()).extracting(n -> n.nota().getNumero()).containsExactly("NF-200");
         assertThat(porFornecedor.total()).isEqualTo(2);

@@ -6,7 +6,6 @@ import com.krsoliveira.pcp.domain.ordem.FiltroOrdens;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducaoRepository;
 import com.krsoliveira.pcp.domain.ordem.OrdenacaoDeOrdens;
-
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -25,8 +24,7 @@ public class ConsultarOrdensProducao {
     }
 
     public OrdemProducao porId(UUID id) {
-        return repositorio.buscarPorId(id)
-                .orElseThrow(() -> new OrdemProducaoNaoEncontradaException(id));
+        return repositorio.buscarPorId(id).orElseThrow(() -> new OrdemProducaoNaoEncontradaException(id));
     }
 
     public List<OrdemProducao> listar() {

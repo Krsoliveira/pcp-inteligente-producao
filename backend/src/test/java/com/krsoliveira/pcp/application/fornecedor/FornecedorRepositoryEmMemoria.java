@@ -6,7 +6,6 @@ import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
 import com.krsoliveira.pcp.domain.fornecedor.FiltroFornecedores;
 import com.krsoliveira.pcp.domain.fornecedor.Fornecedor;
 import com.krsoliveira.pcp.domain.fornecedor.FornecedorRepository;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -48,12 +47,16 @@ public class FornecedorRepositoryEmMemoria implements FornecedorRepository {
 
     @Override
     public Optional<Fornecedor> buscarOutroComNome(String nome, UUID id) {
-        return porId.values().stream().filter(f -> f.nome().equalsIgnoreCase(nome) && !f.id().equals(id)).findFirst();
+        return porId.values().stream()
+                .filter(f -> f.nome().equalsIgnoreCase(nome) && !f.id().equals(id))
+                .findFirst();
     }
 
     @Override
     public Optional<Fornecedor> buscarOutroComCnpj(String cnpj, UUID id) {
-        return porId.values().stream().filter(f -> cnpj.equals(f.cnpj()) && !f.id().equals(id)).findFirst();
+        return porId.values().stream()
+                .filter(f -> cnpj.equals(f.cnpj()) && !f.id().equals(id))
+                .findFirst();
     }
 
     @Override

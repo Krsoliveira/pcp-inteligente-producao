@@ -1,9 +1,24 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
 import com.krsoliveira.pcp.ComApiDeTeste;
 import com.krsoliveira.pcp.ComFornecedoresDeTeste;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.RepeatedTest;
@@ -19,22 +34,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
-import java.util.function.Supplier;
-
-import static org.assertj.core.api.Assertions.assertThat;
-
 /**
  * Estorno de consumo (ADR-0041) de ponta a ponta, com PostgreSQL real: genealogia, restrição de unicidade ao relançar,
  * volta atrás da transação e estornos simultâneos. Cada teste cria os próprios lotes.
@@ -42,12 +41,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
-                "app.admin.nome=Administrador de Teste",
-                "app.admin.email=admin@pcp.com",
-                "app.admin.senha=Senha@123",
-                "pcp.seguranca.rate-limit.login=1000",
-                "pcp.seguranca.rate-limit.registrar=1000",
-                "pcp.seguranca.rate-limit.trocar-senha=1000"
+            "app.admin.nome=Administrador de Teste",
+            "app.admin.email=admin@pcp.com",
+            "app.admin.senha=Senha@123",
+            "pcp.seguranca.rate-limit.login=1000",
+            "pcp.seguranca.rate-limit.registrar=1000",
+            "pcp.seguranca.rate-limit.trocar-senha=1000"
         })
 @BancoDeTesteIsolado
 @ComFornecedoresDeTeste
@@ -63,6 +62,7 @@ class EstornoDeConsumoApiTest {
 
     @Autowired
     private ApiDeTeste rest;
+
     @Autowired
     private JdbcTemplate jdbc;
 
@@ -79,13 +79,23 @@ class EstornoDeConsumoApiTest {
         aco = material("Aço", "MATERIA_PRIMA", "kg");
         cola = material("Cola", "MATERIA_PRIMA", "kg");
         produto = material("Viga", "PRODUTO_ACABADO", "un");
-        lista = idDe(rest.postForEntity("/api/v1/listas-tecnicas", comAuth(Map.of("materialId", produto, "versao", "v1",
-                "itens", List.of(Map.of("materialComponenteId", aco, "quantidadePlanejada", 8, "unidadeDeMedida", "kg")))), Void.class));
+        lista = idDe(rest.postForEntity(
+                "/api/v1/listas-tecnicas",
+                comAuth(Map.of(
+                        "materialId",
+                        produto,
+                        "versao",
+                        "v1",
+                        "itens",
+                        List.of(Map.of(
+                                "materialComponenteId", aco, "quantidadePlanejada", 8, "unidadeDeMedida", "kg")))),
+                Void.class));
         rest.exchange("/api/v1/listas-tecnicas/" + lista + "/ativar", HttpMethod.PATCH, comAuth(null), Void.class);
     }
 
     @Test
-    @DisplayName("CA-01, CA-04 e CA-10: devolve 80 kg, deixa a linha pendente, registra na trilha e aceita relançar o mesmo lote")
+    @DisplayName(
+            "CA-01, CA-04 e CA-10: devolve 80 kg, deixa a linha pendente, registra na trilha e aceita relançar o mesmo lote")
     void estornaERelanca() {
         String lote = novoLote(aco, 80);
         String ordem = ordemEmProducao();
@@ -97,8 +107,10 @@ class EstornoDeConsumoApiTest {
 
         assertThat(saldo(lote)).isEqualByComparingTo("80");
         assertThat(lote(lote)).containsEntry("status", "DISPONIVEL");
-        assertThat(consumosDa(ordem)).singleElement().satisfies(c -> assertThat(c).containsEntry("registrado", false)
-                .containsEntry("quantidadeConsumida", null));
+        assertThat(consumosDa(ordem))
+                .singleElement()
+                .satisfies(c ->
+                        assertThat(c).containsEntry("registrado", false).containsEntry("quantidadeConsumida", null));
 
         Map<String, Object> daOrdem = evento("ORDEM_PRODUCAO", ordem, "CONSUMO_ESTORNADO");
         assertThat(daOrdem).containsEntry("usuario", "admin@pcp.com");
@@ -164,9 +176,13 @@ class EstornoDeConsumoApiTest {
         String consumo = consumoDe(ordem, aco);
         registrar(ordem, consumo, Map.of(lote, 80));
 
-        assertThat(estornar(token, ordemEmProducao(), consumo, MOTIVO).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
-        assertThat(estornar(token, ordem, UUID.randomUUID().toString(), MOTIVO).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
-        assertThat(estornar(token, UUID.randomUUID().toString(), consumo, MOTIVO).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(estornar(token, ordemEmProducao(), consumo, MOTIVO).getStatusCode())
+                .isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(estornar(token, ordem, UUID.randomUUID().toString(), MOTIVO).getStatusCode())
+                .isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(estornar(token, UUID.randomUUID().toString(), consumo, MOTIVO)
+                        .getStatusCode())
+                .isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(saldo(lote)).isEqualByComparingTo("20");
     }
 
@@ -177,14 +193,16 @@ class EstornoDeConsumoApiTest {
         String consumo = consumoDe(ordem, aco);
 
         assertThat(estornar(token, ordem, consumo, "   ").getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-        assertThat(estornar(token, ordem, consumo, "x".repeat(501)).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(estornar(token, ordem, consumo, "x".repeat(501)).getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
     @Test
     @DisplayName("CA-11: falha no último lote desfaz tudo: nenhum saldo muda e a linha continua registrada")
     void tudoOuNada() {
         List<String> lotes = List.of(novoLote(aco, 50), novoLote(aco, 50)).stream()
-                .sorted(Comparator.comparing(UUID::fromString)).toList();
+                .sorted(Comparator.comparing(UUID::fromString))
+                .toList();
         String primeiro = lotes.get(0);
         String ultimo = lotes.get(1);
         String ordem = ordemEmProducao();
@@ -195,8 +213,12 @@ class EstornoDeConsumoApiTest {
 
         assertThat(estornar(token, ordem, consumo, MOTIVO).getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
 
-        assertThat(saldo(primeiro)).as("o primeiro lote já tinha recebido o saldo").isEqualByComparingTo("10");
-        assertThat(consumosDa(ordem)).singleElement().satisfies(c -> assertThat(c).containsEntry("registrado", true));
+        assertThat(saldo(primeiro))
+                .as("o primeiro lote já tinha recebido o saldo")
+                .isEqualByComparingTo("10");
+        assertThat(consumosDa(ordem))
+                .singleElement()
+                .satisfies(c -> assertThat(c).containsEntry("registrado", true));
         assertThat(destinos(primeiro)).hasSize(1);
         assertThat(eventos("LOTE", primeiro, "LOTE_ESTORNADO")).isEmpty();
     }
@@ -210,7 +232,8 @@ class EstornoDeConsumoApiTest {
         String ordem = ordemEmProducao();
         String consumo = consumoDe(ordem, aco);
         registrar(ordem, consumo, Map.of(lote, 80));
-        Supplier<Integer> chamada = () -> estornar(token, ordem, consumo, MOTIVO).getStatusCode().value();
+        Supplier<Integer> chamada =
+                () -> estornar(token, ordem, consumo, MOTIVO).getStatusCode().value();
 
         assertThat(emParalelo(chamada, chamada)).containsExactlyInAnyOrder(204, 422);
 
@@ -241,10 +264,14 @@ class EstornoDeConsumoApiTest {
         String consumo = consumoDe(ordem, aco);
         registrar(ordem, consumo, Map.of(lote, 80));
 
-        assertThat(rest.postForEntity(ORDENS + "/" + ordem + "/consumos/" + consumo + "/estorno",
-                new HttpEntity<>(Map.of("motivo", MOTIVO), jsonSemAuth()), Map.class).getStatusCode())
+        assertThat(rest.postForEntity(
+                                ORDENS + "/" + ordem + "/consumos/" + consumo + "/estorno",
+                                new HttpEntity<>(Map.of("motivo", MOTIVO), jsonSemAuth()),
+                                Map.class)
+                        .getStatusCode())
                 .isEqualTo(HttpStatus.UNAUTHORIZED);
-        String registra = usuarioComPerfil("registra@pcp.com", perfil("Só registra", "CONSUMO_REGISTRAR", "CONSUMO_VISUALIZAR"));
+        String registra =
+                usuarioComPerfil("registra@pcp.com", perfil("Só registra", "CONSUMO_REGISTRAR", "CONSUMO_VISUALIZAR"));
         assertThat(estornar(registra, ordem, consumo, MOTIVO).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(saldo(lote)).isEqualByComparingTo("20");
         String estorna = usuarioComPerfil("estorna@pcp.com", perfil("Só estorna", "CONSUMO_ESTORNAR"));
@@ -266,7 +293,8 @@ class EstornoDeConsumoApiTest {
     }
 
     @Test
-    @DisplayName("CA-15: lista os lotes do consumo e quanto volta a cada um; pendente vem vazia, e outra ordem responde 404")
+    @DisplayName(
+            "CA-15: lista os lotes do consumo e quanto volta a cada um; pendente vem vazia, e outra ordem responde 404")
     void lotesDoConsumo() {
         String primeiro = novoLote(aco, 30);
         String segundo = novoLote(aco, 100);
@@ -275,12 +303,15 @@ class EstornoDeConsumoApiTest {
         assertThat(lotesDo(token, ordem, consumo, List.class).getBody()).isEmpty();
         registrar(ordem, consumo, Map.of(primeiro, 30, segundo, 50));
 
-        List<Map<String, Object>> lotes = lotesDo(token, ordem, consumo, List.class).getBody();
+        List<Map<String, Object>> lotes =
+                lotesDo(token, ordem, consumo, List.class).getBody();
 
-        assertThat(lotes).extracting(l -> l.get("loteId") + " " + ((Number) l.get("quantidade")).intValue() + " "
+        assertThat(lotes)
+                .extracting(l -> l.get("loteId") + " " + ((Number) l.get("quantidade")).intValue() + " "
                         + l.get("unidadeDeMedida") + " " + l.get("status"))
                 .containsExactlyInAnyOrder(primeiro + " 30 KG CONSUMIDO", segundo + " 50 KG DISPONIVEL");
-        assertThat(lotesDo(token, ordemEmProducao(), consumo, Map.class).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(lotesDo(token, ordemEmProducao(), consumo, Map.class).getStatusCode())
+                .isEqualTo(HttpStatus.NOT_FOUND);
     }
 
     @Test
@@ -289,9 +320,15 @@ class EstornoDeConsumoApiTest {
         String ordem = ordemEmProducao();
         String consumo = consumoDe(ordem, aco);
 
-        assertThat(rest.exchange(caminhoDosLotes(ordem, consumo), HttpMethod.GET, new HttpEntity<>(jsonSemAuth()), Map.class)
-                .getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
-        String consulta = usuarioComPerfil("consulta-lotes@pcp.com", perfil("Consulta sem estorno", "CONSUMO_VISUALIZAR"));
+        assertThat(rest.exchange(
+                                caminhoDosLotes(ordem, consumo),
+                                HttpMethod.GET,
+                                new HttpEntity<>(jsonSemAuth()),
+                                Map.class)
+                        .getStatusCode())
+                .isEqualTo(HttpStatus.UNAUTHORIZED);
+        String consulta =
+                usuarioComPerfil("consulta-lotes@pcp.com", perfil("Consulta sem estorno", "CONSUMO_VISUALIZAR"));
         assertThat(lotesDo(consulta, ordem, consumo, Map.class).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
         String estorna = usuarioComPerfil("estorna-lotes@pcp.com", perfil("Estorna e vê lotes", "CONSUMO_ESTORNAR"));
         assertThat(lotesDo(estorna, ordem, consumo, List.class).getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -308,51 +345,108 @@ class EstornoDeConsumoApiTest {
     }
 
     private ResponseEntity<Map> estornar(String tokenDoUsuario, String ordem, String consumo, String motivo) {
-        return rest.exchange(ORDENS + "/" + ordem + "/consumos/" + consumo + "/estorno", HttpMethod.POST,
-                comToken(tokenDoUsuario, Map.of("motivo", motivo)), Map.class);
+        return rest.exchange(
+                ORDENS + "/" + ordem + "/consumos/" + consumo + "/estorno",
+                HttpMethod.POST,
+                comToken(tokenDoUsuario, Map.of("motivo", motivo)),
+                Map.class);
     }
 
     /** Registra os 80 kg planejados, divididos pelos lotes informados. */
     private void registrar(String ordem, String consumo, Map<String, Integer> porLote) {
-        ResponseEntity<Map> resposta = rest.exchange(ORDENS + "/" + ordem + "/consumos/" + consumo, HttpMethod.PATCH,
-                comAuth(Map.of("quantidadeConsumida", 80, "alocacoes", porLote.entrySet().stream()
-                        .map(e -> Map.of("loteId", e.getKey(), "quantidade", e.getValue())).toList())), Map.class);
-        assertThat(resposta.getStatusCode()).as(String.valueOf(resposta.getBody())).isEqualTo(HttpStatus.OK);
+        ResponseEntity<Map> resposta = rest.exchange(
+                ORDENS + "/" + ordem + "/consumos/" + consumo,
+                HttpMethod.PATCH,
+                comAuth(Map.of(
+                        "quantidadeConsumida",
+                        80,
+                        "alocacoes",
+                        porLote.entrySet().stream()
+                                .map(e -> Map.of("loteId", e.getKey(), "quantidade", e.getValue()))
+                                .toList())),
+                Map.class);
+        assertThat(resposta.getStatusCode())
+                .as(String.valueOf(resposta.getBody()))
+                .isEqualTo(HttpStatus.OK);
     }
 
     private int adicionar(String ordem, String materialId, String lote, int quantidade) {
-        return rest.postForEntity(ORDENS + "/" + ordem + "/consumos", comAuth(Map.of("materialId", materialId,
-                "quantidadeConsumida", quantidade, "justificativa", "Faltou na lista",
-                "alocacoes", List.of(Map.of("loteId", lote, "quantidade", quantidade)))), Map.class).getStatusCode().value();
+        return rest.postForEntity(
+                        ORDENS + "/" + ordem + "/consumos",
+                        comAuth(Map.of(
+                                "materialId",
+                                materialId,
+                                "quantidadeConsumida",
+                                quantidade,
+                                "justificativa",
+                                "Faltou na lista",
+                                "alocacoes",
+                                List.of(Map.of("loteId", lote, "quantidade", quantidade)))),
+                        Map.class)
+                .getStatusCode()
+                .value();
     }
 
     private int concluir(String ordem) {
-        Map<String, Object> corpo = Map.of("quantidadeProduzida", 10, "dataFabricacao", LocalDate.now().toString(),
-                "dataValidade", LocalDate.now().plusYears(1).toString());
-        return rest.exchange(ORDENS + "/" + ordem + "/concluir", HttpMethod.POST, comAuth(corpo), String.class).getStatusCode().value();
+        Map<String, Object> corpo = Map.of(
+                "quantidadeProduzida",
+                10,
+                "dataFabricacao",
+                LocalDate.now().toString(),
+                "dataValidade",
+                LocalDate.now().plusYears(1).toString());
+        return rest.exchange(ORDENS + "/" + ordem + "/concluir", HttpMethod.POST, comAuth(corpo), String.class)
+                .getStatusCode()
+                .value();
     }
 
     private String consumoDe(String ordem, String materialId) {
-        return consumosDa(ordem).stream().filter(c -> materialId.equals(c.get("materialId")))
-                .map(c -> (String) c.get("id")).findFirst().orElseThrow();
+        return consumosDa(ordem).stream()
+                .filter(c -> materialId.equals(c.get("materialId")))
+                .map(c -> (String) c.get("id"))
+                .findFirst()
+                .orElseThrow();
     }
 
     private List<Map<String, Object>> consumosDa(String ordem) {
-        return rest.exchange(ORDENS + "/" + ordem + "/consumos", HttpMethod.GET, comAuth(null), List.class).getBody();
+        return rest.exchange(ORDENS + "/" + ordem + "/consumos", HttpMethod.GET, comAuth(null), List.class)
+                .getBody();
     }
 
     private String novoLote(String materialId, int quantidade) {
         String numero = "L-EST-" + (++sequencia);
-        assertThat(rest.postForEntity("/api/v1/notas-fiscais", comAuth(Map.of(
-                "fornecedor", "Fornecedor", "numero", "NF-EST-" + sequencia, "dataEmissao", "2026-08-01", "dataRecebimento", "2026-08-02",
-                "itens", List.of(Map.of("materialId", materialId, "quantidade", quantidade, "numeroLote", numero,
-                        "dataFabricacao", "2026-07-01", "dataValidade", LocalDate.now().plusYears(3).toString())))), String.class)
-                .getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(rest.postForEntity(
+                                "/api/v1/notas-fiscais",
+                                comAuth(Map.of(
+                                        "fornecedor",
+                                        "Fornecedor",
+                                        "numero",
+                                        "NF-EST-" + sequencia,
+                                        "dataEmissao",
+                                        "2026-08-01",
+                                        "dataRecebimento",
+                                        "2026-08-02",
+                                        "itens",
+                                        List.of(Map.of(
+                                                "materialId",
+                                                materialId,
+                                                "quantidade",
+                                                quantidade,
+                                                "numeroLote",
+                                                numero,
+                                                "dataFabricacao",
+                                                "2026-07-01",
+                                                "dataValidade",
+                                                LocalDate.now().plusYears(3).toString())))),
+                                String.class)
+                        .getStatusCode())
+                .isEqualTo(HttpStatus.CREATED);
         return jdbc.queryForObject("SELECT id::text FROM lote WHERE numero_lote = ?", String.class, numero);
     }
 
     private Map<String, Object> lote(String id) {
-        return rest.exchange("/api/v1/lotes/" + id, HttpMethod.GET, comAuth(null), Map.class).getBody();
+        return rest.exchange("/api/v1/lotes/" + id, HttpMethod.GET, comAuth(null), Map.class)
+                .getBody();
     }
 
     private BigDecimal saldo(String lote) {
@@ -360,8 +454,10 @@ class EstornoDeConsumoApiTest {
     }
 
     private List<Map<String, Object>> destinos(String lote) {
-        return (List<Map<String, Object>>) rest.exchange("/api/v1/lotes/" + lote + "/rastreabilidade", HttpMethod.GET,
-                comAuth(null), Map.class).getBody().get("destinos");
+        return (List<Map<String, Object>>)
+                rest.exchange("/api/v1/lotes/" + lote + "/rastreabilidade", HttpMethod.GET, comAuth(null), Map.class)
+                        .getBody()
+                        .get("destinos");
     }
 
     private Map<String, Object> evento(String tipo, String id, String acao) {
@@ -371,8 +467,13 @@ class EstornoDeConsumoApiTest {
     }
 
     private List<Map<String, Object>> eventos(String tipo, String id, String acao) {
-        return (List<Map<String, Object>>) rest.exchange("/api/v1/auditoria/eventos?tipoEntidade=" + tipo + "&entidadeId=" + id
-                + "&acao=" + acao, HttpMethod.GET, comAuth(null), Map.class).getBody().get("itens");
+        return (List<Map<String, Object>>) rest.exchange(
+                        "/api/v1/auditoria/eventos?tipoEntidade=" + tipo + "&entidadeId=" + id + "&acao=" + acao,
+                        HttpMethod.GET,
+                        comAuth(null),
+                        Map.class)
+                .getBody()
+                .get("itens");
     }
 
     private List<Integer> emParalelo(Supplier<Integer> primeira, Supplier<Integer> segunda) throws Exception {
@@ -387,23 +488,31 @@ class EstornoDeConsumoApiTest {
                 }));
             }
             largada.countDown();
-            return List.of(futuros.get(0).get(30, TimeUnit.SECONDS), futuros.get(1).get(30, TimeUnit.SECONDS));
+            return List.of(
+                    futuros.get(0).get(30, TimeUnit.SECONDS), futuros.get(1).get(30, TimeUnit.SECONDS));
         } finally {
             pool.shutdownNow();
         }
     }
 
     private String perfil(String nome, String... permissoes) {
-        return idDe(rest.postForEntity("/api/v1/acessos/perfis",
-                comAuth(Map.of("nome", nome, "descricao", "", "permissoes", List.of(permissoes))), Map.class));
+        return idDe(rest.postForEntity(
+                "/api/v1/acessos/perfis",
+                comAuth(Map.of("nome", nome, "descricao", "", "permissoes", List.of(permissoes))),
+                Map.class));
     }
 
     private String usuarioComPerfil(String email, String perfilId) {
-        rest.postForEntity("/api/v1/acessos/usuarios", comAuth(Map.of("nome", "Operador", "email", email,
-                "senhaProvisoria", SENHA, "perfilId", perfilId)), Map.class);
+        rest.postForEntity(
+                "/api/v1/acessos/usuarios",
+                comAuth(Map.of("nome", "Operador", "email", email, "senhaProvisoria", SENHA, "perfilId", perfilId)),
+                Map.class);
         String provisorio = login(email, SENHA);
-        rest.exchange("/api/v1/acessos/minha-senha", HttpMethod.PUT,
-                comToken(provisorio, Map.of("senhaAtual", SENHA, "novaSenha", SENHA + "!nova")), Void.class);
+        rest.exchange(
+                "/api/v1/acessos/minha-senha",
+                HttpMethod.PUT,
+                comToken(provisorio, Map.of("senhaAtual", SENHA, "novaSenha", SENHA + "!nova")),
+                Void.class);
         return login(email, SENHA + "!nova");
     }
 
@@ -415,25 +524,53 @@ class EstornoDeConsumoApiTest {
     }
 
     private String criarOrdem() {
-        ResponseEntity<Map> resposta = rest.postForEntity(ORDENS, comAuth(Map.of(
-                "codigo", "OP-EST-" + (++sequencia), "materialId", produto, "listaTecnicaId", lista, "centroDeTrabalho", "Usinagem CNC",
-                "quantidade", 10, "inicioPlanejado", LocalDate.now().toString(), "fimPlanejado", LocalDate.now().plusDays(10).toString())), Map.class);
+        ResponseEntity<Map> resposta = rest.postForEntity(
+                ORDENS,
+                comAuth(Map.of(
+                        "codigo",
+                        "OP-EST-" + (++sequencia),
+                        "materialId",
+                        produto,
+                        "listaTecnicaId",
+                        lista,
+                        "centroDeTrabalho",
+                        "Usinagem CNC",
+                        "quantidade",
+                        10,
+                        "inicioPlanejado",
+                        LocalDate.now().toString(),
+                        "fimPlanejado",
+                        LocalDate.now().plusDays(10).toString())),
+                Map.class);
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         return (String) resposta.getBody().get("id");
     }
 
     private void avancar(String ordemId, String status) {
-        assertThat(rest.exchange(ORDENS + "/" + ordemId + "/status", HttpMethod.PATCH, comAuth(Map.of("status", status)), Map.class)
-                .getStatusCode()).as("avançar para " + status).isEqualTo(HttpStatus.OK);
+        assertThat(rest.exchange(
+                                ORDENS + "/" + ordemId + "/status",
+                                HttpMethod.PATCH,
+                                comAuth(Map.of("status", status)),
+                                Map.class)
+                        .getStatusCode())
+                .as("avançar para " + status)
+                .isEqualTo(HttpStatus.OK);
     }
 
     private String login(String email, String senha) {
-        return (String) rest.postForEntity("/api/v1/auth/login", new HttpEntity<>(Map.of("email", email, "senha", senha), jsonSemAuth()), Map.class)
-                .getBody().get("token");
+        return (String) rest.postForEntity(
+                        "/api/v1/auth/login",
+                        new HttpEntity<>(Map.of("email", email, "senha", senha), jsonSemAuth()),
+                        Map.class)
+                .getBody()
+                .get("token");
     }
 
     private String material(String descricao, String tipo, String unidade) {
-        return idDe(rest.postForEntity("/api/v1/materiais", comAuth(Map.of("descricao", descricao, "tipo", tipo, "unidadeDeMedida", unidade)), Void.class));
+        return idDe(rest.postForEntity(
+                "/api/v1/materiais",
+                comAuth(Map.of("descricao", descricao, "tipo", tipo, "unidadeDeMedida", unidade)),
+                Void.class));
     }
 
     private static String idDe(ResponseEntity<?> resposta) {

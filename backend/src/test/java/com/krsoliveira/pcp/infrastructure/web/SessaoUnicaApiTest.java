@@ -1,13 +1,23 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
-import com.krsoliveira.pcp.ApiDeTeste;
-import com.krsoliveira.pcp.BancoDeTesteIsolado;
-import com.krsoliveira.pcp.ComApiDeTeste;
-import com.krsoliveira.pcp.infrastructure.security.JwtService;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
+import com.krsoliveira.pcp.ApiDeTeste;
+import com.krsoliveira.pcp.BancoDeTesteIsolado;
+import com.krsoliveira.pcp.ComApiDeTeste;
+import com.krsoliveira.pcp.infrastructure.security.JwtService;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -23,27 +33,16 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.Callable;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-
-import static org.assertj.core.api.Assertions.assertThat;
-
 /** Sessão única por usuário (ADR-0046): os critérios de aceite da spec 2026-12-sessao-unica, no banco real. */
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
-                "app.admin.nome=Administrador de Teste",
-                "app.admin.email=admin@pcp.com",
-                "app.admin.senha=Senha@123",
-                "pcp.seguranca.rate-limit.login=1000",
-                "pcp.seguranca.rate-limit.registrar=1000",
-                "pcp.seguranca.rate-limit.trocar-senha=1000"
+            "app.admin.nome=Administrador de Teste",
+            "app.admin.email=admin@pcp.com",
+            "app.admin.senha=Senha@123",
+            "pcp.seguranca.rate-limit.login=1000",
+            "pcp.seguranca.rate-limit.registrar=1000",
+            "pcp.seguranca.rate-limit.trocar-senha=1000"
         })
 @BancoDeTesteIsolado
 @ComApiDeTeste
@@ -93,7 +92,8 @@ class SessaoUnicaApiTest {
         ResponseEntity<Map> recusada = eu(antiga);
 
         exigirSubstituida(recusada);
-        assertThat(recusada.getHeaders().getContentType().isCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)).isTrue();
+        assertThat(recusada.getHeaders().getContentType().isCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .isTrue();
         assertThat(recusada.getBody()).containsEntry("status", 401).containsKeys("title", "detail");
         assertThat(eu(nova).getStatusCode()).isEqualTo(HttpStatus.OK);
     }
@@ -112,7 +112,8 @@ class SessaoUnicaApiTest {
     }
 
     @Test
-    @DisplayName("CA-03: errar a senha da conta não encerra a sessão de quem está dentro (o limite de tentativas está em SessaoComLimiteDeLoginApiTest)")
+    @DisplayName(
+            "CA-03: errar a senha da conta não encerra a sessão de quem está dentro (o limite de tentativas está em SessaoComLimiteDeLoginApiTest)")
     void loginRecusadoNaoEncerraSessao() {
         String email = cadastrar("ca03@teste.local");
         String sessao = login(email);
@@ -145,7 +146,8 @@ class SessaoUnicaApiTest {
         login(desativado);
 
         Thread.sleep(PARA_O_SEGUNDO_VIRAR_MS);
-        assertThat(trocarSenha(atualDeQuemTrocou).getStatusCode().is2xxSuccessful()).isTrue();
+        assertThat(trocarSenha(atualDeQuemTrocou).getStatusCode().is2xxSuccessful())
+                .isTrue();
         acaoDoAdmin(desativado, "/desativar");
 
         exigirSemCodigo(eu(antigaDeQuemTrocou));
@@ -172,7 +174,8 @@ class SessaoUnicaApiTest {
             List<String> tokens = emParalelo(() -> login(email), () -> login(email));
 
             assertThat(tokens.stream().map(t -> eu(t).getStatusCode().value()).toList())
-                    .as("rodada %d", rodada).containsExactlyInAnyOrder(200, 401);
+                    .as("rodada %d", rodada)
+                    .containsExactlyInAnyOrder(200, 401);
         }
     }
 
@@ -181,17 +184,27 @@ class SessaoUnicaApiTest {
     void loginETrocaDePerfilSimultaneos() throws Exception {
         String email = cadastrar("ca07@teste.local");
         String admin = login("admin@pcp.com", "Senha@123");
-        List<Map<String, Object>> perfis = rest.exchange(ACESSOS + "/perfis", HttpMethod.GET, comToken(admin, null), List.class).getBody();
+        List<Map<String, Object>> perfis = rest.exchange(
+                        ACESSOS + "/perfis", HttpMethod.GET, comToken(admin, null), List.class)
+                .getBody();
         List<Object> alternados = perfis.stream().map(p -> p.get("id")).limit(2).toList();
         String usuario = ACESSOS + "/usuarios/" + idDoUsuario(admin, email) + "/perfil";
         for (int rodada = 0; rodada < RODADAS; rodada++) {
             Object perfil = alternados.get(rodada % 2);
-            List<Object> respostas = emParalelo(() -> login(email), () -> rest.exchange(usuario, HttpMethod.PATCH,
-                    comToken(admin, Map.of("perfilId", perfil)), Map.class).getStatusCode().value());
+            List<Object> respostas = emParalelo(
+                    () -> login(email),
+                    () -> rest.exchange(
+                                    usuario, HttpMethod.PATCH, comToken(admin, Map.of("perfilId", perfil)), Map.class)
+                            .getStatusCode()
+                            .value());
 
             assertThat(respostas.get(1)).isEqualTo(200);
-            assertThat(eu((String) respostas.get(0)).getStatusCode()).as("sessão nova, rodada %d", rodada).isEqualTo(HttpStatus.OK);
-            assertThat(usuario(admin, email).toString()).as("perfil novo, rodada %d", rodada).contains(perfil.toString());
+            assertThat(eu((String) respostas.get(0)).getStatusCode())
+                    .as("sessão nova, rodada %d", rodada)
+                    .isEqualTo(HttpStatus.OK);
+            assertThat(usuario(admin, email).toString())
+                    .as("perfil novo, rodada %d", rodada)
+                    .contains(perfil.toString());
         }
     }
 
@@ -228,8 +241,10 @@ class SessaoUnicaApiTest {
 
         eu(antiga);
 
-        List<String> mensagens = registros.list.stream().map(ILoggingEvent::getFormattedMessage).toList();
-        assertThat(mensagens).containsOnlyOnce("sessao_substituida usuario=c***@teste.local requisicao=GET /api/v1/acessos/eu");
+        List<String> mensagens =
+                registros.list.stream().map(ILoggingEvent::getFormattedMessage).toList();
+        assertThat(mensagens)
+                .containsOnlyOnce("sessao_substituida usuario=c***@teste.local requisicao=GET /api/v1/acessos/eu");
         assertThat(mensagens).noneMatch(m -> m.contains(email) || m.contains(antiga) || m.contains("sid"));
     }
 
@@ -240,8 +255,11 @@ class SessaoUnicaApiTest {
         String antiga = login(email);
         login(email);
 
-        ResponseEntity<Map> resposta = rest.exchange("/api/v1/auth/login", HttpMethod.POST,
-                comToken(antiga, Map.of("email", email, "senha", SENHA)), Map.class);
+        ResponseEntity<Map> resposta = rest.exchange(
+                "/api/v1/auth/login",
+                HttpMethod.POST,
+                comToken(antiga, Map.of("email", email, "senha", SENHA)),
+                Map.class);
 
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(eu((String) resposta.getBody().get("token")).getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -257,7 +275,8 @@ class SessaoUnicaApiTest {
         assertThat(resposta.getBody()).isNull();
     }
 
-    private static <T> List<T> emParalelo(Callable<? extends T> primeira, Callable<? extends T> segunda) throws Exception {
+    private static <T> List<T> emParalelo(Callable<? extends T> primeira, Callable<? extends T> segunda)
+            throws Exception {
         ExecutorService pool = Executors.newFixedThreadPool(2);
         try {
             CountDownLatch largada = new CountDownLatch(1);
@@ -277,12 +296,16 @@ class SessaoUnicaApiTest {
     }
 
     private String cadastrar(String email) {
-        rest.postForEntity("/api/v1/auth/registrar", comToken(null, Map.of("nome", "Pessoa", "email", email, "senha", SENHA)), Void.class);
+        rest.postForEntity(
+                "/api/v1/auth/registrar",
+                comToken(null, Map.of("nome", "Pessoa", "email", email, "senha", SENHA)),
+                Void.class);
         return email;
     }
 
     private ResponseEntity<Map> tentarLogin(String email, String senha) {
-        return rest.postForEntity("/api/v1/auth/login", comToken(null, Map.of("email", email, "senha", senha)), Map.class);
+        return rest.postForEntity(
+                "/api/v1/auth/login", comToken(null, Map.of("email", email, "senha", senha)), Map.class);
     }
 
     private String login(String email) {
@@ -298,14 +321,23 @@ class SessaoUnicaApiTest {
     }
 
     private ResponseEntity<Map> trocarSenha(String token) {
-        return rest.exchange(ACESSOS + "/minha-senha", HttpMethod.PUT,
-                comToken(token, Map.of("senhaAtual", SENHA, "novaSenha", SENHA_NOVA)), Map.class);
+        return rest.exchange(
+                ACESSOS + "/minha-senha",
+                HttpMethod.PUT,
+                comToken(token, Map.of("senhaAtual", SENHA, "novaSenha", SENHA_NOVA)),
+                Map.class);
     }
 
     private void acaoDoAdmin(String email, String acao) {
         String admin = login("admin@pcp.com", "Senha@123");
-        assertThat(rest.exchange(ACESSOS + "/usuarios/" + idDoUsuario(admin, email) + acao, HttpMethod.POST,
-                comToken(admin, null), Void.class).getStatusCode().is2xxSuccessful()).isTrue();
+        assertThat(rest.exchange(
+                                ACESSOS + "/usuarios/" + idDoUsuario(admin, email) + acao,
+                                HttpMethod.POST,
+                                comToken(admin, null),
+                                Void.class)
+                        .getStatusCode()
+                        .is2xxSuccessful())
+                .isTrue();
     }
 
     private String idDoUsuario(String admin, String email) {
@@ -313,8 +345,13 @@ class SessaoUnicaApiTest {
     }
 
     private Map<String, Object> usuario(String admin, String email) {
-        List<Map<String, Object>> usuarios = rest.exchange(ACESSOS + "/usuarios", HttpMethod.GET, comToken(admin, null), List.class).getBody();
-        return usuarios.stream().filter(u -> email.equals(u.get("email"))).findFirst().orElseThrow();
+        List<Map<String, Object>> usuarios = rest.exchange(
+                        ACESSOS + "/usuarios", HttpMethod.GET, comToken(admin, null), List.class)
+                .getBody();
+        return usuarios.stream()
+                .filter(u -> email.equals(u.get("email")))
+                .findFirst()
+                .orElseThrow();
     }
 
     private static HttpEntity<Object> comToken(String token, Object corpo) {

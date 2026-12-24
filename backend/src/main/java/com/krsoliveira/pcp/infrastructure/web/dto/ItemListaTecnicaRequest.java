@@ -5,12 +5,10 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-
 import java.math.BigDecimal;
 import java.util.UUID;
 
 public record ItemListaTecnicaRequest(
-
         @NotNull(message = "O ID do material componente é obrigatório.")
         UUID materialComponenteId,
 
@@ -20,11 +18,9 @@ public record ItemListaTecnicaRequest(
 
         @NotBlank(message = "A unidade de medida do componente é obrigatória.")
         @Size(max = 10, message = "A unidade de medida deve ter no máximo 10 caracteres.")
-        String unidadeDeMedida
+        String unidadeDeMedida) {
 
-) {
     public CadastrarListaTecnica.ItemComando paraComando() {
-        return new CadastrarListaTecnica.ItemComando(
-                materialComponenteId, quantidadePlanejada, unidadeDeMedida);
+        return new CadastrarListaTecnica.ItemComando(materialComponenteId, quantidadePlanejada, unidadeDeMedida);
     }
 }

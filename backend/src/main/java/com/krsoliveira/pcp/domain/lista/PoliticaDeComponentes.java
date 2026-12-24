@@ -4,7 +4,6 @@ import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.domain.material.TipoMaterial;
 import com.krsoliveira.pcp.domain.ordem.TipoOrdem;
-
 import java.util.Collection;
 
 /**
@@ -26,12 +25,15 @@ public final class PoliticaDeComponentes {
     /** Valida os componentes de uma lista do material {@code produzido}. */
     public static void validarLista(Material produzido, Collection<Material> componentes) {
         if (produzido.getTipo() == TipoMaterial.SEMIACABADO) return;
-        componentes.stream().filter(PoliticaDeComponentes::ehProdutoAcabado).findFirst().ifPresent(acabado -> {
-            throw new RegraDeNegocioException(
-                    "O produto acabado %s não pode ser componente da lista de %s: só listas de semiacabado "
-                            .formatted(acabado.getCodigo(), produzido.getCodigo())
-                            + "(conversão) consomem produto acabado.");
-        });
+        componentes.stream()
+                .filter(PoliticaDeComponentes::ehProdutoAcabado)
+                .findFirst()
+                .ifPresent(acabado -> {
+                    throw new RegraDeNegocioException(
+                            "O produto acabado %s não pode ser componente da lista de %s: só listas de semiacabado "
+                                            .formatted(acabado.getCodigo(), produzido.getCodigo())
+                                    + "(conversão) consomem produto acabado.");
+                });
     }
 
     /** Valida a criação de uma ordem para {@code produzido}, com esses componentes e esse tipo (pode ser nulo). */
@@ -50,9 +52,8 @@ public final class PoliticaDeComponentes {
     /** Valida um item adicionado ao consumo de uma ordem deste tipo (pode ser nulo): produto acabado só na Conversão. */
     public static void validarItemAdicionado(Material item, TipoOrdem tipo) {
         if (ehProdutoAcabado(item) && (tipo == null || !tipo.isConversao())) {
-            throw new RegraDeNegocioException(
-                    "O produto acabado %s só pode ser consumido em ordem do tipo Conversão."
-                            .formatted(item.getCodigo()));
+            throw new RegraDeNegocioException("O produto acabado %s só pode ser consumido em ordem do tipo Conversão."
+                    .formatted(item.getCodigo()));
         }
     }
 

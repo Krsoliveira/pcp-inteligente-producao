@@ -1,9 +1,21 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
 import com.krsoliveira.pcp.ComApiDeTeste;
 import com.krsoliveira.pcp.ComFornecedoresDeTeste;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.RepeatedTest;
@@ -17,19 +29,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.function.Supplier;
-
-import static org.assertj.core.api.Assertions.assertThat;
-
 /**
  * Duas requisições ao mesmo tempo sobre a mesma ordem. Só o PostgreSQL real mostra a corrida: as duas liam o estado
  * antigo, passavam na checagem e gravavam, gerando dois lotes na conclusão e baixa de saldo em dobro no consumo.
@@ -38,12 +37,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
-                "app.admin.nome=Administrador de Teste",
-                "app.admin.email=admin@pcp.com",
-                "app.admin.senha=Senha@123",
-                "pcp.seguranca.rate-limit.login=1000",
-                "pcp.seguranca.rate-limit.registrar=1000",
-                "pcp.seguranca.rate-limit.trocar-senha=1000"
+            "app.admin.nome=Administrador de Teste",
+            "app.admin.email=admin@pcp.com",
+            "app.admin.senha=Senha@123",
+            "pcp.seguranca.rate-limit.login=1000",
+            "pcp.seguranca.rate-limit.registrar=1000",
+            "pcp.seguranca.rate-limit.trocar-senha=1000"
         })
 @BancoDeTesteIsolado
 @ComFornecedoresDeTeste
@@ -69,19 +68,61 @@ class ConcorrenciaDaOrdemApiTest {
 
     @BeforeAll
     void prepararMassa() {
-        token = (String) rest.postForEntity("/api/v1/auth/login",
-                new HttpEntity<>(Map.of("email", "admin@pcp.com", "senha", "Senha@123"), json()), Map.class)
-                .getBody().get("token");
+        token = (String) rest.postForEntity(
+                        "/api/v1/auth/login",
+                        new HttpEntity<>(Map.of("email", "admin@pcp.com", "senha", "Senha@123"), json()),
+                        Map.class)
+                .getBody()
+                .get("token");
         aco = material("Aço", "MATERIA_PRIMA", "kg");
         produto = material("Viga", "PRODUTO_ACABADO", "un");
-        lista = idDe(rest.postForEntity("/api/v1/listas-tecnicas", comAuth(Map.of("materialId", produto, "versao", "v1",
-                "itens", List.of(Map.of("materialComponenteId", aco, "quantidadePlanejada", 2.5, "unidadeDeMedida", "kg")))), Void.class));
+        lista = idDe(rest.postForEntity(
+                "/api/v1/listas-tecnicas",
+                comAuth(Map.of(
+                        "materialId",
+                        produto,
+                        "versao",
+                        "v1",
+                        "itens",
+                        List.of(Map.of(
+                                "materialComponenteId", aco, "quantidadePlanejada", 2.5, "unidadeDeMedida", "kg")))),
+                Void.class));
         rest.exchange("/api/v1/listas-tecnicas/" + lista + "/ativar", HttpMethod.PATCH, comAuth(null), Void.class);
-        rest.postForEntity("/api/v1/notas-fiscais", comAuth(Map.of(
-                "fornecedor", "Fornecedor", "numero", "NF-CONCORRENCIA", "dataEmissao", "2026-08-01", "dataRecebimento", "2026-08-02",
-                "itens", List.of(
-                        Map.of("materialId", aco, "quantidade", 5000, "numeroLote", "ACO-A", "dataFabricacao", "2026-07-01", "dataValidade", "2031-01-01"),
-                        Map.of("materialId", aco, "quantidade", 5000, "numeroLote", "ACO-B", "dataFabricacao", "2026-07-01", "dataValidade", "2031-01-01")))),
+        rest.postForEntity(
+                "/api/v1/notas-fiscais",
+                comAuth(Map.of(
+                        "fornecedor",
+                        "Fornecedor",
+                        "numero",
+                        "NF-CONCORRENCIA",
+                        "dataEmissao",
+                        "2026-08-01",
+                        "dataRecebimento",
+                        "2026-08-02",
+                        "itens",
+                        List.of(
+                                Map.of(
+                                        "materialId",
+                                        aco,
+                                        "quantidade",
+                                        5000,
+                                        "numeroLote",
+                                        "ACO-A",
+                                        "dataFabricacao",
+                                        "2026-07-01",
+                                        "dataValidade",
+                                        "2031-01-01"),
+                                Map.of(
+                                        "materialId",
+                                        aco,
+                                        "quantidade",
+                                        5000,
+                                        "numeroLote",
+                                        "ACO-B",
+                                        "dataFabricacao",
+                                        "2026-07-01",
+                                        "dataValidade",
+                                        "2031-01-01")))),
                 Void.class);
         List<Map<String, Object>> lotes = lotesDisponiveis();
         loteA = idDoLote(lotes, "ACO-A");
@@ -96,7 +137,9 @@ class ConcorrenciaDaOrdemApiTest {
 
         assertThat(emParalelo(concluir, concluir)).containsExactlyInAnyOrder(200, 422);
 
-        assertThat(rest.exchange("/api/v1/lotes?ordemProducaoId=" + ordem, HttpMethod.GET, comAuth(null), List.class).getBody()).hasSize(1);
+        assertThat(rest.exchange("/api/v1/lotes?ordemProducaoId=" + ordem, HttpMethod.GET, comAuth(null), List.class)
+                        .getBody())
+                .hasSize(1);
     }
 
     @RepeatedTest(REPETICOES)
@@ -148,7 +191,9 @@ class ConcorrenciaDaOrdemApiTest {
         List<Integer> respostas = emParalelo(() -> concluir(ordem), () -> cancelar(ordem));
 
         assertThat(respostas).containsExactlyInAnyOrder(200, 422);
-        int lotes = rest.exchange("/api/v1/lotes?ordemProducaoId=" + ordem, HttpMethod.GET, comAuth(null), List.class).getBody().size();
+        int lotes = rest.exchange("/api/v1/lotes?ordemProducaoId=" + ordem, HttpMethod.GET, comAuth(null), List.class)
+                .getBody()
+                .size();
         assertThat(lotes).isEqualTo(respostas.get(0) == 200 ? 1 : 0);
     }
 
@@ -156,9 +201,24 @@ class ConcorrenciaDaOrdemApiTest {
     @DisplayName("criar duas ordens com o mesmo código ao mesmo tempo: a segunda recebe conflito, não erro do sistema")
     void cadastroSimultaneoComMesmoCodigo() throws Exception {
         String codigo = "OP-DUP-" + (++sequencia);
-        Map<String, Object> corpo = Map.of("codigo", codigo, "materialId", produto, "listaTecnicaId", lista, "centroDeTrabalho", "Usinagem CNC",
-                "quantidade", 10, "inicioPlanejado", LocalDate.now().toString(), "fimPlanejado", LocalDate.now().plusDays(10).toString());
-        Supplier<Integer> criar = () -> rest.postForEntity(ORDENS, comAuth(corpo), String.class).getStatusCode().value();
+        Map<String, Object> corpo = Map.of(
+                "codigo",
+                codigo,
+                "materialId",
+                produto,
+                "listaTecnicaId",
+                lista,
+                "centroDeTrabalho",
+                "Usinagem CNC",
+                "quantidade",
+                10,
+                "inicioPlanejado",
+                LocalDate.now().toString(),
+                "fimPlanejado",
+                LocalDate.now().plusDays(10).toString());
+        Supplier<Integer> criar = () -> rest.postForEntity(ORDENS, comAuth(corpo), String.class)
+                .getStatusCode()
+                .value();
 
         assertThat(emParalelo(criar, criar)).containsExactlyInAnyOrder(201, 409);
     }
@@ -186,20 +246,38 @@ class ConcorrenciaDaOrdemApiTest {
     }
 
     private int concluir(String ordem) {
-        Map<String, Object> corpo = Map.of("quantidadeProduzida", 10, "dataFabricacao", LocalDate.now().toString(),
-                "dataValidade", LocalDate.now().plusYears(1).toString());
-        return rest.exchange(ORDENS + "/" + ordem + "/concluir", HttpMethod.POST, comAuth(corpo), String.class).getStatusCode().value();
+        Map<String, Object> corpo = Map.of(
+                "quantidadeProduzida",
+                10,
+                "dataFabricacao",
+                LocalDate.now().toString(),
+                "dataValidade",
+                LocalDate.now().plusYears(1).toString());
+        return rest.exchange(ORDENS + "/" + ordem + "/concluir", HttpMethod.POST, comAuth(corpo), String.class)
+                .getStatusCode()
+                .value();
     }
 
     private int registrar(String ordem, String consumo, String lote) {
-        Map<String, Object> corpo = Map.of("quantidadeConsumida", new BigDecimal(CONSUMO),
-                "alocacoes", List.of(Map.of("loteId", lote, "quantidade", new BigDecimal(CONSUMO))));
-        return rest.exchange(ORDENS + "/" + ordem + "/consumos/" + consumo, HttpMethod.PATCH, comAuth(corpo), String.class).getStatusCode().value();
+        Map<String, Object> corpo = Map.of(
+                "quantidadeConsumida",
+                new BigDecimal(CONSUMO),
+                "alocacoes",
+                List.of(Map.of("loteId", lote, "quantidade", new BigDecimal(CONSUMO))));
+        return rest.exchange(
+                        ORDENS + "/" + ordem + "/consumos/" + consumo, HttpMethod.PATCH, comAuth(corpo), String.class)
+                .getStatusCode()
+                .value();
     }
 
     private int cancelar(String ordem) {
-        return rest.exchange(ORDENS + "/" + ordem + "/status", HttpMethod.PATCH, comAuth(Map.of("status", "CANCELADA")), String.class)
-                .getStatusCode().value();
+        return rest.exchange(
+                        ORDENS + "/" + ordem + "/status",
+                        HttpMethod.PATCH,
+                        comAuth(Map.of("status", "CANCELADA")),
+                        String.class)
+                .getStatusCode()
+                .value();
     }
 
     private String ordemComConsumoRegistrado() {
@@ -209,37 +287,73 @@ class ConcorrenciaDaOrdemApiTest {
     }
 
     private String ordemEmProducao() {
-        ResponseEntity<Map> criada = rest.postForEntity(ORDENS, comAuth(Map.of(
-                "codigo", "OP-CC-" + (++sequencia), "materialId", produto, "listaTecnicaId", lista, "centroDeTrabalho", "Usinagem CNC",
-                "quantidade", 10, "inicioPlanejado", LocalDate.now().toString(), "fimPlanejado", LocalDate.now().plusDays(10).toString())), Map.class);
+        ResponseEntity<Map> criada = rest.postForEntity(
+                ORDENS,
+                comAuth(Map.of(
+                        "codigo",
+                        "OP-CC-" + (++sequencia),
+                        "materialId",
+                        produto,
+                        "listaTecnicaId",
+                        lista,
+                        "centroDeTrabalho",
+                        "Usinagem CNC",
+                        "quantidade",
+                        10,
+                        "inicioPlanejado",
+                        LocalDate.now().toString(),
+                        "fimPlanejado",
+                        LocalDate.now().plusDays(10).toString())),
+                Map.class);
         assertThat(criada.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         String ordem = (String) criada.getBody().get("id");
         for (String status : List.of("LIBERADA", "EM_PRODUCAO")) {
-            assertThat(rest.exchange(ORDENS + "/" + ordem + "/status", HttpMethod.PATCH, comAuth(Map.of("status", status)), Map.class)
-                    .getStatusCode()).isEqualTo(HttpStatus.OK);
+            assertThat(rest.exchange(
+                                    ORDENS + "/" + ordem + "/status",
+                                    HttpMethod.PATCH,
+                                    comAuth(Map.of("status", status)),
+                                    Map.class)
+                            .getStatusCode())
+                    .isEqualTo(HttpStatus.OK);
         }
         return ordem;
     }
 
     private String consumoDa(String ordem) {
-        List<Map<String, Object>> consumos = rest.exchange(ORDENS + "/" + ordem + "/consumos", HttpMethod.GET, comAuth(null), List.class).getBody();
+        List<Map<String, Object>> consumos = rest.exchange(
+                        ORDENS + "/" + ordem + "/consumos", HttpMethod.GET, comAuth(null), List.class)
+                .getBody();
         return (String) consumos.get(0).get("id");
     }
 
     private BigDecimal saldoTotal() {
-        return lotesDisponiveis().stream().map(l -> new BigDecimal(String.valueOf(l.get("saldo")))).reduce(BigDecimal.ZERO, BigDecimal::add);
+        return lotesDisponiveis().stream()
+                .map(l -> new BigDecimal(String.valueOf(l.get("saldo"))))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     private List<Map<String, Object>> lotesDisponiveis() {
-        return rest.exchange("/api/v1/lotes?materialId=" + aco + "&disponiveis=true", HttpMethod.GET, comAuth(null), List.class).getBody();
+        return rest.exchange(
+                        "/api/v1/lotes?materialId=" + aco + "&disponiveis=true",
+                        HttpMethod.GET,
+                        comAuth(null),
+                        List.class)
+                .getBody();
     }
 
     private static String idDoLote(List<Map<String, Object>> lotes, String numero) {
-        return (String) lotes.stream().filter(l -> numero.equals(l.get("numeroLote"))).findFirst().orElseThrow().get("id");
+        return (String) lotes.stream()
+                .filter(l -> numero.equals(l.get("numeroLote")))
+                .findFirst()
+                .orElseThrow()
+                .get("id");
     }
 
     private String material(String descricao, String tipo, String unidade) {
-        return idDe(rest.postForEntity("/api/v1/materiais", comAuth(Map.of("descricao", descricao, "tipo", tipo, "unidadeDeMedida", unidade)), Void.class));
+        return idDe(rest.postForEntity(
+                "/api/v1/materiais",
+                comAuth(Map.of("descricao", descricao, "tipo", tipo, "unidadeDeMedida", unidade)),
+                Void.class));
     }
 
     private static String idDe(ResponseEntity<?> resposta) {

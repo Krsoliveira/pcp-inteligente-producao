@@ -27,7 +27,11 @@ public class CadastrarCentroDeTrabalho {
                 throw new NomeDeCentroJaUtilizadoException(centro.nome());
             }
             centros.salvar(centro);
-            ctx.registrar(TipoEntidade.CENTRO_DE_TRABALHO, centro.id(), centro.nome(), AcaoAuditoria.CRIADO,
+            ctx.registrar(
+                    TipoEntidade.CENTRO_DE_TRABALHO,
+                    centro.id(),
+                    centro.nome(),
+                    AcaoAuditoria.CRIADO,
                     Detalhes.com("nome", centro.nome()).e("descricao", centro.descricao()));
             return centro;
         });

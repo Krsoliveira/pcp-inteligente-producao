@@ -6,7 +6,6 @@ import com.krsoliveira.pcp.domain.auditoria.FiltroEventos;
 import com.krsoliveira.pcp.domain.auditoria.OrdemDosEventos;
 import com.krsoliveira.pcp.domain.auditoria.Pagina;
 import com.krsoliveira.pcp.domain.auditoria.TrilhaDeAuditoria;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -37,14 +36,15 @@ public class TrilhaDeAuditoriaEmMemoria implements TrilhaDeAuditoria {
         List<EventoAuditoria> filtrados = eventos.stream()
                 .filter(e -> f.tipoEntidade() == null || e.getTipoEntidade() == f.tipoEntidade())
                 .filter(e -> f.entidadeId() == null || e.getEntidadeId().equals(f.entidadeId()))
-                .filter(e -> f.usuario() == null || e.getUsuario().equalsIgnoreCase(f.usuario().trim()))
+                .filter(e -> f.usuario() == null
+                        || e.getUsuario().equalsIgnoreCase(f.usuario().trim()))
                 .filter(e -> f.acao() == null || e.getAcao() == f.acao())
                 .filter(e -> f.de() == null || !e.getOcorridoEm().isBefore(f.de()))
                 .filter(e -> f.ate() == null || e.getOcorridoEm().isBefore(f.ate()))
                 .sorted(ordem == OrdemDosEventos.MAIS_ANTIGOS_PRIMEIRO ? cronologica : cronologica.reversed())
                 .toList();
-        List<EventoAuditoria> fatia = filtrados.stream()
-                .skip((long) pagina * tamanho).limit(tamanho).toList();
+        List<EventoAuditoria> fatia =
+                filtrados.stream().skip((long) pagina * tamanho).limit(tamanho).toList();
         return new Pagina<>(fatia, pagina, tamanho, filtrados.size());
     }
 

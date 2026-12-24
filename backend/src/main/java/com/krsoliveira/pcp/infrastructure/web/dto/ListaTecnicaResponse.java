@@ -2,7 +2,6 @@ package com.krsoliveira.pcp.infrastructure.web.dto;
 
 import com.krsoliveira.pcp.domain.lista.ListaTecnica;
 import com.krsoliveira.pcp.domain.lista.StatusListaTecnica;
-
 import com.krsoliveira.pcp.domain.material.Material;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -29,8 +28,7 @@ public record ListaTecnicaResponse(
         String materialCodigo,
         String materialDescricao,
         // Número legível da lista (LT-0001), igual em todas as versões.
-        String numeroLista
-) {
+        String numeroLista) {
     /** Os ids de material (o produzido e os componentes) que a resposta destas listas precisa nomear. */
     public static Set<UUID> materiaisCitados(Collection<ListaTecnica> listas) {
         Set<UUID> ids = new HashSet<>();
@@ -50,14 +48,15 @@ public record ListaTecnicaResponse(
                 lista.getVersao(),
                 lista.getQuantidadeBase(),
                 lista.getStatus(),
-                lista.getItens().stream().map(item -> ItemListaTecnicaResponse.de(item, materiais)).toList(),
+                lista.getItens().stream()
+                        .map(item -> ItemListaTecnicaResponse.de(item, materiais))
+                        .toList(),
                 lista.getCriadaEm(),
                 lista.getAtualizadaEm(),
                 lista.getAssinatura().criadoPor(),
                 lista.getAssinatura().alteradoPor(),
                 material == null ? null : material.getCodigo(),
                 material == null ? null : material.getDescricao(),
-                lista.getNumeroFormatado()
-        );
+                lista.getNumeroFormatado());
     }
 }

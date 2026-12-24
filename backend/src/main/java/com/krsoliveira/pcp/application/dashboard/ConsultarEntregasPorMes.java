@@ -3,7 +3,6 @@ package com.krsoliveira.pcp.application.dashboard;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducaoRepository;
 import com.krsoliveira.pcp.domain.ordem.StatusOrdemProducao;
-
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;

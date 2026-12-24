@@ -1,9 +1,8 @@
 package com.krsoliveira.pcp.infrastructure.security;
 
+import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import java.util.regex.Pattern;
 
 /**
  * Registra, em log, os eventos de segurança que ajudam a investigar abuso: login, sessão substituída, acesso
@@ -23,8 +22,7 @@ public final class EventosDeSeguranca {
     private static final Pattern CONTROLE = Pattern.compile("\\p{Cntrl}");
     private static final String SEM_USUARIO = "anonimo";
 
-    private EventosDeSeguranca() {
-    }
+    private EventosDeSeguranca() {}
 
     public static void loginComSucesso(String email) {
         LOG.info("login_sucesso usuario={}", mascarar(email));
@@ -35,12 +33,18 @@ public final class EventosDeSeguranca {
     }
 
     public static void acessoNegado(String usuario, String metodo, String caminho) {
-        LOG.warn("acesso_negado usuario={} requisicao={} {}", mascarar(usuario), apenasImprimiveis(metodo),
+        LOG.warn(
+                "acesso_negado usuario={} requisicao={} {}",
+                mascarar(usuario),
+                apenasImprimiveis(metodo),
                 apenasImprimiveis(caminho));
     }
 
     public static void sessaoSubstituida(String usuario, String metodo, String caminho) {
-        LOG.warn("sessao_substituida usuario={} requisicao={} {}", mascarar(usuario), apenasImprimiveis(metodo),
+        LOG.warn(
+                "sessao_substituida usuario={} requisicao={} {}",
+                mascarar(usuario),
+                apenasImprimiveis(metodo),
                 apenasImprimiveis(caminho));
     }
 
@@ -58,7 +62,9 @@ public final class EventosDeSeguranca {
             return "***";
         }
         String inicial = apenasImprimiveis(email.substring(0, 1));
-        String dominio = CARACTERE_INVALIDO_NO_DOMINIO.matcher(email.substring(arroba + 1)).replaceAll("?");
+        String dominio = CARACTERE_INVALIDO_NO_DOMINIO
+                .matcher(email.substring(arroba + 1))
+                .replaceAll("?");
         if (dominio.length() > TAMANHO_MAXIMO_DO_DOMINIO) {
             dominio = dominio.substring(0, TAMANHO_MAXIMO_DO_DOMINIO);
         }

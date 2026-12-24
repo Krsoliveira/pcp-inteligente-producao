@@ -4,6 +4,9 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.Set;
+import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpMethod;
@@ -11,10 +14,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-
-import java.io.IOException;
-import java.util.Set;
-import java.util.concurrent.TimeUnit;
 
 /**
  * Registra uma linha por requisição que altera dados (POST, PUT, PATCH e DELETE): quem, o quê, o resultado e quanto
@@ -30,8 +29,8 @@ public class AtividadeFilter extends OncePerRequestFilter {
 
     private static final Logger LOG = LoggerFactory.getLogger("pcp.atividade");
 
-    private static final Set<String> METODOS_QUE_ALTERAM = Set.of(
-            HttpMethod.POST.name(), HttpMethod.PUT.name(), HttpMethod.PATCH.name(), HttpMethod.DELETE.name());
+    private static final Set<String> METODOS_QUE_ALTERAM =
+            Set.of(HttpMethod.POST.name(), HttpMethod.PUT.name(), HttpMethod.PATCH.name(), HttpMethod.DELETE.name());
     private static final String PREFIXO_DA_AUTENTICACAO = "/api/v1/auth/";
     private static final int PRIMEIRO_STATUS_DE_ERRO_DO_CLIENTE = 400;
     private static final int PRIMEIRO_STATUS_DE_ERRO_DO_SERVIDOR = 500;

@@ -2,7 +2,6 @@ package com.krsoliveira.pcp.domain.fornecedor;
 
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import com.krsoliveira.pcp.domain.auditoria.Assinatura;
-
 import java.util.UUID;
 
 /**
@@ -17,12 +16,13 @@ public record Fornecedor(UUID id, String nome, String cnpj, boolean ativo, Assin
 
     /** Um fornecedor novo nasce ativo. */
     public static Fornecedor criar(String nome, String cnpj, String usuario) {
-        return new Fornecedor(UUID.randomUUID(), nomeValido(nome), Cnpj.validar(cnpj), true, Assinatura.nova(usuario), 0);
+        return new Fornecedor(
+                UUID.randomUUID(), nomeValido(nome), Cnpj.validar(cnpj), true, Assinatura.nova(usuario), 0);
     }
 
     public Fornecedor alterar(String novoNome, String novoCnpj, String usuario) {
-        return new Fornecedor(id, nomeValido(novoNome), Cnpj.validar(novoCnpj), ativo, assinatura.alterada(usuario),
-                versao + 1);
+        return new Fornecedor(
+                id, nomeValido(novoNome), Cnpj.validar(novoCnpj), ativo, assinatura.alterada(usuario), versao + 1);
     }
 
     /** Deixa de ser aceito em notas novas; as notas e os lotes que já existem não mudam. */

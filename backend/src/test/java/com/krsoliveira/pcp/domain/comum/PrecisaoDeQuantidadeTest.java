@@ -1,15 +1,14 @@
 package com.krsoliveira.pcp.domain.comum;
 
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
+import java.math.BigDecimal;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-
-import java.math.BigDecimal;
-
-import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class PrecisaoDeQuantidadeTest {
 
@@ -17,7 +16,8 @@ class PrecisaoDeQuantidadeTest {
     @ValueSource(strings = {"1", "1.5", "0.0001", "119.9088", "2.50000000", "100"})
     @DisplayName("aceita até 4 casas decimais, sem contar zeros à direita")
     void aceita(String valor) {
-        assertThatCode(() -> PrecisaoDeQuantidade.exigir(new BigDecimal(valor), "A quantidade")).doesNotThrowAnyException();
+        assertThatCode(() -> PrecisaoDeQuantidade.exigir(new BigDecimal(valor), "A quantidade"))
+                .doesNotThrowAnyException();
     }
 
     @ParameterizedTest

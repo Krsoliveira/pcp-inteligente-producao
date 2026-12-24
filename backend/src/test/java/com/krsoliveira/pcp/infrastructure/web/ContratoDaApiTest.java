@@ -1,5 +1,7 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
 import com.krsoliveira.pcp.ComApiDeTeste;
@@ -26,8 +28,6 @@ import tools.jackson.core.util.DefaultPrettyPrinter;
 import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 /**
  * Fotografia do contrato da API: o OpenAPI que a aplicação expõe tem que ser igual ao versionado em
  * {@code docs/api/openapi.json}. Mudou a API, muda o arquivo no mesmo PR, e o diff dele mostra ao revisor o que mudou
@@ -43,6 +43,7 @@ class ContratoDaApiTest {
 
     /** Relativo à pasta backend, onde o Maven roda os testes. */
     private static final Path CONTRATO = Path.of("..", "docs", "api", "openapi.json");
+
     private static final String PROPRIEDADE_ATUALIZAR = "contrato.atualizar";
     private static final String COMO_ATUALIZAR = "O contrato da API mudou e docs/api/openapi.json não. Atualize com "
             + "'mvn -Dtest=ContratoDaApiTest -Dcontrato.atualizar=true test' (pasta backend) e revise o diff.";
@@ -67,20 +68,24 @@ class ContratoDaApiTest {
 
         assertThat(CONTRATO).as(COMO_ATUALIZAR).exists();
         // O git pode entregar o arquivo com CRLF no Windows; o conteúdo é comparado em LF.
-        assertThat(Files.readString(CONTRATO).replace("\r\n", "\n")).as(COMO_ATUALIZAR).isEqualTo(atual);
+        assertThat(Files.readString(CONTRATO).replace("\r\n", "\n"))
+                .as(COMO_ATUALIZAR)
+                .isEqualTo(atual);
     }
 
     @ParameterizedTest(name = "{0} descreve {1}")
     @DisplayName("os tipos que dividiam o nome são documentados com os próprios campos")
     @MethodSource("tiposQueDividiamONome")
     void cadaTipoComOsPropriosCampos(String schema, Class<?> tipo) {
-        Map<String, Object> contrato = JSON.readValue(rest.getForObject("/v3/api-docs", String.class),
-                new TypeReference<Map<String, Object>>() { });
+        Map<String, Object> contrato = JSON.readValue(
+                rest.getForObject("/v3/api-docs", String.class), new TypeReference<Map<String, Object>>() {});
         Map<String, Map<String, Map<String, Map<String, Object>>>> componentes =
                 (Map<String, Map<String, Map<String, Map<String, Object>>>>) contrato.get("components");
 
-        assertThat(componentes.get("schemas").get(schema).get("properties").keySet()).containsExactlyInAnyOrder(
-                Arrays.stream(tipo.getRecordComponents()).map(RecordComponent::getName).toArray(String[]::new));
+        assertThat(componentes.get("schemas").get(schema).get("properties").keySet())
+                .containsExactlyInAnyOrder(Arrays.stream(tipo.getRecordComponents())
+                        .map(RecordComponent::getName)
+                        .toArray(String[]::new));
     }
 
     static Stream<Arguments> tiposQueDividiamONome() {
@@ -93,7 +98,7 @@ class ContratoDaApiTest {
 
     /** Tira o endereço do servidor (a porta muda a cada execução) e ordena as chaves para o texto ser estável. */
     private static String normalizar(String openApi) {
-        Map<String, Object> contrato = JSON.readValue(openApi, new TypeReference<Map<String, Object>>() { });
+        Map<String, Object> contrato = JSON.readValue(openApi, new TypeReference<Map<String, Object>>() {});
         contrato.remove("servers");
         DefaultPrettyPrinter formato = new DefaultPrettyPrinter()
                 .withObjectIndenter(new DefaultIndenter("  ", "\n"))

@@ -6,7 +6,6 @@ import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
 import com.krsoliveira.pcp.domain.auditoria.TipoEntidade;
 import com.krsoliveira.pcp.domain.fornecedor.Fornecedor;
 import com.krsoliveira.pcp.domain.fornecedor.FornecedorRepository;
-
 import java.util.UUID;
 import java.util.function.BiFunction;
 
@@ -34,11 +33,16 @@ public class SituacaoDoFornecedor {
 
     private Fornecedor mudar(UUID id, BiFunction<Fornecedor, String, Fornecedor> mudanca) {
         return execucao.executar(ctx -> {
-            Fornecedor atual = fornecedores.buscarPorIdParaAtualizar(id)
+            Fornecedor atual = fornecedores
+                    .buscarPorIdParaAtualizar(id)
                     .orElseThrow(() -> new FornecedorNaoEncontradoException(id));
             Fornecedor novo = mudanca.apply(atual, ctx.usuario());
             fornecedores.salvar(novo);
-            ctx.registrar(TipoEntidade.FORNECEDOR, novo.id(), novo.nome(), AcaoAuditoria.STATUS_ALTERADO,
+            ctx.registrar(
+                    TipoEntidade.FORNECEDOR,
+                    novo.id(),
+                    novo.nome(),
+                    AcaoAuditoria.STATUS_ALTERADO,
                     Detalhes.vazio().mudanca("status", situacao(atual), situacao(novo)));
             return novo;
         });

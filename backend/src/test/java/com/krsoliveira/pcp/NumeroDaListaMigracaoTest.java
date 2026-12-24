@@ -1,8 +1,6 @@
 package com.krsoliveira.pcp;
 
-import org.flywaydb.core.Flyway;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -12,8 +10,9 @@ import java.sql.SQLException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.flywaydb.core.Flyway;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 /**
  * A V22 numera as listas que já existem. O teste migra até a V21, grava listas "antigas" e só então aplica a V22,
@@ -22,7 +21,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class NumeroDaListaMigracaoTest {
 
     @Test
-    @DisplayName("um número por lista, na ordem de criação da primeira versão; versões da mesma lista compartilham o número")
+    @DisplayName(
+            "um número por lista, na ordem de criação da primeira versão; versões da mesma lista compartilham o número")
     void numeraListasExistentes() throws SQLException {
         var banco = BancoDeTeste.novoBancoParaMigracao(getClass());
         migrar(banco, "21");
@@ -37,10 +37,13 @@ class NumeroDaListaMigracaoTest {
         migrar(banco, "22");
 
         Map<String, Long> numeros = numerosPorVersao(banco);
-        assertThat(numeros).containsEntry("103000002 v1", 1L)
+        assertThat(numeros)
+                .containsEntry("103000002 v1", 1L)
                 .containsEntry("103000001 v1", 2L)
                 .containsEntry("103000001 v2", 2L);
-        assertThat(proximoDaSequencia(banco)).as("a sequência segue do maior número usado").isEqualTo(3L);
+        assertThat(proximoDaSequencia(banco))
+                .as("a sequência segue do maior número usado")
+                .isEqualTo(3L);
     }
 
     @Test
@@ -60,16 +63,22 @@ class NumeroDaListaMigracaoTest {
 
         migrar(banco, "22");
 
-        try (Connection c = conectar(banco); PreparedStatement p = c.prepareStatement(
-                "SELECT is_nullable FROM information_schema.columns WHERE table_name = 'lista_tecnica'"
-                        + " AND column_name = 'numero_lista'"); ResultSet r = p.executeQuery()) {
+        try (Connection c = conectar(banco);
+                PreparedStatement p = c.prepareStatement(
+                        "SELECT is_nullable FROM information_schema.columns WHERE table_name = 'lista_tecnica'"
+                                + " AND column_name = 'numero_lista'");
+                ResultSet r = p.executeQuery()) {
             assertThat(r.next()).isTrue();
             assertThat(r.getString(1)).isEqualTo("NO");
         }
     }
 
     private static void migrar(BancoDeTeste.ConexaoDeTeste banco, String ate) {
-        Flyway.configure().dataSource(banco.url(), banco.usuario(), banco.senha()).target(ate).load().migrate();
+        Flyway.configure()
+                .dataSource(banco.url(), banco.usuario(), banco.senha())
+                .target(ate)
+                .load()
+                .migrate();
     }
 
     private static Connection conectar(BancoDeTeste.ConexaoDeTeste banco) throws SQLException {
@@ -78,10 +87,11 @@ class NumeroDaListaMigracaoTest {
 
     private static UUID gravarMaterial(BancoDeTeste.ConexaoDeTeste banco, String codigo) throws SQLException {
         UUID id = UUID.randomUUID();
-        try (Connection c = conectar(banco); PreparedStatement p = c.prepareStatement(
-                "INSERT INTO material (id, codigo, descricao, tipo, unidade_de_medida, criado_em, atualizado_em,"
-                        + " criado_por, atualizado_por) VALUES (?, ?, 'Teste', 'PRODUTO_ACABADO', 'un', now(), now(),"
-                        + " 'teste', 'teste')")) {
+        try (Connection c = conectar(banco);
+                PreparedStatement p = c.prepareStatement(
+                        "INSERT INTO material (id, codigo, descricao, tipo, unidade_de_medida, criado_em, atualizado_em,"
+                                + " criado_por, atualizado_por) VALUES (?, ?, 'Teste', 'PRODUTO_ACABADO', 'un', now(), now(),"
+                                + " 'teste', 'teste')")) {
             p.setObject(1, id);
             p.setString(2, codigo);
             p.executeUpdate();
@@ -89,12 +99,14 @@ class NumeroDaListaMigracaoTest {
         return id;
     }
 
-    private static void gravarVersao(BancoDeTeste.ConexaoDeTeste banco, UUID materialId, UUID listaId, String versao,
-                                     String criadaEm) throws SQLException {
-        try (Connection c = conectar(banco); PreparedStatement p = c.prepareStatement(
-                "INSERT INTO lista_tecnica (id, material_id, lista_id, versao, status, criada_em, atualizada_em,"
-                        + " criada_por, atualizada_por) VALUES (?, ?, ?, ?, 'ATIVA', CAST(? AS timestamptz),"
-                        + " CAST(? AS timestamptz), 'teste', 'teste')")) {
+    private static void gravarVersao(
+            BancoDeTeste.ConexaoDeTeste banco, UUID materialId, UUID listaId, String versao, String criadaEm)
+            throws SQLException {
+        try (Connection c = conectar(banco);
+                PreparedStatement p = c.prepareStatement(
+                        "INSERT INTO lista_tecnica (id, material_id, lista_id, versao, status, criada_em, atualizada_em,"
+                                + " criada_por, atualizada_por) VALUES (?, ?, ?, ?, 'ATIVA', CAST(? AS timestamptz),"
+                                + " CAST(? AS timestamptz), 'teste', 'teste')")) {
             p.setObject(1, UUID.randomUUID());
             p.setObject(2, materialId);
             p.setObject(3, listaId);
@@ -107,9 +119,11 @@ class NumeroDaListaMigracaoTest {
 
     private static Map<String, Long> numerosPorVersao(BancoDeTeste.ConexaoDeTeste banco) throws SQLException {
         Map<String, Long> numeros = new LinkedHashMap<>();
-        try (Connection c = conectar(banco); PreparedStatement p = c.prepareStatement(
-                "SELECT m.codigo || ' ' || l.versao, l.numero_lista FROM lista_tecnica l"
-                        + " JOIN material m ON m.id = l.material_id"); ResultSet r = p.executeQuery()) {
+        try (Connection c = conectar(banco);
+                PreparedStatement p =
+                        c.prepareStatement("SELECT m.codigo || ' ' || l.versao, l.numero_lista FROM lista_tecnica l"
+                                + " JOIN material m ON m.id = l.material_id");
+                ResultSet r = p.executeQuery()) {
             while (r.next()) {
                 numeros.put(r.getString(1), r.getLong(2));
             }
@@ -118,8 +132,9 @@ class NumeroDaListaMigracaoTest {
     }
 
     private static long proximoDaSequencia(BancoDeTeste.ConexaoDeTeste banco) throws SQLException {
-        try (Connection c = conectar(banco); PreparedStatement p = c.prepareStatement(
-                "SELECT nextval('lista_tecnica_numero_seq')"); ResultSet r = p.executeQuery()) {
+        try (Connection c = conectar(banco);
+                PreparedStatement p = c.prepareStatement("SELECT nextval('lista_tecnica_numero_seq')");
+                ResultSet r = p.executeQuery()) {
             r.next();
             return r.getLong(1);
         }

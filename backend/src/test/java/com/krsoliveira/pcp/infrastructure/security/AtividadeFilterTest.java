@@ -1,10 +1,14 @@
 package com.krsoliveira.pcp.infrastructure.security;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import jakarta.servlet.FilterChain;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -17,11 +21,6 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-import java.nio.charset.StandardCharsets;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-
 class AtividadeFilterTest {
 
     private final AtividadeFilter filtro = new AtividadeFilter();
@@ -33,8 +32,8 @@ class AtividadeFilterTest {
         log = (Logger) LoggerFactory.getLogger("pcp.atividade");
         registros.start();
         log.addAppender(registros);
-        SecurityContextHolder.getContext().setAuthentication(
-                new UsernamePasswordAuthenticationToken("maria@empresa.com", null, List.of()));
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken("maria@empresa.com", null, List.of()));
     }
 
     @AfterEach
@@ -53,7 +52,8 @@ class AtividadeFilterTest {
         assertThat(registros.list).singleElement().satisfies(evento -> {
             assertThat(evento.getLevel()).isEqualTo(Level.INFO);
             assertThat(evento.getFormattedMessage())
-                    .startsWith("requisicao usuario=m***@empresa.com " + metodo + " /api/v1/materiais status=201 duracaoMs=");
+                    .startsWith("requisicao usuario=m***@empresa.com " + metodo
+                            + " /api/v1/materiais status=201 duracaoMs=");
         });
     }
 
@@ -89,7 +89,8 @@ class AtividadeFilterTest {
 
         executar("POST", "/api/v1/materiais", 401);
 
-        assertThat(registros.list).singleElement()
+        assertThat(registros.list)
+                .singleElement()
                 .satisfies(evento -> assertThat(evento.getFormattedMessage()).contains("usuario=anonimo"));
     }
 
@@ -100,10 +101,12 @@ class AtividadeFilterTest {
         request.setQueryString("busca=dado.pessoal@empresa.com");
         request.setContent("{\"senha\":\"Segredo@123\"}".getBytes(StandardCharsets.UTF_8));
 
-        filtro.doFilter(request, new MockHttpServletResponse(), (req, res) -> { });
+        filtro.doFilter(request, new MockHttpServletResponse(), (req, res) -> {});
 
-        assertThat(registros.list).singleElement().satisfies(evento ->
-                assertThat(evento.getFormattedMessage()).doesNotContain("dado.pessoal", "busca", "Segredo"));
+        assertThat(registros.list)
+                .singleElement()
+                .satisfies(evento ->
+                        assertThat(evento.getFormattedMessage()).doesNotContain("dado.pessoal", "busca", "Segredo"));
     }
 
     @Test

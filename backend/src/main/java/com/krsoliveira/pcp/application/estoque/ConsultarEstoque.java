@@ -1,17 +1,15 @@
 package com.krsoliveira.pcp.application.estoque;
 
 import com.krsoliveira.pcp.application.material.MaterialNaoEncontradoException;
+import com.krsoliveira.pcp.domain.auditoria.Pagina;
+import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
 import com.krsoliveira.pcp.domain.estoque.ConsultaEstoque;
+import com.krsoliveira.pcp.domain.estoque.FiltroEstoque;
 import com.krsoliveira.pcp.domain.estoque.PosicaoEstoque;
 import com.krsoliveira.pcp.domain.estoque.ResumoEstoque;
 import com.krsoliveira.pcp.domain.lote.FiltroLotes;
 import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.domain.material.MaterialRepository;
-
-import com.krsoliveira.pcp.domain.auditoria.Pagina;
-import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
-import com.krsoliveira.pcp.domain.estoque.FiltroEstoque;
-
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
@@ -53,7 +51,8 @@ public class ConsultarEstoque {
 
     /** O estoque de um material só, sem ler os lotes dos outros. */
     public ItemEstoque porMaterial(UUID materialId, LocalDate hoje) {
-        Material material = materialRepository.buscarPorId(materialId)
+        Material material = materialRepository
+                .buscarPorId(materialId)
                 .orElseThrow(() -> new MaterialNaoEncontradoException(materialId));
         return new ItemEstoque(material, consultaEstoque.posicaoDe(materialId, hoje));
     }
@@ -61,11 +60,17 @@ public class ConsultarEstoque {
     /** Uma página do estoque que atende ao filtro, na ordem de {@link ConsultaEstoque#pesquisar}. */
     public Pagina<ItemEstoque> pesquisar(FiltroEstoque filtro, PedidoDePagina pedido, LocalDate hoje) {
         Pagina<PosicaoEstoque> posicoes = consultaEstoque.pesquisar(filtro, pedido, hoje);
-        List<UUID> ids = posicoes.itens().stream().map(PosicaoEstoque::materialId).toList();
+        List<UUID> ids =
+                posicoes.itens().stream().map(PosicaoEstoque::materialId).toList();
         Map<UUID, Material> materiais = materialRepository.buscarPorIds(ids).stream()
                 .collect(Collectors.toMap(Material::getId, Function.identity()));
-        return new Pagina<>(posicoes.itens().stream().map(p -> new ItemEstoque(materiais.get(p.materialId()), p)).toList(),
-                posicoes.pagina(), posicoes.tamanho(), posicoes.total());
+        return new Pagina<>(
+                posicoes.itens().stream()
+                        .map(p -> new ItemEstoque(materiais.get(p.materialId()), p))
+                        .toList(),
+                posicoes.pagina(),
+                posicoes.tamanho(),
+                posicoes.total());
     }
 
     public ResumoEstoque resumo(LocalDate hoje) {

@@ -2,7 +2,6 @@ package com.krsoliveira.pcp.domain.centro;
 
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import com.krsoliveira.pcp.domain.auditoria.Assinatura;
-
 import java.util.UUID;
 
 /**
@@ -10,20 +9,26 @@ import java.util.UUID;
  *
  * @param versao soma 1 a cada alteração: quem editou sobre uma versão antiga é recusado (ADR-0034)
  */
-public record CentroDeTrabalho(UUID id, String nome, String descricao, boolean ativo, Assinatura assinatura, long versao) {
+public record CentroDeTrabalho(
+        UUID id, String nome, String descricao, boolean ativo, Assinatura assinatura, long versao) {
 
     public static final int TAMANHO_MAXIMO_DO_NOME = 60;
     public static final int TAMANHO_MAXIMO_DA_DESCRICAO = 200;
 
     /** Um centro novo nasce ativo. */
     public static CentroDeTrabalho criar(String nome, String descricao, String usuario) {
-        return new CentroDeTrabalho(UUID.randomUUID(), nomeValido(nome), descricaoValida(descricao), true,
-                Assinatura.nova(usuario), 0);
+        return new CentroDeTrabalho(
+                UUID.randomUUID(), nomeValido(nome), descricaoValida(descricao), true, Assinatura.nova(usuario), 0);
     }
 
     public CentroDeTrabalho alterar(String novoNome, String novaDescricao, String usuario) {
-        return new CentroDeTrabalho(id, nomeValido(novoNome), descricaoValida(novaDescricao), ativo,
-                assinatura.alterada(usuario), versao + 1);
+        return new CentroDeTrabalho(
+                id,
+                nomeValido(novoNome),
+                descricaoValida(novaDescricao),
+                ativo,
+                assinatura.alterada(usuario),
+                versao + 1);
     }
 
     /** Deixa de ser oferecido a ordens novas; as que já o usam seguem até a conclusão. */
@@ -54,7 +59,8 @@ public record CentroDeTrabalho(UUID id, String nome, String descricao, boolean a
 
     /** Em branco é o mesmo que sem descrição. */
     private static String descricaoValida(String descricao) {
-        return descricao == null || descricao.isBlank() ? null
+        return descricao == null || descricao.isBlank()
+                ? null
                 : ate(descricao.trim(), TAMANHO_MAXIMO_DA_DESCRICAO, "A descrição");
     }
 

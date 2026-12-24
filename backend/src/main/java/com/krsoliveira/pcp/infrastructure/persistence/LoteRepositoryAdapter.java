@@ -1,27 +1,26 @@
 package com.krsoliveira.pcp.infrastructure.persistence;
 
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import org.springframework.data.jpa.domain.Specification;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.domain.Page;
-import jakarta.persistence.criteria.CriteriaBuilder;
-import jakarta.persistence.criteria.Predicate;
-import jakarta.persistence.criteria.Root;
-import com.krsoliveira.pcp.domain.lote.FiltroLotes;
-import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
 import com.krsoliveira.pcp.domain.auditoria.Pagina;
+import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
+import com.krsoliveira.pcp.domain.lote.FiltroLotes;
 import com.krsoliveira.pcp.domain.lote.Lote;
 import com.krsoliveira.pcp.domain.lote.LoteRepository;
 import com.krsoliveira.pcp.domain.lote.StatusLote;
-import org.springframework.stereotype.Repository;
-
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Repository;
 
 /**
  * ADAPTADOR: implementa a porta {@link LoteRepository} usando JPA/PostgreSQL.
@@ -56,20 +55,24 @@ public class LoteRepositoryAdapter implements LoteRepository {
     @Override
     public List<Lote> buscarPorIds(Collection<UUID> ids) {
         if (ids.isEmpty()) return List.of();
-        return springData.findAllById(ids).stream().map(LoteJpaEntity::paraDominio).toList();
+        return springData.findAllById(ids).stream()
+                .map(LoteJpaEntity::paraDominio)
+                .toList();
     }
 
     @Override
     public List<Lote> listarPorOrdens(Collection<UUID> ordemProducaoIds) {
         if (ordemProducaoIds.isEmpty()) return List.of();
         return springData.findByOrdemProducaoIdIn(ordemProducaoIds).stream()
-                .map(LoteJpaEntity::paraDominio).toList();
+                .map(LoteJpaEntity::paraDominio)
+                .toList();
     }
 
     @Override
     public List<Lote> listarDisponiveisPorMaterial(UUID materialId) {
         return springData.disponiveisPorMaterial(materialId).stream()
-                .map(LoteJpaEntity::paraDominio).toList();
+                .map(LoteJpaEntity::paraDominio)
+                .toList();
     }
 
     @Override
@@ -78,7 +81,8 @@ public class LoteRepositoryAdapter implements LoteRepository {
     }
 
     /** A regra de {@link Lote#statusEm} em SQL: vale igual para a pesquisa e para a contagem. */
-    private static Predicate comStatusEm(Root<LoteJpaEntity> lote, CriteriaBuilder cb, StatusLote status, LocalDate hoje) {
+    private static Predicate comStatusEm(
+            Root<LoteJpaEntity> lote, CriteriaBuilder cb, StatusLote status, LocalDate hoje) {
         Predicate gravado = cb.equal(lote.get("status"), status);
         Predicate disponivel = cb.equal(lote.get("status"), StatusLote.DISPONIVEL);
         return switch (status) {
@@ -105,7 +109,8 @@ public class LoteRepositoryAdapter implements LoteRepository {
             }
             if (filtro.indisponiveis()) {
                 condicoes.add(cb.greaterThan(lote.get("saldo"), BigDecimal.ZERO));
-                condicoes.add(cb.or(cb.notEqual(lote.get("status"), StatusLote.DISPONIVEL),
+                condicoes.add(cb.or(
+                        cb.notEqual(lote.get("status"), StatusLote.DISPONIVEL),
                         cb.lessThan(lote.get("dataValidade"), filtro.hoje())));
             }
             if (filtro.busca() != null) {
@@ -119,27 +124,33 @@ public class LoteRepositoryAdapter implements LoteRepository {
         Sort ordenacao = filtro.vencendo()
                 ? Sort.by(Sort.Order.asc("dataValidade"), Sort.Order.asc("numeroLote"))
                 : Sort.by(Sort.Order.desc("criadoEm"), Sort.Order.desc("numeroLote"));
-        Page<LoteJpaEntity> pagina = springData.findAll(criterios, PesquisaJpa.pagina(pedido.pagina(), pedido.tamanho(), ordenacao));
-        return new Pagina<>(pagina.getContent().stream().map(LoteJpaEntity::paraDominio).toList(),
-                pedido.pagina(), pedido.tamanho(), pagina.getTotalElements());
+        Page<LoteJpaEntity> pagina =
+                springData.findAll(criterios, PesquisaJpa.pagina(pedido.pagina(), pedido.tamanho(), ordenacao));
+        return new Pagina<>(
+                pagina.getContent().stream().map(LoteJpaEntity::paraDominio).toList(),
+                pedido.pagina(),
+                pedido.tamanho(),
+                pagina.getTotalElements());
     }
 
     @Override
     public List<Lote> listarTodos() {
-        return springData.findAll().stream()
+        return springData.findAll().stream().map(LoteJpaEntity::paraDominio).toList();
+    }
+
+    @Override
+    public List<Lote> listarPorMaterial(UUID materialId) {
+        return springData.findByMaterialId(materialId).stream()
                 .map(LoteJpaEntity::paraDominio)
                 .toList();
     }
 
     @Override
-    public List<Lote> listarPorMaterial(UUID materialId) {
-        return springData.findByMaterialId(materialId).stream().map(LoteJpaEntity::paraDominio).toList();
-    }
-
-    @Override
     public List<Lote> listarPorNotasFiscais(Collection<UUID> notaFiscalIds) {
         if (notaFiscalIds.isEmpty()) return List.of();
-        return springData.findByNotaFiscalIdIn(notaFiscalIds).stream().map(LoteJpaEntity::paraDominio).toList();
+        return springData.findByNotaFiscalIdIn(notaFiscalIds).stream()
+                .map(LoteJpaEntity::paraDominio)
+                .toList();
     }
 
     @Override
@@ -162,7 +173,8 @@ public class LoteRepositoryAdapter implements LoteRepository {
     public int proximoSequencialProducao(LocalDate data) {
         springData.bloquear(CHAVE_BLOQUEIO_LOTE_PRODUCAO + data.toEpochDay());
         String prefixo = Lote.prefixoLoteProducao(data);
-        return springData.ultimoLoteProducaoDoDia(prefixo)
+        return springData
+                .ultimoLoteProducaoDoDia(prefixo)
                 .filter(ultimo -> ultimo.length() == prefixo.length() + 4)
                 .map(ultimo -> Integer.parseInt(ultimo.substring(prefixo.length())) + 1)
                 .orElse(1);

@@ -1,12 +1,17 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
-import com.krsoliveira.pcp.ApiDeTeste;
-import com.krsoliveira.pcp.BancoDeTesteIsolado;
-import com.krsoliveira.pcp.ComApiDeTeste;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
+import com.krsoliveira.pcp.ApiDeTeste;
+import com.krsoliveira.pcp.BancoDeTesteIsolado;
+import com.krsoliveira.pcp.ComApiDeTeste;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -21,22 +26,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-
 /**
  * Os eventos de segurança chegam ao log (login, login recusado, acesso negado) com o e-mail mascarado e sem senha nem
  * token. O log é lido por um appender temporário do Logback.
  */
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = {
-                "pcp.seguranca.rate-limit.login=1000",
-                "pcp.seguranca.rate-limit.registrar=1000"
-        })
+        properties = {"pcp.seguranca.rate-limit.login=1000", "pcp.seguranca.rate-limit.registrar=1000"})
 @BancoDeTesteIsolado
 @ComApiDeTeste
 @SuppressWarnings({"unchecked", "rawtypes"})
@@ -105,12 +101,24 @@ class EventosDeSegurancaApiTest {
         HttpHeaders cabecalhos = new HttpHeaders();
         cabecalhos.setContentType(MediaType.APPLICATION_JSON);
         cabecalhos.setBearerAuth(token);
-        ResponseEntity<Map> resposta = rest.postForEntity("/api/v1/acessos/usuarios", new HttpEntity<>(Map.of(
-                "nome", "Alguém", "email", "alguem@teste.local", "senhaProvisoria", "Provisoria@1",
-                "perfilId", UUID.randomUUID().toString()), cabecalhos), Map.class);
+        ResponseEntity<Map> resposta = rest.postForEntity(
+                "/api/v1/acessos/usuarios",
+                new HttpEntity<>(
+                        Map.of(
+                                "nome",
+                                "Alguém",
+                                "email",
+                                "alguem@teste.local",
+                                "senhaProvisoria",
+                                "Provisoria@1",
+                                "perfilId",
+                                UUID.randomUUID().toString()),
+                        cabecalhos),
+                Map.class);
 
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
-        assertThat(mensagens()).contains("acesso_negado usuario=c***@teste.local requisicao=POST /api/v1/acessos/usuarios");
+        assertThat(mensagens())
+                .contains("acesso_negado usuario=c***@teste.local requisicao=POST /api/v1/acessos/usuarios");
         assertThat(mensagens()).noneMatch(m -> m.contains(token));
     }
 
@@ -124,14 +132,26 @@ class EventosDeSegurancaApiTest {
         cabecalhos.setBearerAuth(token);
 
         rest.exchange("/api/v1/acessos/eu", HttpMethod.GET, new HttpEntity<>(cabecalhos), Map.class);
-        rest.postForEntity("/api/v1/acessos/usuarios", new HttpEntity<>(Map.of(
-                "nome", "Alguém", "email", "alguem@teste.local", "senhaProvisoria", "Provisoria@1",
-                "perfilId", UUID.randomUUID().toString()), cabecalhos), Map.class);
+        rest.postForEntity(
+                "/api/v1/acessos/usuarios",
+                new HttpEntity<>(
+                        Map.of(
+                                "nome",
+                                "Alguém",
+                                "email",
+                                "alguem@teste.local",
+                                "senhaProvisoria",
+                                "Provisoria@1",
+                                "perfilId",
+                                UUID.randomUUID().toString()),
+                        cabecalhos),
+                Map.class);
 
         assertThat(atividade.list).singleElement().satisfies(evento -> {
             assertThat(evento.getLevel()).isEqualTo(Level.WARN);
             assertThat(evento.getFormattedMessage())
-                    .startsWith("requisicao usuario=d***@teste.local POST /api/v1/acessos/usuarios status=403 duracaoMs=");
+                    .startsWith(
+                            "requisicao usuario=d***@teste.local POST /api/v1/acessos/usuarios status=403 duracaoMs=");
         });
     }
 
@@ -140,7 +160,8 @@ class EventosDeSegurancaApiTest {
     }
 
     private void cadastrar(String email) {
-        rest.postForEntity("/api/v1/auth/registrar", json(Map.of("nome", "Teste", "email", email, "senha", SENHA)), Void.class);
+        rest.postForEntity(
+                "/api/v1/auth/registrar", json(Map.of("nome", "Teste", "email", email, "senha", SENHA)), Void.class);
     }
 
     private ResponseEntity<Map> login(String email, String senha) {

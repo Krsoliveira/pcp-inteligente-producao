@@ -1,7 +1,7 @@
 package com.krsoliveira.pcp.domain.lote;
 
-import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
 import com.krsoliveira.pcp.domain.auditoria.Pagina;
+import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
@@ -40,7 +40,6 @@ public interface LoteRepository {
     long contarPorStatus(StatusLote status, LocalDate hoje);
 
     List<Lote> listarPorOrdemProducao(UUID ordemProducaoId);
-
 
     /** Todos os lotes do material, de qualquer status. */
     List<Lote> listarPorMaterial(UUID materialId);

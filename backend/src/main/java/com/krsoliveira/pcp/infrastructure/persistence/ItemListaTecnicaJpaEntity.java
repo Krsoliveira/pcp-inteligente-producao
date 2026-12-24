@@ -8,7 +8,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-
 import java.math.BigDecimal;
 import java.util.UUID;
 
@@ -37,8 +36,7 @@ public class ItemListaTecnicaJpaEntity {
 
     protected ItemListaTecnicaJpaEntity() {}
 
-    public static ItemListaTecnicaJpaEntity deDominio(ItemListaTecnica item,
-                                                      ListaTecnicaJpaEntity listaTecnica) {
+    public static ItemListaTecnicaJpaEntity deDominio(ItemListaTecnica item, ListaTecnicaJpaEntity listaTecnica) {
         ItemListaTecnicaJpaEntity entity = new ItemListaTecnicaJpaEntity();
         entity.id = item.getId();
         entity.listaTecnica = listaTecnica;
@@ -49,7 +47,6 @@ public class ItemListaTecnicaJpaEntity {
     }
 
     public ItemListaTecnica paraDominio() {
-        return ItemListaTecnica.reconstituir(id, materialComponenteId,
-                quantidadePlanejada, unidadeDeMedida);
+        return ItemListaTecnica.reconstituir(id, materialComponenteId, quantidadePlanejada, unidadeDeMedida);
     }
 }

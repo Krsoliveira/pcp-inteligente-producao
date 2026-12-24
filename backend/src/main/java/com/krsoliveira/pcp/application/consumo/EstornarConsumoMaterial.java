@@ -17,7 +17,6 @@ import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.domain.material.MaterialRepository;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducaoRepository;
-
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -42,12 +41,13 @@ public class EstornarConsumoMaterial {
     private final AlocacaoLoteRepository alocacaoRepository;
     private final ExecucaoAuditada execucao;
 
-    public EstornarConsumoMaterial(ConsumoMaterialRepository consumoRepository,
-                                   OrdemProducaoRepository ordemRepository,
-                                   MaterialRepository materialRepository,
-                                   LoteRepository loteRepository,
-                                   AlocacaoLoteRepository alocacaoRepository,
-                                   ExecucaoAuditada execucao) {
+    public EstornarConsumoMaterial(
+            ConsumoMaterialRepository consumoRepository,
+            OrdemProducaoRepository ordemRepository,
+            MaterialRepository materialRepository,
+            LoteRepository loteRepository,
+            AlocacaoLoteRepository alocacaoRepository,
+            ExecucaoAuditada execucao) {
         this.consumoRepository = consumoRepository;
         this.ordemRepository = ordemRepository;
         this.materialRepository = materialRepository;
@@ -62,9 +62,11 @@ public class EstornarConsumoMaterial {
         String motivo = validarMotivo(comando.motivo());
         execucao.executar(ctx -> {
             // Ordem inexistente: para quem chama, é o consumo informado que não existe nela.
-            OrdemProducao ordem = ordemRepository.buscarPorIdParaAtualizar(comando.ordemProducaoId())
+            OrdemProducao ordem = ordemRepository
+                    .buscarPorIdParaAtualizar(comando.ordemProducaoId())
                     .orElseThrow(() -> new ConsumoMaterialNaoEncontradoException(comando.consumoMaterialId()));
-            ConsumoMaterial consumo = consumoRepository.buscarPorId(comando.consumoMaterialId())
+            ConsumoMaterial consumo = consumoRepository
+                    .buscarPorId(comando.consumoMaterialId())
                     .filter(c -> c.getOrdemProducaoId().equals(ordem.getId()))
                     .orElseThrow(() -> new ConsumoMaterialNaoEncontradoException(comando.consumoMaterialId()));
             ordem.exigirEmProducaoPara("estornar o consumo");
@@ -73,8 +75,10 @@ public class EstornarConsumoMaterial {
             String justificativaAnterior = consumo.getJustificativa();
             consumo.estornar(ctx.usuario());
 
-            String codigoMaterial = materialRepository.buscarPorId(consumo.getMaterialId())
-                    .map(Material::getCodigo).orElse(null);
+            String codigoMaterial = materialRepository
+                    .buscarPorId(consumo.getMaterialId())
+                    .map(Material::getCodigo)
+                    .orElse(null);
             List<String> resumoLotes = devolverAosLotes(ctx, consumo, ordem.getCodigo(), codigoMaterial, motivo);
             alocacaoRepository.excluirPorConsumo(consumo.getId());
             if (consumo.isNaoPlanejado()) {
@@ -83,7 +87,10 @@ public class EstornarConsumoMaterial {
                 consumoRepository.salvar(consumo);
             }
 
-            ctx.registrar(TipoEntidade.ORDEM_PRODUCAO, ordem.getId(), ordem.getCodigo(),
+            ctx.registrar(
+                    TipoEntidade.ORDEM_PRODUCAO,
+                    ordem.getId(),
+                    ordem.getCodigo(),
                     AcaoAuditoria.CONSUMO_ESTORNADO,
                     Detalhes.com("material", codigoMaterial)
                             .e("naoPlanejado", consumo.isNaoPlanejado() ? true : null)
@@ -96,22 +103,28 @@ public class EstornarConsumoMaterial {
         });
     }
 
-    private List<String> devolverAosLotes(ExecucaoAuditada.Contexto ctx, ConsumoMaterial consumo, String codigoOrdem,
-                                          String codigoMaterial, String motivo) {
+    private List<String> devolverAosLotes(
+            ExecucaoAuditada.Contexto ctx,
+            ConsumoMaterial consumo,
+            String codigoOrdem,
+            String codigoMaterial,
+            String motivo) {
         // Sempre na mesma ordem: dois estornos que tocam os mesmos lotes não se bloqueiam mutuamente.
         List<AlocacaoLote> alocacoes = alocacaoRepository.listarPorConsumos(List.of(consumo.getId())).stream()
                 .sorted(Comparator.comparing(AlocacaoLote::getLoteId))
                 .toList();
         List<String> resumo = new ArrayList<>();
         for (AlocacaoLote alocacao : alocacoes) {
-            Lote lote = loteRepository.buscarPorIdParaAtualizar(alocacao.getLoteId())
+            Lote lote = loteRepository
+                    .buscarPorIdParaAtualizar(alocacao.getLoteId())
                     .orElseThrow(() -> new LoteNaoEncontradoException(alocacao.getLoteId()));
             BigDecimal saldoAntes = lote.getSaldo();
             StatusLote statusAntes = lote.getStatus();
 
             lote.receberEstorno(alocacao, ctx.usuario());
             loteRepository.salvar(lote);
-            resumo.add(lote.getNumeroLote() + ": " + alocacao.getQuantidade().stripTrailingZeros().toPlainString());
+            resumo.add(lote.getNumeroLote() + ": "
+                    + alocacao.getQuantidade().stripTrailingZeros().toPlainString());
 
             Detalhes detalhes = Detalhes.com("ordemProducao", codigoOrdem)
                     .e("material", codigoMaterial)
@@ -122,7 +135,8 @@ public class EstornarConsumoMaterial {
             if (lote.getStatus() != statusAntes) {
                 detalhes.mudanca("status", statusAntes, lote.getStatus());
             }
-            ctx.registrar(TipoEntidade.LOTE, lote.getId(), lote.getNumeroLote(), AcaoAuditoria.LOTE_ESTORNADO, detalhes);
+            ctx.registrar(
+                    TipoEntidade.LOTE, lote.getId(), lote.getNumeroLote(), AcaoAuditoria.LOTE_ESTORNADO, detalhes);
         }
         return resumo;
     }

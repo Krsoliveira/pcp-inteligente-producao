@@ -1,23 +1,28 @@
 package com.krsoliveira.pcp.application.auth;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.krsoliveira.pcp.application.acesso.PerfilAcessoRepositoryEmMemoria;
 import com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria;
 import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
-import com.krsoliveira.pcp.application.acesso.PerfilAcessoRepositoryEmMemoria;
 import com.krsoliveira.pcp.domain.usuario.Usuario;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class RegistrarUsuarioTest {
 
     /** Codificador de senha trivial: devolve a senha em claro prefixada para identificação nos asserts. */
     private static final com.krsoliveira.pcp.domain.usuario.CodificadorDeSenha CODIFICADOR_TRIVIAL =
             new com.krsoliveira.pcp.domain.usuario.CodificadorDeSenha() {
-                @Override public String codificar(String senhaPlana) { return "hash:" + senhaPlana; }
-                @Override public boolean verificar(String senhaPlana, String senhaHash) {
+                @Override
+                public String codificar(String senhaPlana) {
+                    return "hash:" + senhaPlana;
+                }
+
+                @Override
+                public boolean verificar(String senhaPlana, String senhaHash) {
                     return senhaHash.equals("hash:" + senhaPlana);
                 }
             };
@@ -30,7 +35,8 @@ class RegistrarUsuarioTest {
     void setUp() {
         usuarioRepository = new UsuarioRepositoryEmMemoria();
         trilha = new TrilhaDeAuditoriaEmMemoria();
-        useCase = new RegistrarUsuario(usuarioRepository, new PerfilAcessoRepositoryEmMemoria(), CODIFICADOR_TRIVIAL, trilha.execucao());
+        useCase = new RegistrarUsuario(
+                usuarioRepository, new PerfilAcessoRepositoryEmMemoria(), CODIFICADOR_TRIVIAL, trilha.execucao());
     }
 
     // -------------------------------------------------------------------------
@@ -88,8 +94,7 @@ class RegistrarUsuarioTest {
     void rejeitalEmailDuplicadoExato() {
         useCase.autocadastrar("Primeiro", "dup@exemplo.com", "senha-valida-1");
 
-        assertThatThrownBy(
-                () -> useCase.autocadastrar("Segundo", "dup@exemplo.com", "senha-valida-2"))
+        assertThatThrownBy(() -> useCase.autocadastrar("Segundo", "dup@exemplo.com", "senha-valida-2"))
                 .isInstanceOf(EmailJaUtilizadoException.class);
     }
 
@@ -98,8 +103,7 @@ class RegistrarUsuarioTest {
     void rejeitaEmailDuplicadoCaseDiferente() {
         useCase.autocadastrar("Primeiro", "dup@exemplo.com", "senha-valida-1");
 
-        assertThatThrownBy(
-                () -> useCase.autocadastrar("Segundo", "DUP@EXEMPLO.COM", "senha-valida-2"))
+        assertThatThrownBy(() -> useCase.autocadastrar("Segundo", "DUP@EXEMPLO.COM", "senha-valida-2"))
                 .isInstanceOf(EmailJaUtilizadoException.class);
     }
 
@@ -110,10 +114,8 @@ class RegistrarUsuarioTest {
     @Test
     @DisplayName("rejeita nome em branco")
     void rejeitaNomeEmBranco() {
-        assertThatThrownBy(
-                () -> useCase.autocadastrar("  ", "x@exemplo.com", "senha-valida"))
+        assertThatThrownBy(() -> useCase.autocadastrar("  ", "x@exemplo.com", "senha-valida"))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Nome");
     }
-
 }

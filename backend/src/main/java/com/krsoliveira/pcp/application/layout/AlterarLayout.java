@@ -5,7 +5,6 @@ import com.krsoliveira.pcp.application.comum.Transacao;
 import com.krsoliveira.pcp.domain.layout.LayoutDeRelatorio;
 import com.krsoliveira.pcp.domain.layout.LayoutDeRelatorioRepository;
 import com.krsoliveira.pcp.domain.layout.OrientacaoDaPagina;
-
 import java.util.List;
 import java.util.UUID;
 
@@ -30,8 +29,8 @@ public class AlterarLayout {
             LayoutDeRelatorio atual = layouts.buscar(comando.id(), dono.idParaGravar())
                     .orElseThrow(() -> new LayoutNaoEncontradoException(comando.id()));
             dono.exigirAcessoAo(atual.relatorio());
-            EdicaoConcorrenteException.exigirVersaoAtual(comando.versao(), atual.versao(),
-                    "O layout \"%s\"".formatted(atual.nome()));
+            EdicaoConcorrenteException.exigirVersaoAtual(
+                    comando.versao(), atual.versao(), "O layout \"%s\"".formatted(atual.nome()));
             LayoutDeRelatorio novo = atual.alterar(comando.nome(), comando.colunas(), comando.orientacao());
             boolean nomeEmUso = layouts.listar(novo.usuarioId(), novo.relatorio()).stream()
                     .anyMatch(outro -> !outro.id().equals(novo.id()) && novo.temOMesmoNomeDe(outro));

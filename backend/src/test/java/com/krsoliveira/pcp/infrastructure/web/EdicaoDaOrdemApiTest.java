@@ -1,8 +1,22 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
 import com.krsoliveira.pcp.ComApiDeTeste;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.RepeatedTest;
@@ -18,30 +32,15 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.Callable;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 /** Edição da ordem em planejamento pela API, com PostgreSQL real: permissão, contrato, transação e corrida. */
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
-                "app.admin.nome=Administrador de Teste",
-                "app.admin.email=admin@pcp.com",
-                "app.admin.senha=Senha@123",
-                "pcp.seguranca.rate-limit.login=1000",
-                "pcp.seguranca.rate-limit.registrar=1000"
+            "app.admin.nome=Administrador de Teste",
+            "app.admin.email=admin@pcp.com",
+            "app.admin.senha=Senha@123",
+            "pcp.seguranca.rate-limit.login=1000",
+            "pcp.seguranca.rate-limit.registrar=1000"
         })
 @BancoDeTesteIsolado
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -86,7 +85,12 @@ class EdicaoDaOrdemApiTest {
         assertThat(resposta.getStatusCode().value()).isEqualTo(200);
         assertThat(resposta.getBody()).containsEntry("quantidade", 20).containsEntry("versao", 1);
         assertThat(planejado(ordem)).isEqualTo(50.0);
-        Map eventos = rest.exchange("/api/v1/auditoria/eventos?entidadeId=" + ordem, HttpMethod.GET, comAuth(token, null), Map.class).getBody();
+        Map eventos = rest.exchange(
+                        "/api/v1/auditoria/eventos?entidadeId=" + ordem,
+                        HttpMethod.GET,
+                        comAuth(token, null),
+                        Map.class)
+                .getBody();
         assertThat((List<Map<String, Object>>) eventos.get("itens")).anySatisfy(e -> {
             assertThat(e).containsEntry("acao", "ALTERADO");
             assertThat(e.get("detalhes")).isEqualTo(Map.of("quantidade", Map.of("de", 10, "para", 20)));
@@ -109,17 +113,29 @@ class EdicaoDaOrdemApiTest {
 
         assertThat(semVersao.getStatusCode().value()).isEqualTo(400);
         assertThat((Map<String, Object>) semVersao.getBody().get("erros")).containsOnlyKeys("versao");
-        assertThat(editar("00000000-0000-0000-0000-000000000000", lista, 20, 0).getStatusCode().value()).isEqualTo(404);
+        assertThat(editar("00000000-0000-0000-0000-000000000000", lista, 20, 0)
+                        .getStatusCode()
+                        .value())
+                .isEqualTo(404);
     }
 
     @Test
     @DisplayName("quem não tem ORDEM_EDITAR recebe 403")
     void semPermissao() {
-        rest.postForEntity("/api/v1/auth/registrar",
-                new HttpEntity<>(Map.of("nome", "Visitante", "email", "visitante@pcp.com", "senha", "Senha@123"), json()), Map.class);
+        rest.postForEntity(
+                "/api/v1/auth/registrar",
+                new HttpEntity<>(
+                        Map.of("nome", "Visitante", "email", "visitante@pcp.com", "senha", "Senha@123"), json()),
+                Map.class);
 
-        assertThat(rest.exchange(ORDENS + "/" + novaOrdem(), HttpMethod.PUT,
-                comAuth(entrar("visitante@pcp.com"), pedido(lista, 20, 0)), Map.class).getStatusCode().value()).isEqualTo(403);
+        assertThat(rest.exchange(
+                                ORDENS + "/" + novaOrdem(),
+                                HttpMethod.PUT,
+                                comAuth(entrar("visitante@pcp.com"), pedido(lista, 20, 0)),
+                                Map.class)
+                        .getStatusCode()
+                        .value())
+                .isEqualTo(403);
     }
 
     @Test
@@ -127,9 +143,15 @@ class EdicaoDaOrdemApiTest {
     void falhaNaoGravaNada() {
         String ordem = novaOrdem();
 
-        assertThat(editar(ordem, listaQueArredondaParaZero, 1, 0).getStatusCode().value()).isEqualTo(422);
+        assertThat(editar(ordem, listaQueArredondaParaZero, 1, 0)
+                        .getStatusCode()
+                        .value())
+                .isEqualTo(422);
 
-        assertThat(buscar(ordem)).containsEntry("quantidade", 10).containsEntry("versao", 0).containsEntry("listaTecnicaId", lista);
+        assertThat(buscar(ordem))
+                .containsEntry("quantidade", 10)
+                .containsEntry("versao", 0)
+                .containsEntry("listaTecnicaId", lista);
         assertThat(planejado(ordem)).isEqualTo(25.0);
     }
 
@@ -138,7 +160,8 @@ class EdicaoDaOrdemApiTest {
     void edicoesSimultaneas() throws Exception {
         String ordem = novaOrdem();
 
-        List<Integer> respostas = emParalelo(() -> editar(ordem, lista, 20, 0).getStatusCode().value(),
+        List<Integer> respostas = emParalelo(
+                () -> editar(ordem, lista, 20, 0).getStatusCode().value(),
                 () -> editar(ordem, lista, 40, 0).getStatusCode().value());
 
         assertThat(respostas).containsExactlyInAnyOrder(200, 409);
@@ -150,7 +173,8 @@ class EdicaoDaOrdemApiTest {
     void edicaoContraLiberacao() throws Exception {
         String ordem = novaOrdem();
 
-        List<Integer> respostas = emParalelo(() -> editar(ordem, lista, 20, 0).getStatusCode().value(), () -> liberar(ordem));
+        List<Integer> respostas =
+                emParalelo(() -> editar(ordem, lista, 20, 0).getStatusCode().value(), () -> liberar(ordem));
 
         assertThat(respostas.get(1)).isEqualTo(200);
         assertThat(respostas.get(0)).isIn(200, 422);
@@ -160,7 +184,8 @@ class EdicaoDaOrdemApiTest {
     }
 
     @Test
-    @DisplayName("CA-02, CA-03, CA-04: a API recusa centro desativado ou não cadastrado, e a ordem pode manter o que já tem")
+    @DisplayName(
+            "CA-02, CA-03, CA-04: a API recusa centro desativado ou não cadastrado, e a ordem pode manter o que já tem")
     void centroDaOrdem() {
         String ordem = idDe(criarNoCentro("Estamparia"));
         jdbc.update("UPDATE centro_de_trabalho SET ativo = FALSE WHERE nome = 'Estamparia'");
@@ -181,7 +206,8 @@ class EdicaoDaOrdemApiTest {
         try {
             Future<Integer> criacao = transacao.execute(status -> {
                 jdbc.update("UPDATE centro_de_trabalho SET ativo = FALSE WHERE nome = 'Tratamento Térmico'");
-                Future<Integer> pedido = pool.submit(() -> criarNoCentro("Tratamento Térmico").getStatusCode().value());
+                Future<Integer> pedido = pool.submit(() ->
+                        criarNoCentro("Tratamento Térmico").getStatusCode().value());
                 assertThatThrownBy(() -> pedido.get(1, TimeUnit.SECONDS)).isInstanceOf(TimeoutException.class);
                 return pedido;
             });
@@ -195,15 +221,32 @@ class EdicaoDaOrdemApiTest {
     // ------------------------------------------------------------------ apoio
 
     private ResponseEntity<Map> criarNoCentro(String centro) {
-        return rest.postForEntity(ORDENS, comAuth(token, Map.of("materialId", produto, "listaTecnicaId", lista,
-                "centroDeTrabalho", centro, "quantidade", 10, "inicioPlanejado", "2026-09-01", "fimPlanejado", "2026-09-10")),
+        return rest.postForEntity(
+                ORDENS,
+                comAuth(
+                        token,
+                        Map.of(
+                                "materialId",
+                                produto,
+                                "listaTecnicaId",
+                                lista,
+                                "centroDeTrabalho",
+                                centro,
+                                "quantidade",
+                                10,
+                                "inicioPlanejado",
+                                "2026-09-01",
+                                "fimPlanejado",
+                                "2026-09-10")),
                 Map.class);
     }
 
     private int editarNoCentro(String ordem, String centro, int versao) {
         Map<String, Object> corpo = pedido(lista, 10, versao);
         corpo.put("centroDeTrabalho", centro);
-        return rest.exchange(ORDENS + "/" + ordem, HttpMethod.PUT, comAuth(token, corpo), Map.class).getStatusCode().value();
+        return rest.exchange(ORDENS + "/" + ordem, HttpMethod.PUT, comAuth(token, corpo), Map.class)
+                .getStatusCode()
+                .value();
     }
 
     private List<Integer> emParalelo(Callable<Integer> primeira, Callable<Integer> segunda) throws Exception {
@@ -225,55 +268,115 @@ class EdicaoDaOrdemApiTest {
     }
 
     private ResponseEntity<Map> editar(String ordem, String listaTecnica, int quantidade, Integer versao) {
-        return rest.exchange(ORDENS + "/" + ordem, HttpMethod.PUT, comAuth(token, pedido(listaTecnica, quantidade, versao)), Map.class);
+        return rest.exchange(
+                ORDENS + "/" + ordem,
+                HttpMethod.PUT,
+                comAuth(token, pedido(listaTecnica, quantidade, versao)),
+                Map.class);
     }
 
     private static Map<String, Object> pedido(String listaTecnica, int quantidade, Integer versao) {
-        Map<String, Object> corpo = new HashMap<>(Map.of("listaTecnicaId", listaTecnica, "centroDeTrabalho", "Usinagem CNC",
-                "quantidade", quantidade, "inicioPlanejado", "2026-09-01", "fimPlanejado", "2026-09-10"));
+        Map<String, Object> corpo = new HashMap<>(Map.of(
+                "listaTecnicaId",
+                listaTecnica,
+                "centroDeTrabalho",
+                "Usinagem CNC",
+                "quantidade",
+                quantidade,
+                "inicioPlanejado",
+                "2026-09-01",
+                "fimPlanejado",
+                "2026-09-10"));
         corpo.put("versao", versao);
         return corpo;
     }
 
     private int liberar(String ordem) {
-        return rest.exchange(ORDENS + "/" + ordem + "/status", HttpMethod.PATCH, comAuth(token, Map.of("status", "LIBERADA")), Map.class)
-                .getStatusCode().value();
+        return rest.exchange(
+                        ORDENS + "/" + ordem + "/status",
+                        HttpMethod.PATCH,
+                        comAuth(token, Map.of("status", "LIBERADA")),
+                        Map.class)
+                .getStatusCode()
+                .value();
     }
 
     private Map<String, Object> buscar(String ordem) {
-        return rest.exchange(ORDENS + "/" + ordem, HttpMethod.GET, comAuth(token, null), Map.class).getBody();
+        return rest.exchange(ORDENS + "/" + ordem, HttpMethod.GET, comAuth(token, null), Map.class)
+                .getBody();
     }
 
     /** Quantidade planejada da única linha de consumo da ordem. */
     private double planejado(String ordem) {
-        List<Map<String, Object>> linhas = rest.exchange(ORDENS + "/" + ordem + "/consumos", HttpMethod.GET, comAuth(token, null),
-                List.class).getBody();
+        List<Map<String, Object>> linhas = rest.exchange(
+                        ORDENS + "/" + ordem + "/consumos", HttpMethod.GET, comAuth(token, null), List.class)
+                .getBody();
         assertThat(linhas).hasSize(1);
         return ((Number) linhas.get(0).get("quantidadePlanejada")).doubleValue();
     }
 
     private String novaOrdem() {
-        return (String) rest.postForEntity(ORDENS, comAuth(token, Map.of("materialId", produto, "listaTecnicaId", lista,
-                "centroDeTrabalho", "Usinagem CNC", "quantidade", 10, "inicioPlanejado", "2026-09-01", "fimPlanejado", "2026-09-10")),
-                Map.class).getBody().get("id");
+        return (String) rest.postForEntity(
+                        ORDENS,
+                        comAuth(
+                                token,
+                                Map.of(
+                                        "materialId",
+                                        produto,
+                                        "listaTecnicaId",
+                                        lista,
+                                        "centroDeTrabalho",
+                                        "Usinagem CNC",
+                                        "quantidade",
+                                        10,
+                                        "inicioPlanejado",
+                                        "2026-09-01",
+                                        "fimPlanejado",
+                                        "2026-09-10")),
+                        Map.class)
+                .getBody()
+                .get("id");
     }
 
     private String listaAtiva(String componente, String versao, int base, double quantidadePlanejada) {
-        String id = idDe(rest.postForEntity("/api/v1/listas-tecnicas", comAuth(token, Map.of("materialId", produto, "versao", versao,
-                "quantidadeBase", base, "itens", List.of(Map.of("materialComponenteId", componente,
-                        "quantidadePlanejada", quantidadePlanejada, "unidadeDeMedida", "kg")))), Void.class));
+        String id = idDe(rest.postForEntity(
+                "/api/v1/listas-tecnicas",
+                comAuth(
+                        token,
+                        Map.of(
+                                "materialId",
+                                produto,
+                                "versao",
+                                versao,
+                                "quantidadeBase",
+                                base,
+                                "itens",
+                                List.of(Map.of(
+                                        "materialComponenteId",
+                                        componente,
+                                        "quantidadePlanejada",
+                                        quantidadePlanejada,
+                                        "unidadeDeMedida",
+                                        "kg")))),
+                Void.class));
         rest.exchange("/api/v1/listas-tecnicas/" + id + "/ativar", HttpMethod.PATCH, comAuth(token, null), Void.class);
         return id;
     }
 
     private String material(String descricao, String tipo) {
-        return idDe(rest.postForEntity("/api/v1/materiais", comAuth(token, Map.of("descricao", descricao, "tipo", tipo,
-                "unidadeDeMedida", "kg")), Void.class));
+        return idDe(rest.postForEntity(
+                "/api/v1/materiais",
+                comAuth(token, Map.of("descricao", descricao, "tipo", tipo, "unidadeDeMedida", "kg")),
+                Void.class));
     }
 
     private String entrar(String email) {
-        return (String) rest.postForEntity("/api/v1/auth/login",
-                new HttpEntity<>(Map.of("email", email, "senha", "Senha@123"), json()), Map.class).getBody().get("token");
+        return (String) rest.postForEntity(
+                        "/api/v1/auth/login",
+                        new HttpEntity<>(Map.of("email", email, "senha", "Senha@123"), json()),
+                        Map.class)
+                .getBody()
+                .get("token");
     }
 
     private static String idDe(ResponseEntity<?> resposta) {

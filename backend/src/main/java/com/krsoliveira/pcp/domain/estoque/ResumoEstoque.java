@@ -7,6 +7,5 @@ package com.krsoliveira.pcp.domain.estoque;
  * @param materiasPrimasSemSaldo matérias-primas sem saldo disponível
  * @param materiaisAbaixoDoMinimo materiais com saldo disponível menor que o estoque mínimo
  */
-public record ResumoEstoque(long totalMateriais, long materiaisVencendo, long materiasPrimasSemSaldo,
-                            long materiaisAbaixoDoMinimo) {
-}
+public record ResumoEstoque(
+        long totalMateriais, long materiaisVencendo, long materiasPrimasSemSaldo, long materiaisAbaixoDoMinimo) {}

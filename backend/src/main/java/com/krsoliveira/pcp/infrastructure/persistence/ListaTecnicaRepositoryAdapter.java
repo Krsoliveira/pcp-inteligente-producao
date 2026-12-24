@@ -1,21 +1,19 @@
 package com.krsoliveira.pcp.infrastructure.persistence;
 
-import com.krsoliveira.pcp.domain.lista.ListaTecnica;
-import com.krsoliveira.pcp.domain.lista.ListaTecnicaRepository;
 import com.krsoliveira.pcp.domain.auditoria.Pagina;
 import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
 import com.krsoliveira.pcp.domain.lista.FiltroListasTecnicas;
+import com.krsoliveira.pcp.domain.lista.ListaTecnica;
+import com.krsoliveira.pcp.domain.lista.ListaTecnicaRepository;
 import jakarta.persistence.criteria.Predicate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
-
-import java.util.ArrayList;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
 
 /**
  * Adaptador: implementa a porta {@link ListaTecnicaRepository} usando Spring Data JPA.
@@ -70,11 +68,16 @@ public class ListaTecnicaRepositoryAdapter implements ListaTecnicaRepository {
         };
         Sort ordenacao = Sort.by(Sort.Order.desc("criadaEm"), Sort.Order.desc("versao"));
 
-        Page<ListaTecnicaJpaEntity> pagina = springDataRepository.findAll(criterios,
-                PesquisaJpa.pagina(pedido.pagina(), pedido.tamanho(), ordenacao));
+        Page<ListaTecnicaJpaEntity> pagina = springDataRepository.findAll(
+                criterios, PesquisaJpa.pagina(pedido.pagina(), pedido.tamanho(), ordenacao));
 
-        return new Pagina<>(pagina.getContent().stream().map(ListaTecnicaJpaEntity::paraDominio).toList(),
-                pedido.pagina(), pedido.tamanho(), pagina.getTotalElements());
+        return new Pagina<>(
+                pagina.getContent().stream()
+                        .map(ListaTecnicaJpaEntity::paraDominio)
+                        .toList(),
+                pedido.pagina(),
+                pedido.tamanho(),
+                pagina.getTotalElements());
     }
 
     @Override

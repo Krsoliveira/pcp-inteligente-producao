@@ -2,7 +2,6 @@ package com.krsoliveira.pcp.domain.ordem;
 
 import com.krsoliveira.pcp.domain.auditoria.Pagina;
 import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
-
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;

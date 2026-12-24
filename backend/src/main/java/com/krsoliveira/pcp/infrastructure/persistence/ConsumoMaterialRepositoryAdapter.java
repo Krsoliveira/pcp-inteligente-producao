@@ -2,12 +2,11 @@ package com.krsoliveira.pcp.infrastructure.persistence;
 
 import com.krsoliveira.pcp.domain.consumo.ConsumoMaterial;
 import com.krsoliveira.pcp.domain.consumo.ConsumoMaterialRepository;
-import org.springframework.stereotype.Repository;
-
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.stereotype.Repository;
 
 /**
  * ADAPTADOR: implementa a porta {@link ConsumoMaterialRepository} usando JPA/PostgreSQL.
@@ -28,9 +27,13 @@ public class ConsumoMaterialRepositoryAdapter implements ConsumoMaterialReposito
 
     @Override
     public List<ConsumoMaterial> salvarTodos(List<ConsumoMaterial> consumos) {
-        return springData.saveAll(
-                consumos.stream().map(ConsumoMaterialJpaEntity::deDominio).toList()
-        ).stream().map(ConsumoMaterialJpaEntity::paraDominio).toList();
+        return springData
+                .saveAll(consumos.stream()
+                        .map(ConsumoMaterialJpaEntity::deDominio)
+                        .toList())
+                .stream()
+                .map(ConsumoMaterialJpaEntity::paraDominio)
+                .toList();
     }
 
     @Override
@@ -41,7 +44,9 @@ public class ConsumoMaterialRepositoryAdapter implements ConsumoMaterialReposito
     @Override
     public List<ConsumoMaterial> buscarPorIds(Collection<UUID> ids) {
         if (ids.isEmpty()) return List.of();
-        return springData.findAllById(ids).stream().map(ConsumoMaterialJpaEntity::paraDominio).toList();
+        return springData.findAllById(ids).stream()
+                .map(ConsumoMaterialJpaEntity::paraDominio)
+                .toList();
     }
 
     @Override

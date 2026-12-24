@@ -1,7 +1,6 @@
 package com.krsoliveira.pcp.domain.material;
 
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
-
 import java.util.regex.Pattern;
 
 /**
@@ -14,8 +13,7 @@ public final class CodigoMaterial {
     private static final Pattern NOVE_DIGITOS = Pattern.compile("\\d{9}");
     private static final int MAXIMO_POR_FAIXA = 999_999;
 
-    private CodigoMaterial() {
-    }
+    private CodigoMaterial() {}
 
     /** Primeiro código da faixa do tipo (ex.: 110000001). */
     public static String primeiro(TipoMaterial tipo) {
@@ -39,14 +37,15 @@ public final class CodigoMaterial {
             throw new RegraDeNegocioException("O código do material deve ter exatamente 9 dígitos numéricos.");
         }
         if (tipo != null && !codigo.startsWith(tipo.prefixoCodigo())) {
-            throw new RegraDeNegocioException("Código %s fora da faixa de %s (%s.xxx.xxx)."
-                    .formatted(codigo, tipo, tipo.prefixoCodigo()));
+            throw new RegraDeNegocioException(
+                    "Código %s fora da faixa de %s (%s.xxx.xxx).".formatted(codigo, tipo, tipo.prefixoCodigo()));
         }
     }
 
     /** {@code 103000001} → {@code 103.000.001}. */
     public static String formatar(String codigo) {
-        return codigo == null || codigo.length() != 9 ? codigo
+        return codigo == null || codigo.length() != 9
+                ? codigo
                 : codigo.substring(0, 3) + "." + codigo.substring(3, 6) + "." + codigo.substring(6);
     }
 }

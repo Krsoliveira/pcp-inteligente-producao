@@ -9,7 +9,6 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
@@ -77,7 +76,14 @@ public class MaterialJpaEntity {
     }
 
     public Material paraDominio() {
-        return Material.reconstituir(id, codigo, descricao, tipo, unidadeDeMedida,
-                new Assinatura(criadoPor, criadoEm, atualizadoPor, atualizadoEm), estoqueMinimo, versao);
+        return Material.reconstituir(
+                id,
+                codigo,
+                descricao,
+                tipo,
+                unidadeDeMedida,
+                new Assinatura(criadoPor, criadoEm, atualizadoPor, atualizadoEm),
+                estoqueMinimo,
+                versao);
     }
 }

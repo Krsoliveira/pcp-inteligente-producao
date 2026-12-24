@@ -1,7 +1,6 @@
 package com.krsoliveira.pcp.domain.comum;
 
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
-
 import java.util.Locale;
 import java.util.regex.Pattern;
 
@@ -17,8 +16,7 @@ public final class UnidadeDeMedida {
     private static final String MENSAGEM = "A unidade de medida é obrigatória, com até " + TAMANHO_MAXIMO
             + " caracteres (letras, números, %, ², ³, / ou .), sem espaços.";
 
-    private UnidadeDeMedida() {
-    }
+    private UnidadeDeMedida() {}
 
     public static String normalizar(String unidade) {
         if (unidade == null) {

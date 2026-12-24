@@ -3,7 +3,6 @@ package com.krsoliveira.pcp.application.layout;
 import com.krsoliveira.pcp.domain.layout.LayoutDeRelatorio;
 import com.krsoliveira.pcp.domain.layout.LayoutDeRelatorioRepository;
 import com.krsoliveira.pcp.domain.layout.RelatorioExportavel;
-
 import java.util.List;
 
 /** Caso de uso: os layouts que a pessoa logada guardou para um relatório. */

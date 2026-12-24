@@ -1,15 +1,14 @@
 package com.krsoliveira.pcp.domain.usuario;
 
-import com.krsoliveira.pcp.domain.RegraDeNegocioException;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
-
-import java.util.UUID;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.krsoliveira.pcp.domain.RegraDeNegocioException;
+import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
 
 class PoliticaDeSenhaEUsuarioTest {
 
@@ -30,16 +29,19 @@ class PoliticaDeSenhaEUsuarioTest {
         void recusaCurta() {
             assertThatThrownBy(() -> PoliticaDeSenha.validar(null)).isInstanceOf(RegraDeNegocioException.class);
             assertThatThrownBy(() -> PoliticaDeSenha.validar("1234567"))
-                    .isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("mínimo 8");
+                    .isInstanceOf(RegraDeNegocioException.class)
+                    .hasMessageContaining("mínimo 8");
         }
 
         @Test
         @DisplayName("recusa mais de 72 bytes (limite do BCrypt), contando bytes e não caracteres")
         void recusaLongaDemais() {
             assertThatThrownBy(() -> PoliticaDeSenha.validar("a".repeat(73)))
-                    .isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("72");
+                    .isInstanceOf(RegraDeNegocioException.class)
+                    .hasMessageContaining("72");
             // 37 caracteres acentuados = 74 bytes em UTF-8
-            assertThatThrownBy(() -> PoliticaDeSenha.validar("é".repeat(37))).isInstanceOf(RegraDeNegocioException.class);
+            assertThatThrownBy(() -> PoliticaDeSenha.validar("é".repeat(37)))
+                    .isInstanceOf(RegraDeNegocioException.class);
             assertThatCode(() -> PoliticaDeSenha.validar("é".repeat(36))).doesNotThrowAnyException();
         }
     }
@@ -53,8 +55,11 @@ class PoliticaDeSenhaEUsuarioTest {
         @Test
         @DisplayName("usuário comum nasce sem troca obrigatória; o criado por gestor nasce com ela")
         void marcaDeTroca() {
-            assertThat(Usuario.criar("Ana", "ana@pcp.com", "hash", perfil).isDeveTrocarSenha()).isFalse();
-            assertThat(Usuario.criarComSenhaProvisoria("Ana", "ana@pcp.com", "hash", perfil).isDeveTrocarSenha()).isTrue();
+            assertThat(Usuario.criar("Ana", "ana@pcp.com", "hash", perfil).isDeveTrocarSenha())
+                    .isFalse();
+            assertThat(Usuario.criarComSenhaProvisoria("Ana", "ana@pcp.com", "hash", perfil)
+                            .isDeveTrocarSenha())
+                    .isTrue();
         }
 
         @Test

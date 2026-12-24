@@ -1,7 +1,6 @@
 package com.krsoliveira.pcp.domain.ordem;
 
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
-
 import java.time.LocalDate;
 
 /**
@@ -17,8 +16,15 @@ import java.time.LocalDate;
  * @param fimDe  fim planejado a partir desta data (inclusive)
  * @param fimAte fim planejado até esta data (inclusive)
  */
-public record FiltroOrdens(String busca, StatusOrdemProducao status, LocalDate de, LocalDate ate, LocalDate atrasadasEm,
-                           String centroDeTrabalho, LocalDate fimDe, LocalDate fimAte) {
+public record FiltroOrdens(
+        String busca,
+        StatusOrdemProducao status,
+        LocalDate de,
+        LocalDate ate,
+        LocalDate atrasadasEm,
+        String centroDeTrabalho,
+        LocalDate fimDe,
+        LocalDate fimAte) {
 
     /** Código tem no máximo 30 caracteres; mais que isso nunca casa, então não vale processar. */
     static final int TAMANHO_MAXIMO_DA_BUSCA = 100;

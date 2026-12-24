@@ -2,7 +2,6 @@ package com.krsoliveira.pcp.domain.acesso;
 
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import com.krsoliveira.pcp.domain.auditoria.Assinatura;
-
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -33,9 +32,15 @@ public class PerfilAcesso {
     /** Soma 1 a cada alteração: quem editou sobre uma versão antiga é recusado (ADR-0034). */
     private long versao;
 
-    private PerfilAcesso(UUID id, String nome, String descricao, boolean administrador,
-                         boolean padraoDoAutocadastro, Set<Permissao> permissoes, Assinatura assinatura,
-                         long versao) {
+    private PerfilAcesso(
+            UUID id,
+            String nome,
+            String descricao,
+            boolean administrador,
+            boolean padraoDoAutocadastro,
+            Set<Permissao> permissoes,
+            Assinatura assinatura,
+            long versao) {
         this.id = id;
         this.nome = nome;
         this.descricao = descricao;
@@ -47,15 +52,27 @@ public class PerfilAcesso {
     }
 
     /** Perfil novo, escolhido pelo gerente: nunca é de sistema. */
-    public static PerfilAcesso criar(String nome, String descricao, Collection<Permissao> permissoes,
-                                     String usuario) {
-        return new PerfilAcesso(UUID.randomUUID(), nomeValido(nome), descricaoValida(descricao),
-                false, false, permissoesValidas(permissoes), Assinatura.nova(usuario), 0);
+    public static PerfilAcesso criar(String nome, String descricao, Collection<Permissao> permissoes, String usuario) {
+        return new PerfilAcesso(
+                UUID.randomUUID(),
+                nomeValido(nome),
+                descricaoValida(descricao),
+                false,
+                false,
+                permissoesValidas(permissoes),
+                Assinatura.nova(usuario),
+                0);
     }
 
-    public static PerfilAcesso reconstituir(UUID id, String nome, String descricao, boolean administrador,
-                                            boolean padraoDoAutocadastro, Collection<Permissao> permissoes,
-                                            Assinatura assinatura, long versao) {
+    public static PerfilAcesso reconstituir(
+            UUID id,
+            String nome,
+            String descricao,
+            boolean administrador,
+            boolean padraoDoAutocadastro,
+            Collection<Permissao> permissoes,
+            Assinatura assinatura,
+            long versao) {
         Set<Permissao> conjunto = permissoes.isEmpty() ? EnumSet.noneOf(Permissao.class) : EnumSet.copyOf(permissoes);
         return new PerfilAcesso(id, nome, descricao, administrador, padraoDoAutocadastro, conjunto, assinatura, versao);
     }
@@ -68,8 +85,8 @@ public class PerfilAcesso {
     }
 
     /** Troca nome, descrição e permissões. O perfil Administrador não muda. */
-    public void redefinir(String novoNome, String novaDescricao, Collection<Permissao> novasPermissoes,
-                          String usuario) {
+    public void redefinir(
+            String novoNome, String novaDescricao, Collection<Permissao> novasPermissoes, String usuario) {
         exigirQuePodeSerAlterado();
         String nomeValido = nomeValido(novoNome);
         String descricaoValida = descricaoValida(novaDescricao);
@@ -125,11 +142,31 @@ public class PerfilAcesso {
         return EnumSet.copyOf(permissoes);
     }
 
-    public UUID getId() { return id; }
-    public String getNome() { return nome; }
-    public String getDescricao() { return descricao; }
-    public boolean isAdministrador() { return administrador; }
-    public boolean isPadraoDoAutocadastro() { return padraoDoAutocadastro; }
-    public Assinatura getAssinatura() { return assinatura; }
-    public long getVersao() { return versao; }
+    public UUID getId() {
+        return id;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+
+    public boolean isAdministrador() {
+        return administrador;
+    }
+
+    public boolean isPadraoDoAutocadastro() {
+        return padraoDoAutocadastro;
+    }
+
+    public Assinatura getAssinatura() {
+        return assinatura;
+    }
+
+    public long getVersao() {
+        return versao;
+    }
 }

@@ -2,7 +2,6 @@ package com.krsoliveira.pcp.domain.notafiscal;
 
 import com.krsoliveira.pcp.domain.auditoria.Pagina;
 import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;

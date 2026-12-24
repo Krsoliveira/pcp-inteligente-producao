@@ -1,24 +1,22 @@
 package com.krsoliveira.pcp.infrastructure.persistence;
 
-import com.krsoliveira.pcp.domain.material.Material;
-import com.krsoliveira.pcp.domain.material.CodigoMaterial;
-import com.krsoliveira.pcp.domain.material.MaterialRepository;
-import com.krsoliveira.pcp.domain.material.TipoMaterial;
 import com.krsoliveira.pcp.domain.auditoria.Pagina;
 import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
+import com.krsoliveira.pcp.domain.material.CodigoMaterial;
 import com.krsoliveira.pcp.domain.material.FiltroMateriais;
+import com.krsoliveira.pcp.domain.material.Material;
+import com.krsoliveira.pcp.domain.material.MaterialRepository;
+import com.krsoliveira.pcp.domain.material.TipoMaterial;
 import jakarta.persistence.criteria.Predicate;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
-
-import java.util.ArrayList;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
 
 /**
  * Adaptador: implementa a porta {@link MaterialRepository} usando Spring Data JPA.
@@ -52,7 +50,9 @@ public class MaterialRepositoryAdapter implements MaterialRepository {
 
     @Override
     public List<Material> buscarPorIds(Collection<UUID> ids) {
-        return springDataRepository.findAllById(ids).stream().map(MaterialJpaEntity::paraDominio).toList();
+        return springDataRepository.findAllById(ids).stream()
+                .map(MaterialJpaEntity::paraDominio)
+                .toList();
     }
 
     @Override
@@ -81,8 +81,8 @@ public class MaterialRepositoryAdapter implements MaterialRepository {
             }
             if (filtro.busca() != null) {
                 List<Predicate> alternativas = new ArrayList<>();
-                alternativas.add(cb.like(cb.lower(material.get("descricao")),
-                        PesquisaJpa.contem(filtro.busca()), PesquisaJpa.ESCAPE));
+                alternativas.add(cb.like(
+                        cb.lower(material.get("descricao")), PesquisaJpa.contem(filtro.busca()), PesquisaJpa.ESCAPE));
                 if (filtro.digitosDoCodigo() != null) {
                     // só dígitos: não há curingas a escapar
                     alternativas.add(cb.like(material.get("codigo"), "%" + filtro.digitosDoCodigo() + "%"));
@@ -93,11 +93,14 @@ public class MaterialRepositoryAdapter implements MaterialRepository {
         };
         Sort ordenacao = Sort.by(Sort.Order.desc("criadoEm"), Sort.Order.desc("codigo"));
 
-        Page<MaterialJpaEntity> pagina = springDataRepository.findAll(criterios,
-                PesquisaJpa.pagina(pedido.pagina(), pedido.tamanho(), ordenacao));
+        Page<MaterialJpaEntity> pagina = springDataRepository.findAll(
+                criterios, PesquisaJpa.pagina(pedido.pagina(), pedido.tamanho(), ordenacao));
 
-        return new Pagina<>(pagina.getContent().stream().map(MaterialJpaEntity::paraDominio).toList(),
-                pedido.pagina(), pedido.tamanho(), pagina.getTotalElements());
+        return new Pagina<>(
+                pagina.getContent().stream().map(MaterialJpaEntity::paraDominio).toList(),
+                pedido.pagina(),
+                pedido.tamanho(),
+                pagina.getTotalElements());
     }
 
     /**
@@ -107,7 +110,8 @@ public class MaterialRepositoryAdapter implements MaterialRepository {
     @Override
     public String proximoCodigo(TipoMaterial tipo) {
         springDataRepository.bloquearFaixaDeCodigo(CHAVE_BLOQUEIO_CODIGO + Integer.parseInt(tipo.prefixoCodigo()));
-        return springDataRepository.ultimoCodigoComPrefixo(tipo.prefixoCodigo())
+        return springDataRepository
+                .ultimoCodigoComPrefixo(tipo.prefixoCodigo())
                 .map(ultimo -> CodigoMaterial.seguinte(ultimo, tipo))
                 .orElseGet(() -> CodigoMaterial.primeiro(tipo));
     }

@@ -3,9 +3,9 @@ package com.krsoliveira.pcp.application.ordem;
 import com.krsoliveira.pcp.application.comum.Detalhes;
 import com.krsoliveira.pcp.application.comum.ExecucaoAuditada;
 import com.krsoliveira.pcp.application.material.MaterialNaoEncontradoException;
+import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
 import com.krsoliveira.pcp.domain.auditoria.TipoEntidade;
-import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import com.krsoliveira.pcp.domain.consumo.ConsumoMaterial;
 import com.krsoliveira.pcp.domain.consumo.ConsumoMaterialRepository;
 import com.krsoliveira.pcp.domain.lote.Lote;
@@ -15,7 +15,6 @@ import com.krsoliveira.pcp.domain.material.MaterialRepository;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducaoRepository;
 import com.krsoliveira.pcp.domain.ordem.StatusOrdemProducao;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -44,11 +43,12 @@ public class ConcluirOrdemProducao {
     private final MaterialRepository materialRepository;
     private final ExecucaoAuditada execucao;
 
-    public ConcluirOrdemProducao(OrdemProducaoRepository ordemRepository,
-                                  ConsumoMaterialRepository consumoRepository,
-                                  LoteRepository loteRepository,
-                                  MaterialRepository materialRepository,
-                                  ExecucaoAuditada execucao) {
+    public ConcluirOrdemProducao(
+            OrdemProducaoRepository ordemRepository,
+            ConsumoMaterialRepository consumoRepository,
+            LoteRepository loteRepository,
+            MaterialRepository materialRepository,
+            ExecucaoAuditada execucao) {
         this.ordemRepository = ordemRepository;
         this.consumoRepository = consumoRepository;
         this.loteRepository = loteRepository;
@@ -56,28 +56,24 @@ public class ConcluirOrdemProducao {
         this.execucao = execucao;
     }
 
-    public record Comando(UUID ordemProducaoId,
-                          BigDecimal quantidadeProduzida,
-                          LocalDate dataFabricacao,
-                          LocalDate dataValidade) {}
+    public record Comando(
+            UUID ordemProducaoId, BigDecimal quantidadeProduzida, LocalDate dataFabricacao, LocalDate dataValidade) {}
 
     public record Resultado(OrdemProducao ordem, Lote lote) {}
 
     public Resultado executar(Comando comando) {
         return execucao.executar(ctx -> {
-            OrdemProducao ordem = ordemRepository.buscarPorIdParaAtualizar(comando.ordemProducaoId())
-                    .orElseThrow(() -> new OrdemProducaoNaoEncontradaException(
-                            comando.ordemProducaoId()));
+            OrdemProducao ordem = ordemRepository
+                    .buscarPorIdParaAtualizar(comando.ordemProducaoId())
+                    .orElseThrow(() -> new OrdemProducaoNaoEncontradaException(comando.ordemProducaoId()));
 
             // Valida o status ANTES de verificar consumos — mensagem de erro mais precisa
             if (!ordem.getStatus().podeSerConcluida()) {
-                throw new RegraDeNegocioException(
-                        "Apenas ordens EM_PRODUCAO podem ser concluídas. Status atual: %s."
-                                .formatted(ordem.getStatus()));
+                throw new RegraDeNegocioException("Apenas ordens EM_PRODUCAO podem ser concluídas. Status atual: %s."
+                        .formatted(ordem.getStatus()));
             }
 
-            List<ConsumoMaterial> consumos = consumoRepository
-                    .listarPorOrdemProducao(comando.ordemProducaoId());
+            List<ConsumoMaterial> consumos = consumoRepository.listarPorOrdemProducao(comando.ordemProducaoId());
 
             validarConsumos(consumos);
             if (comando.dataFabricacao() == null) {
@@ -87,11 +83,12 @@ public class ConcluirOrdemProducao {
             StatusOrdemProducao statusAnterior = ordem.getStatus();
             ordem.concluir(comando.quantidadeProduzida(), ctx.usuario());
 
-            Material material = materialRepository.buscarPorId(ordem.getMaterialId())
+            Material material = materialRepository
+                    .buscarPorId(ordem.getMaterialId())
                     .orElseThrow(() -> new MaterialNaoEncontradoException(ordem.getMaterialId()));
 
-            String numeroLote = Lote.numeroLoteProducao(comando.dataFabricacao(),
-                    loteRepository.proximoSequencialProducao(comando.dataFabricacao()));
+            String numeroLote = Lote.numeroLoteProducao(
+                    comando.dataFabricacao(), loteRepository.proximoSequencialProducao(comando.dataFabricacao()));
 
             Lote lote = Lote.criar(
                     numeroLote,
@@ -106,14 +103,20 @@ public class ConcluirOrdemProducao {
             OrdemProducao ordemSalva = ordemRepository.salvar(ordem);
             Lote loteSalvo = loteRepository.salvar(lote);
 
-            ctx.registrar(TipoEntidade.ORDEM_PRODUCAO, ordemSalva.getId(), ordemSalva.getCodigo(),
+            ctx.registrar(
+                    TipoEntidade.ORDEM_PRODUCAO,
+                    ordemSalva.getId(),
+                    ordemSalva.getCodigo(),
                     AcaoAuditoria.ORDEM_CONCLUIDA,
                     Detalhes.vazio()
                             .mudanca("status", statusAnterior, ordemSalva.getStatus())
                             .e("quantidadePlanejada", ordemSalva.getQuantidade())
                             .e("quantidadeProduzida", ordemSalva.getQuantidadeProduzida())
                             .e("loteGerado", loteSalvo.getNumeroLote()));
-            ctx.registrar(TipoEntidade.LOTE, loteSalvo.getId(), loteSalvo.getNumeroLote(),
+            ctx.registrar(
+                    TipoEntidade.LOTE,
+                    loteSalvo.getId(),
+                    loteSalvo.getNumeroLote(),
                     AcaoAuditoria.LOTE_GERADO,
                     Detalhes.com("numeroLote", loteSalvo.getNumeroLote())
                             .e("material", material.getCodigo())
@@ -128,31 +131,26 @@ public class ConcluirOrdemProducao {
 
     private void validarConsumos(List<ConsumoMaterial> consumos) {
         if (consumos.isEmpty()) {
-            throw new RegraDeNegocioException(
-                    "A ordem não possui consumos projetados. " +
-                    "Verifique se a lista técnica foi associada corretamente.");
+            throw new RegraDeNegocioException("A ordem não possui consumos projetados. "
+                    + "Verifique se a lista técnica foi associada corretamente.");
         }
 
-        List<ConsumoMaterial> naoRegistrados = consumos.stream()
-                .filter(c -> !c.estaRegistrado())
-                .toList();
+        List<ConsumoMaterial> naoRegistrados =
+                consumos.stream().filter(c -> !c.estaRegistrado()).toList();
 
         if (!naoRegistrados.isEmpty()) {
             throw new RegraDeNegocioException(
-                    "Há %d consumo(s) de material ainda não registrado(s). "
-                    .formatted(naoRegistrados.size()) +
-                    "Registre todos os consumos antes de concluir a ordem.");
+                    "Há %d consumo(s) de material ainda não registrado(s). ".formatted(naoRegistrados.size())
+                            + "Registre todos os consumos antes de concluir a ordem.");
         }
 
-        List<ConsumoMaterial> naoJustificados = consumos.stream()
-                .filter(c -> !c.estaJustificado())
-                .toList();
+        List<ConsumoMaterial> naoJustificados =
+                consumos.stream().filter(c -> !c.estaJustificado()).toList();
 
         if (!naoJustificados.isEmpty()) {
             throw new RegraDeNegocioException(
-                    "Há %d consumo(s) com desvio sem justificativa. "
-                    .formatted(naoJustificados.size()) +
-                    "Justifique todos os desvios antes de concluir a ordem.");
+                    "Há %d consumo(s) com desvio sem justificativa. ".formatted(naoJustificados.size())
+                            + "Justifique todos os desvios antes de concluir a ordem.");
         }
     }
 }

@@ -8,7 +8,6 @@ import com.krsoliveira.pcp.domain.material.MaterialRepository;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducaoRepository;
 import com.krsoliveira.pcp.domain.ordem.StatusOrdemProducao;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -35,8 +34,8 @@ public class ConsultarConsumoDeOrdens {
     private final ConsumoMaterialRepository consumos;
     private final MaterialRepository materiais;
 
-    public ConsultarConsumoDeOrdens(OrdemProducaoRepository ordens, ConsumoMaterialRepository consumos,
-                                    MaterialRepository materiais) {
+    public ConsultarConsumoDeOrdens(
+            OrdemProducaoRepository ordens, ConsumoMaterialRepository consumos, MaterialRepository materiais) {
         this.ordens = ordens;
         this.consumos = consumos;
         this.materiais = materiais;
@@ -64,11 +63,14 @@ public class ConsultarConsumoDeOrdens {
             return new RelatorioConsumoDeOrdens(de, ate, 0, List.of());
         }
 
-        Map<UUID, List<ConsumoMaterial>> consumosPorOrdem = consumos
-                .listarPorOrdensProducao(concluidas.stream().map(OrdemProducao::getId).toList()).stream()
-                .collect(Collectors.groupingBy(ConsumoMaterial::getOrdemProducaoId));
-        Map<UUID, Material> materiaisPorId = materiais.listarTodos().stream()
-                .collect(Collectors.toMap(Material::getId, Function.identity()));
+        Map<UUID, List<ConsumoMaterial>> consumosPorOrdem =
+                consumos
+                        .listarPorOrdensProducao(
+                                concluidas.stream().map(OrdemProducao::getId).toList())
+                        .stream()
+                        .collect(Collectors.groupingBy(ConsumoMaterial::getOrdemProducaoId));
+        Map<UUID, Material> materiaisPorId =
+                materiais.listarTodos().stream().collect(Collectors.toMap(Material::getId, Function.identity()));
 
         List<LinhaDeConsumoDeOrdem> linhas = new ArrayList<>();
         long ordensComLinhas = 0;
@@ -91,12 +93,19 @@ public class ConsultarConsumoDeOrdens {
         return new RelatorioConsumoDeOrdens(de, ate, ordensComLinhas, List.copyOf(linhas));
     }
 
-    private static LinhaDeConsumoDeOrdem linha(OrdemProducao ordem, Material produto, ConsumoMaterial consumo,
-                                               Material componente) {
-        return new LinhaDeConsumoDeOrdem(ordem.getId(), ordem.getCodigo(), ordem.getFimPlanejado(),
-                produto == null ? "—" : produto.getCodigo(), produto == null ? "—" : produto.getDescricao(),
-                componente == null ? "—" : componente.getCodigo(), componente == null ? "—" : componente.getDescricao(),
-                consumo.getUnidadeDeMedida(), consumo.getQuantidadePlanejada(), consumo.getQuantidadeConsumida(),
+    private static LinhaDeConsumoDeOrdem linha(
+            OrdemProducao ordem, Material produto, ConsumoMaterial consumo, Material componente) {
+        return new LinhaDeConsumoDeOrdem(
+                ordem.getId(),
+                ordem.getCodigo(),
+                ordem.getFimPlanejado(),
+                produto == null ? "—" : produto.getCodigo(),
+                produto == null ? "—" : produto.getDescricao(),
+                componente == null ? "—" : componente.getCodigo(),
+                componente == null ? "—" : componente.getDescricao(),
+                consumo.getUnidadeDeMedida(),
+                consumo.getQuantidadePlanejada(),
+                consumo.getQuantidadeConsumida(),
                 consumo.getDesvio());
     }
 

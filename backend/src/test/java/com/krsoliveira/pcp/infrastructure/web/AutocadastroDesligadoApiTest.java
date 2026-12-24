@@ -1,8 +1,12 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
 import com.krsoliveira.pcp.ComApiDeTeste;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,21 +18,16 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-import java.util.List;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-
 /** Com o autocadastro desligado, como em produção (ADR-0031), conta nova só nasce pelas mãos de um gestor. */
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
-                "app.admin.nome=Administrador de Teste",
-                "app.admin.email=admin@pcp.com",
-                "app.admin.senha=Senha@123",
-                "pcp.seguranca.rate-limit.login=1000",
-                "pcp.seguranca.rate-limit.registrar=1000",
-                "pcp.seguranca.autocadastro-habilitado=false"
+            "app.admin.nome=Administrador de Teste",
+            "app.admin.email=admin@pcp.com",
+            "app.admin.senha=Senha@123",
+            "pcp.seguranca.rate-limit.login=1000",
+            "pcp.seguranca.rate-limit.registrar=1000",
+            "pcp.seguranca.autocadastro-habilitado=false"
         })
 @BancoDeTesteIsolado
 @SuppressWarnings({"unchecked", "rawtypes"})
@@ -62,8 +61,10 @@ class AutocadastroDesligadoApiTest {
     @Test
     @DisplayName("a resposta é a mesma para senha fora da política: não valida nada de quem não pode se cadastrar")
     void naoValidaOCorpoDeQuemNaoPodeSeCadastrar() {
-        ResponseEntity<Map> resposta = rest.postForEntity("/api/v1/auth/registrar",
-                json(Map.of("nome", "Longa", "email", "longa@teste.local", "senha", "é".repeat(60))), Map.class);
+        ResponseEntity<Map> resposta = rest.postForEntity(
+                "/api/v1/auth/registrar",
+                json(Map.of("nome", "Longa", "email", "longa@teste.local", "senha", "é".repeat(60))),
+                Map.class);
 
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
     }
@@ -74,20 +75,35 @@ class AutocadastroDesligadoApiTest {
         String token = (String) login("admin@pcp.com", "Senha@123").getBody().get("token");
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth(token);
-        List<Map<String, Object>> perfis = rest.exchange("/api/v1/acessos/perfis", HttpMethod.GET,
-                new HttpEntity<>(headers), List.class).getBody();
+        List<Map<String, Object>> perfis = rest.exchange(
+                        "/api/v1/acessos/perfis", HttpMethod.GET, new HttpEntity<>(headers), List.class)
+                .getBody();
         headers.setContentType(MediaType.APPLICATION_JSON);
 
-        ResponseEntity<Map> criado = rest.exchange("/api/v1/acessos/usuarios", HttpMethod.POST, new HttpEntity<>(Map.of(
-                "nome", "Operador", "email", "operador@teste.local", "senhaProvisoria", "Senha@12345",
-                "perfilId", perfis.get(0).get("id")), headers), Map.class);
+        ResponseEntity<Map> criado = rest.exchange(
+                "/api/v1/acessos/usuarios",
+                HttpMethod.POST,
+                new HttpEntity<>(
+                        Map.of(
+                                "nome",
+                                "Operador",
+                                "email",
+                                "operador@teste.local",
+                                "senhaProvisoria",
+                                "Senha@12345",
+                                "perfilId",
+                                perfis.get(0).get("id")),
+                        headers),
+                Map.class);
 
         assertThat(criado.getStatusCode()).isEqualTo(HttpStatus.CREATED);
     }
 
     private ResponseEntity<Map> registrar(String email) {
-        return rest.postForEntity("/api/v1/auth/registrar",
-                json(Map.of("nome", "Nova Pessoa", "email", email, "senha", "Senha@12345")), Map.class);
+        return rest.postForEntity(
+                "/api/v1/auth/registrar",
+                json(Map.of("nome", "Nova Pessoa", "email", email, "senha", "Senha@12345")),
+                Map.class);
     }
 
     private ResponseEntity<Map> login(String email, String senha) {

@@ -9,10 +9,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
-import org.hibernate.validator.constraints.UniqueElements;
-
 import java.util.List;
 import java.util.UUID;
+import org.hibernate.validator.constraints.UniqueElements;
 
 /**
  * Corpo da alteração de um layout; o relatório dele não muda.
@@ -23,15 +22,18 @@ public record AlterarLayoutRequest(
         @NotBlank(message = "nome é obrigatório")
         @Size(max = LayoutDeRelatorio.TAMANHO_MAXIMO_DO_NOME, message = "nome deve ter no máximo 60 caracteres")
         String nome,
+
         @NotEmpty(message = "escolha ao menos uma coluna")
         @Size(max = LayoutDeRelatorio.MAXIMO_DE_COLUNAS, message = "use no máximo 30 colunas")
         @UniqueElements(message = "não repita colunas")
-        List<@NotNull(message = "coluna inválida")
-             @Pattern(regexp = LayoutDeRelatorio.FORMATO_DA_COLUNA, message = "coluna inválida") String> colunas,
-        @NotNull(message = "orientação é obrigatória")
-        OrientacaoDaPagina orientacao,
-        @NotNull(message = "versão é obrigatória")
-        @PositiveOrZero(message = "versão inválida")
+        List<
+                        @NotNull(message = "coluna inválida")
+                        @Pattern(regexp = LayoutDeRelatorio.FORMATO_DA_COLUNA, message = "coluna inválida") String>
+                colunas,
+
+        @NotNull(message = "orientação é obrigatória") OrientacaoDaPagina orientacao,
+
+        @NotNull(message = "versão é obrigatória") @PositiveOrZero(message = "versão inválida")
         Long versao) {
 
     public AlterarLayout.Comando paraComando(UUID id) {

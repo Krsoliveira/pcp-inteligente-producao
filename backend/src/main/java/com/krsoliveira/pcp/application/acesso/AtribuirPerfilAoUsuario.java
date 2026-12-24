@@ -13,7 +13,6 @@ import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
 import com.krsoliveira.pcp.domain.auditoria.TipoEntidade;
 import com.krsoliveira.pcp.domain.usuario.Usuario;
 import com.krsoliveira.pcp.domain.usuario.UsuarioRepository;
-
 import java.util.Set;
 import java.util.UUID;
 
@@ -34,8 +33,11 @@ public class AtribuirPerfilAoUsuario {
     private final PermissoesDoUsuarioAtual permissoesAtuais;
     private final ExecucaoAuditada execucao;
 
-    public AtribuirPerfilAoUsuario(UsuarioRepository usuarioRepository, PerfilAcessoRepository perfilRepository,
-                                   PermissoesDoUsuarioAtual permissoesAtuais, ExecucaoAuditada execucao) {
+    public AtribuirPerfilAoUsuario(
+            UsuarioRepository usuarioRepository,
+            PerfilAcessoRepository perfilRepository,
+            PermissoesDoUsuarioAtual permissoesAtuais,
+            ExecucaoAuditada execucao) {
         this.usuarioRepository = usuarioRepository;
         this.perfilRepository = perfilRepository;
         this.permissoesAtuais = permissoesAtuais;
@@ -44,11 +46,13 @@ public class AtribuirPerfilAoUsuario {
 
     public Usuario executar(UUID usuarioId, UUID novoPerfilId) {
         return execucao.executar(ctx -> {
-            Usuario usuario = usuarioRepository.porId(usuarioId)
-                    .orElseThrow(() -> new UsuarioNaoEncontradoException(usuarioId));
-            PerfilAcesso novo = perfilRepository.buscarPorIdParaUso(novoPerfilId)
+            Usuario usuario =
+                    usuarioRepository.porId(usuarioId).orElseThrow(() -> new UsuarioNaoEncontradoException(usuarioId));
+            PerfilAcesso novo = perfilRepository
+                    .buscarPorIdParaUso(novoPerfilId)
                     .orElseThrow(() -> new PerfilNaoEncontradoException(novoPerfilId));
-            PerfilAcesso atual = perfilRepository.buscarPorId(usuario.getPerfilId())
+            PerfilAcesso atual = perfilRepository
+                    .buscarPorId(usuario.getPerfilId())
                     .orElseThrow(() -> new PerfilNaoEncontradoException(usuario.getPerfilId()));
 
             if (usuario.getEmail().equalsIgnoreCase(ctx.usuario())) {
@@ -67,7 +71,11 @@ public class AtribuirPerfilAoUsuario {
 
             usuario.atribuirPerfil(novo.getId());
             Usuario salvo = usuarioRepository.salvar(usuario);
-            ctx.registrar(TipoEntidade.USUARIO, salvo.getId(), salvo.getEmail(), AcaoAuditoria.PERFIL_ATRIBUIDO,
+            ctx.registrar(
+                    TipoEntidade.USUARIO,
+                    salvo.getId(),
+                    salvo.getEmail(),
+                    AcaoAuditoria.PERFIL_ATRIBUIDO,
                     Detalhes.com("email", salvo.getEmail()).mudanca("perfil", atual.getNome(), novo.getNome()));
             return salvo;
         });

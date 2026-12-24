@@ -1,11 +1,8 @@
 package com.krsoliveira.pcp.infrastructure.persistence;
 
+import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
-import java.util.UUID;
-
 public interface EventoAuditoriaSpringDataRepository
-        extends JpaRepository<EventoAuditoriaJpaEntity, UUID>,
-                JpaSpecificationExecutor<EventoAuditoriaJpaEntity> {
-}
+        extends JpaRepository<EventoAuditoriaJpaEntity, UUID>, JpaSpecificationExecutor<EventoAuditoriaJpaEntity> {}

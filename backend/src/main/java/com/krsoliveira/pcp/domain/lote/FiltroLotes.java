@@ -14,8 +14,8 @@ import java.util.UUID;
  * @param indisponiveis somente os que formam o saldo indisponível do estoque: bloqueados ou vencidos, com saldo
  * @param hoje       dia usado para decidir o que está vencido ou vencendo
  */
-public record FiltroLotes(String busca, StatusLote status, UUID materialId, boolean vencendo, boolean indisponiveis,
-                          LocalDate hoje) {
+public record FiltroLotes(
+        String busca, StatusLote status, UUID materialId, boolean vencendo, boolean indisponiveis, LocalDate hoje) {
 
     /** Prazo do alerta de vencimento, o mesmo no estoque e no painel de atenção. */
     public static final int DIAS_ALERTA_DE_VENCIMENTO = 30;

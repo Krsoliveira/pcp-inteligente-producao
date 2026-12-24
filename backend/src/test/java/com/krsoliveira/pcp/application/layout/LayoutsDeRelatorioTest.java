@@ -1,5 +1,10 @@
 package com.krsoliveira.pcp.application.layout;
 
+import static com.krsoliveira.pcp.domain.layout.RelatorioExportavel.CONSUMO_DE_ORDENS;
+import static com.krsoliveira.pcp.domain.layout.RelatorioExportavel.ESTOQUE;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.application.auth.UsuarioRepositoryEmMemoria;
 import com.krsoliveira.pcp.application.comum.EdicaoConcorrenteException;
 import com.krsoliveira.pcp.application.comum.Transacao;
@@ -11,21 +16,15 @@ import com.krsoliveira.pcp.domain.layout.LayoutDeRelatorioRepository;
 import com.krsoliveira.pcp.domain.layout.OrientacaoDaPagina;
 import com.krsoliveira.pcp.domain.layout.RelatorioExportavel;
 import com.krsoliveira.pcp.domain.usuario.Usuario;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-
-import static com.krsoliveira.pcp.domain.layout.RelatorioExportavel.CONSUMO_DE_ORDENS;
-import static com.krsoliveira.pcp.domain.layout.RelatorioExportavel.ESTOQUE;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 /** Os quatro casos de uso dos layouts, com repositórios em memória. */
 class LayoutsDeRelatorioTest {
@@ -33,7 +32,8 @@ class LayoutsDeRelatorioTest {
     private final UsuarioRepositoryEmMemoria usuarios = new UsuarioRepositoryEmMemoria();
     private final LayoutsEmMemoria repositorio = new LayoutsEmMemoria();
     private String logado = "ana@pcp.com";
-    private Set<Permissao> permissoes = EnumSet.of(Permissao.ESTOQUE_VISUALIZAR, Permissao.RELATORIO_CONSUMO_VISUALIZAR);
+    private Set<Permissao> permissoes =
+            EnumSet.of(Permissao.ESTOQUE_VISUALIZAR, Permissao.RELATORIO_CONSUMO_VISUALIZAR);
 
     private final DonoDosLayouts dono = new DonoDosLayouts(() -> logado, usuarios, () -> permissoes);
     private final ConsultarLayouts consultar = new ConsultarLayouts(repositorio, dono);
@@ -49,7 +49,8 @@ class LayoutsDeRelatorioTest {
     }
 
     @Test
-    @DisplayName("CA-08: nome repetido é recusado sem diferenciar maiúsculas; em outro relatório ou de outra pessoa, vale")
+    @DisplayName(
+            "CA-08: nome repetido é recusado sem diferenciar maiúsculas; em outro relatório ou de outra pessoa, vale")
     void nomeRepetido() {
         criar(ESTOQUE, "Semanal");
         assertThatThrownBy(() -> criar(ESTOQUE, " semanal")).isInstanceOf(NomeDeLayoutJaUtilizadoException.class);
@@ -65,7 +66,9 @@ class LayoutsDeRelatorioTest {
         LayoutDeRelatorio semanal = criar(ESTOQUE, "Semanal");
         criar(ESTOQUE, "Mensal");
 
-        assertThat(alterar(semanal, "SEMANAL", 0)).extracting(LayoutDeRelatorio::nome, LayoutDeRelatorio::versao).containsExactly("SEMANAL", 1L);
+        assertThat(alterar(semanal, "SEMANAL", 0))
+                .extracting(LayoutDeRelatorio::nome, LayoutDeRelatorio::versao)
+                .containsExactly("SEMANAL", 1L);
         assertThatThrownBy(() -> alterar(semanal, "mensal", 1)).isInstanceOf(NomeDeLayoutJaUtilizadoException.class);
     }
 
@@ -75,7 +78,9 @@ class LayoutsDeRelatorioTest {
         for (int i = 0; i < 20; i++) {
             criar(ESTOQUE, "Layout " + i);
         }
-        assertThatThrownBy(() -> criar(ESTOQUE, "Mais um")).isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("Exclua algum");
+        assertThatThrownBy(() -> criar(ESTOQUE, "Mais um"))
+                .isInstanceOf(RegraDeNegocioException.class)
+                .hasMessageContaining("Exclua algum");
         criar(CONSUMO_DE_ORDENS, "Mais um");
 
         excluir.executar(consultar.executar(ESTOQUE).getFirst().id());
@@ -114,7 +119,9 @@ class LayoutsDeRelatorioTest {
         alterar(layout, "Primeira", 0);
 
         assertThatThrownBy(() -> alterar(layout, "Segunda", 0)).isInstanceOf(EdicaoConcorrenteException.class);
-        assertThat(consultar.executar(ESTOQUE)).extracting(LayoutDeRelatorio::nome).containsExactly("Primeira");
+        assertThat(consultar.executar(ESTOQUE))
+                .extracting(LayoutDeRelatorio::nome)
+                .containsExactly("Primeira");
     }
 
     private LayoutDeRelatorio criar(RelatorioExportavel relatorio, String nome) {
@@ -122,7 +129,8 @@ class LayoutsDeRelatorioTest {
     }
 
     private LayoutDeRelatorio alterar(LayoutDeRelatorio layout, String nome, long versao) {
-        return alterar.executar(new AlterarLayout.Comando(layout.id(), nome, List.of("codigo"), OrientacaoDaPagina.RETRATO, versao));
+        return alterar.executar(
+                new AlterarLayout.Comando(layout.id(), nome, List.of("codigo"), OrientacaoDaPagina.RETRATO, versao));
     }
 
     private static class LayoutsEmMemoria implements LayoutDeRelatorioRepository {
@@ -131,12 +139,16 @@ class LayoutsDeRelatorioTest {
 
         @Override
         public List<LayoutDeRelatorio> listar(UUID usuarioId, RelatorioExportavel relatorio) {
-            return layouts.stream().filter(l -> l.usuarioId().equals(usuarioId) && l.relatorio() == relatorio).toList();
+            return layouts.stream()
+                    .filter(l -> l.usuarioId().equals(usuarioId) && l.relatorio() == relatorio)
+                    .toList();
         }
 
         @Override
         public Optional<LayoutDeRelatorio> buscar(UUID id, UUID usuarioId) {
-            return layouts.stream().filter(l -> l.id().equals(id) && l.usuarioId().equals(usuarioId)).findFirst();
+            return layouts.stream()
+                    .filter(l -> l.id().equals(id) && l.usuarioId().equals(usuarioId))
+                    .findFirst();
         }
 
         @Override

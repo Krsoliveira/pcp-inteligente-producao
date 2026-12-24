@@ -1,8 +1,21 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
 import com.krsoliveira.pcp.ComApiDeTeste;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.RepeatedTest;
@@ -16,20 +29,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.Callable;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.stream.IntStream;
-
-import static org.assertj.core.api.Assertions.assertThat;
-
 /**
  * Código automático da ordem (ADR-0042) com PostgreSQL real: o contador, a transação e os bloqueios são do banco, e só
  * ele mostra repetição, buraco ou corrida.
@@ -37,10 +36,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
-                "app.admin.nome=Administrador de Teste",
-                "app.admin.email=admin@pcp.com",
-                "app.admin.senha=Senha@123",
-                "pcp.seguranca.rate-limit.login=1000"
+            "app.admin.nome=Administrador de Teste",
+            "app.admin.email=admin@pcp.com",
+            "app.admin.senha=Senha@123",
+            "pcp.seguranca.rate-limit.login=1000"
         })
 @BancoDeTesteIsolado
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -64,9 +63,12 @@ class CodigoDaOrdemApiTest {
 
     @BeforeAll
     void prepararMassa() {
-        token = (String) rest.postForEntity("/api/v1/auth/login",
-                new HttpEntity<>(Map.of("email", "admin@pcp.com", "senha", "Senha@123"), json()), Map.class)
-                .getBody().get("token");
+        token = (String) rest.postForEntity(
+                        "/api/v1/auth/login",
+                        new HttpEntity<>(Map.of("email", "admin@pcp.com", "senha", "Senha@123"), json()),
+                        Map.class)
+                .getBody()
+                .get("token");
         String aco = material("Aço", "MATERIA_PRIMA");
         produto = material("Viga", "PRODUTO_ACABADO");
         lista = listaAtiva(aco, "v1", 1);
@@ -81,8 +83,10 @@ class CodigoDaOrdemApiTest {
 
         List<String> codigos = emParalelo(Collections.nCopies(CRIACOES_SIMULTANEAS, () -> codigoCriado(tipo)));
 
-        assertThat(codigos).containsExactlyInAnyOrderElementsOf(IntStream.rangeClosed(1, CRIACOES_SIMULTANEAS)
-                .mapToObj(n -> "%s-%06d".formatted(sigla, n)).toList());
+        assertThat(codigos)
+                .containsExactlyInAnyOrderElementsOf(IntStream.rangeClosed(1, CRIACOES_SIMULTANEAS)
+                        .mapToObj(n -> "%s-%06d".formatted(sigla, n))
+                        .toList());
     }
 
     @Test
@@ -92,7 +96,10 @@ class CodigoDaOrdemApiTest {
         String tipo = tipo(sigla);
 
         // A ordem já tem código quando a projeção do consumo passa do limite da coluna.
-        assertThat(criar(null, tipo, listaQueEstoura, Integer.MAX_VALUE).getStatusCode().is2xxSuccessful()).isFalse();
+        assertThat(criar(null, tipo, listaQueEstoura, Integer.MAX_VALUE)
+                        .getStatusCode()
+                        .is2xxSuccessful())
+                .isFalse();
 
         assertThat(codigoCriado(tipo)).isEqualTo(sigla + "-000001");
     }
@@ -106,7 +113,8 @@ class CodigoDaOrdemApiTest {
         List<String> respostas = emParalelo(List.of(() -> codigoCriado(tipo), () -> trocarSigla(tipo, outra)));
 
         String siglaFinal = (String) rest.exchange(TIPOS + "/" + tipo, HttpMethod.GET, comAuth(null), Map.class)
-                .getBody().get("sigla");
+                .getBody()
+                .get("sigla");
         assertThat(respostas.get(0)).isEqualTo(siglaFinal + "-000001");
         assertThat(respostas.get(1)).isEqualTo(siglaFinal.equals(outra) ? "200" : "422");
     }
@@ -150,13 +158,20 @@ class CodigoDaOrdemApiTest {
     }
 
     private String tipo(String sigla) {
-        return (String) rest.postForEntity(TIPOS, comAuth(Map.of("nome", "Tipo " + sigla, "cor", "#1565c0", "sigla", sigla)),
-                Map.class).getBody().get("id");
+        return (String) rest.postForEntity(
+                        TIPOS, comAuth(Map.of("nome", "Tipo " + sigla, "cor", "#1565c0", "sigla", sigla)), Map.class)
+                .getBody()
+                .get("id");
     }
 
     private String trocarSigla(String tipo, String sigla) {
-        return String.valueOf(rest.exchange(TIPOS + "/" + tipo, HttpMethod.PUT,
-                comAuth(Map.of("nome", "Tipo " + tipo, "cor", "#1565c0", "sigla", sigla)), String.class).getStatusCode().value());
+        return String.valueOf(rest.exchange(
+                        TIPOS + "/" + tipo,
+                        HttpMethod.PUT,
+                        comAuth(Map.of("nome", "Tipo " + tipo, "cor", "#1565c0", "sigla", sigla)),
+                        String.class)
+                .getStatusCode()
+                .value());
     }
 
     private String codigoCriado(String tipo) {
@@ -164,25 +179,50 @@ class CodigoDaOrdemApiTest {
     }
 
     private ResponseEntity<Map> criar(String codigo, String tipo, String listaTecnica, int quantidade) {
-        Map<String, Object> corpo = new HashMap<>(Map.of("materialId", produto, "listaTecnicaId", listaTecnica,
-                "centroDeTrabalho", "Usinagem CNC", "quantidade", quantidade,
-                "inicioPlanejado", "2026-09-01", "fimPlanejado", "2026-09-10"));
+        Map<String, Object> corpo = new HashMap<>(Map.of(
+                "materialId",
+                produto,
+                "listaTecnicaId",
+                listaTecnica,
+                "centroDeTrabalho",
+                "Usinagem CNC",
+                "quantidade",
+                quantidade,
+                "inicioPlanejado",
+                "2026-09-01",
+                "fimPlanejado",
+                "2026-09-10"));
         corpo.put("codigo", codigo);
         corpo.put("tipoOrdemId", tipo);
         return rest.postForEntity(ORDENS, comAuth(corpo), Map.class);
     }
 
     private String listaAtiva(String componente, String versao, int quantidadePlanejada) {
-        String id = idDe(rest.postForEntity("/api/v1/listas-tecnicas", comAuth(Map.of("materialId", produto, "versao", versao,
-                "itens", List.of(Map.of("materialComponenteId", componente, "quantidadePlanejada", quantidadePlanejada,
-                        "unidadeDeMedida", "un")))), Void.class));
+        String id = idDe(rest.postForEntity(
+                "/api/v1/listas-tecnicas",
+                comAuth(Map.of(
+                        "materialId",
+                        produto,
+                        "versao",
+                        versao,
+                        "itens",
+                        List.of(Map.of(
+                                "materialComponenteId",
+                                componente,
+                                "quantidadePlanejada",
+                                quantidadePlanejada,
+                                "unidadeDeMedida",
+                                "un")))),
+                Void.class));
         rest.exchange("/api/v1/listas-tecnicas/" + id + "/ativar", HttpMethod.PATCH, comAuth(null), Void.class);
         return id;
     }
 
     private String material(String descricao, String tipo) {
-        return idDe(rest.postForEntity("/api/v1/materiais", comAuth(Map.of("descricao", descricao, "tipo", tipo,
-                "unidadeDeMedida", "un")), Void.class));
+        return idDe(rest.postForEntity(
+                "/api/v1/materiais",
+                comAuth(Map.of("descricao", descricao, "tipo", tipo, "unidadeDeMedida", "un")),
+                Void.class));
     }
 
     private static String idDe(ResponseEntity<?> resposta) {

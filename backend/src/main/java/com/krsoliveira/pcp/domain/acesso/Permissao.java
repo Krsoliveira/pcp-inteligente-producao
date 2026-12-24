@@ -9,7 +9,6 @@ package com.krsoliveira.pcp.domain.acesso;
  * Classe de domínio PURA: sem anotações de framework.
  */
 public enum Permissao {
-
     DASHBOARD_VISUALIZAR("Painel", "Ver o painel de produção"),
 
     MATERIAL_VISUALIZAR("Materiais", "Consultar materiais"),
@@ -69,7 +68,11 @@ public enum Permissao {
     }
 
     /** Agrupamento mostrado na tela de perfis. */
-    public String getArea() { return area; }
+    public String getArea() {
+        return area;
+    }
 
-    public String getDescricao() { return descricao; }
+    public String getDescricao() {
+        return descricao;
+    }
 }

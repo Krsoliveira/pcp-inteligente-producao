@@ -13,7 +13,6 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
-
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
@@ -85,7 +84,14 @@ class PerfilAcessoJpaEntity {
     }
 
     PerfilAcesso paraDominio() {
-        return PerfilAcesso.reconstituir(id, nome, descricao, administrador, padraoDoAutocadastro, permissoes,
-                new Assinatura(criadoPor, criadoEm, atualizadoPor, atualizadoEm), versao);
+        return PerfilAcesso.reconstituir(
+                id,
+                nome,
+                descricao,
+                administrador,
+                padraoDoAutocadastro,
+                permissoes,
+                new Assinatura(criadoPor, criadoEm, atualizadoPor, atualizadoEm),
+                versao);
     }
 }

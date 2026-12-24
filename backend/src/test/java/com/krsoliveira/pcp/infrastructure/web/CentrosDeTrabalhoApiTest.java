@@ -1,8 +1,20 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
 import com.krsoliveira.pcp.ComApiDeTeste;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.RepeatedTest;
@@ -16,28 +28,15 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.Callable;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
-
-import static org.assertj.core.api.Assertions.assertThat;
-
 /** Cadastro de centros de trabalho pela API, com PostgreSQL real: contrato, permissões, efeito nas ordens e corridas. */
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
-                "app.admin.nome=Administrador de Teste",
-                "app.admin.email=admin@pcp.com",
-                "app.admin.senha=Senha@123",
-                "pcp.seguranca.rate-limit.login=1000",
-                "pcp.seguranca.rate-limit.trocar-senha=1000"
+            "app.admin.nome=Administrador de Teste",
+            "app.admin.email=admin@pcp.com",
+            "app.admin.senha=Senha@123",
+            "pcp.seguranca.rate-limit.login=1000",
+            "pcp.seguranca.rate-limit.trocar-senha=1000"
         })
 @BancoDeTesteIsolado
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -63,8 +62,19 @@ class CentrosDeTrabalhoApiTest {
         admin = entrar("admin@pcp.com", SENHA);
         String aco = material("Aço", "MATERIA_PRIMA");
         produto = material("Viga", "PRODUTO_ACABADO");
-        lista = id(post(admin, "/api/v1/listas-tecnicas", Map.of("materialId", produto, "versao", "v1", "quantidadeBase", 1,
-                "itens", List.of(Map.of("materialComponenteId", aco, "quantidadePlanejada", 2.5, "unidadeDeMedida", "kg")))));
+        lista = id(post(
+                admin,
+                "/api/v1/listas-tecnicas",
+                Map.of(
+                        "materialId",
+                        produto,
+                        "versao",
+                        "v1",
+                        "quantidadeBase",
+                        1,
+                        "itens",
+                        List.of(Map.of(
+                                "materialComponenteId", aco, "quantidadePlanejada", 2.5, "unidadeDeMedida", "kg")))));
         chamar(admin, HttpMethod.PATCH, "/api/v1/listas-tecnicas/" + lista + "/ativar", null);
     }
 
@@ -75,8 +85,11 @@ class CentrosDeTrabalhoApiTest {
         assertThat(cadastrar("INSPEÇÃO DE QUALIDADE").getStatusCode().value()).isEqualTo(409);
         assertThat(cadastrar(" ").getStatusCode().value()).isEqualTo(400);
         assertThat(cadastrar("x".repeat(61)).getStatusCode().value()).isEqualTo(400);
-        assertThat(editar(novoCentro(), "Sem versão", null).getStatusCode().value()).isEqualTo(400);
-        assertThat(chamar(admin, HttpMethod.GET, CENTROS + "/00000000-0000-0000-0000-000000000009", null).getStatusCode().value())
+        assertThat(editar(novoCentro(), "Sem versão", null).getStatusCode().value())
+                .isEqualTo(400);
+        assertThat(chamar(admin, HttpMethod.GET, CENTROS + "/00000000-0000-0000-0000-000000000009", null)
+                        .getStatusCode()
+                        .value())
                 .isEqualTo(404);
     }
 
@@ -95,7 +108,8 @@ class CentrosDeTrabalhoApiTest {
     }
 
     @Test
-    @DisplayName("CA-05: a ordem de um centro desativado mantém o centro e é liberada; ordem nova é recusada até reativar")
+    @DisplayName(
+            "CA-05: a ordem de um centro desativado mantém o centro e é liberada; ordem nova é recusada até reativar")
     void desativar() {
         String centro = novoCentro();
         String nome = nomeDe(centro);
@@ -105,7 +119,9 @@ class CentrosDeTrabalhoApiTest {
 
         assertThat(criarOrdem(nome).getStatusCode().value()).isEqualTo(422);
         for (String status : List.of("LIBERADA", "EM_PRODUCAO")) {
-            assertThat(chamar(admin, HttpMethod.PATCH, ORDENS + "/" + ordem + "/status", Map.of("status", status)).getStatusCode().value())
+            assertThat(chamar(admin, HttpMethod.PATCH, ORDENS + "/" + ordem + "/status", Map.of("status", status))
+                            .getStatusCode()
+                            .value())
                     .isEqualTo(200);
         }
         assertThat(ordem(ordem)).containsEntry("centroDeTrabalho", nome);
@@ -127,15 +143,21 @@ class CentrosDeTrabalhoApiTest {
         assertThat(ordem(ordem)).containsEntry("centroDeTrabalho", antigo + " novo");
         assertThat(totalDeOrdens(antigo + " novo")).isEqualTo(1);
         assertThat(totalDeOrdens(antigo)).isZero();
-        List<Map<String, Object>> atrasos = rest.exchange("/api/v1/dashboard/atrasos-por-centro", HttpMethod.GET, comToken(admin, null),
-                List.class).getBody();
-        assertThat(atrasos).extracting(a -> a.get("centroDeTrabalho")).contains(antigo + " novo").doesNotContain(antigo);
+        List<Map<String, Object>> atrasos = rest.exchange(
+                        "/api/v1/dashboard/atrasos-por-centro", HttpMethod.GET, comToken(admin, null), List.class)
+                .getBody();
+        assertThat(atrasos)
+                .extracting(a -> a.get("centroDeTrabalho"))
+                .contains(antigo + " novo")
+                .doesNotContain(antigo);
 
         acao(admin, centro, "desativar");
         acao(admin, centro, "reativar");
-        List<Map<String, Object>> eventos = itens("/api/v1/auditoria/eventos?tipoEntidade=CENTRO_DE_TRABALHO&entidadeId=" + centro
-                + "&ordem=ANTIGOS_PRIMEIRO");
-        assertThat(eventos).extracting(e -> e.get("acao"))
+        List<Map<String, Object>> eventos =
+                itens("/api/v1/auditoria/eventos?tipoEntidade=CENTRO_DE_TRABALHO&entidadeId=" + centro
+                        + "&ordem=ANTIGOS_PRIMEIRO");
+        assertThat(eventos)
+                .extracting(e -> e.get("acao"))
                 .containsExactly("CRIADO", "ALTERADO", "STATUS_ALTERADO", "STATUS_ALTERADO");
         assertThat(eventos).allSatisfy(e -> assertThat(e).containsEntry("usuario", "admin@pcp.com"));
         assertThat((Map<String, Object>) eventos.get(1).get("detalhes"))
@@ -146,14 +168,19 @@ class CentrosDeTrabalhoApiTest {
     @DisplayName("CA-11: sem login 401; cada ação exige a sua permissão; quem só cria ordens consulta, mas não altera")
     void permissoes() {
         String centro = novoCentro();
-        assertThat(rest.getForEntity(CENTROS, Map.class).getStatusCode().value()).isEqualTo(401);
+        assertThat(rest.getForEntity(CENTROS, Map.class).getStatusCode().value())
+                .isEqualTo(401);
 
         assertThat(statusDasAcoes(usuarioCom("ORDEM_CRIAR"), centro)).containsExactly(200, 200, 403, 403, 403, 403);
-        assertThat(statusDasAcoes(usuarioCom("ORDEM_VISUALIZAR"), centro)).containsExactly(403, 403, 403, 403, 403, 403);
-        assertThat(statusDasAcoes(usuarioCom("CENTRO_VISUALIZAR"), centro)).containsExactly(200, 200, 403, 403, 403, 403);
-        assertThat(statusDasAcoes(usuarioCom("CENTRO_CADASTRAR"), centro)).containsExactly(403, 403, 201, 403, 403, 403);
+        assertThat(statusDasAcoes(usuarioCom("ORDEM_VISUALIZAR"), centro))
+                .containsExactly(403, 403, 403, 403, 403, 403);
+        assertThat(statusDasAcoes(usuarioCom("CENTRO_VISUALIZAR"), centro))
+                .containsExactly(200, 200, 403, 403, 403, 403);
+        assertThat(statusDasAcoes(usuarioCom("CENTRO_CADASTRAR"), centro))
+                .containsExactly(403, 403, 201, 403, 403, 403);
         assertThat(statusDasAcoes(usuarioCom("CENTRO_EDITAR"), centro)).containsExactly(403, 403, 403, 200, 403, 403);
-        assertThat(statusDasAcoes(usuarioCom("CENTRO_DESATIVAR"), centro)).containsExactly(403, 403, 403, 403, 200, 200);
+        assertThat(statusDasAcoes(usuarioCom("CENTRO_DESATIVAR"), centro))
+                .containsExactly(403, 403, 403, 403, 200, 200);
     }
 
     @RepeatedTest(REPETICOES)
@@ -162,10 +189,13 @@ class CentrosDeTrabalhoApiTest {
         String centro = novoCentro();
         String nome = nomeDe(centro);
 
-        List<ResponseEntity<Map>> respostas = emParalelo(() -> editar(centro, nome + " A", 0), () -> editar(centro, nome + " B", 0));
+        List<ResponseEntity<Map>> respostas =
+                emParalelo(() -> editar(centro, nome + " A", 0), () -> editar(centro, nome + " B", 0));
 
         assertThat(status(respostas)).containsExactlyInAnyOrder(200, 409);
-        assertThat(respostas).filteredOn(r -> r.getStatusCode().value() == 409).singleElement()
+        assertThat(respostas)
+                .filteredOn(r -> r.getStatusCode().value() == 409)
+                .singleElement()
                 .satisfies(r -> assertThat(r.getBody()).containsEntry("codigo", "EDICAO_CONCORRENTE"));
     }
 
@@ -174,11 +204,13 @@ class CentrosDeTrabalhoApiTest {
     void cadastroSimultaneo() throws Exception {
         String nome = "Dobra " + (++sequencia);
 
-        assertThat(status(emParalelo(() -> cadastrar(nome), () -> cadastrar(nome.toUpperCase())))).containsExactlyInAnyOrder(201, 409);
+        assertThat(status(emParalelo(() -> cadastrar(nome), () -> cadastrar(nome.toUpperCase()))))
+                .containsExactlyInAnyOrder(201, 409);
     }
 
     @RepeatedTest(REPETICOES)
-    @DisplayName("CA-06: criar ordem enquanto o centro é desativado ou renomeado: criada antes ou recusada com 422, nunca 500")
+    @DisplayName(
+            "CA-06: criar ordem enquanto o centro é desativado ou renomeado: criada antes ou recusada com 422, nunca 500")
     void ordemDuranteAMudanca() throws Exception {
         String desativado = novoCentro();
         String nomeDesativado = nomeDe(desativado);
@@ -187,7 +219,8 @@ class CentrosDeTrabalhoApiTest {
 
         String renomeado = novoCentro();
         String nome = nomeDe(renomeado);
-        List<Integer> respostas = status(emParalelo(() -> criarOrdem(nome), () -> editar(renomeado, nome + " novo", 0)));
+        List<Integer> respostas =
+                status(emParalelo(() -> criarOrdem(nome), () -> editar(renomeado, nome + " novo", 0)));
         assertThat(respostas).isIn(List.of(201, 200), List.of(422, 200));
         assertThat(totalDeOrdens(nome + " novo")).isEqualTo(respostas.get(0) == 201 ? 1 : 0);
     }
@@ -196,12 +229,16 @@ class CentrosDeTrabalhoApiTest {
 
     /** Listar, buscar, cadastrar, editar, desativar e reativar, nesta ordem. */
     private List<Integer> statusDasAcoes(String token, String centro) {
-        Map<String, Object> atual = chamar(admin, HttpMethod.GET, CENTROS + "/" + centro, null).getBody();
+        Map<String, Object> atual =
+                chamar(admin, HttpMethod.GET, CENTROS + "/" + centro, null).getBody();
         return status(List.of(
                 chamar(token, HttpMethod.GET, CENTROS, null),
                 chamar(token, HttpMethod.GET, CENTROS + "/" + centro, null),
                 post(token, CENTROS, Map.of("nome", "Permissão " + (++sequencia))),
-                chamar(token, HttpMethod.PUT, CENTROS + "/" + centro,
+                chamar(
+                        token,
+                        HttpMethod.PUT,
+                        CENTROS + "/" + centro,
                         Map.of("nome", atual.get("nome"), "descricao", "Editado", "versao", atual.get("versao"))),
                 acao(token, centro, "desativar"),
                 acao(token, centro, "reativar")));
@@ -230,21 +267,41 @@ class CentrosDeTrabalhoApiTest {
     }
 
     private String nomeDe(String centro) {
-        return (String) chamar(admin, HttpMethod.GET, CENTROS + "/" + centro, null).getBody().get("nome");
+        return (String) chamar(admin, HttpMethod.GET, CENTROS + "/" + centro, null)
+                .getBody()
+                .get("nome");
     }
 
     private List<Object> nomes(String consulta, Object... valores) {
-        return itens(CENTROS + consulta, valores).stream().map(c -> c.get("nome")).toList();
+        return itens(CENTROS + consulta, valores).stream()
+                .map(c -> c.get("nome"))
+                .toList();
     }
 
     private List<Map<String, Object>> itens(String caminho, Object... valores) {
-        return (List<Map<String, Object>>) rest.exchange(caminho, HttpMethod.GET, comToken(admin, null), Map.class, valores)
-                .getBody().get("itens");
+        return (List<Map<String, Object>>)
+                rest.exchange(caminho, HttpMethod.GET, comToken(admin, null), Map.class, valores)
+                        .getBody()
+                        .get("itens");
     }
 
     private ResponseEntity<Map> criarOrdem(String centro) {
-        return post(admin, ORDENS, Map.of("materialId", produto, "listaTecnicaId", lista, "centroDeTrabalho", centro,
-                "quantidade", 10, "inicioPlanejado", "2020-09-01", "fimPlanejado", "2020-09-10"));
+        return post(
+                admin,
+                ORDENS,
+                Map.of(
+                        "materialId",
+                        produto,
+                        "listaTecnicaId",
+                        lista,
+                        "centroDeTrabalho",
+                        centro,
+                        "quantidade",
+                        10,
+                        "inicioPlanejado",
+                        "2020-09-01",
+                        "fimPlanejado",
+                        "2020-09-10"));
     }
 
     private Map<String, Object> ordem(String id) {
@@ -252,32 +309,49 @@ class CentrosDeTrabalhoApiTest {
     }
 
     private int totalDeOrdens(String centro) {
-        return (int) rest.exchange(ORDENS + "/pesquisa?centro={centro}", HttpMethod.GET, comToken(admin, null), Map.class, centro)
-                .getBody().get("total");
+        return (int) rest.exchange(
+                        ORDENS + "/pesquisa?centro={centro}", HttpMethod.GET, comToken(admin, null), Map.class, centro)
+                .getBody()
+                .get("total");
     }
 
     private String material(String descricao, String tipo) {
-        return id(post(admin, "/api/v1/materiais", Map.of("descricao", descricao, "tipo", tipo, "unidadeDeMedida", "kg")));
+        return id(post(
+                admin, "/api/v1/materiais", Map.of("descricao", descricao, "tipo", tipo, "unidadeDeMedida", "kg")));
     }
 
     /** Token de um usuário novo cujo perfil só tem a permissão informada. */
     private String usuarioCom(String permissao) {
-        String perfil = (String) post(admin, "/api/v1/acessos/perfis",
-                Map.of("nome", "Só " + permissao, "descricao", "", "permissoes", List.of(permissao))).getBody().get("id");
+        String perfil = (String) post(
+                        admin,
+                        "/api/v1/acessos/perfis",
+                        Map.of("nome", "Só " + permissao, "descricao", "", "permissoes", List.of(permissao)))
+                .getBody()
+                .get("id");
         String email = permissao.toLowerCase() + "@pcp.com";
-        post(admin, "/api/v1/acessos/usuarios", Map.of("nome", "Operador", "email", email, "senhaProvisoria", SENHA, "perfilId", perfil));
-        chamar(entrar(email, SENHA), HttpMethod.PUT, "/api/v1/acessos/minha-senha",
+        post(
+                admin,
+                "/api/v1/acessos/usuarios",
+                Map.of("nome", "Operador", "email", email, "senhaProvisoria", SENHA, "perfilId", perfil));
+        chamar(
+                entrar(email, SENHA),
+                HttpMethod.PUT,
+                "/api/v1/acessos/minha-senha",
                 Map.of("senhaAtual", SENHA, "novaSenha", SENHA + "!nova"));
         return entrar(email, SENHA + "!nova");
     }
 
     private String entrar(String email, String senha) {
-        return (String) rest.postForEntity("/api/v1/auth/login", new HttpEntity<>(Map.of("email", email, "senha", senha), json()),
-                Map.class).getBody().get("token");
+        return (String) rest.postForEntity(
+                        "/api/v1/auth/login",
+                        new HttpEntity<>(Map.of("email", email, "senha", senha), json()),
+                        Map.class)
+                .getBody()
+                .get("token");
     }
 
-    private static List<ResponseEntity<Map>> emParalelo(Callable<ResponseEntity<Map>> primeira, Callable<ResponseEntity<Map>> segunda)
-            throws Exception {
+    private static List<ResponseEntity<Map>> emParalelo(
+            Callable<ResponseEntity<Map>> primeira, Callable<ResponseEntity<Map>> segunda) throws Exception {
         ExecutorService pool = Executors.newFixedThreadPool(2);
         try {
             CountDownLatch largada = new CountDownLatch(1);
@@ -289,7 +363,8 @@ class CentrosDeTrabalhoApiTest {
                 }));
             }
             largada.countDown();
-            return List.of(futuros.get(0).get(30, TimeUnit.SECONDS), futuros.get(1).get(30, TimeUnit.SECONDS));
+            return List.of(
+                    futuros.get(0).get(30, TimeUnit.SECONDS), futuros.get(1).get(30, TimeUnit.SECONDS));
         } finally {
             pool.shutdownNow();
         }
@@ -304,7 +379,9 @@ class CentrosDeTrabalhoApiTest {
     }
 
     private static String id(ResponseEntity<?> resposta) {
-        assertThat(resposta.getStatusCode().value()).as(String.valueOf(resposta.getBody())).isEqualTo(201);
+        assertThat(resposta.getStatusCode().value())
+                .as(String.valueOf(resposta.getBody()))
+                .isEqualTo(201);
         String caminho = resposta.getHeaders().getLocation().getPath();
         return caminho.substring(caminho.lastIndexOf('/') + 1);
     }

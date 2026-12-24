@@ -6,7 +6,6 @@ import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
 import com.krsoliveira.pcp.domain.auditoria.TipoEntidade;
 import com.krsoliveira.pcp.domain.centro.CentroDeTrabalho;
 import com.krsoliveira.pcp.domain.centro.CentroDeTrabalhoRepository;
-
 import java.util.UUID;
 import java.util.function.BiFunction;
 
@@ -38,7 +37,11 @@ public class SituacaoDoCentroDeTrabalho {
                     .orElseThrow(() -> new CentroDeTrabalhoNaoEncontradoException(id));
             CentroDeTrabalho novo = mudanca.apply(atual, ctx.usuario());
             centros.salvar(novo);
-            ctx.registrar(TipoEntidade.CENTRO_DE_TRABALHO, novo.id(), novo.nome(), AcaoAuditoria.STATUS_ALTERADO,
+            ctx.registrar(
+                    TipoEntidade.CENTRO_DE_TRABALHO,
+                    novo.id(),
+                    novo.nome(),
+                    AcaoAuditoria.STATUS_ALTERADO,
                     Detalhes.vazio().mudanca("status", situacao(atual), situacao(novo)));
             return novo;
         });

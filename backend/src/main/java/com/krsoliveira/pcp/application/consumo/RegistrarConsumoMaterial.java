@@ -17,7 +17,6 @@ import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.domain.material.MaterialRepository;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducaoRepository;
-
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -46,13 +45,14 @@ public class RegistrarConsumoMaterial {
     private final ExecucaoAuditada execucao;
     private final Clock relogio;
 
-    public RegistrarConsumoMaterial(ConsumoMaterialRepository consumoRepository,
-                                    OrdemProducaoRepository ordemRepository,
-                                    MaterialRepository materialRepository,
-                                    LoteRepository loteRepository,
-                                    AlocacaoLoteRepository alocacaoRepository,
-                                    ExecucaoAuditada execucao,
-                                    Clock relogio) {
+    public RegistrarConsumoMaterial(
+            ConsumoMaterialRepository consumoRepository,
+            OrdemProducaoRepository ordemRepository,
+            MaterialRepository materialRepository,
+            LoteRepository loteRepository,
+            AlocacaoLoteRepository alocacaoRepository,
+            ExecucaoAuditada execucao,
+            Clock relogio) {
         this.consumoRepository = consumoRepository;
         this.ordemRepository = ordemRepository;
         this.materialRepository = materialRepository;
@@ -65,10 +65,8 @@ public class RegistrarConsumoMaterial {
     /** Quanto sai de cada lote. */
     public record Alocacao(UUID loteId, BigDecimal quantidade) {}
 
-    public record Comando(UUID consumoMaterialId,
-                          BigDecimal quantidadeConsumida,
-                          String justificativa,
-                          List<Alocacao> alocacoes) {
+    public record Comando(
+            UUID consumoMaterialId, BigDecimal quantidadeConsumida, String justificativa, List<Alocacao> alocacoes) {
 
         public Comando {
             alocacoes = alocacoes == null ? List.of() : List.copyOf(alocacoes);
@@ -78,12 +76,13 @@ public class RegistrarConsumoMaterial {
     public ConsumoMaterial executar(UUID ordemProducaoId, Comando comando) {
         return execucao.executar(ctx -> {
             // Ordem inexistente: para quem chama, é o consumo informado que não existe nela.
-            OrdemProducao ordem = ordemRepository.buscarPorIdParaAtualizar(ordemProducaoId)
+            OrdemProducao ordem = ordemRepository
+                    .buscarPorIdParaAtualizar(ordemProducaoId)
                     .orElseThrow(() -> new ConsumoMaterialNaoEncontradoException(comando.consumoMaterialId()));
-            ConsumoMaterial consumo = consumoRepository.buscarPorId(comando.consumoMaterialId())
+            ConsumoMaterial consumo = consumoRepository
+                    .buscarPorId(comando.consumoMaterialId())
                     .filter(c -> c.getOrdemProducaoId().equals(ordemProducaoId))
-                    .orElseThrow(() -> new ConsumoMaterialNaoEncontradoException(
-                            comando.consumoMaterialId()));
+                    .orElseThrow(() -> new ConsumoMaterialNaoEncontradoException(comando.consumoMaterialId()));
             ordem.exigirEmProducaoPara("registrar o consumo");
             return registrarNoContexto(ctx, consumo, comando, AcaoAuditoria.CONSUMO_REGISTRADO);
         });
@@ -94,21 +93,26 @@ public class RegistrarConsumoMaterial {
      * a genealogia e os eventos. Também é usado por quem cria o consumo na hora (item adicionado, ADR-0025), que
      * passa a ação de auditoria correspondente.
      */
-    public ConsumoMaterial registrarNoContexto(ExecucaoAuditada.Contexto ctx, ConsumoMaterial consumo,
-                                               Comando comando, AcaoAuditoria acao) {
+    public ConsumoMaterial registrarNoContexto(
+            ExecucaoAuditada.Contexto ctx, ConsumoMaterial consumo, Comando comando, AcaoAuditoria acao) {
         validarAlocacoes(comando);
         consumo.registrarConsumo(comando.quantidadeConsumida(), comando.justificativa(), ctx.usuario());
 
-        String codigoOrdem = ordemRepository.buscarPorId(consumo.getOrdemProducaoId())
-                .map(OrdemProducao::getCodigo).orElse("");
-        String codigoMaterial = materialRepository.buscarPorId(consumo.getMaterialId())
-                .map(Material::getCodigo).orElse(null);
+        String codigoOrdem = ordemRepository
+                .buscarPorId(consumo.getOrdemProducaoId())
+                .map(OrdemProducao::getCodigo)
+                .orElse("");
+        String codigoMaterial = materialRepository
+                .buscarPorId(consumo.getMaterialId())
+                .map(Material::getCodigo)
+                .orElse(null);
         LocalDate hoje = LocalDate.now(relogio);
 
         List<AlocacaoLote> alocacoes = new ArrayList<>();
         List<String> resumoLotes = new ArrayList<>();
         for (Alocacao pedido : comando.alocacoes()) {
-            Lote lote = loteRepository.buscarPorIdParaAtualizar(pedido.loteId())
+            Lote lote = loteRepository
+                    .buscarPorIdParaAtualizar(pedido.loteId())
                     .orElseThrow(() -> new LoteNaoEncontradoException(pedido.loteId()));
             BigDecimal saldoAntes = lote.getSaldo();
             StatusLote statusAntes = lote.getStatus();
@@ -126,14 +130,17 @@ public class RegistrarConsumoMaterial {
             if (lote.getStatus() != statusAntes) {
                 detalhesLote.mudanca("status", statusAntes, lote.getStatus());
             }
-            ctx.registrar(TipoEntidade.LOTE, lote.getId(), lote.getNumeroLote(),
-                    AcaoAuditoria.LOTE_ALOCADO, detalhesLote);
+            ctx.registrar(
+                    TipoEntidade.LOTE, lote.getId(), lote.getNumeroLote(), AcaoAuditoria.LOTE_ALOCADO, detalhesLote);
         }
 
         ConsumoMaterial salvo = consumoRepository.salvar(consumo);
         alocacaoRepository.salvarTodas(alocacoes);
 
-        ctx.registrar(TipoEntidade.ORDEM_PRODUCAO, salvo.getOrdemProducaoId(), codigoOrdem,
+        ctx.registrar(
+                TipoEntidade.ORDEM_PRODUCAO,
+                salvo.getOrdemProducaoId(),
+                codigoOrdem,
                 acao,
                 Detalhes.com("material", codigoMaterial)
                         .e("naoPlanejado", salvo.isNaoPlanejado() ? true : null)
@@ -159,8 +166,7 @@ public class RegistrarConsumoMaterial {
             return;
         }
         if (alocacoes.isEmpty()) {
-            throw new RegraDeNegocioException(
-                    "Informe de quais lotes saiu o material consumido.");
+            throw new RegraDeNegocioException("Informe de quais lotes saiu o material consumido.");
         }
         Set<UUID> lotes = new HashSet<>();
         for (Alocacao a : alocacoes) {
@@ -171,13 +177,15 @@ public class RegistrarConsumoMaterial {
                 throw new RegraDeNegocioException("O mesmo lote foi informado mais de uma vez.");
             }
         }
-        BigDecimal total = alocacoes.stream().map(Alocacao::quantidade)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal total = alocacoes.stream().map(Alocacao::quantidade).reduce(BigDecimal.ZERO, BigDecimal::add);
         if (total.compareTo(comando.quantidadeConsumida()) != 0) {
             throw new RegraDeNegocioException(
                     "A soma das quantidades dos lotes (%s) deve ser igual à quantidade consumida (%s)."
-                            .formatted(total.stripTrailingZeros().toPlainString(),
-                                    comando.quantidadeConsumida().stripTrailingZeros().toPlainString()));
+                            .formatted(
+                                    total.stripTrailingZeros().toPlainString(),
+                                    comando.quantidadeConsumida()
+                                            .stripTrailingZeros()
+                                            .toPlainString()));
         }
     }
 }

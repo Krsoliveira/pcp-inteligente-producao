@@ -8,7 +8,6 @@ import com.krsoliveira.pcp.domain.auditoria.TipoEntidade;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducaoRepository;
 import com.krsoliveira.pcp.domain.ordem.StatusOrdemProducao;
-
 import java.util.UUID;
 
 /**
@@ -28,16 +27,20 @@ public class AtualizarStatusOrdemProducao {
     public OrdemProducao executar(UUID id, StatusOrdemProducao novoStatus) {
         if (novoStatus == StatusOrdemProducao.CONCLUIDA) {
             throw new RegraDeNegocioException(
-                    "Para concluir uma ordem utilize o endpoint POST /ordens-producao/{id}/concluir, " +
-                    "que valida os consumos de material e gera o lote de produção.");
+                    "Para concluir uma ordem utilize o endpoint POST /ordens-producao/{id}/concluir, "
+                            + "que valida os consumos de material e gera o lote de produção.");
         }
         return execucao.executar(ctx -> {
-            OrdemProducao ordem = repositorio.buscarPorIdParaAtualizar(id)
+            OrdemProducao ordem = repositorio
+                    .buscarPorIdParaAtualizar(id)
                     .orElseThrow(() -> new OrdemProducaoNaoEncontradaException(id));
             StatusOrdemProducao anterior = ordem.getStatus();
             ordem.alterarStatusPara(novoStatus, ctx.usuario());
             OrdemProducao salva = repositorio.salvar(ordem);
-            ctx.registrar(TipoEntidade.ORDEM_PRODUCAO, salva.getId(), salva.getCodigo(),
+            ctx.registrar(
+                    TipoEntidade.ORDEM_PRODUCAO,
+                    salva.getId(),
+                    salva.getCodigo(),
                     AcaoAuditoria.STATUS_ALTERADO,
                     Detalhes.vazio().mudanca("status", anterior, novoStatus));
             return salva;

@@ -1,8 +1,11 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
 import com.krsoliveira.pcp.ComApiDeTeste;
+import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,10 +15,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Testes de integração de ponta a ponta para os endpoints de autenticação.
@@ -29,10 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = {
-                "pcp.seguranca.rate-limit.login=1000",
-                "pcp.seguranca.rate-limit.registrar=1000"
-        })
+        properties = {"pcp.seguranca.rate-limit.login=1000", "pcp.seguranca.rate-limit.registrar=1000"})
 @BancoDeTesteIsolado
 @ComApiDeTeste
 class AuthControllerTest {
@@ -77,8 +73,7 @@ class AuthControllerTest {
         Map<String, Object> corpo = Map.of("nome", "Bob", "email", "bob@pcp.com", "senha", "Senha@123");
         rest.postForEntity("/api/v1/auth/registrar", json(corpo), Void.class);
 
-        ResponseEntity<Map> response = rest.postForEntity(
-                "/api/v1/auth/registrar", json(corpo), Map.class);
+        ResponseEntity<Map> response = rest.postForEntity("/api/v1/auth/registrar", json(corpo), Map.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
     }
@@ -88,13 +83,18 @@ class AuthControllerTest {
     void registrarSenhaLongaDemais() {
         // 72 caracteres, mas 140 bytes: a validação por caracteres deixaria passar; o BCrypt não aceita.
         String senha = "Aa1!" + "é".repeat(68);
-        ResponseEntity<Map> resposta = rest.postForEntity("/api/v1/auth/registrar",
-                json(Map.of("nome", "Longa", "email", "senha.longa@teste.local", "senha", senha)), Map.class);
+        ResponseEntity<Map> resposta = rest.postForEntity(
+                "/api/v1/auth/registrar",
+                json(Map.of("nome", "Longa", "email", "senha.longa@teste.local", "senha", senha)),
+                Map.class);
 
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat((String) resposta.getBody().get("detail")).contains("72 bytes");
-        assertThat(rest.postForEntity("/api/v1/auth/login",
-                json(Map.of("email", "senha.longa@teste.local", "senha", senha)), Map.class).getStatusCode())
+        assertThat(rest.postForEntity(
+                                "/api/v1/auth/login",
+                                json(Map.of("email", "senha.longa@teste.local", "senha", senha)),
+                                Map.class)
+                        .getStatusCode())
                 .isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
@@ -102,9 +102,7 @@ class AuthControllerTest {
     @DisplayName("registrar: campo obrigatório ausente retorna 400")
     void registrarCampoAusente() {
         ResponseEntity<Map> response = rest.postForEntity(
-                "/api/v1/auth/registrar",
-                json(Map.of("email", "sem-nome@pcp.com", "senha", "Senha@123")),
-                Map.class);
+                "/api/v1/auth/registrar", json(Map.of("email", "sem-nome@pcp.com", "senha", "Senha@123")), Map.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
@@ -138,14 +136,13 @@ class AuthControllerTest {
     @Test
     @DisplayName("login: credenciais corretas retornam 200 com token JWT")
     void loginCredenciaisCorretas() {
-        rest.postForEntity("/api/v1/auth/registrar",
+        rest.postForEntity(
+                "/api/v1/auth/registrar",
                 json(Map.of("nome", "Eva", "email", "eva@pcp.com", "senha", "Senha@123")),
                 Void.class);
 
         ResponseEntity<Map> response = rest.postForEntity(
-                "/api/v1/auth/login",
-                json(Map.of("email", "eva@pcp.com", "senha", "Senha@123")),
-                Map.class);
+                "/api/v1/auth/login", json(Map.of("email", "eva@pcp.com", "senha", "Senha@123")), Map.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).containsKey("token");
@@ -155,14 +152,13 @@ class AuthControllerTest {
     @Test
     @DisplayName("login: senha incorreta retorna 401")
     void loginSenhaIncorreta() {
-        rest.postForEntity("/api/v1/auth/registrar",
+        rest.postForEntity(
+                "/api/v1/auth/registrar",
                 json(Map.of("nome", "Frank", "email", "frank@pcp.com", "senha", "Senha@123")),
                 Void.class);
 
         ResponseEntity<Map> response = rest.postForEntity(
-                "/api/v1/auth/login",
-                json(Map.of("email", "frank@pcp.com", "senha", "SenhaErrada@1")),
-                Map.class);
+                "/api/v1/auth/login", json(Map.of("email", "frank@pcp.com", "senha", "SenhaErrada@1")), Map.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
@@ -171,9 +167,7 @@ class AuthControllerTest {
     @DisplayName("login: usuário inexistente retorna 401")
     void loginUsuarioInexistente() {
         ResponseEntity<Map> response = rest.postForEntity(
-                "/api/v1/auth/login",
-                json(Map.of("email", "ninguem@pcp.com", "senha", "Senha@123")),
-                Map.class);
+                "/api/v1/auth/login", json(Map.of("email", "ninguem@pcp.com", "senha", "Senha@123")), Map.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
@@ -181,10 +175,8 @@ class AuthControllerTest {
     @Test
     @DisplayName("login: campo obrigatório ausente retorna 400")
     void loginCampoAusente() {
-        ResponseEntity<Map> response = rest.postForEntity(
-                "/api/v1/auth/login",
-                json(Map.of("email", "alguem@pcp.com")),
-                Map.class);
+        ResponseEntity<Map> response =
+                rest.postForEntity("/api/v1/auth/login", json(Map.of("email", "alguem@pcp.com")), Map.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }

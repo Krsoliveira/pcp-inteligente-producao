@@ -1,11 +1,10 @@
 package com.krsoliveira.pcp.application.lote;
 
-import com.krsoliveira.pcp.domain.lote.FiltroLotes;
-import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
 import com.krsoliveira.pcp.domain.auditoria.Pagina;
+import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
+import com.krsoliveira.pcp.domain.lote.FiltroLotes;
 import com.krsoliveira.pcp.domain.lote.Lote;
 import com.krsoliveira.pcp.domain.lote.LoteRepository;
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -30,8 +29,7 @@ public class ConsultarLotes {
     }
 
     public Lote porId(UUID id) {
-        return loteRepository.buscarPorId(id)
-                .orElseThrow(() -> new LoteNaoEncontradoException(id));
+        return loteRepository.buscarPorId(id).orElseThrow(() -> new LoteNaoEncontradoException(id));
     }
 
     /** Todos os lotes do material (qualquer status), do mais novo para o mais antigo. */

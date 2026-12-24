@@ -1,18 +1,17 @@
 package com.krsoliveira.pcp.application.fornecedor;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.application.comum.EdicaoConcorrenteException;
 import com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria;
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
 import com.krsoliveira.pcp.domain.fornecedor.Fornecedor;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.util.Map;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 /** Cadastrar, editar, desativar e reativar um fornecedor. */
 class CadastroDeFornecedoresTest {
@@ -56,9 +55,11 @@ class CadastroDeFornecedoresTest {
         assertThat(cadastrar("Metais Sul", CNPJ).cnpj()).isEqualTo(CNPJ_GRAVADO);
         Fornecedor outro = cadastrar("Aços Brasil", null);
 
-        assertThatThrownBy(() -> cadastrar("Tintas Norte", CNPJ_GRAVADO)).isInstanceOf(FornecedorJaCadastradoException.class);
+        assertThatThrownBy(() -> cadastrar("Tintas Norte", CNPJ_GRAVADO))
+                .isInstanceOf(FornecedorJaCadastradoException.class);
         assertThatThrownBy(() -> editar(outro.id(), "Aços Brasil", CNPJ, 0))
-                .isInstanceOf(FornecedorJaCadastradoException.class).hasMessage("Já existe um fornecedor com este CNPJ.");
+                .isInstanceOf(FornecedorJaCadastradoException.class)
+                .hasMessage("Já existe um fornecedor com este CNPJ.");
         assertThat(fornecedores.buscarPorId(outro.id())).contains(outro);
     }
 
@@ -93,9 +94,11 @@ class CadastroDeFornecedoresTest {
         Fornecedor editado = editar(fornecedor.id(), "Metais do Sul", "11.222.333/0001-81", 0);
 
         assertThat(editado.versao()).isEqualTo(1);
-        assertThat(trilha.eventos(AcaoAuditoria.ALTERADO)).singleElement().satisfies(e -> assertThat(e.getDetalhes())
-                .containsEntry("nome", Map.of("de", "Metais Sul", "para", "Metais do Sul"))
-                .containsEntry("cnpj", Map.of("de", CNPJ_GRAVADO, "para", "11222333000181")));
+        assertThat(trilha.eventos(AcaoAuditoria.ALTERADO))
+                .singleElement()
+                .satisfies(e -> assertThat(e.getDetalhes())
+                        .containsEntry("nome", Map.of("de", "Metais Sul", "para", "Metais do Sul"))
+                        .containsEntry("cnpj", Map.of("de", CNPJ_GRAVADO, "para", "11222333000181")));
     }
 
     @Test
@@ -114,7 +117,8 @@ class CadastroDeFornecedoresTest {
     void edicaoSemMudanca() {
         Fornecedor fornecedor = cadastrar("Metais Sul", CNPJ);
 
-        assertThat(editar(fornecedor.id(), " Metais Sul", CNPJ_GRAVADO, 0).versao()).isZero();
+        assertThat(editar(fornecedor.id(), " Metais Sul", CNPJ_GRAVADO, 0).versao())
+                .isZero();
         assertThat(trilha.eventos(AcaoAuditoria.ALTERADO)).isEmpty();
     }
 
@@ -124,8 +128,10 @@ class CadastroDeFornecedoresTest {
         Fornecedor fornecedor = cadastrar("Metais Sul", null);
         situacao.desativar(fornecedor.id());
 
-        assertThatThrownBy(() -> editar(fornecedor.id(), "Outro", null, 0)).isInstanceOf(EdicaoConcorrenteException.class);
-        assertThat(fornecedores.buscarPorId(fornecedor.id()).orElseThrow().nome()).isEqualTo("Metais Sul");
+        assertThatThrownBy(() -> editar(fornecedor.id(), "Outro", null, 0))
+                .isInstanceOf(EdicaoConcorrenteException.class);
+        assertThat(fornecedores.buscarPorId(fornecedor.id()).orElseThrow().nome())
+                .isEqualTo("Metais Sul");
     }
 
     @Test
@@ -134,13 +140,16 @@ class CadastroDeFornecedoresTest {
         UUID id = cadastrar("Metais Sul", CNPJ).id();
 
         assertThat(situacao.desativar(id).ativo()).isFalse();
-        assertThatThrownBy(() -> situacao.desativar(id)).isInstanceOf(RegraDeNegocioException.class)
+        assertThatThrownBy(() -> situacao.desativar(id))
+                .isInstanceOf(RegraDeNegocioException.class)
                 .hasMessageContaining("já está desativado");
         assertThat(situacao.reativar(id)).returns(true, Fornecedor::ativo).returns(CNPJ_GRAVADO, Fornecedor::cnpj);
-        assertThatThrownBy(() -> situacao.reativar(id)).isInstanceOf(RegraDeNegocioException.class)
+        assertThatThrownBy(() -> situacao.reativar(id))
+                .isInstanceOf(RegraDeNegocioException.class)
                 .hasMessageContaining("já está ativo");
 
-        assertThat(trilha.eventos(AcaoAuditoria.STATUS_ALTERADO)).extracting(e -> e.getDetalhes().get("status"))
+        assertThat(trilha.eventos(AcaoAuditoria.STATUS_ALTERADO))
+                .extracting(e -> e.getDetalhes().get("status"))
                 .containsExactly(Map.of("de", "ATIVO", "para", "INATIVO"), Map.of("de", "INATIVO", "para", "ATIVO"));
     }
 
@@ -149,7 +158,8 @@ class CadastroDeFornecedoresTest {
     void inexistente() {
         UUID id = UUID.randomUUID();
 
-        assertThatThrownBy(() -> editar(id, "Metais Sul", null, 0)).isInstanceOf(FornecedorNaoEncontradoException.class);
+        assertThatThrownBy(() -> editar(id, "Metais Sul", null, 0))
+                .isInstanceOf(FornecedorNaoEncontradoException.class);
         assertThatThrownBy(() -> situacao.desativar(id)).isInstanceOf(FornecedorNaoEncontradoException.class);
         assertThatThrownBy(() -> new ConsultarFornecedores(fornecedores).porId(id))
                 .isInstanceOf(FornecedorNaoEncontradoException.class);

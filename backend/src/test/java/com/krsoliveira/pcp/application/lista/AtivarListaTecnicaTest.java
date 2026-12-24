@@ -1,5 +1,8 @@
 package com.krsoliveira.pcp.application.lista;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria;
 import com.krsoliveira.pcp.application.material.MaterialRepositoryEmMemoria;
 import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
@@ -9,16 +12,12 @@ import com.krsoliveira.pcp.domain.lista.ListaTecnica;
 import com.krsoliveira.pcp.domain.lista.StatusListaTecnica;
 import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.domain.material.TipoMaterial;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class AtivarListaTecnicaTest {
 
@@ -35,17 +34,17 @@ class AtivarListaTecnicaTest {
 
     @BeforeEach
     void setUp() {
-        materialRepository   = new MaterialRepositoryEmMemoria();
+        materialRepository = new MaterialRepositoryEmMemoria();
         listaTecnicaRepository = new ListaTecnicaRepositoryEmMemoria();
-        trilha   = new TrilhaDeAuditoriaEmMemoria();
-        useCase  = new AtivarListaTecnica(listaTecnicaRepository, materialRepository, trilha.execucao());
+        trilha = new TrilhaDeAuditoriaEmMemoria();
+        useCase = new AtivarListaTecnica(listaTecnicaRepository, materialRepository, trilha.execucao());
 
         // Material acabado (PA-000001) + componente (MP-000001) — reconstruídos para pular validação de código
-        materialId   = UUID.randomUUID();
-        listaId      = UUID.randomUUID();
+        materialId = UUID.randomUUID();
+        listaId = UUID.randomUUID();
         componenteId = UUID.randomUUID();
-        Material material = Material.reconstituir(materialId, "PA-000001", "Produto Teste",
-                TipoMaterial.PRODUTO_ACABADO, "UN", Assinatura.nova(USUARIO));
+        Material material = Material.reconstituir(
+                materialId, "PA-000001", "Produto Teste", TipoMaterial.PRODUTO_ACABADO, "UN", Assinatura.nova(USUARIO));
         materialRepository.salvar(material);
     }
 
@@ -64,8 +63,14 @@ class AtivarListaTecnicaTest {
         ItemListaTecnica item = ItemListaTecnica.criar(componenteId, BigDecimal.ONE, "UN");
         // Reconstrói diretamente como ATIVA (simula lista já ativada no passado)
         ListaTecnica lista = ListaTecnica.reconstituir(
-                UUID.randomUUID(), listaId, 1L, materialId, versao, StatusListaTecnica.ATIVA,
-                List.of(item), Assinatura.nova(USUARIO));
+                UUID.randomUUID(),
+                listaId,
+                1L,
+                materialId,
+                versao,
+                StatusListaTecnica.ATIVA,
+                List.of(item),
+                Assinatura.nova(USUARIO));
         listaTecnicaRepository.salvar(lista);
         return lista;
     }
@@ -93,16 +98,20 @@ class AtivarListaTecnicaTest {
     @DisplayName("ativar uma nova versão mantém as outras versões ativas (várias em uso, ADR-0019)")
     void mantemVersoesAtivasAnteriores() {
         ListaTecnica listaAntiga = criarListaAtiva("v1");
-        ListaTecnica listaNova   = criarListaEmRevisao("v2");
+        ListaTecnica listaNova = criarListaEmRevisao("v2");
 
         useCase.executar(listaNova.getId());
 
-        assertThat(listaTecnicaRepository.buscarPorId(listaAntiga.getId())
-                .map(ListaTecnica::getStatus).orElseThrow())
+        assertThat(listaTecnicaRepository
+                        .buscarPorId(listaAntiga.getId())
+                        .map(ListaTecnica::getStatus)
+                        .orElseThrow())
                 .isEqualTo(StatusListaTecnica.ATIVA);
 
-        assertThat(listaTecnicaRepository.buscarPorId(listaNova.getId())
-                .map(ListaTecnica::getStatus).orElseThrow())
+        assertThat(listaTecnicaRepository
+                        .buscarPorId(listaNova.getId())
+                        .map(ListaTecnica::getStatus)
+                        .orElseThrow())
                 .isEqualTo(StatusListaTecnica.ATIVA);
     }
 

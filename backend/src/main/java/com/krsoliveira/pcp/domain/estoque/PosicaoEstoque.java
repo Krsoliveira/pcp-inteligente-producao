@@ -16,13 +16,14 @@ import java.util.UUID;
  * @param ultimaEntrada     quando o último lote do material entrou (compra ou produção)
  * @param totalDeLotes      todos os lotes do material, de qualquer status e saldo
  */
-public record PosicaoEstoque(UUID materialId,
-                             BigDecimal saldoDisponivel,
-                             int lotesDisponiveis,
-                             BigDecimal saldoIndisponivel,
-                             LocalDate proximoVencimento,
-                             Instant ultimaEntrada,
-                             int totalDeLotes) {
+public record PosicaoEstoque(
+        UUID materialId,
+        BigDecimal saldoDisponivel,
+        int lotesDisponiveis,
+        BigDecimal saldoIndisponivel,
+        LocalDate proximoVencimento,
+        Instant ultimaEntrada,
+        int totalDeLotes) {
 
     public static PosicaoEstoque vazia(UUID materialId) {
         return new PosicaoEstoque(materialId, BigDecimal.ZERO, 0, BigDecimal.ZERO, null, null, 0);

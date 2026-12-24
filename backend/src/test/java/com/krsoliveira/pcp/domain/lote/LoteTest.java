@@ -1,17 +1,16 @@
 package com.krsoliveira.pcp.domain.lote;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import com.krsoliveira.pcp.domain.consumo.ConsumoMaterial;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
 
 class LoteTest {
 
@@ -24,8 +23,8 @@ class LoteTest {
     private static final LocalDate VALIDADE = LocalDate.of(2027, 9, 1);
 
     private Lote loteValido() {
-        return Lote.criar("2609010001", MATERIAL_ID, ORDEM_ID,
-                new BigDecimal("100.0000"), "kg", FABRICACAO, VALIDADE, USUARIO);
+        return Lote.criar(
+                "2609010001", MATERIAL_ID, ORDEM_ID, new BigDecimal("100.0000"), "kg", FABRICACAO, VALIDADE, USUARIO);
     }
 
     @Nested
@@ -48,9 +47,8 @@ class LoteTest {
         @Test
         @DisplayName("rejeita quantidade zero ou negativa")
         void rejeitaQuantidadeInvalida() {
-            assertThatThrownBy(() ->
-                    Lote.criar("2609010001", MATERIAL_ID, ORDEM_ID,
-                            BigDecimal.ZERO, "kg", FABRICACAO, VALIDADE, USUARIO))
+            assertThatThrownBy(() -> Lote.criar(
+                            "2609010001", MATERIAL_ID, ORDEM_ID, BigDecimal.ZERO, "kg", FABRICACAO, VALIDADE, USUARIO))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("quantidade");
         }
@@ -58,9 +56,15 @@ class LoteTest {
         @Test
         @DisplayName("rejeita validade anterior à fabricação")
         void rejeitaValidadeAnterior() {
-            assertThatThrownBy(() ->
-                    Lote.criar("2609010001", MATERIAL_ID, ORDEM_ID,
-                            new BigDecimal("10"), "kg", VALIDADE, FABRICACAO, USUARIO))
+            assertThatThrownBy(() -> Lote.criar(
+                            "2609010001",
+                            MATERIAL_ID,
+                            ORDEM_ID,
+                            new BigDecimal("10"),
+                            "kg",
+                            VALIDADE,
+                            FABRICACAO,
+                            USUARIO))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("validade");
         }
@@ -68,9 +72,8 @@ class LoteTest {
         @Test
         @DisplayName("rejeita número do lote em branco")
         void rejeitaNumeroEmBranco() {
-            assertThatThrownBy(() ->
-                    Lote.criar("  ", MATERIAL_ID, ORDEM_ID,
-                            new BigDecimal("10"), "kg", FABRICACAO, VALIDADE, USUARIO))
+            assertThatThrownBy(() -> Lote.criar(
+                            "  ", MATERIAL_ID, ORDEM_ID, new BigDecimal("10"), "kg", FABRICACAO, VALIDADE, USUARIO))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("número do lote");
         }
@@ -81,8 +84,7 @@ class LoteTest {
             assertThatThrownBy(() -> Lote.normalizarNumero("1".repeat(21)))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("20");
-            assertThatThrownBy(() -> Lote.normalizarNumero("LOTE 1"))
-                    .isInstanceOf(RegraDeNegocioException.class);
+            assertThatThrownBy(() -> Lote.normalizarNumero("LOTE 1")).isInstanceOf(RegraDeNegocioException.class);
         }
 
         @Test
@@ -97,9 +99,8 @@ class LoteTest {
         @Test
         @DisplayName("rejeita material nulo")
         void rejeitaMaterialNulo() {
-            assertThatThrownBy(() ->
-                    Lote.criar("2609010001", null, ORDEM_ID,
-                            new BigDecimal("10"), "kg", FABRICACAO, VALIDADE, USUARIO))
+            assertThatThrownBy(() -> Lote.criar(
+                            "2609010001", null, ORDEM_ID, new BigDecimal("10"), "kg", FABRICACAO, VALIDADE, USUARIO))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("material");
         }
@@ -107,8 +108,8 @@ class LoteTest {
         @Test
         @DisplayName("aceita ordem de produção nula (entrada manual futura)")
         void aceitaOrdemNula() {
-            Lote lote = Lote.criar("2609010001", MATERIAL_ID, null,
-                    new BigDecimal("10"), "kg", FABRICACAO, VALIDADE, USUARIO);
+            Lote lote = Lote.criar(
+                    "2609010001", MATERIAL_ID, null, new BigDecimal("10"), "kg", FABRICACAO, VALIDADE, USUARIO);
 
             assertThat(lote.getOrdemProducaoId()).isNull();
         }
@@ -192,9 +193,16 @@ class LoteTest {
         @Test
         @DisplayName("lote de compra guarda fornecedor e nota fiscal e não tem ordem")
         void loteDeCompra() {
-            Lote lote = Lote.receberCompra("ab-123/45", MATERIAL_ID, origem("NF-1"), NOTA_ID,
-                    new BigDecimal("10"), "kg",
-                    LocalDate.of(2026, 9, 1), LocalDate.of(2027, 9, 1), USUARIO);
+            Lote lote = Lote.receberCompra(
+                    "ab-123/45",
+                    MATERIAL_ID,
+                    origem("NF-1"),
+                    NOTA_ID,
+                    new BigDecimal("10"),
+                    "kg",
+                    LocalDate.of(2026, 9, 1),
+                    LocalDate.of(2027, 9, 1),
+                    USUARIO);
 
             assertThat(lote.ehDeCompra()).isTrue();
             assertThat(lote.getOrdemProducaoId()).isNull();
@@ -210,8 +218,8 @@ class LoteTest {
         @Test
         @DisplayName("recebimento anterior à emissão da nota fiscal é rejeitado")
         void recebimentoAntesDaEmissao() {
-            assertThatThrownBy(() -> new OrigemCompra("Fornecedor", "NF-1",
-                    LocalDate.of(2026, 9, 3), LocalDate.of(2026, 9, 2)))
+            assertThatThrownBy(() ->
+                            new OrigemCompra("Fornecedor", "NF-1", LocalDate.of(2026, 9, 3), LocalDate.of(2026, 9, 2)))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("anterior à emissão");
         }
@@ -230,9 +238,16 @@ class LoteTest {
         @Test
         @DisplayName("lote de compra exige a nota fiscal de entrada")
         void exigeNotaFiscal() {
-            assertThatThrownBy(() -> Lote.receberCompra("L1", MATERIAL_ID, origem("NF-1"), null,
-                    new BigDecimal("10"), "kg",
-                    LocalDate.of(2026, 9, 1), LocalDate.of(2027, 9, 1), USUARIO))
+            assertThatThrownBy(() -> Lote.receberCompra(
+                            "L1",
+                            MATERIAL_ID,
+                            origem("NF-1"),
+                            null,
+                            new BigDecimal("10"),
+                            "kg",
+                            LocalDate.of(2026, 9, 1),
+                            LocalDate.of(2027, 9, 1),
+                            USUARIO))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("nota fiscal");
         }
@@ -240,9 +255,16 @@ class LoteTest {
         @Test
         @DisplayName("fabricação posterior ao recebimento é rejeitada")
         void fabricacaoDepoisDoRecebimento() {
-            assertThatThrownBy(() -> Lote.receberCompra("L1", MATERIAL_ID, origem("NF-1"), NOTA_ID,
-                    new BigDecimal("10"), "kg",
-                    LocalDate.of(2026, 9, 4), LocalDate.of(2027, 9, 1), USUARIO))
+            assertThatThrownBy(() -> Lote.receberCompra(
+                            "L1",
+                            MATERIAL_ID,
+                            origem("NF-1"),
+                            NOTA_ID,
+                            new BigDecimal("10"),
+                            "kg",
+                            LocalDate.of(2026, 9, 4),
+                            LocalDate.of(2027, 9, 1),
+                            USUARIO))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("fabricação");
         }
@@ -262,8 +284,7 @@ class LoteTest {
         }
 
         private OrigemCompra origem(String notaFiscal) {
-            return new OrigemCompra("Fornecedor", notaFiscal,
-                    LocalDate.of(2026, 9, 2), LocalDate.of(2026, 9, 3));
+            return new OrigemCompra("Fornecedor", notaFiscal, LocalDate.of(2026, 9, 2), LocalDate.of(2026, 9, 3));
         }
     }
 
@@ -311,7 +332,8 @@ class LoteTest {
         }
 
         private AlocacaoLote alocarTudo(Lote lote) {
-            ConsumoMaterial consumo = ConsumoMaterial.projetar(ORDEM_ID, MATERIAL_ID, new BigDecimal("100"), "kg", USUARIO);
+            ConsumoMaterial consumo =
+                    ConsumoMaterial.projetar(ORDEM_ID, MATERIAL_ID, new BigDecimal("100"), "kg", USUARIO);
             return lote.alocar(consumo, new BigDecimal("100"), FABRICACAO, USUARIO);
         }
     }

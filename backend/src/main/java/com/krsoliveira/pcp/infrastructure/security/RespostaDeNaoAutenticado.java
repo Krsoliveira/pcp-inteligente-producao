@@ -2,11 +2,10 @@ package com.krsoliveira.pcp.infrastructure.security;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
-
-import java.io.IOException;
 
 /**
  * Resposta 401 de rota protegida. Em geral vai sem corpo. A exceção é a sessão substituída por outro login (ADR-0046):

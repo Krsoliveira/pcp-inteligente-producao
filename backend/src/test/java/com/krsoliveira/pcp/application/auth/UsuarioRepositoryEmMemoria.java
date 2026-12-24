@@ -2,12 +2,11 @@ package com.krsoliveira.pcp.application.auth;
 
 import com.krsoliveira.pcp.domain.usuario.Usuario;
 import com.krsoliveira.pcp.domain.usuario.UsuarioRepository;
-
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Comparator;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -41,7 +40,9 @@ public class UsuarioRepositoryEmMemoria implements UsuarioRepository {
 
     @Override
     public List<Usuario> listarTodos() {
-        return usuarios.stream().sorted(Comparator.comparing(u -> u.getNome().toLowerCase())).toList();
+        return usuarios.stream()
+                .sorted(Comparator.comparing(u -> u.getNome().toLowerCase()))
+                .toList();
     }
 
     @Override
@@ -51,7 +52,9 @@ public class UsuarioRepositoryEmMemoria implements UsuarioRepository {
 
     @Override
     public long contarAtivosPorPerfil(UUID perfilId) {
-        return usuarios.stream().filter(u -> u.getPerfilId().equals(perfilId) && u.isAtivo()).count();
+        return usuarios.stream()
+                .filter(u -> u.getPerfilId().equals(perfilId) && u.isAtivo())
+                .count();
     }
 
     @Override

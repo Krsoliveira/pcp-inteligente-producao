@@ -1,16 +1,15 @@
 package com.krsoliveira.pcp.domain.ordem;
 
-import com.krsoliveira.pcp.domain.RegraDeNegocioException;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
 
 /**
  * Testes unitários do domínio: JUnit puro, sem Spring, sem banco.
@@ -50,8 +49,8 @@ class OrdemProducaoTest {
         @Test
         @DisplayName("rejeita quantidade zero ou negativa")
         void rejeitaQuantidadeInvalida() {
-            assertThatThrownBy(() ->
-                    OrdemProducao.criar("OP-0001", MATERIAL_ID, LISTA_ID, null, "Montagem", 0, INICIO, FIM, USUARIO))
+            assertThatThrownBy(() -> OrdemProducao.criar(
+                            "OP-0001", MATERIAL_ID, LISTA_ID, null, "Montagem", 0, INICIO, FIM, USUARIO))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("quantidade");
         }
@@ -59,8 +58,8 @@ class OrdemProducaoTest {
         @Test
         @DisplayName("rejeita fim planejado anterior ao início")
         void rejeitaPeriodoInvalido() {
-            assertThatThrownBy(() ->
-                    OrdemProducao.criar("OP-0001", MATERIAL_ID, LISTA_ID, null, "Montagem", 10, FIM, INICIO, USUARIO))
+            assertThatThrownBy(() -> OrdemProducao.criar(
+                            "OP-0001", MATERIAL_ID, LISTA_ID, null, "Montagem", 10, FIM, INICIO, USUARIO))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("anterior");
         }
@@ -68,8 +67,8 @@ class OrdemProducaoTest {
         @Test
         @DisplayName("rejeita código em branco")
         void rejeitaCodigoEmBranco() {
-            assertThatThrownBy(() ->
-                    OrdemProducao.criar("  ", MATERIAL_ID, LISTA_ID, null, "Montagem", 10, INICIO, FIM, USUARIO))
+            assertThatThrownBy(() -> OrdemProducao.criar(
+                            "  ", MATERIAL_ID, LISTA_ID, null, "Montagem", 10, INICIO, FIM, USUARIO))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("código");
         }
@@ -78,7 +77,7 @@ class OrdemProducaoTest {
         @DisplayName("rejeita centro de trabalho em branco")
         void rejeitaCentroDeTrabalhoEmBranco() {
             assertThatThrownBy(() ->
-                    OrdemProducao.criar("OP-0001", MATERIAL_ID, LISTA_ID, null, "  ", 10, INICIO, FIM, USUARIO))
+                            OrdemProducao.criar("OP-0001", MATERIAL_ID, LISTA_ID, null, "  ", 10, INICIO, FIM, USUARIO))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("centro de trabalho");
         }
@@ -87,7 +86,7 @@ class OrdemProducaoTest {
         @DisplayName("rejeita material nulo")
         void rejeitaMaterialNulo() {
             assertThatThrownBy(() ->
-                    OrdemProducao.criar("OP-0001", null, LISTA_ID, null, "Montagem", 10, INICIO, FIM, USUARIO))
+                            OrdemProducao.criar("OP-0001", null, LISTA_ID, null, "Montagem", 10, INICIO, FIM, USUARIO))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("material");
         }
@@ -95,8 +94,8 @@ class OrdemProducaoTest {
         @Test
         @DisplayName("rejeita lista técnica nula")
         void rejeitaListaTecnicaNula() {
-            assertThatThrownBy(() ->
-                    OrdemProducao.criar("OP-0001", MATERIAL_ID, null, null, "Montagem", 10, INICIO, FIM, USUARIO))
+            assertThatThrownBy(() -> OrdemProducao.criar(
+                            "OP-0001", MATERIAL_ID, null, null, "Montagem", 10, INICIO, FIM, USUARIO))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("lista técnica");
         }

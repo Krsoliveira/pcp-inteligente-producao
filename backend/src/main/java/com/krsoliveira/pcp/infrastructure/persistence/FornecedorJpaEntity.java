@@ -6,7 +6,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-
 import java.time.Instant;
 import java.util.UUID;
 
@@ -60,7 +59,7 @@ public class FornecedorJpaEntity {
     }
 
     public Fornecedor paraDominio() {
-        return new Fornecedor(id, nome, cnpj, ativo,
-                new Assinatura(criadoPor, criadoEm, atualizadoPor, atualizadoEm), versao);
+        return new Fornecedor(
+                id, nome, cnpj, ativo, new Assinatura(criadoPor, criadoEm, atualizadoPor, atualizadoEm), versao);
     }
 }

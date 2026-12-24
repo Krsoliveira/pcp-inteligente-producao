@@ -1,23 +1,24 @@
 package com.krsoliveira.pcp.infrastructure.security;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
+import io.github.bucket4j.TimeMeter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import io.github.bucket4j.TimeMeter;
 import org.slf4j.LoggerFactory;
 import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 class RateLimitingFilterTest {
 
     /** Limites baixos para agilizar o teste. */
-    private static final int LIMITE_LOGIN     = 2;
+    private static final int LIMITE_LOGIN = 2;
+
     private static final int LIMITE_REGISTRAR = 1;
 
     private RateLimitingFilter filter;
@@ -67,7 +68,8 @@ class RateLimitingFilterTest {
                 executar(RateLimitingFilter.ROTA_LOGIN, "10.0.0.7");
             }
 
-            assertThat(registros.list).extracting(ILoggingEvent::getFormattedMessage)
+            assertThat(registros.list)
+                    .extracting(ILoggingEvent::getFormattedMessage)
                     .containsExactly("limite_excedido requisicao=POST " + RateLimitingFilter.ROTA_LOGIN);
         } finally {
             log.detachAppender(registros);
@@ -97,11 +99,13 @@ class RateLimitingFilterTest {
         for (int i = 0; i < LIMITE_LOGIN; i++) {
             executar(RateLimitingFilter.ROTA_LOGIN, "10.0.0.8");
         }
-        assertThat(executar(RateLimitingFilter.ROTA_LOGIN, "10.0.0.8").getStatus()).isEqualTo(429);
+        assertThat(executar(RateLimitingFilter.ROTA_LOGIN, "10.0.0.8").getStatus())
+                .isEqualTo(429);
 
         filter = new RateLimitingFilter(LIMITE_LOGIN, LIMITE_REGISTRAR); // a segunda instância
 
-        assertThat(executar(RateLimitingFilter.ROTA_LOGIN, "10.0.0.8").getStatus()).isNotEqualTo(429);
+        assertThat(executar(RateLimitingFilter.ROTA_LOGIN, "10.0.0.8").getStatus())
+                .isNotEqualTo(429);
     }
 
     @Test
@@ -201,7 +205,8 @@ class RateLimitingFilterTest {
         executar(RateLimitingFilter.ROTA_LOGIN, "10.2.0.3");
 
         // 10.2.0.1 esgotou o limite e continua bloqueado mesmo com o teto atingido
-        assertThat(executar(RateLimitingFilter.ROTA_LOGIN, "10.2.0.1").getStatus()).isEqualTo(429);
+        assertThat(executar(RateLimitingFilter.ROTA_LOGIN, "10.2.0.1").getStatus())
+                .isEqualTo(429);
     }
 
     private static final class RelogioFalso implements TimeMeter {
@@ -231,7 +236,7 @@ class RateLimitingFilterTest {
     }
 
     private MockHttpServletResponse executar(String uri, String ip, String forwardedFor) throws Exception {
-        var request  = new MockHttpServletRequest("POST", uri);
+        var request = new MockHttpServletRequest("POST", uri);
         var response = new MockHttpServletResponse();
         request.setRemoteAddr(ip);
         if (forwardedFor != null) {

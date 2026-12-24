@@ -7,7 +7,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public record CadastrarMaterialRequest(
-
         @NotBlank(message = "A descrição do material é obrigatória.")
         @Size(max = 200, message = "A descrição deve ter no máximo 200 caracteres.")
         String descricao,
@@ -17,9 +16,8 @@ public record CadastrarMaterialRequest(
 
         @NotBlank(message = "A unidade de medida é obrigatória.")
         @Size(max = 10, message = "A unidade de medida deve ter no máximo 10 caracteres.")
-        String unidadeDeMedida
+        String unidadeDeMedida) {
 
-) {
     public CadastrarMaterial.Comando paraComando() {
         return new CadastrarMaterial.Comando(descricao, tipo, unidadeDeMedida);
     }

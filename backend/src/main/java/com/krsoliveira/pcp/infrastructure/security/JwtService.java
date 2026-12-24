@@ -3,16 +3,15 @@ package com.krsoliveira.pcp.infrastructure.security;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.stereotype.Service;
-
-import javax.crypto.SecretKey;
-import java.time.temporal.ChronoUnit;
 import java.nio.charset.StandardCharsets;
+import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.Objects;
 import java.util.UUID;
+import javax.crypto.SecretKey;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.stereotype.Service;
 
 /**
  * Gera e valida tokens JWT com assinatura HMAC-SHA256 (HS256).
@@ -27,9 +26,7 @@ public class JwtService {
     private final SecretKey chave;
     private final long expiracaoMs;
 
-    public JwtService(
-            @Value("${app.jwt.secret}") String secret,
-            @Value("${app.jwt.expiracao-ms}") long expiracaoMs) {
+    public JwtService(@Value("${app.jwt.secret}") String secret, @Value("${app.jwt.expiracao-ms}") long expiracaoMs) {
         this.chave = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         this.expiracaoMs = expiracaoMs;
     }
@@ -53,7 +50,9 @@ public class JwtService {
     /** Verifica assinatura, e-mail, expiração e se o token não é anterior à última mudança de senha. */
     public boolean isValido(String token, UserDetails userDetails) {
         String email = extrairEmail(token);
-        return email.equals(userDetails.getUsername()) && userDetails.isEnabled() && !isExpirado(token)
+        return email.equals(userDetails.getUsername())
+                && userDetails.isEnabled()
+                && !isExpirado(token)
                 && !anteriorAMudancaDeSenha(token, userDetails);
     }
 
@@ -74,7 +73,10 @@ public class JwtService {
         if (!(userDetails instanceof UsuarioAutenticado usuario) || usuario.getSenhaAlteradaEm() == null) {
             return false;
         }
-        return claims(token).getIssuedAt().toInstant().isBefore(usuario.getSenhaAlteradaEm().truncatedTo(ChronoUnit.SECONDS));
+        return claims(token)
+                .getIssuedAt()
+                .toInstant()
+                .isBefore(usuario.getSenhaAlteradaEm().truncatedTo(ChronoUnit.SECONDS));
     }
 
     private boolean isExpirado(String token) {
@@ -82,10 +84,6 @@ public class JwtService {
     }
 
     private Claims claims(String token) {
-        return Jwts.parser()
-                .verifyWith(chave)
-                .build()
-                .parseSignedClaims(token)
-                .getPayload();
+        return Jwts.parser().verifyWith(chave).build().parseSignedClaims(token).getPayload();
     }
 }

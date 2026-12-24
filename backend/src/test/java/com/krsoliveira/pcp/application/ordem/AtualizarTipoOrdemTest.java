@@ -1,5 +1,8 @@
 package com.krsoliveira.pcp.application.ordem;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.application.comum.EdicaoConcorrenteException;
 import com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria;
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
@@ -8,9 +11,6 @@ import com.krsoliveira.pcp.domain.ordem.TipoOrdem;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** Edição do tipo de ordem com a versão lida pela tela (ADR-0034). */
 class AtualizarTipoOrdemTest {
@@ -32,7 +32,8 @@ class AtualizarTipoOrdemTest {
     }
 
     private TipoOrdem editar(String descricao, String cor, Long versao) {
-        return atualizar.executar(new AtualizarTipoOrdem.Comando(manutencao.getId(), "Manutenção", descricao, cor, null, versao));
+        return atualizar.executar(
+                new AtualizarTipoOrdem.Comando(manutencao.getId(), "Manutenção", descricao, cor, null, versao));
     }
 
     @Test
@@ -73,7 +74,8 @@ class AtualizarTipoOrdemTest {
     }
 
     private TipoOrdem definirSigla(String sigla) {
-        return atualizar.executar(new AtualizarTipoOrdem.Comando(manutencao.getId(), "Manutenção", null, AZUL, sigla, null));
+        return atualizar.executar(
+                new AtualizarTipoOrdem.Comando(manutencao.getId(), "Manutenção", null, AZUL, sigla, null));
     }
 
     @Test
@@ -83,9 +85,11 @@ class AtualizarTipoOrdemTest {
 
         assertThat(definirSigla("man").getSigla()).isEqualTo("MAN");
         assertThatThrownBy(() -> definirSigla("MNT"))
-                .isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("já existem ordens");
+                .isInstanceOf(RegraDeNegocioException.class)
+                .hasMessageContaining("já existem ordens");
 
-        assertThat(tipos.buscarPorId(manutencao.getId()).orElseThrow().getSigla()).isEqualTo("MAN");
+        assertThat(tipos.buscarPorId(manutencao.getId()).orElseThrow().getSigla())
+                .isEqualTo("MAN");
         assertThat(trilha.eventos(AcaoAuditoria.ALTERADO)).hasSize(1);
     }
 
@@ -114,7 +118,8 @@ class AtualizarTipoOrdemTest {
         definirSigla("MAN");
         definirSigla("MNT");
 
-        assertThat(trilha.eventos(AcaoAuditoria.ALTERADO)).last()
+        assertThat(trilha.eventos(AcaoAuditoria.ALTERADO))
+                .last()
                 .satisfies(e -> assertThat(e.getDetalhes().toString()).contains("sigla", "MAN", "MNT"));
     }
 }

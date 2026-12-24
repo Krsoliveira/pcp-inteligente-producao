@@ -1,13 +1,13 @@
 package com.krsoliveira.pcp.infrastructure.security;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Garante que os filtros sobem como beans e leem as propriedades pcp.seguranca.*,
@@ -16,8 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class FiltrosDeSegurancaConfiguracaoTest {
 
     private final ApplicationContextRunner contexto = new ApplicationContextRunner()
-            .withUserConfiguration(RateLimitingFilter.class, LimiteTamanhoCorpoFilter.class,
-                    CorrelacaoIdFilter.class);
+            .withUserConfiguration(RateLimitingFilter.class, LimiteTamanhoCorpoFilter.class, CorrelacaoIdFilter.class);
 
     @Test
     @DisplayName("limite de login vem da propriedade pcp.seguranca.rate-limit.login")
@@ -47,8 +46,8 @@ class FiltrosDeSegurancaConfiguracaoTest {
     @DisplayName("limite do corpo vem da propriedade pcp.seguranca.corpo-maximo-bytes")
     void limiteDoCorpoVemDaPropriedade() {
         contexto.withPropertyValues("pcp.seguranca.corpo-maximo-bytes=10").run(ctx -> {
-            var filtro   = ctx.getBean(LimiteTamanhoCorpoFilter.class);
-            var request  = new MockHttpServletRequest("POST", "/api/v1/materiais");
+            var filtro = ctx.getBean(LimiteTamanhoCorpoFilter.class);
+            var request = new MockHttpServletRequest("POST", "/api/v1/materiais");
             var response = new MockHttpServletResponse();
             request.setContent(new byte[11]);
 
@@ -59,7 +58,7 @@ class FiltrosDeSegurancaConfiguracaoTest {
     }
 
     private static MockHttpServletResponse executarLogin(RateLimitingFilter filtro) throws Exception {
-        var request  = new MockHttpServletRequest("POST", RateLimitingFilter.ROTA_LOGIN);
+        var request = new MockHttpServletRequest("POST", RateLimitingFilter.ROTA_LOGIN);
         var response = new MockHttpServletResponse();
         request.setRemoteAddr("203.0.113.7");
         filtro.doFilter(request, response, new MockFilterChain());

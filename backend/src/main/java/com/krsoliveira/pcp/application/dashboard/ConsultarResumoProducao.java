@@ -4,7 +4,6 @@ import com.krsoliveira.pcp.domain.lote.LoteRepository;
 import com.krsoliveira.pcp.domain.lote.StatusLote;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducaoRepository;
 import com.krsoliveira.pcp.domain.ordem.StatusOrdemProducao;
-
 import java.time.LocalDate;
 import java.util.EnumMap;
 import java.util.Map;
@@ -32,7 +31,7 @@ public class ConsultarResumoProducao {
         contagem.putAll(ordens.contarPorStatus());
 
         long total = contagem.values().stream().mapToLong(Long::longValue).sum();
-        return new ResumoProducao(total, contagem, ordens.contarAtrasadas(hoje),
-                lotes.contarPorStatus(StatusLote.DISPONIVEL, hoje));
+        return new ResumoProducao(
+                total, contagem, ordens.contarAtrasadas(hoje), lotes.contarPorStatus(StatusLote.DISPONIVEL, hoje));
     }
 }

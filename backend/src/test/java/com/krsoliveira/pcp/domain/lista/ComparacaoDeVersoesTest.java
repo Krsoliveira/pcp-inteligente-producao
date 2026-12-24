@@ -1,16 +1,15 @@
 package com.krsoliveira.pcp.domain.lista;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import com.krsoliveira.pcp.domain.auditoria.Assinatura;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class ComparacaoDeVersoesTest {
 
@@ -30,18 +29,36 @@ class ComparacaoDeVersoesTest {
     }
 
     @Test
-    @DisplayName("bases diferentes: 2 kg para 1 un é o mesmo que 200 kg para 100 un (igual); 250 kg para 100 un é alteração")
+    @DisplayName(
+            "bases diferentes: 2 kg para 1 un é o mesmo que 200 kg para 100 un (igual); 250 kg para 100 un é alteração")
     void comparaPorUnidadeProduzida() {
-        ListaTecnica porUnidade = ListaTecnica.criarVersao(MATERIAL, LISTA, 1L, "v1", new BigDecimal("1"),
-                List.of(item(ACO, "2", "kg"), item(PARAFUSO, "8", "un")), "teste");
-        ListaTecnica porCem = ListaTecnica.criarVersao(MATERIAL, LISTA, 1L, "v2", new BigDecimal("100"),
-                List.of(item(ACO, "200", "kg"), item(PARAFUSO, "850", "un")), "teste");
+        ListaTecnica porUnidade = ListaTecnica.criarVersao(
+                MATERIAL,
+                LISTA,
+                1L,
+                "v1",
+                new BigDecimal("1"),
+                List.of(item(ACO, "2", "kg"), item(PARAFUSO, "8", "un")),
+                "teste");
+        ListaTecnica porCem = ListaTecnica.criarVersao(
+                MATERIAL,
+                LISTA,
+                1L,
+                "v2",
+                new BigDecimal("100"),
+                List.of(item(ACO, "200", "kg"), item(PARAFUSO, "850", "un")),
+                "teste");
 
         ComparacaoDeVersoes comparacao = ComparacaoDeVersoes.de(porUnidade, porCem);
 
-        assertThat(comparacao.iguais()).extracting(ComparacaoDeVersoes.ItemComparado::materialComponenteId).containsExactly(ACO);
-        assertThat(comparacao.alterados()).extracting(ComparacaoDeVersoes.ItemComparado::materialComponenteId).containsExactly(PARAFUSO);
-        assertThat(comparacao.alterados().get(0).quantidadeB()).isEqualByComparingTo("850"); // mostra o valor da própria versão
+        assertThat(comparacao.iguais())
+                .extracting(ComparacaoDeVersoes.ItemComparado::materialComponenteId)
+                .containsExactly(ACO);
+        assertThat(comparacao.alterados())
+                .extracting(ComparacaoDeVersoes.ItemComparado::materialComponenteId)
+                .containsExactly(PARAFUSO);
+        assertThat(comparacao.alterados().get(0).quantidadeB())
+                .isEqualByComparingTo("850"); // mostra o valor da própria versão
         assertThat(comparacao.temDiferencas()).isTrue();
     }
 
@@ -53,16 +70,19 @@ class ComparacaoDeVersoesTest {
 
         ComparacaoDeVersoes comparacao = ComparacaoDeVersoes.de(v1, v2);
 
-        assertThat(comparacao.adicionados()).extracting(ComparacaoDeVersoes.ItemComparado::materialComponenteId)
+        assertThat(comparacao.adicionados())
+                .extracting(ComparacaoDeVersoes.ItemComparado::materialComponenteId)
                 .containsExactly(CAIXA);
-        assertThat(comparacao.removidos()).extracting(ComparacaoDeVersoes.ItemComparado::materialComponenteId)
+        assertThat(comparacao.removidos())
+                .extracting(ComparacaoDeVersoes.ItemComparado::materialComponenteId)
                 .containsExactly(TINTA);
         assertThat(comparacao.alterados()).singleElement().satisfies(i -> {
             assertThat(i.materialComponenteId()).isEqualTo(ACO);
             assertThat(i.quantidadeA()).isEqualByComparingTo("2.5");
             assertThat(i.quantidadeB()).isEqualByComparingTo("3");
         });
-        assertThat(comparacao.iguais()).extracting(ComparacaoDeVersoes.ItemComparado::materialComponenteId)
+        assertThat(comparacao.iguais())
+                .extracting(ComparacaoDeVersoes.ItemComparado::materialComponenteId)
                 .containsExactly(PARAFUSO);
         assertThat(comparacao.temDiferencas()).isTrue();
     }
@@ -70,8 +90,8 @@ class ComparacaoDeVersoesTest {
     @Test
     @DisplayName("o lado em que o componente não existe fica com quantidade e unidade nulas")
     void ladoAusenteFicaNulo() {
-        ComparacaoDeVersoes comparacao = ComparacaoDeVersoes.de(
-                versao("v1", item(TINTA, "1", "l")), versao("v2", item(CAIXA, "1", "un")));
+        ComparacaoDeVersoes comparacao =
+                ComparacaoDeVersoes.de(versao("v1", item(TINTA, "1", "l")), versao("v2", item(CAIXA, "1", "un")));
 
         assertThat(comparacao.removidos().getFirst().quantidadeB()).isNull();
         assertThat(comparacao.removidos().getFirst().unidadeB()).isNull();
@@ -82,10 +102,10 @@ class ComparacaoDeVersoesTest {
     @Test
     @DisplayName("2.50 e 2.5 são a mesma quantidade; só a unidade diferente já conta como alteração")
     void quantidadeEUnidade() {
-        ComparacaoDeVersoes mesmaQuantidade = ComparacaoDeVersoes.de(
-                versao("v1", item(ACO, "2.50", "kg")), versao("v2", item(ACO, "2.5", "kg")));
-        ComparacaoDeVersoes outraUnidade = ComparacaoDeVersoes.de(
-                versao("v1", item(ACO, "2.5", "kg")), versao("v2", item(ACO, "2.5", "g")));
+        ComparacaoDeVersoes mesmaQuantidade =
+                ComparacaoDeVersoes.de(versao("v1", item(ACO, "2.50", "kg")), versao("v2", item(ACO, "2.5", "kg")));
+        ComparacaoDeVersoes outraUnidade =
+                ComparacaoDeVersoes.de(versao("v1", item(ACO, "2.5", "kg")), versao("v2", item(ACO, "2.5", "g")));
 
         assertThat(mesmaQuantidade.iguais()).hasSize(1);
         assertThat(mesmaQuantidade.temDiferencas()).isFalse();
@@ -95,8 +115,8 @@ class ComparacaoDeVersoesTest {
     @Test
     @DisplayName("versões idênticas não têm diferenças")
     void identicas() {
-        ComparacaoDeVersoes comparacao = ComparacaoDeVersoes.de(
-                versao("v1", item(ACO, "2", "kg")), versao("v2", item(ACO, "2", "kg")));
+        ComparacaoDeVersoes comparacao =
+                ComparacaoDeVersoes.de(versao("v1", item(ACO, "2", "kg")), versao("v2", item(ACO, "2", "kg")));
 
         assertThat(comparacao.temDiferencas()).isFalse();
     }
@@ -104,7 +124,8 @@ class ComparacaoDeVersoesTest {
     @Test
     @DisplayName("rejeita comparar versões de listas diferentes")
     void rejeitaListasDiferentes() {
-        ListaTecnica deOutraLista = ListaTecnica.criar(UUID.randomUUID(), 1L, "v1", List.of(item(ACO, "1", "kg")), "teste");
+        ListaTecnica deOutraLista =
+                ListaTecnica.criar(UUID.randomUUID(), 1L, "v1", List.of(item(ACO, "1", "kg")), "teste");
 
         assertThatThrownBy(() -> ComparacaoDeVersoes.de(versao("v1", item(ACO, "1", "kg")), deOutraLista))
                 .isInstanceOf(RegraDeNegocioException.class)
@@ -115,8 +136,15 @@ class ComparacaoDeVersoesTest {
     @DisplayName("rejeita comparar uma versão com ela mesma")
     void rejeitaMesmaVersao() {
         ListaTecnica v1 = versao("v1", item(ACO, "1", "kg"));
-        ListaTecnica mesma = ListaTecnica.reconstituir(v1.getId(), v1.getListaId(), 1L, v1.getMaterialId(), "v1",
-                v1.getStatus(), v1.getItens(), Assinatura.nova("teste"));
+        ListaTecnica mesma = ListaTecnica.reconstituir(
+                v1.getId(),
+                v1.getListaId(),
+                1L,
+                v1.getMaterialId(),
+                "v1",
+                v1.getStatus(),
+                v1.getItens(),
+                Assinatura.nova("teste"));
 
         assertThatThrownBy(() -> ComparacaoDeVersoes.de(v1, mesma))
                 .isInstanceOf(RegraDeNegocioException.class)

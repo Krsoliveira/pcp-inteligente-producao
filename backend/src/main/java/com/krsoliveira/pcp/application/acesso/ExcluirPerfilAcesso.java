@@ -10,7 +10,6 @@ import com.krsoliveira.pcp.domain.acesso.PerfilAcessoRepository;
 import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
 import com.krsoliveira.pcp.domain.auditoria.TipoEntidade;
 import com.krsoliveira.pcp.domain.usuario.UsuarioRepository;
-
 import java.util.UUID;
 
 /**
@@ -24,8 +23,11 @@ public class ExcluirPerfilAcesso {
     private final PermissoesDoUsuarioAtual permissoesAtuais;
     private final ExecucaoAuditada execucao;
 
-    public ExcluirPerfilAcesso(PerfilAcessoRepository perfilRepository, UsuarioRepository usuarioRepository,
-                               PermissoesDoUsuarioAtual permissoesAtuais, ExecucaoAuditada execucao) {
+    public ExcluirPerfilAcesso(
+            PerfilAcessoRepository perfilRepository,
+            UsuarioRepository usuarioRepository,
+            PermissoesDoUsuarioAtual permissoesAtuais,
+            ExecucaoAuditada execucao) {
         this.perfilRepository = perfilRepository;
         this.usuarioRepository = usuarioRepository;
         this.permissoesAtuais = permissoesAtuais;
@@ -34,7 +36,8 @@ public class ExcluirPerfilAcesso {
 
     public void executar(UUID id) {
         execucao.executar(ctx -> {
-            PerfilAcesso perfil = perfilRepository.buscarPorIdParaAtualizar(id)
+            PerfilAcesso perfil = perfilRepository
+                    .buscarPorIdParaAtualizar(id)
                     .orElseThrow(() -> new PerfilNaoEncontradoException(id));
             if (!perfil.podeSerExcluido()) {
                 throw new RegraDeNegocioException(
@@ -48,7 +51,11 @@ public class ExcluirPerfilAcesso {
                                 .formatted(perfil.getNome(), emUso, emUso == 1 ? "usuário" : "usuários"));
             }
             perfilRepository.excluir(id);
-            ctx.registrar(TipoEntidade.PERFIL_ACESSO, id, perfil.getNome(), AcaoAuditoria.EXCLUIDO,
+            ctx.registrar(
+                    TipoEntidade.PERFIL_ACESSO,
+                    id,
+                    perfil.getNome(),
+                    AcaoAuditoria.EXCLUIDO,
                     Detalhes.com("nome", perfil.getNome()));
             return null;
         });

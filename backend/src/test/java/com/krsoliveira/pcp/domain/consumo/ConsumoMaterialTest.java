@@ -1,15 +1,14 @@
 package com.krsoliveira.pcp.domain.consumo;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
+import java.math.BigDecimal;
+import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-
-import java.math.BigDecimal;
-import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ConsumoMaterialTest {
 
@@ -19,8 +18,7 @@ class ConsumoMaterialTest {
     private static final UUID MATERIAL_ID = UUID.randomUUID();
 
     private ConsumoMaterial consumoProjetado() {
-        return ConsumoMaterial.projetar(ORDEM_ID, MATERIAL_ID,
-                new BigDecimal("50.0000"), "kg", USUARIO);
+        return ConsumoMaterial.projetar(ORDEM_ID, MATERIAL_ID, new BigDecimal("50.0000"), "kg", USUARIO);
     }
 
     @Nested
@@ -55,7 +53,8 @@ class ConsumoMaterialTest {
             ConsumoMaterial consumo = naoPlanejado();
 
             assertThatThrownBy(() -> consumo.registrarConsumo(new BigDecimal("3"), " ", USUARIO))
-                    .isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("Justificativa obrigatória");
+                    .isInstanceOf(RegraDeNegocioException.class)
+                    .hasMessageContaining("Justificativa obrigatória");
             assertThat(consumo.estaRegistrado()).isFalse();
         }
 
@@ -81,9 +80,12 @@ class ConsumoMaterialTest {
         @Test
         @DisplayName("exige ordem, material e unidade")
         void exigeDados() {
-            assertThatThrownBy(() -> ConsumoMaterial.naoPlanejado(null, MATERIAL_ID, "un", USUARIO)).isInstanceOf(RegraDeNegocioException.class);
-            assertThatThrownBy(() -> ConsumoMaterial.naoPlanejado(ORDEM_ID, null, "un", USUARIO)).isInstanceOf(RegraDeNegocioException.class);
-            assertThatThrownBy(() -> ConsumoMaterial.naoPlanejado(ORDEM_ID, MATERIAL_ID, " ", USUARIO)).isInstanceOf(RegraDeNegocioException.class);
+            assertThatThrownBy(() -> ConsumoMaterial.naoPlanejado(null, MATERIAL_ID, "un", USUARIO))
+                    .isInstanceOf(RegraDeNegocioException.class);
+            assertThatThrownBy(() -> ConsumoMaterial.naoPlanejado(ORDEM_ID, null, "un", USUARIO))
+                    .isInstanceOf(RegraDeNegocioException.class);
+            assertThatThrownBy(() -> ConsumoMaterial.naoPlanejado(ORDEM_ID, MATERIAL_ID, " ", USUARIO))
+                    .isInstanceOf(RegraDeNegocioException.class);
         }
     }
 
@@ -108,8 +110,7 @@ class ConsumoMaterialTest {
         @Test
         @DisplayName("rejeita quantidade planejada zero ou negativa")
         void rejeitaQuantidadeInvalida() {
-            assertThatThrownBy(() ->
-                    ConsumoMaterial.projetar(ORDEM_ID, MATERIAL_ID, BigDecimal.ZERO, "kg", USUARIO))
+            assertThatThrownBy(() -> ConsumoMaterial.projetar(ORDEM_ID, MATERIAL_ID, BigDecimal.ZERO, "kg", USUARIO))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("quantidade planejada");
         }
@@ -117,8 +118,7 @@ class ConsumoMaterialTest {
         @Test
         @DisplayName("rejeita material nulo")
         void rejeitaMaterialNulo() {
-            assertThatThrownBy(() ->
-                    ConsumoMaterial.projetar(ORDEM_ID, null, new BigDecimal("10"), "kg", USUARIO))
+            assertThatThrownBy(() -> ConsumoMaterial.projetar(ORDEM_ID, null, new BigDecimal("10"), "kg", USUARIO))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("material");
         }
@@ -146,8 +146,7 @@ class ConsumoMaterialTest {
         void registraComDesvioJustificado() {
             ConsumoMaterial consumo = consumoProjetado();
 
-            consumo.registrarConsumo(new BigDecimal("55.0000"),
-                    "Perda no setup da máquina", "joao@pcp");
+            consumo.registrarConsumo(new BigDecimal("55.0000"), "Perda no setup da máquina", "joao@pcp");
 
             assertThat(consumo.estaRegistrado()).isTrue();
             assertThat(consumo.getDesvio()).isEqualByComparingTo(new BigDecimal("5.0000"));
@@ -164,8 +163,7 @@ class ConsumoMaterialTest {
         void rejeitaDesvioSemJustificativa() {
             ConsumoMaterial consumo = consumoProjetado();
 
-            assertThatThrownBy(() ->
-                    consumo.registrarConsumo(new BigDecimal("60.0000"), null, USUARIO))
+            assertThatThrownBy(() -> consumo.registrarConsumo(new BigDecimal("60.0000"), null, USUARIO))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("Justificativa obrigatória");
         }
@@ -175,9 +173,7 @@ class ConsumoMaterialTest {
         void rejeitaRegistroSemUsuario() {
             ConsumoMaterial consumo = consumoProjetado();
 
-            assertThatThrownBy(() ->
-                    consumo.registrarConsumo(new BigDecimal("60.0000"),
-                            "Perda de material", " "))
+            assertThatThrownBy(() -> consumo.registrarConsumo(new BigDecimal("60.0000"), "Perda de material", " "))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("usuário responsável");
         }
@@ -200,8 +196,7 @@ class ConsumoMaterialTest {
         void rejeitaQuantidadeNegativa() {
             ConsumoMaterial consumo = consumoProjetado();
 
-            assertThatThrownBy(() ->
-                    consumo.registrarConsumo(new BigDecimal("-1"), null, USUARIO))
+            assertThatThrownBy(() -> consumo.registrarConsumo(new BigDecimal("-1"), null, USUARIO))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("quantidade consumida");
         }
@@ -211,8 +206,7 @@ class ConsumoMaterialTest {
         void aceitaQuantidadeZero() {
             ConsumoMaterial consumo = consumoProjetado();
 
-            consumo.registrarConsumo(BigDecimal.ZERO,
-                    "Material substituído por alternativo", USUARIO);
+            consumo.registrarConsumo(BigDecimal.ZERO, "Material substituído por alternativo", USUARIO);
 
             assertThat(consumo.estaRegistrado()).isTrue();
             assertThat(consumo.getDesvio()).isEqualByComparingTo(new BigDecimal("-50.0000"));

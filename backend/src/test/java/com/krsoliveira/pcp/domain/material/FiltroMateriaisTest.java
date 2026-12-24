@@ -1,11 +1,11 @@
 package com.krsoliveira.pcp.domain.material;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 class FiltroMateriaisTest {
 
@@ -24,12 +24,7 @@ class FiltroMateriaisTest {
     }
 
     @ParameterizedTest(name = "\"{0}\" -> dígitos \"{1}\"")
-    @CsvSource({
-            "103.000.001, 103000001",
-            "103000001, 103000001",
-            "'103 000', 103000",
-            "110., 110"
-    })
+    @CsvSource({"103.000.001, 103000001", "103000001, 103000001", "'103 000', 103000", "110., 110"})
     @DisplayName("código formatado vira só dígitos para procurar no código do material")
     void digitosDoCodigo(String busca, String esperado) {
         assertThat(new FiltroMateriais(busca, null).digitosDoCodigo()).isEqualTo(esperado);

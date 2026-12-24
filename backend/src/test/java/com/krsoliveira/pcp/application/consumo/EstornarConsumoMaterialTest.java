@@ -1,5 +1,9 @@
 package com.krsoliveira.pcp.application.consumo;
 
+import static com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria.USUARIO_TESTE;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria;
 import com.krsoliveira.pcp.application.lote.AlocacaoLoteRepositoryEmMemoria;
 import com.krsoliveira.pcp.application.lote.LoteRepositoryEmMemoria;
@@ -16,6 +20,12 @@ import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.domain.material.TipoMaterial;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.StatusOrdemProducao;
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -23,17 +33,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
-
-import java.math.BigDecimal;
-import java.time.Clock;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
-import java.util.List;
-import java.util.UUID;
-
-import static com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria.USUARIO_TESTE;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** Critérios da spec docs/specs/2026-12-estorno-de-consumo.md; os que dependem do banco estão no teste de API. */
 class EstornarConsumoMaterialTest {
@@ -62,14 +61,20 @@ class EstornarConsumoMaterialTest {
         trilha = new TrilhaDeAuditoriaEmMemoria();
         ordens = new OrdemProducaoRepositoryEmMemoria();
         var materiais = new MaterialRepositoryEmMemoria();
-        registrar = new RegistrarConsumoMaterial(consumos, ordens, materiais, lotes, alocacoes, trilha.execucao(),
+        registrar = new RegistrarConsumoMaterial(
+                consumos,
+                ordens,
+                materiais,
+                lotes,
+                alocacoes,
+                trilha.execucao(),
                 Clock.fixed(HOJE.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC));
         estornar = new EstornarConsumoMaterial(consumos, ordens, materiais, lotes, alocacoes, trilha.execucao());
 
         aco = Material.criar("110000001", "Aço", TipoMaterial.MATERIA_PRIMA, "kg", USUARIO_TESTE);
         materiais.salvar(aco);
-        ordem = OrdemProducao.criar("OP-1", UUID.randomUUID(), UUID.randomUUID(), null, "CNC", 10,
-                HOJE, HOJE.plusDays(5), USUARIO_TESTE);
+        ordem = OrdemProducao.criar(
+                "OP-1", UUID.randomUUID(), UUID.randomUUID(), null, "CNC", 10, HOJE, HOJE.plusDays(5), USUARIO_TESTE);
         ordem.alterarStatusPara(StatusOrdemProducao.LIBERADA, USUARIO_TESTE);
         ordem.alterarStatusPara(StatusOrdemProducao.EM_PRODUCAO, USUARIO_TESTE);
         ordens.salvar(ordem);
@@ -94,7 +99,9 @@ class EstornarConsumoMaterialTest {
     }
 
     @ParameterizedTest(name = "lote {0}")
-    @EnumSource(value = StatusLote.class, names = {"BLOQUEADO", "VENCIDO"})
+    @EnumSource(
+            value = StatusLote.class,
+            names = {"BLOQUEADO", "VENCIDO"})
     @DisplayName("CA-03: lote bloqueado ou vencido recebe o saldo e mantém o status")
     void naoLiberaLoteRetido(StatusLote status) {
         registrarConsumo("80", null, de(loteB, "80"));
@@ -109,9 +116,20 @@ class EstornarConsumoMaterialTest {
 
     /** O sistema não grava VENCIDO (ADR-0044), mas há lotes antigos com ele. */
     private static Lote gravadoComoVencido(Lote lote) {
-        return Lote.reconstituir(lote.getId(), lote.getNumeroLote(), lote.getMaterialId(), lote.getOrdemProducaoId(),
-                lote.getOrigemCompra(), lote.getNotaFiscalId(), lote.getQuantidade(), lote.getSaldo(), lote.getUnidadeDeMedida(),
-                lote.getDataFabricacao(), lote.getDataValidade(), StatusLote.VENCIDO, lote.getAssinatura());
+        return Lote.reconstituir(
+                lote.getId(),
+                lote.getNumeroLote(),
+                lote.getMaterialId(),
+                lote.getOrdemProducaoId(),
+                lote.getOrigemCompra(),
+                lote.getNotaFiscalId(),
+                lote.getQuantidade(),
+                lote.getSaldo(),
+                lote.getUnidadeDeMedida(),
+                lote.getDataFabricacao(),
+                lote.getDataValidade(),
+                StatusLote.VENCIDO,
+                lote.getAssinatura());
     }
 
     @Test
@@ -147,10 +165,12 @@ class EstornarConsumoMaterialTest {
 
         estornarConsumo("  " + MOTIVO + "  ");
 
-        EventoAuditoria daOrdem = trilha.eventos(AcaoAuditoria.CONSUMO_ESTORNADO).get(0);
+        EventoAuditoria daOrdem =
+                trilha.eventos(AcaoAuditoria.CONSUMO_ESTORNADO).get(0);
         assertThat(daOrdem.getUsuario()).isEqualTo(USUARIO_TESTE);
         assertThat(daOrdem.getEntidadeId()).isEqualTo(ordem.getId());
-        assertThat(daOrdem.getDetalhes()).containsEntry("motivo", MOTIVO)
+        assertThat(daOrdem.getDetalhes())
+                .containsEntry("motivo", MOTIVO)
                 .containsEntry("justificativaAnterior", "Sobrou material")
                 .containsEntry("lotes", "L-NF-B: 70");
         EventoAuditoria doLote = trilha.eventos(AcaoAuditoria.LOTE_ESTORNADO).get(0);
@@ -161,20 +181,24 @@ class EstornarConsumoMaterialTest {
     @Test
     @DisplayName("CA-07: linha pendente não é estornada")
     void linhaPendente() {
-        assertThatThrownBy(() -> estornarConsumo(MOTIVO)).isInstanceOf(RegraDeNegocioException.class)
+        assertThatThrownBy(() -> estornarConsumo(MOTIVO))
+                .isInstanceOf(RegraDeNegocioException.class)
                 .hasMessageContaining("já registrado");
         assertThat(trilha.eventos()).isEmpty();
     }
 
     @ParameterizedTest(name = "ordem {0}")
-    @EnumSource(value = StatusOrdemProducao.class, names = {"CONCLUIDA", "CANCELADA"})
+    @EnumSource(
+            value = StatusOrdemProducao.class,
+            names = {"CONCLUIDA", "CANCELADA"})
     @DisplayName("CA-07: ordem concluída ou cancelada recusa o estorno e nada muda")
     void ordemForaDeProducao(StatusOrdemProducao status) {
         registrarConsumo("80", null, de(loteB, "80"));
         if (status == StatusOrdemProducao.CONCLUIDA) ordem.concluir(BigDecimal.TEN, USUARIO_TESTE);
         else ordem.alterarStatusPara(StatusOrdemProducao.CANCELADA, USUARIO_TESTE);
 
-        assertThatThrownBy(() -> estornarConsumo(MOTIVO)).isInstanceOf(RegraDeNegocioException.class)
+        assertThatThrownBy(() -> estornarConsumo(MOTIVO))
+                .isInstanceOf(RegraDeNegocioException.class)
                 .hasMessageContaining("ordem em produção");
 
         assertThat(consumo.estaRegistrado()).isTrue();
@@ -188,7 +212,7 @@ class EstornarConsumoMaterialTest {
         registrarConsumo("80", null, de(loteB, "80"));
 
         assertThatThrownBy(() -> estornar.executar(
-                new EstornarConsumoMaterial.Comando(UUID.randomUUID(), consumo.getId(), MOTIVO)))
+                        new EstornarConsumoMaterial.Comando(UUID.randomUUID(), consumo.getId(), MOTIVO)))
                 .isInstanceOf(ConsumoMaterialNaoEncontradoException.class);
         assertThat(loteB.getSaldo()).isEqualByComparingTo("20");
     }
@@ -200,7 +224,8 @@ class EstornarConsumoMaterialTest {
     void motivoObrigatorio(String motivo) {
         registrarConsumo("80", null, de(loteB, "80"));
 
-        assertThatThrownBy(() -> estornarConsumo(motivo)).isInstanceOf(RegraDeNegocioException.class)
+        assertThatThrownBy(() -> estornarConsumo(motivo))
+                .isInstanceOf(RegraDeNegocioException.class)
                 .hasMessageContaining("motivo");
         assertThat(consumo.estaRegistrado()).isTrue();
     }
@@ -216,9 +241,12 @@ class EstornarConsumoMaterialTest {
         assertThat(consumo.estaRegistrado()).isFalse();
     }
 
-    private void registrarConsumo(String quantidade, String justificativa, RegistrarConsumoMaterial.Alocacao... usados) {
-        registrar.executar(ordem.getId(), new RegistrarConsumoMaterial.Comando(consumo.getId(),
-                new BigDecimal(quantidade), justificativa, List.of(usados)));
+    private void registrarConsumo(
+            String quantidade, String justificativa, RegistrarConsumoMaterial.Alocacao... usados) {
+        registrar.executar(
+                ordem.getId(),
+                new RegistrarConsumoMaterial.Comando(
+                        consumo.getId(), new BigDecimal(quantidade), justificativa, List.of(usados)));
     }
 
     private void estornarConsumo(String motivo) {
@@ -230,9 +258,16 @@ class EstornarConsumoMaterialTest {
     }
 
     private Lote loteDeCompra(String nota, String quantidade) {
-        Lote lote = Lote.receberCompra("L-" + nota, aco.getId(),
-                new OrigemCompra("Fornecedor", nota, HOJE.minusDays(10), HOJE.minusDays(5)), UUID.randomUUID(),
-                new BigDecimal(quantidade), "kg", HOJE.minusDays(20), HOJE.plusMonths(6), USUARIO_TESTE);
+        Lote lote = Lote.receberCompra(
+                "L-" + nota,
+                aco.getId(),
+                new OrigemCompra("Fornecedor", nota, HOJE.minusDays(10), HOJE.minusDays(5)),
+                UUID.randomUUID(),
+                new BigDecimal(quantidade),
+                "kg",
+                HOJE.minusDays(20),
+                HOJE.plusMonths(6),
+                USUARIO_TESTE);
         lotes.salvar(lote);
         return lote;
     }

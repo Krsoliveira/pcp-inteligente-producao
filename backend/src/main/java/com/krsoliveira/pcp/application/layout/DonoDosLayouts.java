@@ -6,7 +6,6 @@ import com.krsoliveira.pcp.domain.acesso.AcessoNegadoException;
 import com.krsoliveira.pcp.domain.layout.RelatorioExportavel;
 import com.krsoliveira.pcp.domain.usuario.Usuario;
 import com.krsoliveira.pcp.domain.usuario.UsuarioRepository;
-
 import java.util.UUID;
 
 /** Quem está logado: o dono dos layouts vem sempre daqui, nunca da requisição. */
@@ -23,7 +22,8 @@ public class DonoDosLayouts {
     }
 
     UUID id() {
-        return usuarios.porEmail(usuarioAtual.identificador()).map(Usuario::getId)
+        return usuarios.porEmail(usuarioAtual.identificador())
+                .map(Usuario::getId)
                 .orElseThrow(() -> new IllegalStateException("Usuário autenticado não encontrado."));
     }
 

@@ -5,7 +5,6 @@ import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
 import com.krsoliveira.pcp.domain.notafiscal.FiltroNotasFiscais;
 import com.krsoliveira.pcp.domain.notafiscal.NotaFiscalEntrada;
 import com.krsoliveira.pcp.domain.notafiscal.NotaFiscalEntradaRepository;
-
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -31,8 +30,9 @@ public class NotaFiscalEntradaRepositoryEmMemoria implements NotaFiscalEntradaRe
 
     @Override
     public boolean existe(String fornecedor, String numero) {
-        return dados.values().stream().anyMatch(n -> n.getFornecedor().equalsIgnoreCase(fornecedor)
-                && n.getNumero().equals(numero));
+        return dados.values().stream()
+                .anyMatch(n -> n.getFornecedor().equalsIgnoreCase(fornecedor)
+                        && n.getNumero().equals(numero));
     }
 
     @Override
@@ -40,7 +40,8 @@ public class NotaFiscalEntradaRepositoryEmMemoria implements NotaFiscalEntradaRe
         return dados.values().stream()
                 .filter(n -> de == null || !n.getDataRecebimento().isBefore(de))
                 .filter(n -> ate == null || !n.getDataRecebimento().isAfter(ate))
-                .sorted(Comparator.comparing(NotaFiscalEntrada::getDataRecebimento).reversed())
+                .sorted(Comparator.comparing(NotaFiscalEntrada::getDataRecebimento)
+                        .reversed())
                 .toList();
     }
 
@@ -52,9 +53,12 @@ public class NotaFiscalEntradaRepositoryEmMemoria implements NotaFiscalEntradaRe
                 .filter(n -> filtro.ate() == null || !n.getDataRecebimento().isAfter(filtro.ate()))
                 .filter(n -> filtro.busca() == null
                         || n.getNumero().toLowerCase().contains(filtro.busca().toLowerCase())
-                        || n.getFornecedor().toLowerCase().contains(filtro.busca().toLowerCase()))
+                        || n.getFornecedor()
+                                .toLowerCase()
+                                .contains(filtro.busca().toLowerCase()))
                 .sorted(Comparator.comparing(NotaFiscalEntrada::getDataRecebimento)
-                        .thenComparing(NotaFiscalEntrada::getRegistradaEm).reversed())
+                        .thenComparing(NotaFiscalEntrada::getRegistradaEm)
+                        .reversed())
                 .toList();
         int de = (int) Math.min(pedido.deslocamento(), filtradas.size());
         int ate = Math.min(de + pedido.tamanho(), filtradas.size());

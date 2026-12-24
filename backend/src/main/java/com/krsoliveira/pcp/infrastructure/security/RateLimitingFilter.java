@@ -8,14 +8,13 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.time.Duration;
+import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-
-import java.io.IOException;
-import java.time.Duration;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Limita o número de requisições por IP nas rotas públicas de autenticação,
@@ -45,7 +44,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component
 public class RateLimitingFilter extends OncePerRequestFilter {
 
-    static final String ROTA_LOGIN     = "/api/v1/auth/login";
+    static final String ROTA_LOGIN = "/api/v1/auth/login";
     static final String ROTA_REGISTRAR = "/api/v1/auth/registrar";
     /** Autenticada, mas aceita adivinhar a senha atual com um token roubado (ADR-0021). */
     static final String ROTA_TROCAR_SENHA = "/api/v1/acessos/minha-senha";
@@ -67,9 +66,10 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     private final TimeMeter relogio;
 
     @Autowired
-    public RateLimitingFilter(@Value("${pcp.seguranca.rate-limit.login:5}") int limiteLogin,
-                              @Value("${pcp.seguranca.rate-limit.registrar:3}") int limiteRegistrar,
-                              @Value("${pcp.seguranca.rate-limit.trocar-senha:5}") int limiteTrocarSenha) {
+    public RateLimitingFilter(
+            @Value("${pcp.seguranca.rate-limit.login:5}") int limiteLogin,
+            @Value("${pcp.seguranca.rate-limit.registrar:3}") int limiteRegistrar,
+            @Value("${pcp.seguranca.rate-limit.trocar-senha:5}") int limiteTrocarSenha) {
         this(limiteLogin, limiteRegistrar, limiteTrocarSenha, MAX_CHAVES, TimeMeter.SYSTEM_MILLISECONDS);
     }
 
@@ -84,17 +84,16 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     }
 
     RateLimitingFilter(int limiteLogin, int limiteRegistrar, int limiteTrocarSenha, int maxChaves, TimeMeter relogio) {
-        this.limiteLogin       = limiteLogin;
-        this.limiteRegistrar   = limiteRegistrar;
+        this.limiteLogin = limiteLogin;
+        this.limiteRegistrar = limiteRegistrar;
         this.limiteTrocarSenha = limiteTrocarSenha;
-        this.maxChaves       = maxChaves;
-        this.relogio         = relogio;
+        this.maxChaves = maxChaves;
+        this.relogio = relogio;
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain chain) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+            throws ServletException, IOException {
         String uri = request.getRequestURI();
 
         if (!ROTA_LOGIN.equals(uri) && !ROTA_REGISTRAR.equals(uri) && !ROTA_TROCAR_SENHA.equals(uri)) {
@@ -102,9 +101,9 @@ public class RateLimitingFilter extends OncePerRequestFilter {
             return;
         }
 
-        int limite = ROTA_LOGIN.equals(uri) ? limiteLogin
-                : ROTA_REGISTRAR.equals(uri) ? limiteRegistrar : limiteTrocarSenha;
-        String ip    = extrairIp(request);
+        int limite =
+                ROTA_LOGIN.equals(uri) ? limiteLogin : ROTA_REGISTRAR.equals(uri) ? limiteRegistrar : limiteTrocarSenha;
+        String ip = extrairIp(request);
         String chave = ip + ":" + uri;
 
         if (buckets.size() >= maxChaves) {
@@ -117,15 +116,16 @@ public class RateLimitingFilter extends OncePerRequestFilter {
         if (consumo.isConsumed()) {
             chain.doFilter(request, response);
         } else {
-            long segundos = Math.max(1, Duration.ofNanos(consumo.getNanosToWaitForRefill()).toSeconds() + 1);
+            long segundos = Math.max(
+                    1, Duration.ofNanos(consumo.getNanosToWaitForRefill()).toSeconds() + 1);
             EventosDeSeguranca.limiteExcedido(request.getMethod(), request.getRequestURI());
             response.setStatus(429);
             response.setHeader("Retry-After", String.valueOf(segundos));
             response.setContentType("application/problem+json;charset=UTF-8");
-            response.getWriter().write(
-                    "{\"type\":\"about:blank\",\"title\":\"Muitas requisições\",\"status\":429,"
-                            + "\"detail\":\"Muitas tentativas. Aguarde " + segundos + " segundos e tente novamente.\"}"
-            );
+            response.getWriter()
+                    .write("{\"type\":\"about:blank\",\"title\":\"Muitas requisições\",\"status\":429,"
+                            + "\"detail\":\"Muitas tentativas. Aguarde " + segundos
+                            + " segundos e tente novamente.\"}");
         }
     }
 

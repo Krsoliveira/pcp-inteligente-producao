@@ -2,7 +2,6 @@ package com.krsoliveira.pcp.application.ordem;
 
 import com.krsoliveira.pcp.domain.ordem.TipoOrdem;
 import com.krsoliveira.pcp.domain.ordem.TipoOrdemRepository;
-
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -32,7 +31,6 @@ public class ConsultarTiposOrdem {
     }
 
     public TipoOrdem porId(UUID id) {
-        return tipoOrdemRepository.buscarPorId(id)
-                .orElseThrow(() -> new TipoOrdemNaoEncontradoException(id));
+        return tipoOrdemRepository.buscarPorId(id).orElseThrow(() -> new TipoOrdemNaoEncontradoException(id));
     }
 }
