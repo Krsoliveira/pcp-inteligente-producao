@@ -42,6 +42,11 @@ public class FornecedorRepositoryEmMemoria implements FornecedorRepository {
     }
 
     @Override
+    public Optional<Fornecedor> buscarPorIdParaAtualizar(UUID id) {
+        return buscarPorId(id);
+    }
+
+    @Override
     public boolean nomeUsadoPorOutro(String nome, UUID id) {
         return porId.values().stream().anyMatch(f -> f.nome().equalsIgnoreCase(nome) && !f.id().equals(id));
     }

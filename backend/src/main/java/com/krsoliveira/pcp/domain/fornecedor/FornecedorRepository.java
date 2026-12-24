@@ -19,6 +19,9 @@ public interface FornecedorRepository {
 
     Optional<Fornecedor> buscarPorId(UUID id);
 
+    /** Busca para alterar: quem mais quiser alterá-lo, ou usá-lo em uma nota, espera o fim da transação. */
+    Optional<Fornecedor> buscarPorIdParaAtualizar(UUID id);
+
     /**
      * Outro fornecedor, ativo ou não, já tem este nome, sem diferenciar maiúsculas? Até o fim da transação, quem fizer
      * esta pergunta ou a do CNPJ espera: dois cadastros simultâneos não passam juntos.

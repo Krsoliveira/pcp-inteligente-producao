@@ -39,7 +39,8 @@ public class LoteJpaEntity {
     @Column(name = "nota_fiscal_entrada_id")
     private UUID notaFiscalId;
 
-    @Column(length = 150)
+    /** Só entra na criação: depois, quem o muda é a troca de nome do fornecedor, no banco (ADR-0050). */
+    @Column(length = 150, updatable = false)
     private String fornecedor;
 
     @Column(name = "nota_fiscal", length = 44)
