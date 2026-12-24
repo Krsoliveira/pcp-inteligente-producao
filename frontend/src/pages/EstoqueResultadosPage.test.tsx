@@ -10,6 +10,7 @@ import { baixarCsv } from '../utils/csv'
 import { montarPdf } from '../utils/pdf'
 import { EstoqueResultadosPage } from './EstoqueResultadosPage'
 
+vi.mock('../api/layoutsDeRelatorio', () => ({ listarLayouts: vi.fn().mockResolvedValue([]) }))
 vi.mock('../utils/baixarArquivo', () => ({ baixarArquivo: vi.fn() }))
 vi.mock('../utils/pdf', () => ({ montarPdf: vi.fn() }))
 vi.mock('../utils/csv', async (original) => ({ ...await original<typeof import('../utils/csv')>(), baixarCsv: vi.fn() }))

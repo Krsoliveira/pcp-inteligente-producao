@@ -7,6 +7,7 @@ import type { ColunaDeExportacao } from '../../utils/colunasDeExportacao'
 import { montarPdf } from '../../utils/pdf'
 import { ExportarPdf } from './ExportarPdf'
 
+vi.mock('../../api/layoutsDeRelatorio', () => ({ listarLayouts: vi.fn().mockResolvedValue([]) }))
 vi.mock('../../utils/baixarArquivo', () => ({ baixarArquivo: vi.fn() }))
 vi.mock('../../utils/pdf', () => ({ montarPdf: vi.fn() }))
 
@@ -22,7 +23,7 @@ const rotulos = () => within(screen.getByRole('list', { name: 'Colunas do PDF' }
 const gerar = () => userEvent.click(screen.getByRole('button', { name: 'Gerar PDF' }))
 
 async function abrir(obterLinhas: () => Item[] | Promise<Item[]> = () => [{ nome: 'Aço', saldo: 1234.5 }, { nome: 'Pino', saldo: null }]) {
-  renderizarTela(<ExportarPdf titulo="Teste" nomeDoArquivo="teste.pdf" colunas={COLUNAS} filtros={['Só com saldo']}
+  renderizarTela(<ExportarPdf relatorio="ESTOQUE" titulo="Teste" nomeDoArquivo="teste.pdf" colunas={COLUNAS} filtros={['Só com saldo']}
     obterLinhas={obterLinhas} mensagemDeErro={() => 'Falhou.'} desabilitado={false} />)
   await userEvent.click(screen.getByRole('button', { name: 'Exportar PDF' }))
 }

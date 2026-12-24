@@ -131,7 +131,7 @@ export function RelatorioConsumoOrdensPage() {
           <Stack direction="row" useFlexGap spacing={1} sx={{ flexWrap: 'wrap' }}>
             <Button variant="outlined" startIcon={<DownloadIcon />} onClick={exportar} disabled={!podeExportar}>Exportar CSV</Button>
             <ExportarPdf
-              titulo="Consumo de ordens" nomeDoArquivo={`${nomeDoArquivo}.pdf`} colunas={COLUNAS_DO_CONSUMO} filtros={filtrosDoPdf}
+              relatorio="CONSUMO_DE_ORDENS" titulo="Consumo de ordens" nomeDoArquivo={`${nomeDoArquivo}.pdf`} colunas={COLUNAS_DO_CONSUMO} filtros={filtrosDoPdf}
               obterLinhas={() => tabela.linhas} desabilitado={!podeExportar}
               mensagemDeErro={(erro) => mensagemDeErroDaApi(erro, 'Não foi possível gerar o PDF. Tente novamente.')}
             />
