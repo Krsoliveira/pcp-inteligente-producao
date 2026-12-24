@@ -3,6 +3,7 @@ package com.krsoliveira.pcp.application.estoque;
 import com.krsoliveira.pcp.application.material.MaterialNaoEncontradoException;
 import com.krsoliveira.pcp.domain.estoque.ConsultaEstoque;
 import com.krsoliveira.pcp.domain.estoque.PosicaoEstoque;
+import com.krsoliveira.pcp.domain.estoque.ResumoEstoque;
 import com.krsoliveira.pcp.domain.lote.FiltroLotes;
 import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.domain.material.MaterialRepository;
@@ -10,7 +11,6 @@ import com.krsoliveira.pcp.domain.material.MaterialRepository;
 import com.krsoliveira.pcp.domain.auditoria.Pagina;
 import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
 import com.krsoliveira.pcp.domain.estoque.FiltroEstoque;
-import com.krsoliveira.pcp.domain.material.TipoMaterial;
 
 import java.time.LocalDate;
 import java.util.Comparator;
@@ -36,7 +36,7 @@ public class ConsultarEstoque {
 
     public record ItemEstoque(Material material, PosicaoEstoque posicao) {
 
-        /** A única conta de "abaixo do mínimo": lista, filtro e resumo têm sempre o mesmo total. */
+        /** O filtro e o resumo fazem a mesma conta no banco; EstoqueEmSqlTest garante que as duas concordam. */
         public boolean abaixoDoMinimo() {
             return material.estaAbaixoDoMinimo(posicao.saldoDisponivel());
         }
@@ -58,37 +58,17 @@ public class ConsultarEstoque {
         return new ItemEstoque(material, consultaEstoque.posicaoDe(materialId, hoje));
     }
 
-    /**
-     * Uma página do estoque que atende ao filtro, dos materiais com entrada mais recente para os
-     * mais antigos (quem nunca teve entrada vem por último, por código). A posição de cada material é
-     * um agregado dos lotes, então o filtro e a página são aplicados sobre as posições já calculadas.
-     */
+    /** Uma página do estoque que atende ao filtro, na ordem de {@link ConsultaEstoque#pesquisar}. */
     public Pagina<ItemEstoque> pesquisar(FiltroEstoque filtro, PedidoDePagina pedido, LocalDate hoje) {
-        List<ItemEstoque> filtrados = executar(hoje).stream()
-                .filter(item -> filtro.material().aceita(item.material()))
-                .filter(item -> !filtro.somenteComSaldo() || item.posicao().saldoDisponivel().signum() > 0)
-                .filter(item -> !filtro.abaixoDoMinimo() || item.abaixoDoMinimo())
-                .sorted(Comparator
-                        .comparing((ItemEstoque item) -> item.posicao().ultimaEntrada(),
-                                Comparator.nullsLast(Comparator.reverseOrder()))
-                        .thenComparing(item -> item.material().getCodigo()))
-                .toList();
-        int de = (int) Math.min(pedido.deslocamento(), filtrados.size());
-        int ate = Math.min(de + pedido.tamanho(), filtrados.size());
-        return new Pagina<>(filtrados.subList(de, ate), pedido.pagina(), pedido.tamanho(), filtrados.size());
+        Pagina<PosicaoEstoque> posicoes = consultaEstoque.pesquisar(filtro, pedido, hoje);
+        List<UUID> ids = posicoes.itens().stream().map(PosicaoEstoque::materialId).toList();
+        Map<UUID, Material> materiais = materialRepository.buscarPorIds(ids).stream()
+                .collect(Collectors.toMap(Material::getId, Function.identity()));
+        return new Pagina<>(posicoes.itens().stream().map(p -> new ItemEstoque(materiais.get(p.materialId()), p)).toList(),
+                posicoes.pagina(), posicoes.tamanho(), posicoes.total());
     }
 
     public ResumoEstoque resumo(LocalDate hoje) {
-        List<ItemEstoque> itens = executar(hoje);
-        LocalDate limite = hoje.plusDays(FiltroLotes.DIAS_ALERTA_DE_VENCIMENTO);
-        long vencendo = itens.stream()
-                .filter(i -> i.posicao().proximoVencimento() != null && !i.posicao().proximoVencimento().isAfter(limite))
-                .count();
-        long semSaldo = itens.stream()
-                .filter(i -> i.material().getTipo() == TipoMaterial.MATERIA_PRIMA
-                        && i.posicao().saldoDisponivel().signum() <= 0)
-                .count();
-        long abaixoDoMinimo = itens.stream().filter(ItemEstoque::abaixoDoMinimo).count();
-        return new ResumoEstoque(itens.size(), vencendo, semSaldo, abaixoDoMinimo);
+        return consultaEstoque.resumo(hoje, hoje.plusDays(FiltroLotes.DIAS_ALERTA_DE_VENCIMENTO));
     }
 }

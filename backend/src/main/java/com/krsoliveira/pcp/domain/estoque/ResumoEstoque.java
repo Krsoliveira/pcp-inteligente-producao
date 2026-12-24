@@ -1,4 +1,4 @@
-package com.krsoliveira.pcp.application.estoque;
+package com.krsoliveira.pcp.domain.estoque;
 
 /**
  * Alertas do estoque, calculados sobre todos os materiais.
