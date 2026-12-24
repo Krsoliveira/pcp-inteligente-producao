@@ -10,7 +10,7 @@ import { CamposFiltroEstoque, TIPOS_DE_ESTOQUE_VALIDOS } from '../components/sup
 import { ExportarEstoque } from '../components/suprimentos/ExportarEstoque'
 import { EstoqueTable, colunasDeEstoque } from '../components/suprimentos/EstoqueTable'
 import { PainelDeConsulta } from '../components/consulta/PainelDeConsulta'
-import { ResumoDaTabela, useTabelaInterativa } from '../components/consulta/TabelaInterativa'
+import { ResumoDaTabela, descreverFiltros, useTabelaInterativa } from '../components/consulta/TabelaInterativa'
 import { PageHeader } from '../components/PageHeader'
 import { PaginacaoTabela } from '../components/PaginacaoTabela'
 import { EmptyState } from '../components/EmptyState'
@@ -65,7 +65,7 @@ export function EstoqueResultadosPage() {
         titulo="Estoque"
         subtitulo={isLoading ? '…' : falhouSemDados ? undefined : `${filtrando ? contagem(total, 'material encontrado', 'materiais encontrados') : contagem(total, 'material', 'materiais')} · saldo calculado a partir dos lotes`}
         breadcrumbs={[{ label: 'Suprimentos' }, { label: 'Estoque', href: '/estoque' }, { label: 'Resultados' }]}
-        action={<ExportarEstoque filtro={filtro} aplicarColunas={tabela.aplicar} desabilitado={total === 0 || isPlaceholderData} />}
+        action={<ExportarEstoque filtro={filtro} aplicarColunas={tabela.aplicar} filtrosDasColunas={descreverFiltros(tabela.controle)} desabilitado={total === 0 || isPlaceholderData} />}
       />
 
       <AlertaDeEstoque />

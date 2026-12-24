@@ -1,6 +1,6 @@
 # Spec: Exportar em PDF com layouts de colunas
 
-- **Status**: Aprovada em 2026-12-24
+- **Status**: Aprovada em 2026-12-24; T1 implementada
 - **Data**: 2026-12-24
 - **Issue**: [#338](https://github.com/Krsoliveira/pcp-inteligente-producao/issues/338)
 - **ADRs relacionados**: [0020](../adr/0020-controle-de-acesso-por-perfil.md) (permissões), [0023](../adr/0023-relatorios-consumo-de-ordens.md) (relatório de consumo), [0034](../adr/0034-bloqueio-otimista-na-edicao.md) (edição concorrente)
@@ -131,7 +131,7 @@ A geração ocupa a página por alguns segundos no limite de linhas. A tela most
 
 | # | Tarefa (um PR) | Critérios | Status | PR |
 |---|---|---|---|---|
-| T1 | PDF com escolha de colunas e ADR da biblioteca, no consumo e no estoque. Sem salvar layout | CA-01 a CA-06, CA-14 (sem layouts) | Pendente | |
+| T1 | PDF com escolha de colunas e ADR da biblioteca, no consumo e no estoque. Sem salvar layout | CA-01 a CA-06, CA-14 (sem layouts) | Concluída | [#341](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/341), [#343](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/343) |
 | T2 | Migração, domínio, casos de uso e API dos layouts. Novo aval do usuário antes do código | CA-08 a CA-11, CA-13 e CA-15 (API) | Pendente | |
 | T3 | Salvar, escolher, renomear e excluir layouts na tela | CA-07, CA-12 e CA-14; CA-09, CA-13 e CA-15 (tela) | Pendente | |
 
@@ -143,3 +143,10 @@ Completada em cada PR.
 
 | Critério | Teste |
 |---|---|
+| CA-01 | `pdf.test.ts` (várias páginas), `RelatorioConsumoOrdensPage.test.tsx` e `EstoqueResultadosPage.test.tsx` (exportar PDF) |
+| CA-02 | `ExportarPdf.test.tsx`, `pdf.test.ts` (orientação) |
+| CA-03 | `ExportarPdf.test.tsx` |
+| CA-04 | `pdf.test.ts`; filtros descritos em `RelatorioConsumoOrdensPage.test.tsx` e `EstoqueResultadosPage.test.tsx` |
+| CA-05 | `pdf.test.ts` |
+| CA-06 | `ExportarPdf.test.tsx`, `EstoqueResultadosPage.test.tsx` |
+| CA-14 (sem layouts) | `ExportarPdf.test.tsx` (teclado); 360 px conferido no navegador |
