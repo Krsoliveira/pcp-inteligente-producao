@@ -34,6 +34,9 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -333,6 +336,21 @@ class DataLoaderTest {
             Instant primeiraOrdem = ordens.listarTodas().stream()
                     .map(OrdemProducao::getCriadaEm).min(Comparator.naturalOrder()).orElseThrow();
             assertThat(materiais.listarTodos()).allMatch(m -> m.getCriadoEm().isBefore(primeiraOrdem));
+        }
+
+        @Test
+        @DisplayName("a mudança de status nunca empata com a criação: com o mesmo horário, a tela os mostraria trocados")
+        void mudancasDeStatusSemEmpate() {
+            loaderEm(DATA_REFERENCIA).run();
+
+            var acoes = Set.of(AcaoAuditoria.CRIADO, AcaoAuditoria.ATIVADA, AcaoAuditoria.OBSOLETADA,
+                    AcaoAuditoria.STATUS_ALTERADO);
+            Map<UUID, List<Instant>> horariosPorRegistro = trilha.eventos().stream()
+                    .filter(e -> acoes.contains(e.getAcao()))
+                    .collect(Collectors.groupingBy(EventoAuditoria::getEntidadeId,
+                            Collectors.mapping(EventoAuditoria::getOcorridoEm, Collectors.toList())));
+            assertThat(horariosPorRegistro.values()).isNotEmpty().allSatisfy(horarios ->
+                    assertThat(horarios).isSorted().doesNotHaveDuplicates());
         }
 
         @Test
