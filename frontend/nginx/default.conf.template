@@ -9,6 +9,14 @@ map $http_x_forwarded_proto $protocolo_original {
     ""      $scheme;
 }
 
+# O log de acesso guarda o caminho, nunca o que vem depois do "?": ali vão os termos de busca, como o CNPJ de um
+# fornecedor (ADR-0035). A página de origem (Referer) também fica de fora, porque repete o endereço com a busca.
+map $request_uri $caminho_sem_consulta {
+    "~^(?<caminho>[^?]*)" $caminho;
+}
+log_format sem_consulta '$remote_addr [$time_local] "$request_method $caminho_sem_consulta $server_protocol" '
+                        '$status $body_bytes_sent $request_time';
+
 # Guarda só a última resposta de /actuator/health.
 proxy_cache_path /tmp/saude keys_zone=saude:64k max_size=1m;
 
@@ -19,6 +27,7 @@ server {
     root /usr/share/nginx/html;
 
     server_tokens off;
+    access_log /var/log/nginx/access.log sem_consulta;
     # O mesmo limite do backend (pcp.seguranca.corpo-maximo-bytes): acima disso, 413 já aqui.
     client_max_body_size 1m;
 
