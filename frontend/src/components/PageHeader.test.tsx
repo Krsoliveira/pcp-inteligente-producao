@@ -15,6 +15,13 @@ describe('PageHeader', () => {
     expect(screen.getByRole('button', { name: 'Nova' })).toBeInTheDocument()
   })
 
+  // O jsdom não calcula largura: o teste protege o estilo que deixa os botões quebrarem de linha no celular.
+  it('deixa a área das ações encolher, para os botões caberem na tela estreita', () => {
+    renderizarTela(<PageHeader titulo="Ordens" action={<button>Nova</button>} />)
+
+    expect(screen.getByRole('button', { name: 'Nova' }).parentElement).not.toHaveStyle({ flexShrink: '0' })
+  })
+
   it('não mostra Voltar em telas sem item pai com link', () => {
     renderizarTela(<PageHeader titulo="Ordens" breadcrumbs={[{ label: 'Produção' }, { label: 'Ordens' }]} />)
 
