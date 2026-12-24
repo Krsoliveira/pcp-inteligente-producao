@@ -65,6 +65,12 @@ describe('HistoricoAuditoria', () => {
     expect(screen.queryByText('consumosProjetados')).not.toBeInTheDocument()
   })
 
+  it('lista técnica copiada: diz de qual versão ela partiu', async () => {
+    const [item] = await montarCom(evento('CRIADO', { versaoDeOrigem: 'v2', versao: 'v3' }, 'LISTA_TECNICA'))
+
+    expect([...item.querySelectorAll('dl > div')].map((par) => par.textContent)).toEqual(['Versãov3', 'Criada a partir da versãov2'])
+  })
+
   it('lista técnica: mostra número, componentes e base com rótulos, sem o identificador interno', async () => {
     const [item] = await montarCom(evento('CRIADO', {
       listaId: '0198-interno', numeroLista: 'LT-0007', componentes: 3, quantidadeBase: '1500.5',

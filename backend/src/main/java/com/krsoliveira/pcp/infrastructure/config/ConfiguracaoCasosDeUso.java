@@ -363,8 +363,9 @@ public class ConfiguracaoCasosDeUso {
     @Bean
     CadastrarListaTecnica cadastrarListaTecnica(ListaTecnicaRepository listaTecnicaRepository,
                                                 MaterialRepository materialRepository,
+                                                ConsultarListaTecnica consultarListaTecnica,
                                                 ExecucaoAuditada execucao) {
-        return new CadastrarListaTecnica(listaTecnicaRepository, materialRepository, execucao);
+        return new CadastrarListaTecnica(listaTecnicaRepository, materialRepository, consultarListaTecnica, execucao);
     }
 
     @Bean

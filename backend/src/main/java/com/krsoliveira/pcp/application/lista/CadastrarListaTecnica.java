@@ -25,24 +25,35 @@ public class CadastrarListaTecnica {
 
     private final ListaTecnicaRepository listaTecnicaRepository;
     private final MaterialRepository materialRepository;
+    private final ConsultarListaTecnica consultarListaTecnica;
     private final ExecucaoAuditada execucao;
 
     public CadastrarListaTecnica(ListaTecnicaRepository listaTecnicaRepository,
                                  MaterialRepository materialRepository,
+                                 ConsultarListaTecnica consultarListaTecnica,
                                  ExecucaoAuditada execucao) {
         this.listaTecnicaRepository = listaTecnicaRepository;
         this.materialRepository = materialRepository;
+        this.consultarListaTecnica = consultarListaTecnica;
         this.execucao = execucao;
     }
 
     public record ItemComando(UUID materialComponenteId, BigDecimal quantidadePlanejada,
                               String unidadeDeMedida) {}
 
-    /** @param quantidadeBase para quantas unidades (ou kg) do material valem os componentes; {@code null} é 1 */
-    public record Comando(UUID materialId, String versao, BigDecimal quantidadeBase, List<ItemComando> itens) {
+    /**
+     * @param quantidadeBase   para quantas unidades (ou kg) do material valem os componentes; {@code null} é 1
+     * @param versaoDeOrigemId a versão que serviu de ponto de partida, só para a trilha; {@code null} se foi feita do zero
+     */
+    public record Comando(UUID materialId, String versao, BigDecimal quantidadeBase, List<ItemComando> itens,
+                          UUID versaoDeOrigemId) {
 
         public Comando(UUID materialId, String versao, List<ItemComando> itens) {
             this(materialId, versao, null, itens);
+        }
+
+        public Comando(UUID materialId, String versao, BigDecimal quantidadeBase, List<ItemComando> itens) {
+            this(materialId, versao, quantidadeBase, itens, null);
         }
     }
 
@@ -62,6 +73,8 @@ public class CadastrarListaTecnica {
                     .map(i -> materialRepository.buscarPorId(i.materialComponenteId())
                             .orElseThrow(() -> new MaterialNaoEncontradoException(i.materialComponenteId())))
                     .toList());
+
+            String versaoDeOrigem = versaoDeOrigem(comando);
 
             if (listaTecnicaRepository.existeVersaoParaMaterial(
                     comando.materialId(), comando.versao())) {
@@ -93,10 +106,23 @@ public class CadastrarListaTecnica {
                             .e("listaId", lista.getListaId())
                             .e("numeroLista", lista.getNumeroFormatado())
                             .e("versao", lista.getVersao())
+                            .e("versaoDeOrigem", versaoDeOrigem)
                             .e("status", lista.getStatus())
                             .e("componentes", itens.size())
                             .e("quantidadeBase", base));
             return lista.getId();
         });
+    }
+
+    /** O rótulo da versão de origem, ou {@code null}. Versão que a pessoa não pode ver é tratada como inexistente. */
+    private String versaoDeOrigem(Comando comando) {
+        if (comando.versaoDeOrigemId() == null) {
+            return null;
+        }
+        ListaTecnica origem = consultarListaTecnica.buscarPorId(comando.versaoDeOrigemId());
+        if (!origem.getMaterialId().equals(comando.materialId())) {
+            throw new RegraDeNegocioException("A versão de origem deve ser do mesmo material da nova versão.");
+        }
+        return origem.getVersao();
     }
 }

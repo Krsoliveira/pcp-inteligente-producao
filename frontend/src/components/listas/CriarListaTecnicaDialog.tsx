@@ -140,6 +140,7 @@ export function CriarListaTecnicaDialog({ aberto, onFechar, modelo, versoesExist
         quantidadePlanejada: Number(i.quantidadePlanejada),
         unidadeDeMedida: i.unidadeDeMedida,
       })),
+      versaoDeOrigemId: modelo?.id,
     })
   }
 

@@ -203,6 +203,8 @@ export interface CadastrarListaTecnicaRequest {
   /** Ausente é 1: as quantidades valem "por 1 unidade". */
   quantidadeBase?: number
   itens: { materialComponenteId: string; quantidadePlanejada: number; unidadeDeMedida: string }[]
+  /** A versão copiada, para o histórico; ausente se a lista foi feita do zero. */
+  versaoDeOrigemId?: string
 }
 
 // ---- Lote ----
