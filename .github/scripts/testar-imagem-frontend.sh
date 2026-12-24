@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Testa o Nginx da imagem do frontend contra uma API de mentira: saúde pública e número de processos (#234, #321).
+# Testa o Nginx da imagem do frontend contra uma API de mentira: saúde pública, número de processos e log de acesso.
 # Uso: testar-imagem-frontend.sh <imagem>
 set -euo pipefail
 
@@ -71,6 +71,16 @@ antes=$(consultas_na_api)
 codigo "$base/actuator/env" > /dev/null
 codigo "$base/actuator/health/db" > /dev/null
 conferir "o resto do Actuator não chega à API" "$antes" "$(consultas_na_api)"
+
+# O termo de busca não pode ficar no log de acesso, nem pelo endereço nem pela página de origem (ADR-0035).
+readonly BUSCA=12ABC34501DE35
+for caminho in /fornecedores /api/v1/fornecedores /assets/inexistente.js; do
+  codigo -e "$base/fornecedores?busca=$BUSCA" "$base$caminho?busca=$BUSCA" > /dev/null
+done
+sleep 1
+log=$(docker logs "$frontend" 2> /dev/null)
+conferir "o log de acesso guarda o caminho" 1 "$(grep -c '"GET /api/v1/fornecedores HTTP/1.1" 200 ' <<< "$log" || true)"
+conferir "o log de acesso não guarda a busca" 0 "$(grep -c "$BUSCA" <<< "$log" || true)"
 
 docker exec "$api" touch /tmp/sem-banco
 esperar_o_cache_vencer

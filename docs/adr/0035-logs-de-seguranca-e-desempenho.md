@@ -22,6 +22,8 @@ Em produção o console já sai em JSON (formato ECS), com o `requestId`; em des
 
 Senha, token, corpo da requisição e parâmetros de consulta. O e-mail aparece mascarado (`m***@dominio.com`) e é higienizado contra quebra de linha (injeção de log). O IP do cliente não é registrado aqui: a plataforma já o guarda no log de acesso, e o `requestId` liga os dois.
 
+O log de acesso do Nginx segue a mesma regra (2026-12-24): guarda IP, hora, método, caminho, status, tamanho e duração, sem os parâmetros de consulta, a página de origem e o navegador. O log de erros do Nginx tem formato fixo e ainda cita o endereço completo quando a API não responde.
+
 ## Alternativas
 
 - **Eventos de login na trilha de auditoria:** dá consulta pela tela, mas exige migração e muda a regra de que a trilha só registra mutações de dados. Fica como evolução separada.
