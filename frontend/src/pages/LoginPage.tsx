@@ -13,6 +13,7 @@ import { autocadastroHabilitado } from '../utils/autocadastro'
 import { mensagemDeEspera, mensagemDeErroDaApi, segundosDeEspera } from '../utils/mensagensDeErro'
 import { useContagemRegressiva } from '../hooks/useContagemRegressiva'
 import { destinoAposLogin } from '../utils/destinoAposLogin'
+import { explicacaoDoLogin } from '../utils/motivoDoLogin'
 import { login } from '../api/auth'
 import { useAuthStore } from '../store/authStore'
 import { AuthLayout } from '../components/auth/AuthLayout'
@@ -26,6 +27,7 @@ export function LoginPage() {
   const [senha, setSenha] = useState('')
   const [erro, setErro] = useState<string | null>(null)
   const { restante, iniciar } = useContagemRegressiva()
+  const aviso = restante > 0 ? mensagemDeEspera(restante) : !erro && explicacaoDoLogin(location.search)
 
   const { mutate, isPending } = useMutation({
     mutationFn: login,
@@ -72,9 +74,9 @@ export function LoginPage() {
         'Para ter acesso, fale com um gestor do sistema.'
       )}
     >
-      {restante > 0 ? (
+      {aviso ? (
         <Alert severity="warning" sx={{ mb: 2 }}>
-          {mensagemDeEspera(restante)}
+          {aviso}
         </Alert>
       ) : (
         erro && (

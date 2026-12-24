@@ -1,6 +1,8 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
+const CHAVE_DA_SESSAO = 'pcp-auth'
+
 interface AuthState {
   token: string | null
   login: (token: string) => void
@@ -21,6 +23,17 @@ export const useAuthStore = create<AuthState>()(
       logout: () => set({ token: null }),
       isAuthenticated: () => !!get().token,
     }),
-    { name: 'pcp-auth' },
+    { name: CHAVE_DA_SESSAO },
   ),
 )
+
+/** Token gravado no navegador. Difere do que está na memória quando outra aba entrou ou saiu depois desta. */
+export function tokenGuardadoNoNavegador(): string | null {
+  try {
+    const guardado = JSON.parse(localStorage.getItem(CHAVE_DA_SESSAO) ?? 'null') as { state?: { token?: string | null } } | null
+    return guardado?.state?.token ?? null
+  } catch {
+    // Valor corrompido equivale a não haver sessão guardada: a pessoa entra de novo.
+    return null
+  }
+}
