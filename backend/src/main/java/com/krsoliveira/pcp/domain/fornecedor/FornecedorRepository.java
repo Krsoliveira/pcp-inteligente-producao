@@ -23,15 +23,15 @@ public interface FornecedorRepository {
     Optional<Fornecedor> buscarPorIdParaAtualizar(UUID id);
 
     /**
-     * Outro fornecedor, ativo ou não, já tem este nome, sem diferenciar maiúsculas? Até o fim da transação, quem fizer
-     * esta pergunta ou a do CNPJ espera: dois cadastros simultâneos não passam juntos.
+     * Outro fornecedor, ativo ou não, que já tem este nome, sem diferenciar maiúsculas. Até o fim da transação, quem
+     * fizer esta busca ou a do CNPJ espera: dois cadastros simultâneos não passam juntos.
      *
      * @param id fornecedor que está recebendo o nome, que não conta
      */
-    boolean nomeUsadoPorOutro(String nome, UUID id);
+    Optional<Fornecedor> buscarOutroComNome(String nome, UUID id);
 
     /** O mesmo, para o CNPJ. */
-    boolean cnpjUsadoPorOutro(String cnpj, UUID id);
+    Optional<Fornecedor> buscarOutroComCnpj(String cnpj, UUID id);
 
     /** Em ordem alfabética. */
     Pagina<Fornecedor> pesquisar(FiltroFornecedores filtro, PedidoDePagina pedido);

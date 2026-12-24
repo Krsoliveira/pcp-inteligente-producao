@@ -24,11 +24,13 @@ public class CadastrarFornecedor {
     public Fornecedor executar(Comando comando) {
         return execucao.executar(ctx -> {
             Fornecedor fornecedor = Fornecedor.criar(comando.nome(), comando.cnpj(), ctx.usuario());
-            if (fornecedores.nomeUsadoPorOutro(fornecedor.nome(), fornecedor.id())) {
-                throw FornecedorJaCadastradoException.peloNome(fornecedor.nome());
-            }
-            if (fornecedor.cnpj() != null && fornecedores.cnpjUsadoPorOutro(fornecedor.cnpj(), fornecedor.id())) {
-                throw FornecedorJaCadastradoException.peloCnpj();
+            fornecedores.buscarOutroComNome(fornecedor.nome(), fornecedor.id()).ifPresent(outro -> {
+                throw FornecedorJaCadastradoException.peloNome(outro);
+            });
+            if (fornecedor.cnpj() != null) {
+                fornecedores.buscarOutroComCnpj(fornecedor.cnpj(), fornecedor.id()).ifPresent(outro -> {
+                    throw FornecedorJaCadastradoException.peloCnpj(outro);
+                });
             }
             fornecedores.salvar(fornecedor);
             ctx.registrar(TipoEntidade.FORNECEDOR, fornecedor.id(), fornecedor.nome(), AcaoAuditoria.CRIADO,
