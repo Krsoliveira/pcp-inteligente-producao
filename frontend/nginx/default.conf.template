@@ -76,8 +76,10 @@ server {
         proxy_cache_key saude;
         proxy_cache_valid 200 503 5s;
         proxy_ignore_headers Cache-Control Expires Vary;
-        # Uma consulta por vez à API; as demais esperam a resposta dela.
+        # Uma consulta por vez à API. Sem resposta guardada, as demais esperam a dela; com uma vencida, recebem a
+        # vencida enquanto ela é atualizada (o lock sozinho não vale nesse caso, e todas chegariam à API).
         proxy_cache_lock on;
+        proxy_cache_use_stale updating;
         proxy_cache_lock_age 10s;
         proxy_cache_lock_timeout 10s;
     }
