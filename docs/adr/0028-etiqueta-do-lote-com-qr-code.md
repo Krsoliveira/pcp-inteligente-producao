@@ -51,4 +51,5 @@ botão "Imprimir etiqueta" na tela do lote.
   abrindo a tela do lote.
 - **Impressão de várias etiquetas (2026-12-24, #233)**: a pesquisa de lotes e a nota fiscal imprimem uma etiqueta por
   lote marcado, uma por página. A pesquisa passou a devolver o código da ordem, para não consultar cada uma.
-- **Pendências**: leitura do QR dentro do próprio sistema (ex.: escolher o lote no lançamento de consumo).
+- **Leitura dentro do sistema (2026-12-24, #233)**: ver [ADR-0049](0049-leitura-do-qr-pela-camera.md).
+- **Pendências**: escolher o lote pelo QR no lançamento de consumo.

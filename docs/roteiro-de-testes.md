@@ -53,6 +53,7 @@ Use sempre o mesmo conjunto de dados e confira os números em cada etapa.
 | 2.15 | Conferir a Auditoria | Cada passo acima tem autor e horário | ☐ |
 | 2.16 | Imprimir a etiqueta do lote e abrir o QR no celular | Leva ao lote certo; se não estiver logado, volta à página pedida | ☐ |
 | 2.17 | Marcar 3 lotes na pesquisa (ou na nota fiscal) e imprimir as etiquetas | Sai uma etiqueta por lote, uma por página, sem página em branco | ☐ |
+| 2.18 | No celular, tocar em "Ler QR" no estoque e apontar para uma etiqueta; depois, para um QR qualquer | A etiqueta abre o lote; o outro QR mostra um aviso e não abre nada | ☐ |
 
 Valores de borda para repetir nos campos de quantidade: `0`, `-1`, `0,001`, `1.234.567,89`, `999999999999`, vazio, texto.
 
