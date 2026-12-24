@@ -117,6 +117,10 @@ export function OrdemDetalhePage() {
   const lotes = lotesQuery.data ?? []
   const listaTecnica = listaTecnicaQuery.data
   const material = materialQuery.data
+  // As quantidades da lista valem para a quantidade base, que nem sempre é 1 (ADR-0027).
+  const tituloDaQuantidade = !listaTecnica || listaTecnica.quantidadeBase === 1
+    ? 'Qtd / un'
+    : `Qtd para ${formatarQuantidade(listaTecnica.quantidadeBase, material?.unidadeDeMedida)}`
 
   const todosRegistrados = consumos.length > 0 && consumos.every((c) => c.registrado)
   const todosJustificados = consumos.every((c) => c.justificado)
@@ -219,7 +223,7 @@ export function OrdemDetalhePage() {
                     <TableHead>
                       <TableRow>
                         <TableCell>Componente</TableCell>
-                        <TableCell align="right">Qtd / un</TableCell>
+                        <TableCell align="right">{tituloDaQuantidade}</TableCell>
                         <TableCell>Un</TableCell>
                       </TableRow>
                     </TableHead>
