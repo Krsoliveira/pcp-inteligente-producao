@@ -54,6 +54,18 @@ describe('OrdemDetalhePage: o que cada perfil pode fazer', () => {
     expect(await screen.findByText('Histórico da ordem')).toBeInTheDocument()
   })
 
+  it.each([
+    [1, 'Qtd / un'],
+    [3, 'Qtd para 3 UN'],
+  ])('com lista de base %d, a coluna da lista técnica diz "%s"', async (quantidadeBase, titulo) => {
+    vi.mocked(buscarListaTecnicaPorId).mockResolvedValue(listaTecnica({ quantidadeBase }))
+    vi.mocked(buscarMaterialPorId).mockResolvedValue(material({ unidadeDeMedida: 'UN' }))
+    montar()
+
+    expect(await screen.findByRole('columnheader', { name: titulo })).toBeInTheDocument()
+    expect(screen.getByRole('cell', { name: '2,5' })).toBeInTheDocument()
+  })
+
   it('mostra a quantidade consumida com as 4 casas do sistema, sem arredondar', async () => {
     consumosMock.mockResolvedValue([consumo({ quantidadePlanejada: 120.5, quantidadeConsumida: 119.9088, desvio: -0.5912 })])
     montar()
