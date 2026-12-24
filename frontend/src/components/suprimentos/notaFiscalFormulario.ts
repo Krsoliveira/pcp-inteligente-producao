@@ -43,7 +43,7 @@ export const temErros = (erros: ErrosFormulario) =>
 export function validarNotaFiscal(cabecalho: CabecalhoFormulario, itens: ItemFormulario[]): ErrosFormulario {
   const hoje = hojeIso()
   const c: ErrosCabecalho = {}
-  if (!cabecalho.fornecedor.trim()) c.fornecedor = 'Informe o fornecedor.'
+  if (!cabecalho.fornecedor.trim()) c.fornecedor = 'Escolha o fornecedor.'
   if (!cabecalho.numero.trim()) c.numero = 'Informe o número da nota.'
   if (!cabecalho.dataEmissao) c.dataEmissao = 'Informe a emissão.'
   else if (cabecalho.dataEmissao > hoje) c.dataEmissao = 'Não pode estar no futuro.'

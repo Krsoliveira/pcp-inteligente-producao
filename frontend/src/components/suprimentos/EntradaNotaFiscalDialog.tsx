@@ -20,6 +20,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import axios from 'axios'
 import { listarMateriais } from '../../api/materiais'
 import { registrarNotaFiscal } from '../../api/notasFiscais'
+import { CampoFornecedor } from '../fornecedores/CampoFornecedor'
 import { formatarCodigoMaterial } from '../../utils/formatacao'
 import type { ApiError, NotaFiscal } from '../../types'
 import {
@@ -77,6 +78,8 @@ export function EntradaNotaFiscalDialog({ aberto, onFechar, onRegistrada }: Entr
       onRegistrada(nota)
     },
     onError: (err: unknown) => {
+      // A recusa pode ser de um fornecedor desativado há pouco: a lista precisa deixar de oferecê-lo.
+      queryClient.invalidateQueries({ queryKey: ['fornecedores'] })
       if (axios.isAxiosError<ApiError>(err) && err.response?.status === 400 && err.response.data?.erros) {
         setErros(errosDoServidor(err.response.data.erros, itens))
       } else {
@@ -85,10 +88,12 @@ export function EntradaNotaFiscalDialog({ aberto, onFechar, onRegistrada }: Entr
     },
   })
 
-  const alterarCabecalho = (campo: keyof CabecalhoFormulario) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    setCabecalho((atual) => ({ ...atual, [campo]: e.target.value }))
+  const definirCabecalho = (campo: keyof CabecalhoFormulario, valor: string) => {
+    setCabecalho((atual) => ({ ...atual, [campo]: valor }))
     setErros((atuais) => ({ ...atuais, cabecalho: { ...atuais.cabecalho, [campo]: undefined } }))
   }
+  const alterarCabecalho = (campo: keyof CabecalhoFormulario) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    definirCabecalho(campo, e.target.value)
 
   const alterarItem = (chave: number, campo: keyof Omit<ItemFormulario, 'chave'>) =>
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -131,9 +136,8 @@ export function EntradaNotaFiscalDialog({ aberto, onFechar, onRegistrada }: Entr
         <Typography variant="overline" sx={{ color: 'text.secondary' }}>Nota fiscal</Typography>
         <Grid container spacing={2} sx={{ mb: 2, mt: 0.5 }}>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField label="Fornecedor *" value={cabecalho.fornecedor} onChange={alterarCabecalho('fornecedor')}
-              error={!!erros.cabecalho.fornecedor} helperText={erros.cabecalho.fornecedor} fullWidth
-              slotProps={{ htmlInput: { maxLength: 150 } }} />
+            <CampoFornecedor valor={cabecalho.fornecedor} onChange={(nome) => definirCabecalho('fornecedor', nome)}
+              erro={erros.cabecalho.fornecedor} />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField label="Número da nota *" value={cabecalho.numero} onChange={alterarCabecalho('numero')}
