@@ -132,7 +132,7 @@ A geração ocupa a página por alguns segundos no limite de linhas. A tela most
 | # | Tarefa (um PR) | Critérios | Status | PR |
 |---|---|---|---|---|
 | T1 | PDF com escolha de colunas e ADR da biblioteca, no consumo e no estoque. Sem salvar layout | CA-01 a CA-06, CA-14 (sem layouts) | Concluída | [#341](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/341), [#343](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/343) |
-| T2 | Migração, domínio, casos de uso e API dos layouts. Novo aval do usuário antes do código | CA-08 a CA-11, CA-13 e CA-15 (API) | Em revisão | |
+| T2 | Migração, domínio, casos de uso e API dos layouts. Novo aval do usuário antes do código | CA-08 a CA-11, CA-13 e CA-15 (API) | Em revisão | [#346](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/346) (regras) |
 | T3 | Salvar, escolher, renomear e excluir layouts na tela | CA-07, CA-12 e CA-14; CA-09, CA-13 e CA-15 (tela) | Pendente | |
 
 Se a T1 passar de 400 linhas, o consumo e o estoque vão em PRs separados. A T2 passa do limite do CI e vai em dois: tabela e regras; depois, persistência e API.
@@ -149,9 +149,9 @@ Completada em cada PR.
 | CA-04 | `pdf.test.ts`; filtros descritos em `RelatorioConsumoOrdensPage.test.tsx` e `EstoqueResultadosPage.test.tsx` |
 | CA-05 | `pdf.test.ts` |
 | CA-06 | `ExportarPdf.test.tsx`, `EstoqueResultadosPage.test.tsx` |
-| CA-08 | `LayoutDeRelatorioTest`, `LayoutsDeRelatorioTest` |
-| CA-09 | `LayoutsDeRelatorioTest` |
-| CA-10, CA-11 | `LayoutsDeRelatorioTest` |
-| CA-13 | `LayoutsDeRelatorioTest` |
-| CA-15 (API) | `LayoutsDeRelatorioTest` |
+| CA-08 | `LayoutDeRelatorioTest`, `LayoutsDeRelatorioTest`, `LayoutsDeRelatorioApiTest` |
+| CA-09 | `LayoutsDeRelatorioTest`; dois envios simultâneos em `LayoutsDeRelatorioApiTest` |
+| CA-10, CA-11 | `LayoutsDeRelatorioTest`, `LayoutsDeRelatorioApiTest` |
+| CA-13 | `LayoutsDeRelatorioTest`; duas edições simultâneas em `LayoutsDeRelatorioApiTest` |
+| CA-15 (API) | `LayoutsDeRelatorioApiTest` |
 | CA-14 (sem layouts) | `ExportarPdf.test.tsx` (teclado); 360 px conferido no navegador |

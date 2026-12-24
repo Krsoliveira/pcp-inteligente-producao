@@ -46,6 +46,11 @@ import com.krsoliveira.pcp.application.material.DefinirEstoqueMinimo;
 import com.krsoliveira.pcp.application.ordem.AtualizarStatusOrdemProducao;
 import com.krsoliveira.pcp.application.ordem.AtualizarTipoOrdem;
 import com.krsoliveira.pcp.application.dashboard.ConsultarAtrasosPorCentro;
+import com.krsoliveira.pcp.application.layout.AlterarLayout;
+import com.krsoliveira.pcp.application.layout.ConsultarLayouts;
+import com.krsoliveira.pcp.application.layout.CriarLayout;
+import com.krsoliveira.pcp.application.layout.DonoDosLayouts;
+import com.krsoliveira.pcp.application.layout.ExcluirLayout;
 import com.krsoliveira.pcp.application.relatorio.ConsultarConsumoDeOrdens;
 import com.krsoliveira.pcp.application.dashboard.ConsultarEntregasPorMes;
 import com.krsoliveira.pcp.application.dashboard.ConsultarResumoProducao;
@@ -57,6 +62,7 @@ import com.krsoliveira.pcp.application.ordem.CriarOrdemProducao;
 import com.krsoliveira.pcp.application.ordem.EditarOrdemProducao;
 import com.krsoliveira.pcp.domain.auditoria.TrilhaDeAuditoria;
 import com.krsoliveira.pcp.domain.centro.CentroDeTrabalhoRepository;
+import com.krsoliveira.pcp.domain.layout.LayoutDeRelatorioRepository;
 import com.krsoliveira.pcp.domain.consumo.ConsumoMaterialRepository;
 import com.krsoliveira.pcp.domain.acesso.PerfilAcessoRepository;
 import com.krsoliveira.pcp.domain.lista.ListaTecnicaRepository;
@@ -306,6 +312,33 @@ public class ConfiguracaoCasosDeUso {
     @Bean
     SituacaoDoCentroDeTrabalho situacaoDoCentroDeTrabalho(CentroDeTrabalhoRepository centros, ExecucaoAuditada execucao) {
         return new SituacaoDoCentroDeTrabalho(centros, execucao);
+    }
+
+    // --- Layouts de relatório ---
+
+    @Bean
+    DonoDosLayouts donoDosLayouts(UsuarioAtual usuarioAtual, UsuarioRepository usuarios, PermissoesDoUsuarioAtual permissoes) {
+        return new DonoDosLayouts(usuarioAtual, usuarios, permissoes);
+    }
+
+    @Bean
+    ConsultarLayouts consultarLayouts(LayoutDeRelatorioRepository layouts, DonoDosLayouts dono) {
+        return new ConsultarLayouts(layouts, dono);
+    }
+
+    @Bean
+    CriarLayout criarLayout(LayoutDeRelatorioRepository layouts, DonoDosLayouts dono, Transacao transacao) {
+        return new CriarLayout(layouts, dono, transacao);
+    }
+
+    @Bean
+    AlterarLayout alterarLayout(LayoutDeRelatorioRepository layouts, DonoDosLayouts dono, Transacao transacao) {
+        return new AlterarLayout(layouts, dono, transacao);
+    }
+
+    @Bean
+    ExcluirLayout excluirLayout(LayoutDeRelatorioRepository layouts, DonoDosLayouts dono, Transacao transacao) {
+        return new ExcluirLayout(layouts, dono, transacao);
     }
 
     // --- Materiais ---

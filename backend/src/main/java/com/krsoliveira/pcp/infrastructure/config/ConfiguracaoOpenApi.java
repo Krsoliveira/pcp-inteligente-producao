@@ -23,9 +23,10 @@ public class ConfiguracaoOpenApi {
 
     private static final String LISTA_EXTENSIVEL = "x-extensible-enum";
 
-    /** Respostas cuja lista de valores cresce a cada funcionalidade: entidades e ações da trilha, e permissões. */
+    /** Respostas cuja lista de valores cresce a cada funcionalidade: entidades e ações da trilha, permissões e relatórios. */
     private static final Map<String, List<String>> CAMPOS_QUE_CRESCEM = Map.of(
             "EventoAuditoriaResponse", List.of("acao", "tipoEntidade"),
+            "LayoutDeRelatorioResponse", List.of("relatorio"),
             "PerfilAcessoResponse", List.of("permissoes"),
             "UsuarioLogadoResponse", List.of("permissoes"));
 
@@ -46,8 +47,8 @@ public class ConfiguracaoOpenApi {
     }
 
     /**
-     * Nas respostas, as entidades e as ações da trilha e as permissões são listas extensíveis: quem usa a API precisa
-     * aceitar um valor que ainda não conhece (ADR-0041 e ADR-0043). Na entrada, a lista continua fechada.
+     * Nas respostas, as entidades e as ações da trilha, as permissões e os relatórios são listas extensíveis: quem usa a
+     * API precisa aceitar um valor que ainda não conhece (ADR-0041 e ADR-0043). Na entrada, a lista continua fechada.
      */
     @Bean
     OpenApiCustomizer listasExtensiveisNasRespostas() {
