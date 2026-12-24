@@ -14,7 +14,9 @@ import { listarMateriais } from '../api/materiais'
 import { PageHeader } from '../components/PageHeader'
 import { InfoRow } from '../components/InfoRow'
 import { HistoricoAuditoria } from '../components/HistoricoAuditoria'
+import { ImprimirEtiquetas } from '../components/lotes/ImprimirEtiquetas'
 import { TabelaLotes } from '../components/suprimentos/TabelaLotes'
+import { useSelecaoDeLinhas } from '../hooks/useSelecaoDeLinhas'
 import { formatarData, formatarDataHora } from '../utils/formatacao'
 import { mensagemDeErroAoCarregar } from '../utils/mensagensDeErro'
 
@@ -25,6 +27,7 @@ export function NotaFiscalDetalhePage() {
   const { data: materiais = [] } = useQuery({ queryKey: ['materiais'], queryFn: listarMateriais })
   const materialPorId = new Map(materiais.map((m) => [m.id, m]))
   const nota = notaQuery.data
+  const selecao = useSelecaoDeLinhas((nota?.itens ?? []).map((l) => l.id))
 
   if (notaQuery.isLoading) return <Skeleton variant="rounded" height={320} />
   if (notaQuery.isError || !nota) return <Alert severity="error">{mensagemDeErroAoCarregar(notaQuery.error, 'Nota fiscal não encontrada.')}</Alert>
@@ -41,7 +44,8 @@ export function NotaFiscalDetalhePage() {
         ]}
       />
       <Grid container spacing={2}>
-        <Grid size={{ xs: 12, lg: 4 }}>
+        {/* Lado a lado só em telas largas: com a caixa de seleção, a 1280 px o status ficava fora da tabela. */}
+        <Grid size={{ xs: 12, xl: 4 }}>
           <Card sx={{ height: '100%' }}>
             <CardContent sx={{ p: 3 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
@@ -71,15 +75,18 @@ export function NotaFiscalDetalhePage() {
             </CardContent>
           </Card>
         </Grid>
-        <Grid size={{ xs: 12, lg: 8 }}>
+        <Grid size={{ xs: 12, xl: 8 }}>
           <Card sx={{ height: '100%' }}>
             <CardContent sx={{ p: 3, pb: 1 }}>
               <Typography variant="subtitle2">Itens — lotes recebidos</Typography>
               <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                 Clique em um lote para ver o saldo e onde ele foi consumido.
               </Typography>
+              <Box sx={{ mt: 1.5 }}>
+                <ImprimirEtiquetas lotes={nota.itens.filter((l) => selecao.marcada(l.id))} materialPorId={materialPorId} />
+              </Box>
             </CardContent>
-            <TabelaLotes lotes={nota.itens} coluna="material" materialPorId={materialPorId} />
+            <TabelaLotes lotes={nota.itens} coluna="material" materialPorId={materialPorId} selecao={selecao} />
           </Card>
         </Grid>
         <Grid size={12}>

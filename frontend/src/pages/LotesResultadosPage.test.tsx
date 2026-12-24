@@ -1,13 +1,15 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { pesquisarLotes } from '../api/lotes'
+import { buscarOrdemPorId } from '../api/ordens'
 import { erroHttp } from '../test/erros'
 import { lote, pagina } from '../test/fabricas'
 import { renderizarTela } from '../test/renderizar'
 import { LotesResultadosPage } from './LotesResultadosPage'
 
 vi.mock('../api/lotes', () => ({ pesquisarLotes: vi.fn() }))
+vi.mock('../api/ordens', () => ({ buscarOrdemPorId: vi.fn() }))
 
 const pesquisarMock = vi.mocked(pesquisarLotes)
 const ROTA = '/lotes/resultados'
@@ -73,6 +75,70 @@ describe('LotesResultadosPage', () => {
 
     await screen.findByText('2 lotes cadastrados')
     expect(screen.getByTestId('rota')).not.toHaveTextContent('?')
+  })
+
+  describe('etiquetas (issue 233)', () => {
+    const marcar = (nome: string) => userEvent.click(screen.getByRole('checkbox', { name: nome }))
+    const area = () => document.body.querySelector(':scope > .etiqueta-area-de-impressao')!
+    const tres = [...lotes, lote({ id: 'lt-3', numeroLote: 'VIGA-1', materialCodigo: '105000001', materialDescricao: 'Viga',
+      origem: 'PRODUCAO', ordemProducaoId: 'o-7', ordemProducaoCodigo: 'OP-2026-0304', fornecedor: null, notaFiscal: null, notaFiscalId: null })]
+
+    beforeEach(() => { pesquisarMock.mockResolvedValue(pagina(tres)) })
+
+    it('3 lotes marcados: sai uma etiqueta por lote, na ordem da tela, sem uma consulta por ordem', async () => {
+      const imprimir = vi.spyOn(window, 'print').mockImplementation(() => {})
+      montar()
+      await screen.findByRole('link', { name: 'ACO-1' })
+      expect(screen.getByRole('button', { name: 'Imprimir etiquetas' })).toBeDisabled()
+
+      await marcar('Marcar todos os lotes da tela')
+      await userEvent.click(screen.getByRole('button', { name: 'Imprimir etiquetas (3)' }))
+      await userEvent.click(within(screen.getByRole('dialog', { name: 'Etiquetas de 3 lotes' })).getByRole('button', { name: 'Imprimir' }))
+
+      expect(imprimir).toHaveBeenCalledTimes(1)
+      expect([...area().children].map((etiqueta) => /ACO-1|COLA-1|VIGA-1/.exec(etiqueta.textContent!)?.[0])).toEqual(['ACO-1', 'COLA-1', 'VIGA-1'])
+      expect(area().children[2]).toHaveTextContent('Ordem OP-2026-0304')
+      expect(area().children[0]).toHaveTextContent('110.000.001Aço inox')
+      expect(buscarOrdemPorId).not.toHaveBeenCalled()
+      imprimir.mockRestore()
+    })
+
+    it('só entram os marcados, e marcar um lote não abre a tela dele', async () => {
+      montar()
+      await screen.findByRole('link', { name: 'ACO-1' })
+      await marcar('Marcar o lote COLA-1')
+
+      expect(screen.getByTestId('rota')).toHaveTextContent(ROTA)
+      expect(screen.getByText('1 lote marcado')).toBeInTheDocument()
+      await userEvent.click(screen.getByRole('button', { name: 'Imprimir etiquetas (1)' }))
+      expect(area().children).toHaveLength(1)
+      expect(area()).toHaveTextContent('COLA-1')
+    })
+
+    it('reordenar mantém a seleção; filtrar uma coluna recomeça', async () => {
+      montar()
+      await screen.findByRole('link', { name: 'ACO-1' })
+      await marcar('Marcar o lote ACO-1')
+      await userEvent.click(screen.getByRole('button', { name: 'Ordenar Lote' }))
+      expect(screen.getByRole('checkbox', { name: 'Marcar o lote ACO-1' })).toBeChecked()
+
+      await userEvent.click(screen.getByRole('button', { name: 'Filtrar Lote' }))
+      await userEvent.type(screen.getByLabelText('Texto do filtro de Lote'), 'cola')
+      expect(screen.getByText('Marque os lotes para imprimir as etiquetas.')).toBeInTheDocument()
+    })
+
+    it('trocar de página recomeça a seleção', async () => {
+      pesquisarMock.mockImplementation(async (filtro) => ({ ...pagina(filtro.pagina === 1 ? [lote({ id: 'lt-9', numeroLote: 'OUTRO-1' })] : tres), total: 26 }))
+      montar()
+      await screen.findByRole('link', { name: 'ACO-1' })
+      await marcar('Marcar o lote ACO-1')
+      await userEvent.click(screen.getByRole('button', { name: /próxima página/i }))
+      await screen.findByRole('link', { name: 'OUTRO-1' })
+      expect(screen.getByRole('button', { name: 'Imprimir etiquetas' })).toBeDisabled()
+
+      await userEvent.click(screen.getByRole('button', { name: /página anterior/i }))
+      expect(await screen.findByRole('checkbox', { name: 'Marcar o lote ACO-1' })).not.toBeChecked()
+    })
   })
 
   it('distingue filtro sem resultado de falha ao carregar', async () => {

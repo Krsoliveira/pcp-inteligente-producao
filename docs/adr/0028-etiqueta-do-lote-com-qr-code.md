@@ -49,5 +49,6 @@ botão "Imprimir etiqueta" na tela do lote.
   - O tamanho depende da impressora respeitar o tamanho de página; em impressora comum é preciso recortar.
 - **Rollback**: remover o botão e o componente; nada muda na API nem no banco. Etiquetas já impressas continuam
   abrindo a tela do lote.
-- **Pendências**: impressão de várias etiquetas de uma vez (todos os lotes de uma nota fiscal ou de uma ordem) e
-  leitura do QR dentro do próprio sistema (ex.: escolher o lote no lançamento de consumo).
+- **Impressão de várias etiquetas (2026-12-24, #233)**: a pesquisa de lotes e a nota fiscal imprimem uma etiqueta por
+  lote marcado, uma por página. A pesquisa passou a devolver o código da ordem, para não consultar cada uma.
+- **Pendências**: leitura do QR dentro do próprio sistema (ex.: escolher o lote no lançamento de consumo).

@@ -226,6 +226,8 @@ export interface Lote {
   /** Só a pesquisa de lotes diz o material; nas demais respostas vem nulo. */
   materialCodigo?: string | null
   materialDescricao?: string | null
+  /** Código da ordem que produziu o lote; só a pesquisa de lotes o traz. */
+  ordemProducaoCodigo?: string | null
   dataFabricacao: string
   dataValidade: string
   /** Já considera a validade: o disponível que passou dela vem como VENCIDO. */

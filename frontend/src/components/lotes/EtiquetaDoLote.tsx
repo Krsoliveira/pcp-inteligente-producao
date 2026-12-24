@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom'
+import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Dialog from '@mui/material/Dialog'
@@ -11,7 +12,7 @@ import PrintIcon from '@mui/icons-material/PrintOutlined'
 import { useQuery } from '@tanstack/react-query'
 import { QRCodeSVG } from 'qrcode.react'
 import { buscarOrdemPorId } from '../../api/ordens'
-import { formatarCodigoMaterial, formatarData, formatarQuantidade } from '../../utils/formatacao'
+import { contagem, formatarCodigoMaterial, formatarData, formatarQuantidade } from '../../utils/formatacao'
 import type { Lote, Material } from '../../types'
 
 /** Classe da área que vai para a impressora; todo o resto da página some na impressão. */
@@ -35,12 +36,14 @@ function Etiqueta({ lote, material }: EtiquetaProps) {
   const ordemQuery = useQuery({
     queryKey: ['ordem', lote.ordemProducaoId],
     queryFn: () => buscarOrdemPorId(lote.ordemProducaoId!),
-    enabled: lote.origem === 'PRODUCAO' && !!lote.ordemProducaoId,
+    enabled: lote.origem === 'PRODUCAO' && !!lote.ordemProducaoId && !lote.ordemProducaoCodigo,
   })
+  const codigoDaOrdem = lote.ordemProducaoCodigo ?? ordemQuery.data?.codigo
+  const codigoDoMaterial = lote.materialCodigo ?? material?.codigo
   // A nota fiscal ou a ordem nunca é cortada: é o elo da rastreabilidade. Só o nome do fornecedor pode ser abreviado.
   const origem = lote.origem === 'COMPRA'
     ? (lote.notaFiscal ? `NF ${lote.notaFiscal}` : 'Lote de compra')
-    : ordemQuery.data ? `Ordem ${ordemQuery.data.codigo}` : 'Lote de produção'
+    : codigoDaOrdem ? `Ordem ${codigoDaOrdem}` : 'Lote de produção'
 
   return (
     <Box sx={{ width: '100mm', height: '50mm', boxSizing: 'border-box', p: '3mm', display: 'flex', gap: '3mm',
@@ -55,9 +58,9 @@ function Etiqueta({ lote, material }: EtiquetaProps) {
           <Box sx={{ fontSize: '14pt', fontWeight: 700, fontFamily: 'monospace', lineHeight: 1.1 }}>{lote.numeroLote}</Box>
         </Box>
         <Box sx={{ fontSize: '8pt', lineHeight: 1.25 }}>
-          <Box sx={{ fontWeight: 700 }}>{material ? formatarCodigoMaterial(material.codigo) : '—'}</Box>
+          <Box sx={{ fontWeight: 700 }}>{codigoDoMaterial ? formatarCodigoMaterial(codigoDoMaterial) : '—'}</Box>
           <Box sx={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-            {material?.descricao ?? ''}
+            {lote.materialDescricao ?? material?.descricao ?? ''}
           </Box>
         </Box>
         <Box sx={{ fontSize: '8pt', lineHeight: 1.35 }}>
@@ -78,22 +81,47 @@ interface EtiquetaDoLoteDialogProps extends EtiquetaProps {
   onFechar: () => void
 }
 
-/**
- * Prévia e impressão da etiqueta do lote (ADR-0028). A impressão usa o diálogo do navegador: a página
- * vira uma etiqueta de 100 × 50 mm, para impressora térmica ou comum, e só a etiqueta sai.
- */
+/** A etiqueta de um lote só. */
 export function EtiquetaDoLoteDialog({ lote, material, aberto, onFechar }: EtiquetaDoLoteDialogProps) {
+  return <EtiquetasDosLotesDialog etiquetas={[{ lote, material }]} aberto={aberto} onFechar={onFechar} />
+}
+
+interface EtiquetasDosLotesDialogProps {
+  /** Uma por lote, na ordem em que saem da impressora. */
+  etiquetas: EtiquetaProps[]
+  aberto: boolean
+  onFechar: () => void
+}
+
+/**
+ * Prévia e impressão das etiquetas (ADR-0028). A impressão usa o diálogo do navegador: cada etiqueta vira uma página
+ * de 100 × 50 mm, para impressora térmica ou comum, e só elas saem.
+ */
+export function EtiquetasDosLotesDialog({ etiquetas, aberto, onFechar }: EtiquetasDosLotesDialogProps) {
+  const uma = etiquetas.length === 1
+  const semMaterial = etiquetas.filter(({ lote, material }) => !lote.materialCodigo && !material).length
   return (
     <Dialog open={aberto} onClose={onFechar} maxWidth="sm">
-      <DialogTitle>Etiqueta do lote</DialogTitle>
+      <DialogTitle>{uma ? 'Etiqueta do lote' : `Etiquetas de ${etiquetas.length} lotes`}</DialogTitle>
       <DialogContent>
         <Typography
           variant="body2"
           sx={{ color: 'text.secondary', mb: 2 }}>
-          O QR code abre este lote no sistema (com login). Tamanho: 100 × 50 mm.
+          {uma
+            ? 'O QR code abre este lote no sistema (com login). Tamanho: 100 × 50 mm.'
+            : 'Sai uma etiqueta de 100 × 50 mm por página. O QR code abre o lote no sistema (com login).'}
         </Typography>
-        <Box sx={{ border: 1, borderColor: 'divider', borderRadius: 1, width: 'fit-content', mx: 'auto' }}>
-          <Etiqueta lote={lote} material={material} />
+        {semMaterial > 0 && (
+          <Alert severity="warning" sx={{ mb: 2 }}>
+            Sem os dados do material em {contagem(semMaterial, 'etiqueta', 'etiquetas')}. Recarregue a página antes de imprimir.
+          </Alert>
+        )}
+        <Box sx={{ display: 'grid', gap: 2 }}>
+          {etiquetas.map(({ lote, material }) => (
+            <Box key={lote.id} sx={{ border: 1, borderColor: 'divider', borderRadius: 1, width: 'fit-content', mx: 'auto' }}>
+              <Etiqueta lote={lote} material={material} />
+            </Box>
+          ))}
         </Box>
       </DialogContent>
       <DialogActions>
@@ -109,9 +137,14 @@ export function EtiquetaDoLoteDialog({ lote, material, aberto, onFechar }: Etiqu
               '@page': { size: '100mm 50mm', margin: 0 },
               'body > *': { display: 'none !important' },
               [`body > .${AREA_DE_IMPRESSAO}`]: { display: 'block !important' },
+              // Só entre etiquetas: quebra depois da última sairia como uma etiqueta em branco.
+              [`.${AREA_DE_IMPRESSAO} > * + *`]: { breakBefore: 'page' },
             },
           }} />
-          {createPortal(<div className={AREA_DE_IMPRESSAO}><Etiqueta lote={lote} material={material} /></div>, document.body)}
+          {createPortal(
+            <div className={AREA_DE_IMPRESSAO}>
+              {etiquetas.map(({ lote, material }) => <Etiqueta key={lote.id} lote={lote} material={material} />)}
+            </div>, document.body)}
         </>
       )}
     </Dialog>
