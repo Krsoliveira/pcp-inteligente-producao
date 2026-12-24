@@ -63,3 +63,6 @@ Regras:
   - O comportamento de tela é coberto por testes de componente (ADR-0017), não por E2E.
   - Os lotes de um material (dentro de Estoque) baixavam a lista inteira e paginavam só na tela. Desde 2026-12-24 (#236),
     a tela lê só a posição do material e uma página de lotes, filtrada no servidor.
+  - A pesquisa e os alertas do estoque eram paginados no servidor, mas na memória dele, sobre todos os materiais. Desde
+    2026-12-24 (#236), filtro, ordem, página e contagem são feitos no banco. A regra de "abaixo do mínimo" passa a existir em
+    SQL e em Java; `EstoqueEmSqlTest` compara as duas.
