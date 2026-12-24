@@ -42,6 +42,7 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -91,6 +92,8 @@ public class DataLoader implements CommandLineRunner {
     static final String RESPONSAVEL = "sistema:carga-inicial";
     /** Antecedência do cadastro dos dados mestres em relação à primeira ordem. */
     private static final int DIAS_ANTES_DA_PRIMEIRA_ORDEM = 7;
+    /** Com o mesmo horário, a trilha desempata pelo id, que é aleatório, e a tela mostraria os eventos trocados. */
+    private static final Duration INTERVALO_ENTRE_EVENTOS = Duration.ofHours(1);
 
     private final MaterialRepository materialRepository;
     private final TipoOrdemRepository tipoOrdemRepository;
@@ -274,9 +277,15 @@ public class DataLoader implements CommandLineRunner {
                 case "EM_REVISAO" -> { /* estado inicial de criar() */ }
                 default -> throw new IllegalStateException("Status de lista inválido: " + linha.get("status"));
             }
+            Instant ativadaEm = cadastradoEm.plus(INTERVALO_ENTRE_EVENTOS);
+            Instant obsoletadaEm = ativadaEm.plus(INTERVALO_ENTRE_EVENTOS);
             ListaTecnica lista = ListaTecnica.reconstituir(criada.getId(), criada.getListaId(), criada.getNumeroLista(), criada.getMaterialId(),
                     criada.getVersao(), criada.getStatus(), criada.getItens(),
-                    assinatura(cadastradoEm, cadastradoEm));
+                    assinatura(cadastradoEm, switch (criada.getStatus()) {
+                        case EM_REVISAO -> cadastradoEm;
+                        case ATIVA -> ativadaEm;
+                        case OBSOLETA -> obsoletadaEm;
+                    }));
             listaTecnicaRepository.salvar(lista);
             String referencia = lista.referencia(material.getCodigo());
             registrar(TipoEntidade.LISTA_TECNICA, lista.getId(), referencia, AcaoAuditoria.CRIADO,
@@ -287,11 +296,11 @@ public class DataLoader implements CommandLineRunner {
                             .e("itens", lista.getItens().size()));
             if (lista.getStatus() != StatusListaTecnica.EM_REVISAO) {
                 registrar(TipoEntidade.LISTA_TECNICA, lista.getId(), referencia, AcaoAuditoria.ATIVADA,
-                        RESPONSAVEL, cadastradoEm, Detalhes.com("versao", lista.getVersao()));
+                        RESPONSAVEL, ativadaEm, Detalhes.com("versao", lista.getVersao()));
             }
             if (lista.getStatus() == StatusListaTecnica.OBSOLETA) {
                 registrar(TipoEntidade.LISTA_TECNICA, lista.getId(), referencia, AcaoAuditoria.OBSOLETADA,
-                        RESPONSAVEL, cadastradoEm, Detalhes.com("versao", lista.getVersao()));
+                        RESPONSAVEL, obsoletadaEm, Detalhes.com("versao", lista.getVersao()));
             }
             listas.put(chave, lista);
         }
@@ -318,6 +327,10 @@ public class DataLoader implements CommandLineRunner {
             // Histórico simulado: criada 3 dias antes do início, liberada e iniciada no dia
             // do início, concluída no fim planejado (nunca depois de "agora").
             Instant criadaEm = momento(inicio.minusDays(3), LocalTime.of(8, 0));
+            Instant limiteDaCriacao = agora.minus(INTERVALO_ENTRE_EVENTOS);
+            if (criadaEm.isAfter(limiteDaCriacao)) {
+                criadaEm = limiteDaCriacao;
+            }
             Instant ultimaAlteracao = criadaEm;
             registrar(TipoEntidade.ORDEM_PRODUCAO, id, codigo, AcaoAuditoria.CRIADO, RESPONSAVEL, criadaEm,
                     Detalhes.com("codigo", codigo)
