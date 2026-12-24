@@ -147,7 +147,7 @@ flowchart LR
         JPA[infrastructure/persistence<br/>Adaptadores JPA] -. implementa .-> DOM
     end
     RQ -->|HTTPS · JSON · JWT| WEB
-    JPA --> DB[(PostgreSQL 18<br/>Flyway V1–V27)]
+    JPA --> DB[(PostgreSQL 18<br/>migrações Flyway)]
 ```
 
 ### Modelo de domínio
