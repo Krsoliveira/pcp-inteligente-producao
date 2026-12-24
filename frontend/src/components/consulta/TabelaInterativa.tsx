@@ -70,6 +70,11 @@ const ordenar = <T,>(itens: T[], coluna: Coluna<T> | undefined, crescente: boole
   return crescente ? resultado : -resultado
 }))
 
+/** Os filtros das colunas em palavras, para um arquivo exportado dizer o que ficou de fora. */
+export const descreverFiltros = <T,>({ colunas, filtros }: ControleDaTabela<T>): string[] => colunas
+  .filter((c) => (filtros[c.chave] ?? '').trim() !== '')
+  .map((c) => `${c.rotulo} contém "${filtros[c.chave].trim()}"`)
+
 /**
  * Filtra e classifica, no próprio navegador, as linhas que já estão na tela (a página atual do
  * resultado). Não consulta o servidor. Cada clique na coluna alterna crescente, decrescente e
