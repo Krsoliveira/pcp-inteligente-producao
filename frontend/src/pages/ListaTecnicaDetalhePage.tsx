@@ -23,8 +23,10 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import CompareArrowsIcon from '@mui/icons-material/CompareArrows'
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlined'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { invalidarListasTecnicas } from '../api/invalidacao'
 import { ativarListaTecnica, buscarListaTecnicaPorId, listarListasTecnicas } from '../api/listasTecnicas'
 import { listarMateriais } from '../api/materiais'
+import { HistoricoAuditoria } from '../components/HistoricoAuditoria'
 import { InfoRow } from '../components/InfoRow'
 import { PageHeader } from '../components/PageHeader'
 import { StatusListaBadge } from '../components/StatusBadge'
@@ -57,7 +59,7 @@ export function ListaTecnicaDetalhePage() {
 
   const { mutate: ativar, isPending: ativando, error: erroAtivar } = useMutation({
     mutationFn: () => ativarListaTecnica(id!),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['listas-tecnicas'] }),
+    onSuccess: () => invalidarListasTecnicas(queryClient),
   })
 
   // Depois de criar, abre a versão nova (o cadastro não devolve o id, então procura pelo rótulo).
@@ -238,6 +240,10 @@ export function ListaTecnicaDetalhePage() {
             </Card>
           </Grid>
         )}
+
+        <Grid size={12}>
+          <HistoricoAuditoria tipoEntidade="LISTA_TECNICA" entidadeId={lista.id} titulo="Histórico desta versão" />
+        </Grid>
       </Grid>
 
       <CriarListaTecnicaDialog

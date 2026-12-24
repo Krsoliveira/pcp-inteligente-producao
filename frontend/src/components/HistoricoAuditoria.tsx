@@ -58,6 +58,9 @@ const CAMPO_LABEL: Record<string, string> = {
   material: 'Material',
   versao: 'Versão',
   versaoAnterior: 'Versão anterior',
+  numeroLista: 'Lista',
+  quantidadeBase: 'Quantidade base',
+  componentes: 'Componentes',
   substituidaPor: 'Substituída por',
   versaoListaTecnica: 'Lista técnica',
   itens: 'Itens',
@@ -103,7 +106,7 @@ const CAMPO_LABEL: Record<string, string> = {
 const VALOR_LABEL: Record<string, string> = { ...ROTULOS_DE_STATUS, ...TIPO_MATERIAL_LABEL }
 
 /** Campos numéricos: exibidos no padrão brasileiro (vírgula decimal). */
-const CAMPOS_NUMERICOS = new Set(['quantidade', 'quantidadePlanejada', 'quantidadeConsumida', 'quantidadeEstornada', 'quantidadeProduzida', 'desvio', 'saldo'])
+const CAMPOS_NUMERICOS = new Set(['quantidade', 'quantidadeBase', 'quantidadePlanejada', 'quantidadeConsumida', 'quantidadeEstornada', 'quantidadeProduzida', 'desvio', 'saldo'])
 
 /** O JSONB do banco não preserva a ordem das chaves: exibe na ordem de CAMPO_LABEL. */
 const ORDEM_CAMPOS = Object.keys(CAMPO_LABEL)
@@ -159,6 +162,9 @@ const TOM_DO_STATUS: Record<string, Tom> = {
 const STATUS_DE_ORDEM = new Set<string>(['PLANEJADA', 'LIBERADA', 'EM_PRODUCAO', 'CONCLUIDA', 'CANCELADA'])
 const STATUS_DE_LISTA = new Set<string>(['EM_REVISAO', 'ATIVA', 'OBSOLETA'])
 const STATUS_DE_LOTE = new Set<string>(['DISPONIVEL', 'BLOQUEADO', 'CONSUMIDO', 'VENCIDO'])
+
+/** Identificadores internos: ficam na trilha para cruzar dados, mas não dizem nada a quem lê. */
+const CAMPOS_INTERNOS = new Set(['listaId'])
 
 /** Campos que ocupam a linha inteira: texto longo ou lista de itens. */
 const CAMPOS_DE_LINHA_INTEIRA = new Set(['motivo', 'justificativa', 'justificativaAnterior', 'lotes', 'permissoes', 'permissoesAdicionadas', 'permissoesRemovidas', 'itens'])
@@ -265,6 +271,7 @@ function Detalhes({ evento }: { evento: EventoAuditoria }) {
   // Com quantidade no evento, a unidade vai junto do número ("80 kg") e não ganha uma célula própria; a mudança
   // de status aparece no cabeçalho do evento, ao lado do título.
   const entradas = Object.entries(evento.detalhes)
+    .filter(([campo]) => !CAMPOS_INTERNOS.has(campo))
     .filter(([campo]) => !(temQuantidade && campo === 'unidadeDeMedida'))
     .filter(([campo, valor]) => !(campo === 'status' && ehMudanca(valor)))
     .sort(([a], [b]) => posicao(a) - posicao(b))

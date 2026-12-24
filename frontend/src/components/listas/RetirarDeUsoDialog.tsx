@@ -7,6 +7,7 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogContentText from '@mui/material/DialogContentText'
 import DialogTitle from '@mui/material/DialogTitle'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { invalidarListasTecnicas } from '../../api/invalidacao'
 import { retirarListaTecnicaDeUso } from '../../api/listasTecnicas'
 import type { ListaTecnica } from '../../types'
 import { mensagemDeErroDaApi } from '../../utils/mensagensDeErro'
@@ -27,7 +28,7 @@ export function RetirarDeUsoDialog({ lista, nomeDoMaterial, onFechar }: RetirarD
   const { mutate, isPending } = useMutation({
     mutationFn: (id: string) => retirarListaTecnicaDeUso(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['listas-tecnicas'] })
+      invalidarListasTecnicas(queryClient)
       setErro(null)
       onFechar()
     },

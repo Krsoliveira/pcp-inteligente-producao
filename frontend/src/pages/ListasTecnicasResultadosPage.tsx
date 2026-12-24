@@ -5,6 +5,7 @@ import Card from '@mui/material/Card'
 import Skeleton from '@mui/material/Skeleton'
 import AccountTreeIcon from '@mui/icons-material/AccountTreeOutlined'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { invalidarListasTecnicas } from '../api/invalidacao'
 import { ativarListaTecnica, pesquisarListasTecnicas } from '../api/listasTecnicas'
 import { listarMateriais } from '../api/materiais'
 import { ListaTecnicaTable, colunasDeListas } from '../components/listas/ListaTecnicaTable'
@@ -50,7 +51,7 @@ export function ListasTecnicasResultadosPage() {
 
   const { mutate: ativar, error: erroAtivar } = useMutation({
     mutationFn: ativarListaTecnica,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['listas-tecnicas'] }),
+    onSuccess: () => invalidarListasTecnicas(queryClient),
   })
 
   const pesquisar = () => url.atualizar({ materialId: materialId || undefined, status: status === 'TODOS' ? undefined : status, pagina: undefined })

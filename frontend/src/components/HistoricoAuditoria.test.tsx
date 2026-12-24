@@ -65,6 +65,15 @@ describe('HistoricoAuditoria', () => {
     expect(screen.queryByText('consumosProjetados')).not.toBeInTheDocument()
   })
 
+  it('lista técnica: mostra número, componentes e base com rótulos, sem o identificador interno', async () => {
+    const [item] = await montarCom(evento('CRIADO', {
+      listaId: '0198-interno', numeroLista: 'LT-0007', componentes: 3, quantidadeBase: '1500.5',
+    }, 'LISTA_TECNICA'))
+
+    expect([...item.querySelectorAll('dl > div')].map((par) => par.textContent)).toEqual(['ListaLT-0007', 'Quantidade base1.500,5', 'Componentes3'])
+    expect(item).not.toHaveTextContent('0198-interno')
+  })
+
   it('mudança de status mostra os dois status como selos, sem texto riscado', async () => {
     const [item] = await montarCom(evento('STATUS_ALTERADO', { status: { de: 'EM_PRODUCAO', para: 'CANCELADA' } }))
 
