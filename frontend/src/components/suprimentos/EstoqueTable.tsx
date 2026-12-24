@@ -25,6 +25,7 @@ export const colunasDeEstoque: Coluna<PosicaoEstoque>[] = [
   { chave: 'descricao', rotulo: 'Descrição', valor: (p) => p.descricao },
   { chave: 'tipo', rotulo: 'Tipo', valor: (p) => TIPO_MATERIAL_LABEL[p.tipo] },
   { chave: 'disponivel', rotulo: 'Disponível', valor: (p) => p.saldoDisponivel, texto: (p) => formatarQuantidade(p.saldoDisponivel, p.unidadeDeMedida) },
+  { chave: 'minimo', rotulo: 'Mínimo', valor: (p) => p.estoqueMinimo, texto: (p) => (p.estoqueMinimo === null ? '' : formatarQuantidade(p.estoqueMinimo, p.unidadeDeMedida)) },
   { chave: 'lotes', rotulo: 'Lotes', valor: (p) => p.lotesDisponiveis },
   { chave: 'indisponivel', rotulo: 'Indisponível', valor: (p) => p.saldoIndisponivel, texto: (p) => formatarQuantidade(p.saldoIndisponivel, p.unidadeDeMedida) },
   { chave: 'vencimento', rotulo: 'Próx. venc.', valor: (p) => p.proximoVencimento, texto: (p) => (p.proximoVencimento ? formatarData(p.proximoVencimento) : '') },
@@ -50,6 +51,7 @@ export function EstoqueTable({ posicoes, controle }: EstoqueTableProps) {
             <CelulaDeCabecalho chave="descricao" rotulo="Descrição" controle={controle} />
             <CelulaDeCabecalho chave="tipo" rotulo="Tipo" controle={controle} />
             <CelulaDeCabecalho chave="disponivel" rotulo="Disponível" controle={controle} align="right" />
+            <CelulaDeCabecalho chave="minimo" rotulo="Mínimo" controle={controle} align="right" />
             <CelulaDeCabecalho chave="lotes" rotulo="Lotes" controle={controle} align="center" />
             <CelulaDeCabecalho chave="indisponivel" rotulo="Indisponível" controle={controle} align="right" />
             <CelulaDeCabecalho chave="vencimento" rotulo="Próx. venc." controle={controle} />
@@ -73,6 +75,14 @@ export function EstoqueTable({ posicoes, controle }: EstoqueTableProps) {
                   <Typography variant="body2" noWrap sx={{ color: p.saldoDisponivel > 0 ? 'text.primary' : 'text.secondary', fontWeight: 600 }}>
                     {formatarQuantidade(p.saldoDisponivel, p.unidadeDeMedida)}
                   </Typography>
+                </TableCell>
+                <TableCell align="right">
+                  <Typography variant="body2" noWrap sx={{ color: 'text.secondary' }}>
+                    {formatarQuantidade(p.estoqueMinimo, p.unidadeDeMedida)}
+                  </Typography>
+                  {p.abaixoDoMinimo && (
+                    <Typography variant="caption" noWrap component="p" sx={{ color: 'warning.main', fontWeight: 600 }}>Abaixo do mínimo</Typography>
+                  )}
                 </TableCell>
                 <TableCell align="center">{p.lotesDisponiveis}</TableCell>
                 <TableCell align="right">

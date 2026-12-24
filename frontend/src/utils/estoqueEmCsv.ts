@@ -12,6 +12,7 @@ export const COLUNAS_DO_ESTOQUE: ColunaDeExportacao<PosicaoEstoque>[] = [
   { chave: 'tipo', rotulo: 'Tipo', valor: (p) => TIPO_MATERIAL_LABEL[p.tipo] },
   { chave: 'unidade', rotulo: 'Unidade', valor: (p) => p.unidadeDeMedida },
   { chave: 'disponivel', rotulo: 'Disponível', valor: (p) => p.saldoDisponivel, numerica: true },
+  { chave: 'minimo', rotulo: 'Mínimo', valor: (p) => p.estoqueMinimo, numerica: true },
   { chave: 'lotes', rotulo: 'Lotes', valor: (p) => p.lotesDisponiveis, numerica: true },
   { chave: 'indisponivel', rotulo: 'Indisponível', valor: (p) => p.saldoIndisponivel, numerica: true },
   { chave: 'proximoVencimento', rotulo: 'Próximo vencimento', valor: (p) => p.proximoVencimento && formatarData(p.proximoVencimento) },

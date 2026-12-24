@@ -112,6 +112,16 @@ export interface Material {
   atualizadoEm: string
   criadoPor: string
   atualizadoPor: string
+  /** Na unidade do material; nulo quando não há mínimo. */
+  estoqueMinimo: number | null
+  /** Soma 1 a cada alteração; vai de volta no PUT para recusar a edição sobre dados antigos (ADR-0034). */
+  versao: number
+}
+
+/** Sem quantidade (nula), remove o mínimo. */
+export interface DefinirEstoqueMinimoRequest {
+  quantidade: number | null
+  versao: number
 }
 
 /** O código (9 dígitos, faixa pelo tipo) é gerado pelo backend — ADR-0012. */
@@ -279,6 +289,12 @@ export interface PosicaoEstoque {
   saldoIndisponivel: number
   proximoVencimento: string | null
   ultimaEntrada: string | null
+  /** Nulo quando o material não tem mínimo. */
+  estoqueMinimo: number | null
+  /** Decidido pelo servidor: o saldo disponível é menor que o mínimo. */
+  abaixoDoMinimo: boolean
+  /** Vai de volta ao definir o mínimo (ADR-0034). */
+  versaoDoMaterial: number
 }
 
 // ---- Consumo de Material ----
@@ -603,6 +619,7 @@ export interface FiltroEstoque {
   busca?: string
   tipo?: TipoMaterial
   somenteComSaldo?: boolean
+  abaixoDoMinimo?: boolean
   pagina?: number
   tamanho?: number
 }
@@ -612,6 +629,7 @@ export interface ResumoEstoque {
   totalMateriais: number
   materiaisVencendo: number
   materiasPrimasSemSaldo: number
+  materiaisAbaixoDoMinimo: number
 }
 
 // ---- Centros de trabalho (ADR-0043) ----
@@ -650,7 +668,7 @@ export interface FiltroCentros {
 /** Capacidades que um perfil pode ter; os nomes são os do catálogo do servidor. */
 export type Permissao =
   | 'DASHBOARD_VISUALIZAR'
-  | 'MATERIAL_VISUALIZAR' | 'MATERIAL_CADASTRAR'
+  | 'MATERIAL_VISUALIZAR' | 'MATERIAL_CADASTRAR' | 'MATERIAL_DEFINIR_ESTOQUE_MINIMO'
   | 'LISTA_VISUALIZAR_ATIVAS' | 'LISTA_VISUALIZAR_TODAS' | 'LISTA_COMPARAR' | 'LISTA_CADASTRAR'
   | 'LISTA_ATIVAR' | 'LISTA_RETIRAR_DE_USO'
   | 'ORDEM_VISUALIZAR' | 'ORDEM_CRIAR' | 'ORDEM_EDITAR' | 'ORDEM_ATUALIZAR_STATUS' | 'ORDEM_CONCLUIR'

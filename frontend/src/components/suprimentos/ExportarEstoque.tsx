@@ -16,7 +16,7 @@ import { ListaIncompletaError, buscarTodasAsPaginas } from '../../utils/todasAsP
 import { ExportarPdf } from '../consulta/ExportarPdf'
 
 interface ExportarEstoqueProps {
-  filtro: Pick<FiltroEstoque, 'busca' | 'tipo' | 'somenteComSaldo'>
+  filtro: Pick<FiltroEstoque, 'busca' | 'tipo' | 'somenteComSaldo' | 'abaixoDoMinimo'>
   /** Aplica ao resultado inteiro os filtros e a ordem das colunas da tela. */
   aplicarColunas: (posicoes: PosicaoEstoque[]) => PosicaoEstoque[]
   /** Os filtros das colunas em palavras, para o PDF. */
@@ -26,10 +26,11 @@ interface ExportarEstoqueProps {
 
 const nomeDoArquivo = (extensao: string) => `estoque_${dataLocalIso(new Date().toISOString())}.${extensao}`
 
-const descreverPesquisa = ({ busca, tipo, somenteComSaldo }: ExportarEstoqueProps['filtro']) => [
+const descreverPesquisa = ({ busca, tipo, somenteComSaldo, abaixoDoMinimo }: ExportarEstoqueProps['filtro']) => [
   ...(busca ? [`Código ou descrição contém "${busca}"`] : []),
   ...(tipo ? [`Tipo: ${TIPO_MATERIAL_LABEL[tipo]}`] : []),
   ...(somenteComSaldo ? ['Só com saldo'] : []),
+  ...(abaixoDoMinimo ? ['Abaixo do mínimo'] : []),
 ]
 
 const mensagem = (erro: unknown) => (erro instanceof ListaIncompletaError

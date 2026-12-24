@@ -14,7 +14,7 @@ vi.mock('../../api/estoque', () => ({
 }))
 
 const resumo = (parcial: Partial<ResumoEstoque>): ResumoEstoque =>
-  ({ totalMateriais: 20, materiaisVencendo: 0, materiasPrimasSemSaldo: 0, ...parcial })
+  ({ totalMateriais: 20, materiaisVencendo: 0, materiasPrimasSemSaldo: 0, materiaisAbaixoDoMinimo: 0, ...parcial })
 
 describe('AlertaDeEstoque', () => {
   beforeEach(() => { consultas = 0 })
@@ -40,13 +40,28 @@ describe('AlertaDeEstoque', () => {
     expect(alerta).toHaveTextContent('1 matéria-prima está sem saldo disponível.')
   })
 
+  it('CA-12: diz quantos materiais estão abaixo do mínimo e leva à lista filtrada', async () => {
+    responder = async () => resumo({ materiaisAbaixoDoMinimo: 2 })
+    renderizarTela(<AlertaDeEstoque />)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('2 materiais estão abaixo do mínimo.')
+    expect(screen.getByRole('link', { name: 'Ver materiais abaixo do mínimo' })).toHaveAttribute('href', '/estoque/resultados?abaixoDoMinimo=true')
+  })
+
+  it('CA-12: um só material abaixo do mínimo fica no singular', async () => {
+    responder = async () => resumo({ materiaisAbaixoDoMinimo: 1 })
+    renderizarTela(<AlertaDeEstoque />)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('1 material está abaixo do mínimo.')
+  })
+
   it('mostra só o alerta que existe', async () => {
     responder = async () => resumo({ materiasPrimasSemSaldo: 4 })
     renderizarTela(<AlertaDeEstoque />)
 
     const alerta = await screen.findByRole('alert')
 
-    expect(alerta).not.toHaveTextContent(/vencendo/)
+    expect(alerta).not.toHaveTextContent(/vencendo|mínimo/)
     expect(alerta).toHaveTextContent('4 matérias-primas estão sem saldo disponível.')
   })
 

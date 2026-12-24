@@ -1,3 +1,4 @@
+import type { QueryClient } from '@tanstack/react-query'
 import { apiClient } from './client'
 import type { FiltroEstoque, PaginaDe, PosicaoEstoque, ResumoEstoque } from '../types'
 
@@ -15,4 +16,11 @@ export const pesquisarEstoque = async (filtro: FiltroEstoque): Promise<PaginaDe<
 export const consultarResumoEstoque = async (): Promise<ResumoEstoque> => {
   const { data } = await apiClient.get<ResumoEstoque>('/v1/estoque/resumo')
   return data
+}
+
+/** O mínimo aparece na lista, no aviso e no cadastro do material, e a mudança vai para a trilha. */
+export function invalidarEstoqueMinimo(queryClient: QueryClient) {
+  for (const chave of ['estoque', 'materiais', 'auditoria']) {
+    queryClient.invalidateQueries({ queryKey: [chave] })
+  }
 }
