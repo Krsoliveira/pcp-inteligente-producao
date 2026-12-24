@@ -42,7 +42,9 @@ class PesquisaDeLotesApiTest {
 
     private static final String PESQUISA = "/api/v1/lotes/pesquisa";
     private static final String SENHA = "Senha@123";
-    private static final int TOTAL_DE_LOTES = 13;
+    private static final int TOTAL_DE_LOTES = 14;
+    private static final String ORDENS = "/api/v1/ordens-producao";
+    private static final String CODIGO_DA_ORDEM = "OP-ETIQUETA-1";
     /** O mesmo fuso do relógio do sistema: "hoje" do teste é o "hoje" do servidor. */
     private static final LocalDate HOJE = LocalDate.now(ZoneId.of("America/Sao_Paulo"));
 
@@ -56,6 +58,7 @@ class PesquisaDeLotesApiTest {
     private String aco;
     private String cola;
     private String tinta;
+    private String loteDeProducao;
 
     @BeforeAll
     void prepararMassa() {
@@ -83,6 +86,7 @@ class PesquisaDeLotesApiTest {
         jdbc.update("UPDATE lote SET status = 'BLOQUEADO' WHERE numero_lote LIKE 'TIN-BLOQUEADO%'");
         jdbc.update("UPDATE lote SET status = 'CONSUMIDO', saldo = 0 WHERE numero_lote = 'TIN-CONSUMIDO-ONTEM'");
         jdbc.update("UPDATE lote SET status = 'VENCIDO' WHERE numero_lote = 'TIN-VENCIDO-GRAVADO'");
+        loteDeProducao = produzirLote();
     }
 
     @Test
@@ -149,6 +153,13 @@ class PesquisaDeLotesApiTest {
     }
 
     @Test
+    @DisplayName("o lote de produção diz o código da ordem; o de compra, não")
+    void dizAOrdem() {
+        assertThat(primeiro(loteDeProducao)).containsEntry("ordemProducaoCodigo", CODIGO_DA_ORDEM);
+        assertThat(primeiro("COLA-1")).containsEntry("ordemProducaoCodigo", null);
+    }
+
+    @Test
     @DisplayName("% digitado é texto comum, não curinga")
     void buscaSemCuringa() {
         assertThat(numeros(pesquisar("?busca=%25"))).isEmpty();
@@ -175,6 +186,31 @@ class PesquisaDeLotesApiTest {
 
         assertThat(rest.exchange(PESQUISA, HttpMethod.GET, comToken(semPermissao, null), String.class).getStatusCode())
                 .isEqualTo(HttpStatus.FORBIDDEN);
+    }
+
+    /** Uma ordem do começo ao fim, com 2 kg do lote ACO-2; devolve o número do lote que ela gerou. */
+    private String produzirLote() {
+        String viga = material("Viga", "PRODUTO_ACABADO");
+        String lista = idDe(rest.postForEntity("/api/v1/listas-tecnicas", comToken(token, Map.of("materialId", viga, "versao", "v1",
+                "itens", List.of(Map.of("materialComponenteId", aco, "quantidadePlanejada", 1, "unidadeDeMedida", "kg")))), Void.class));
+        rest.exchange("/api/v1/listas-tecnicas/" + lista + "/ativar", HttpMethod.PATCH, comToken(token, null), Void.class);
+        String ordem = ORDENS + "/" + idDe(rest.postForEntity(ORDENS, comToken(token, Map.of("codigo", CODIGO_DA_ORDEM, "materialId", viga,
+                "listaTecnicaId", lista, "centroDeTrabalho", "Usinagem CNC", "quantidade", 2,
+                "inicioPlanejado", HOJE.toString(), "fimPlanejado", HOJE.plusDays(1).toString())), Void.class));
+        for (String status : List.of("LIBERADA", "EM_PRODUCAO")) {
+            rest.exchange(ordem + "/status", HttpMethod.PATCH, comToken(token, Map.of("status", status)), Void.class);
+        }
+        String consumo = (String) lista(ordem + "/consumos").get(0).get("id");
+        rest.exchange(ordem + "/consumos/" + consumo, HttpMethod.PATCH, comToken(token, Map.of("quantidadeConsumida", 2,
+                "alocacoes", List.of(Map.of("loteId", primeiro("ACO-2").get("id"), "quantidade", 2)))), Void.class);
+        Map<String, Object> conclusao = rest.exchange(ordem + "/concluir", HttpMethod.POST, comToken(token, Map.of("quantidadeProduzida", 2,
+                "dataFabricacao", HOJE.toString(), "dataValidade", HOJE.plusYears(1).toString())), Map.class).getBody();
+        return (String) ((Map<String, Object>) conclusao.get("lote")).get("numeroLote");
+    }
+
+    private static String idDe(ResponseEntity<Void> criado) {
+        String caminho = criado.getHeaders().getLocation().getPath();
+        return caminho.substring(caminho.lastIndexOf('/') + 1);
     }
 
     private Map<String, Object> pesquisar(String parametros) {
@@ -212,10 +248,13 @@ class PesquisaDeLotesApiTest {
     }
 
     private String material(String descricao) {
+        return material(descricao, "MATERIA_PRIMA");
+    }
+
+    private String material(String descricao, String tipo) {
         ResponseEntity<Void> resposta = rest.postForEntity("/api/v1/materiais",
-                comToken(token, Map.of("descricao", descricao, "tipo", "MATERIA_PRIMA", "unidadeDeMedida", "kg")), Void.class);
-        String caminho = resposta.getHeaders().getLocation().getPath();
-        return caminho.substring(caminho.lastIndexOf('/') + 1);
+                comToken(token, Map.of("descricao", descricao, "tipo", tipo, "unidadeDeMedida", "kg")), Void.class);
+        return idDe(resposta);
     }
 
     private String login(String email, String senha) {
