@@ -5,10 +5,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { consultarConsumoDeOrdens } from '../api/relatorios'
 import { erroHttp } from '../test/erros'
 import { renderizarTela } from '../test/renderizar'
+import { baixarArquivo } from '../utils/baixarArquivo'
 import { baixarCsv } from '../utils/csv'
+import { montarPdf } from '../utils/pdf'
 import type { LinhaDeConsumoDeOrdem, Permissao, RelatorioConsumoDeOrdens } from '../types'
 import { RelatorioConsumoOrdensPage, periodoLongoDemais } from './RelatorioConsumoOrdensPage'
 
+vi.mock('../utils/baixarArquivo', () => ({ baixarArquivo: vi.fn() }))
+vi.mock('../utils/pdf', () => ({ montarPdf: vi.fn() }))
 vi.mock('../utils/csv', async (original) => ({ ...await original<typeof import('../utils/csv')>(), baixarCsv: vi.fn() }))
 vi.mock('../api/relatorios', () => ({ consultarConsumoDeOrdens: vi.fn() }))
 
@@ -354,5 +358,36 @@ describe('RelatorioConsumoOrdensPage', () => {
 
     await waitFor(() => expect(screen.getByText('Escolha o período')).toBeInTheDocument())
     expect(screen.getByTestId('rota')).not.toHaveTextContent('de=')
+  })
+})
+
+describe('RelatorioConsumoOrdensPage: exportar PDF', () => {
+  beforeEach(() => {
+    vi.mocked(baixarArquivo).mockReset()
+    vi.mocked(montarPdf).mockReset()
+    consultarMock.mockReset().mockResolvedValue(RELATORIO)
+  })
+
+  it('CA-01, CA-04: leva as linhas filtradas e ordenadas da tela, com os filtros descritos', async () => {
+    montar(`${ROTA}?de=2026-09-01&ate=2026-09-30&desvioMinimo=2.5`)
+    await screen.findByText('Chapa de aço')
+    await userEvent.click(screen.getByRole('button', { name: 'Ordenar Consumido' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Filtrar Ordem' }))
+    await userEvent.type(screen.getByLabelText('Texto do filtro de Ordem'), '0001{Escape}')
+    await userEvent.click(await screen.findByRole('button', { name: 'Exportar PDF' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Gerar PDF' }))
+
+    await waitFor(() => expect(baixarArquivo).toHaveBeenCalledTimes(1))
+    expect(vi.mocked(baixarArquivo).mock.calls[0][0]).toBe('consumo-de-ordens_2026-09-01_2026-09-30.pdf')
+    const { titulo, filtros, colunas, linhas } = vi.mocked(montarPdf).mock.calls[0][0]
+    expect(titulo).toBe('Consumo de ordens')
+    expect(filtros).toEqual(['Fim planejado de 01/09/2026 a 30/09/2026', 'Desvio mínimo de 2,5%', 'Ordem contém "0001"'])
+    expect(colunas).toHaveLength(11)
+    expect(linhas.map((l) => l[8])).toEqual(['20', '26', '38'])
+  })
+
+  it('sem período, o botão fica desabilitado', () => {
+    montar()
+    expect(screen.getByRole('button', { name: 'Exportar PDF' })).toBeDisabled()
   })
 })

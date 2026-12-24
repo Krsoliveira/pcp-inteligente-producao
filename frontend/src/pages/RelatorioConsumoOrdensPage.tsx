@@ -6,6 +6,7 @@ import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import Link from '@mui/material/Link'
 import Skeleton from '@mui/material/Skeleton'
+import Stack from '@mui/material/Stack'
 import Table from '@mui/material/Table'
 import TableBody from '@mui/material/TableBody'
 import TableCell from '@mui/material/TableCell'
@@ -24,13 +25,14 @@ import { PageHeader } from '../components/PageHeader'
 import { PaginacaoTabela } from '../components/PaginacaoTabela'
 import { PainelDeConsulta } from '../components/consulta/PainelDeConsulta'
 import { CamposDePeriodo, ehDataIso, periodoInvertido } from '../components/consulta/CamposDePeriodo'
-import { CelulaDeCabecalho, ResumoDaTabela, useTabelaInterativa, type Coluna } from '../components/consulta/TabelaInterativa'
+import { ExportarPdf } from '../components/consulta/ExportarPdf'
+import { CelulaDeCabecalho, ResumoDaTabela, descreverFiltros, useTabelaInterativa, type Coluna } from '../components/consulta/TabelaInterativa'
 import { usePaginacaoLocal } from '../hooks/usePaginacaoLocal'
 import { useParametrosDaUrl } from '../hooks/useParametrosDaUrl'
 import { usePermissoes } from '../hooks/usePermissoes'
 import { formatarCodigoMaterial, formatarData, formatarQuantidade } from '../utils/formatacao'
-import { mensagemDeErroAoCarregar } from '../utils/mensagensDeErro'
-import { consumoEmCsv } from '../utils/consumoEmCsv'
+import { mensagemDeErroAoCarregar, mensagemDeErroDaApi } from '../utils/mensagensDeErro'
+import { COLUNAS_DO_CONSUMO, consumoEmCsv } from '../utils/consumoEmCsv'
 import { baixarCsv } from '../utils/csv'
 import { corDoDesvio, tamanhoDoDesvio, textoDoPercentual } from '../utils/desvio'
 import { formatarPercentual, lerPercentual } from '../utils/percentual'
@@ -109,7 +111,13 @@ export function RelatorioConsumoOrdensPage() {
 
   // Enquanto um período novo carrega, a tela ainda mostra as linhas do anterior: o arquivo sairia com o nome errado.
   const podeExportar = periodoValido && !isPlaceholderData && tabela.linhas.length > 0
-  const exportar = () => baixarCsv(`consumo-de-ordens_${deAplicado}_${ateAplicado}.csv`, consumoEmCsv(tabela.linhas))
+  const nomeDoArquivo = `consumo-de-ordens_${deAplicado}_${ateAplicado}`
+  const exportar = () => baixarCsv(`${nomeDoArquivo}.csv`, consumoEmCsv(tabela.linhas))
+  const filtrosDoPdf = [
+    `Fim planejado de ${formatarData(deAplicado)} a ${formatarData(ateAplicado)}`,
+    ...(minimoAplicado === undefined ? [] : [`Desvio mínimo de ${formatarPercentual(minimoAplicado)}`]),
+    ...descreverFiltros(tabela.controle),
+  ]
 
   return (
     <Box>
@@ -120,7 +128,14 @@ export function RelatorioConsumoOrdensPage() {
           : 'Consumo total por componente das ordens concluídas no período'}
         breadcrumbs={[{ label: 'Relatórios' }, { label: 'Consumo de ordens' }]}
         action={
-          <Button variant="outlined" startIcon={<DownloadIcon />} onClick={exportar} disabled={!podeExportar}>Exportar CSV</Button>
+          <Stack direction="row" useFlexGap spacing={1} sx={{ flexWrap: 'wrap' }}>
+            <Button variant="outlined" startIcon={<DownloadIcon />} onClick={exportar} disabled={!podeExportar}>Exportar CSV</Button>
+            <ExportarPdf
+              titulo="Consumo de ordens" nomeDoArquivo={`${nomeDoArquivo}.pdf`} colunas={COLUNAS_DO_CONSUMO} filtros={filtrosDoPdf}
+              obterLinhas={() => tabela.linhas} desabilitado={!podeExportar}
+              mensagemDeErro={(erro) => mensagemDeErroDaApi(erro, 'Não foi possível gerar o PDF. Tente novamente.')}
+            />
+          </Stack>
         }
       />
 
