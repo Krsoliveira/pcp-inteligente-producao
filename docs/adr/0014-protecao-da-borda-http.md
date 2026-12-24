@@ -25,7 +25,7 @@ proxy, o que desliga o HSTS e faria todos os usuários dividirem um único bucke
 
 - O rate limiting usa **sempre o IP da conexão** (`getRemoteAddr`). O filtro nunca lê
   `X-Forwarded-For`.
-- Em `prod`, `server.forward-headers-strategy=native` faz o Tomcat aplicar
+- Em `prod`, `server.forward-headers-strategy=native` (desde o [ADR-0047](0047-spring-boot-4-2-e-o-campo-instance.md), `server.request.header.forwarded.strategy=web-server`) faz o Tomcat aplicar
   `X-Forwarded-For`/`-Proto` **somente** quando a conexão vem de um proxy confiável
   (`PROXIES_CONFIAVEIS`, padrão: redes privadas). Assim `getRemoteAddr` já é o IP real
   e o HSTS volta a ser emitido.
