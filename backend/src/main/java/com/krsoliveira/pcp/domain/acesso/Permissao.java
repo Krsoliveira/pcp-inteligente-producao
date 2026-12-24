@@ -42,6 +42,11 @@ public enum Permissao {
     CENTRO_EDITAR("Centros de trabalho", "Mudar nome e descrição (o nome muda também nas ordens)"),
     CENTRO_DESATIVAR("Centros de trabalho", "Desativar e reativar centros de trabalho"),
 
+    FORNECEDOR_VISUALIZAR("Fornecedores", "Consultar fornecedores"),
+    FORNECEDOR_CADASTRAR("Fornecedores", "Cadastrar fornecedores"),
+    FORNECEDOR_EDITAR("Fornecedores", "Mudar nome e CNPJ (o nome muda também nas notas e nos lotes)"),
+    FORNECEDOR_DESATIVAR("Fornecedores", "Desativar e reativar fornecedores"),
+
     NOTA_FISCAL_VISUALIZAR("Notas fiscais", "Consultar notas fiscais de entrada"),
     NOTA_FISCAL_REGISTRAR("Notas fiscais", "Registrar entrada de notas fiscais"),
 
