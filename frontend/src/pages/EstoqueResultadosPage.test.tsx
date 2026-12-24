@@ -2,10 +2,13 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { consultarResumoEstoque, pesquisarEstoque } from '../api/estoque'
+import { erroHttp } from '../test/erros'
 import { pagina, posicaoEstoque } from '../test/fabricas'
 import { renderizarTela } from '../test/renderizar'
+import { baixarCsv } from '../utils/csv'
 import { EstoqueResultadosPage } from './EstoqueResultadosPage'
 
+vi.mock('../utils/csv', async (original) => ({ ...await original<typeof import('../utils/csv')>(), baixarCsv: vi.fn() }))
 vi.mock('../api/estoque', () => ({ pesquisarEstoque: vi.fn(), consultarResumoEstoque: vi.fn() }))
 
 const pesquisarMock = vi.mocked(pesquisarEstoque)
@@ -132,5 +135,97 @@ describe('EstoqueResultadosPage', () => {
     montar(`${ROTA}?busca=zzz`)
 
     expect(await screen.findByText('Nenhum material encontrado com os filtros')).toBeInTheDocument()
+  })
+})
+
+describe('EstoqueResultadosPage: exportar CSV', () => {
+  const muitas = Array.from({ length: 150 }, (_, i) => posicaoEstoque({
+    materialId: `m-${i}`, codigo: String(110000001 + i), descricao: i % 2 ? `Chapa ${i}` : `Tubo ${i}`, saldoDisponivel: 1000 - i,
+  }))
+  const botao = () => screen.findByRole('button', { name: 'Exportar CSV' })
+  const linhasDoArquivo = () => vi.mocked(baixarCsv).mock.calls[0][1].trimEnd().split('\r\n').slice(1)
+
+  beforeEach(() => {
+    vi.mocked(baixarCsv).mockReset()
+    vi.mocked(consultarResumoEstoque).mockResolvedValue({ totalMateriais: 150, materiaisVencendo: 0, materiasPrimasSemSaldo: 0 })
+    pesquisarMock.mockReset().mockImplementation(async ({ pagina: n = 0, tamanho = 25 }) =>
+      pagina(muitas.slice(n * tamanho, (n + 1) * tamanho), { total: muitas.length }))
+  })
+
+  it('traz todas as páginas da pesquisa, com os mesmos filtros enviados ao servidor', async () => {
+    montar(`${ROTA}?busca=aço&somenteComSaldo=true`)
+    await screen.findByText('Tubo 0')
+
+    await userEvent.click(await botao())
+
+    await waitFor(() => expect(baixarCsv).toHaveBeenCalledTimes(1))
+    expect(vi.mocked(baixarCsv).mock.calls[0][0]).toMatch(/^estoque_\d{4}-\d{2}-\d{2}\.csv$/)
+    expect(linhasDoArquivo()).toHaveLength(150)
+    expect(pesquisarMock).toHaveBeenLastCalledWith({ busca: 'aço', tipo: undefined, somenteComSaldo: true, pagina: 1, tamanho: 100 })
+  })
+
+  it('unidade em coluna própria, número com vírgula e datas que o Excel reconhece; sem data, vazio', async () => {
+    pesquisarMock.mockResolvedValue(pagina([
+      posicaoEstoque({ codigo: '110000001', descricao: 'Aço', tipo: 'MATERIA_PRIMA', unidadeDeMedida: 'kg', saldoDisponivel: 750.5, lotesDisponiveis: 3, saldoIndisponivel: 2, proximoVencimento: '2027-01-15', ultimaEntrada: '2026-12-01T12:00:00Z' }),
+      posicaoEstoque({ materialId: 'm-9', proximoVencimento: null, ultimaEntrada: null }),
+    ], { total: 2 }))
+    montar()
+
+    await userEvent.click(await botao())
+
+    await waitFor(() => expect(baixarCsv).toHaveBeenCalled())
+    expect(linhasDoArquivo()[0]).toMatch(/^110\.000\.001;Aço;Matéria-prima;kg;750,5;3;2;15\/01\/2027;01\/12\/2026 \d{2}:\d{2}$/)
+    expect(linhasDoArquivo()[1]).toMatch(/;;$/)
+  })
+
+  it('o filtro e a ordem das colunas valem para o resultado inteiro, e não só para a página', async () => {
+    montar()
+    await screen.findByText('Tubo 0')
+    await userEvent.click(screen.getByRole('button', { name: 'Filtrar Descrição' }))
+    await userEvent.type(screen.getByLabelText('Texto do filtro de Descrição'), 'chapa')
+    await userEvent.keyboard('{Escape}')
+    await userEvent.click(await screen.findByRole('button', { name: 'Ordenar Disponível' }))
+
+    await userEvent.click(await botao())
+
+    await waitFor(() => expect(baixarCsv).toHaveBeenCalled())
+    expect(linhasDoArquivo()).toHaveLength(75)
+    expect(linhasDoArquivo()[0]).toContain('Chapa 149')
+  })
+
+  it('mostra o andamento e não aceita um segundo clique enquanto exporta', async () => {
+    montar()
+    await screen.findByText('Tubo 0')
+    let liberar = () => {}
+    pesquisarMock.mockResolvedValueOnce(pagina(muitas.slice(0, 100), { total: 150 }))
+      .mockImplementationOnce(() => new Promise((ok) => { liberar = () => ok(pagina(muitas.slice(100), { total: 150 })) }))
+
+    await userEvent.click(await botao())
+
+    expect(await screen.findByRole('button', { name: 'Exportando… 100 de 150' })).toBeDisabled()
+    liberar()
+    expect(await botao()).toBeEnabled()
+    expect(baixarCsv).toHaveBeenCalledTimes(1)
+  })
+
+  it('se uma página falhar, avisa, não baixa nada e deixa tentar de novo', async () => {
+    montar()
+    await screen.findByText('Tubo 0')
+    pesquisarMock.mockResolvedValueOnce(pagina(muitas.slice(0, 100), { total: 150 })).mockRejectedValueOnce(erroHttp(500))
+
+    await userEvent.click(await botao())
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('O sistema está temporariamente indisponível')
+    expect(baixarCsv).not.toHaveBeenCalled()
+    await userEvent.click(await botao())
+    await waitFor(() => expect(baixarCsv).toHaveBeenCalledTimes(1))
+  })
+
+  it('sem resultado, o botão fica desabilitado', async () => {
+    pesquisarMock.mockResolvedValue(pagina([], { total: 0 }))
+    montar()
+
+    await screen.findByText('Nenhum material cadastrado')
+    expect(await botao()).toBeDisabled()
   })
 })

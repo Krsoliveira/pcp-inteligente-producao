@@ -51,6 +51,25 @@ const comparador = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'bas
 const vazio = (v: unknown) => v == null || v === ''
 const textoDa = <T,>(coluna: Coluna<T>, item: T) => coluna.texto?.(item) ?? String(coluna.valor(item) ?? '')
 
+type Termo<T> = { coluna: Coluna<T>; termo: string }
+
+const termosDosFiltros = <T,>(colunas: Coluna<T>[], filtros: Record<string, string>): Termo<T>[] => colunas
+  .map((coluna) => ({ coluna, termo: (filtros[coluna.chave] ?? '').trim().toLowerCase() }))
+  .filter((t) => t.termo !== '')
+
+const filtrar = <T,>(itens: T[], termos: Termo<T>[]) => (termos.length === 0
+  ? itens
+  : itens.filter((item) => termos.every(({ coluna, termo }) => textoDa(coluna, item).toLowerCase().includes(termo))))
+
+const ordenar = <T,>(itens: T[], coluna: Coluna<T> | undefined, crescente: boolean) => (coluna === undefined ? itens : [...itens].sort((a, b) => {
+  const va = coluna.valor(a)
+  const vb = coluna.valor(b)
+  if (vazio(va)) return vazio(vb) ? 0 : 1
+  if (vazio(vb)) return -1
+  const resultado = typeof va === 'number' && typeof vb === 'number' ? va - vb : comparador.compare(String(va), String(vb))
+  return crescente ? resultado : -resultado
+}))
+
 /**
  * Filtra e classifica, no próprio navegador, as linhas que já estão na tela (a página atual do
  * resultado). Não consulta o servidor. Cada clique na coluna alterna crescente, decrescente e
@@ -69,27 +88,14 @@ export function useTabelaInterativa<T>(itens: T[], colunas: Coluna<T>[]) {
   const setFiltro = (chave: string, texto: string) => setFiltros((atual) => ({ ...atual, [chave]: texto }))
   const limparFiltros = () => setFiltros({})
 
-  const termos = colunas
-    .map((coluna) => ({ coluna, termo: (filtros[coluna.chave] ?? '').trim().toLowerCase() }))
-    .filter((t) => t.termo !== '')
-  const filtrados = termos.length === 0
-    ? itens
-    : itens.filter((item) => termos.every(({ coluna, termo }) => textoDa(coluna, item).toLowerCase().includes(termo)))
-
-  const ordenacao = colunas.find((c) => c.chave === chaveOrdenada)
-  const linhas = ordenacao === undefined ? filtrados : [...filtrados].sort((a, b) => {
-    const va = ordenacao.valor(a)
-    const vb = ordenacao.valor(b)
-    if (vazio(va)) return vazio(vb) ? 0 : 1
-    if (vazio(vb)) return -1
-    const resultado = typeof va === 'number' && typeof vb === 'number' ? va - vb : comparador.compare(String(va), String(vb))
-    return crescente ? resultado : -resultado
-  })
+  const termos = termosDosFiltros(colunas, filtros)
+  /** Os mesmos filtros e a mesma ordem da tela, em outra lista (ex.: o resultado inteiro, ao exportar). */
+  const aplicar = (lista: T[]) => ordenar(filtrar(lista, termos), colunas.find((c) => c.chave === chaveOrdenada), crescente)
 
   const controle: ControleDaTabela<T> = {
     colunas, chaveOrdenada, crescente, alternarOrdem, filtros, setFiltro, limparFiltros, filtrando: termos.length > 0,
   }
-  return { linhas, controle }
+  return { linhas: aplicar(itens), controle, aplicar }
 }
 
 interface CelulaDeCabecalhoProps<T> {
