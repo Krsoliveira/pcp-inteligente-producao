@@ -11,6 +11,7 @@ import { montarPdf } from '../utils/pdf'
 import type { LinhaDeConsumoDeOrdem, Permissao, RelatorioConsumoDeOrdens } from '../types'
 import { RelatorioConsumoOrdensPage, periodoLongoDemais } from './RelatorioConsumoOrdensPage'
 
+vi.mock('../api/layoutsDeRelatorio', () => ({ listarLayouts: vi.fn().mockResolvedValue([]) }))
 vi.mock('../utils/baixarArquivo', () => ({ baixarArquivo: vi.fn() }))
 vi.mock('../utils/pdf', () => ({ montarPdf: vi.fn() }))
 vi.mock('../utils/csv', async (original) => ({ ...await original<typeof import('../utils/csv')>(), baixarCsv: vi.fn() }))

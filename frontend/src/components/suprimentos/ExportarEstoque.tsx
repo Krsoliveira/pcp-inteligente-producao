@@ -66,7 +66,7 @@ export function ExportarEstoque({ filtro, aplicarColunas, filtrosDasColunas, des
         </span>
       </Tooltip>
       <ExportarPdf
-        titulo="Estoque" nomeDoArquivo={nomeDoArquivo('pdf')} colunas={COLUNAS_DO_ESTOQUE}
+        relatorio="ESTOQUE" titulo="Estoque" nomeDoArquivo={nomeDoArquivo('pdf')} colunas={COLUNAS_DO_ESTOQUE}
         filtros={[...descreverPesquisa(filtro), ...filtrosDasColunas]}
         obterLinhas={reunirPosicoes} mensagemDeErro={mensagem} desabilitado={desabilitado}
       />

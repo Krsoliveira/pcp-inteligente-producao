@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
@@ -17,15 +18,12 @@ import RadioGroup from '@mui/material/RadioGroup'
 import Stack from '@mui/material/Stack'
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward'
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward'
+import type { EscolhaDeColuna } from '../../utils/layoutDeColunas'
 import type { Orientacao } from '../../utils/pdf'
 
-export interface EscolhaDeColuna {
-  chave: string
-  rotulo: string
-  marcada: boolean
-}
-
 interface JanelaDePdfProps {
+  /** A escolha do layout salvo, acima das colunas. */
+  layouts: ReactNode
   colunas: EscolhaDeColuna[]
   onColunas: (colunas: EscolhaDeColuna[]) => void
   orientacao: Orientacao
@@ -43,7 +41,7 @@ type Sentido = 'subir' | 'descer'
 const idDoBotao = (chave: string, sentido: Sentido) => `pdf-${sentido}-${chave}`
 
 /** Escolhe as colunas do PDF, a ordem delas e a orientação da página. */
-export function JanelaDePdf({ colunas, onColunas, orientacao, onOrientacao, gerando, andamento, erro, onGerar, onFechar }: JanelaDePdfProps) {
+export function JanelaDePdf({ layouts, colunas, onColunas, orientacao, onOrientacao, gerando, andamento, erro, onGerar, onFechar }: JanelaDePdfProps) {
   const marcadas = colunas.filter((c) => c.marcada).length
   const marcar = (chave: string, marcada: boolean) => onColunas(colunas.map((c) => (c.chave === chave ? { ...c, marcada } : c)))
 
@@ -64,6 +62,7 @@ export function JanelaDePdf({ colunas, onColunas, orientacao, onOrientacao, gera
       <DialogContent dividers>
         <Stack spacing={2}>
           {erro && <Alert severity="error">{erro}</Alert>}
+          {layouts}
           <FormControl component="fieldset" disabled={gerando} error={marcadas === 0}>
             <FormLabel component="legend">Colunas, na ordem em que aparecem</FormLabel>
             <FormControlLabel

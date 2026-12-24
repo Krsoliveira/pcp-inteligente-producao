@@ -739,3 +739,22 @@ export interface CriarUsuarioRequest {
   senhaProvisoria: string
   perfilId: string
 }
+
+// ---- Layouts de relatório ----
+
+export type RelatorioComLayout = 'CONSUMO_DE_ORDENS' | 'ESTOQUE'
+
+/** O que a pessoa define no layout de um PDF. */
+export interface ConteudoDoLayout {
+  nome: string
+  /** Chaves das colunas, na ordem. */
+  colunas: string[]
+  orientacao: 'RETRATO' | 'PAISAGEM'
+}
+
+export interface LayoutDeRelatorio extends ConteudoDoLayout {
+  id: string
+  relatorio: RelatorioComLayout
+  /** Soma 1 a cada alteração; vai de volta no PUT para recusar a edição sobre dados antigos (ADR-0034). */
+  versao: number
+}
