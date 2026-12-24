@@ -1,6 +1,6 @@
 # Spec: Exportar em PDF com layouts de colunas
 
-- **Status**: Aprovada em 2026-12-24; T1 e T2 implementadas, T3 em revisão
+- **Status**: Implementada; aprovada em 2026-12-24
 - **Data**: 2026-12-24
 - **Issue**: [#338](https://github.com/Krsoliveira/pcp-inteligente-producao/issues/338)
 - **ADRs relacionados**: [0020](../adr/0020-controle-de-acesso-por-perfil.md) (permissões), [0023](../adr/0023-relatorios-consumo-de-ordens.md) (relatório de consumo), [0034](../adr/0034-bloqueio-otimista-na-edicao.md) (edição concorrente)
@@ -133,7 +133,7 @@ A geração ocupa a página por alguns segundos no limite de linhas. A tela most
 |---|---|---|---|---|
 | T1 | PDF com escolha de colunas e ADR da biblioteca, no consumo e no estoque. Sem salvar layout | CA-01 a CA-06, CA-14 (sem layouts) | Concluída | [#341](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/341), [#343](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/343) |
 | T2 | Migração, domínio, casos de uso e API dos layouts. Novo aval do usuário antes do código | CA-08 a CA-11, CA-13 e CA-15 (API) | Implementada | [#346](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/346) (regras), [#347](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/347) (API) |
-| T3 | Salvar, escolher, renomear e excluir layouts na tela | CA-07, CA-12 e CA-14; CA-09, CA-13 e CA-15 (tela) | Em revisão | |
+| T3 | Salvar, escolher, renomear e excluir layouts na tela | CA-07, CA-12 e CA-14; CA-09, CA-13 e CA-15 (tela) | Implementada | [#348](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/348) |
 
 Se a T1 passar de 400 linhas, o consumo e o estoque vão em PRs separados. A T2 passa do limite do CI e vai em dois: tabela e regras; depois, persistência e API.
 
