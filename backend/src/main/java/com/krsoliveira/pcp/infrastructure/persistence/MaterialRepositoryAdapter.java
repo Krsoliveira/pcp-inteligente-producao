@@ -46,6 +46,11 @@ public class MaterialRepositoryAdapter implements MaterialRepository {
     }
 
     @Override
+    public Optional<Material> buscarPorIdParaAtualizar(UUID id) {
+        return springDataRepository.buscarParaAtualizar(id).map(MaterialJpaEntity::paraDominio);
+    }
+
+    @Override
     public List<Material> buscarPorIds(Collection<UUID> ids) {
         return springDataRepository.findAllById(ids).stream().map(MaterialJpaEntity::paraDominio).toList();
     }

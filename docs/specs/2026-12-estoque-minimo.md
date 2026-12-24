@@ -54,7 +54,8 @@ A permissão nova nasce só no Administrador, como manda o ADR-0020. Na tela, de
 
 O contrato só cresce; nenhum campo muda ou sai.
 
-- **Endpoint novo:** `PUT /api/v1/materiais/{id}/estoque-minimo`, com `quantidade` (nula remove) e `versao` obrigatória.
+- **Endpoint novo:** `PUT /api/v1/materiais/{id}/estoque-minimo`, com `quantidade` (nula remove) e `versao` obrigatória. Devolve o material atualizado.
+- **`GET /api/v1/materiais`, `/pesquisa` e `/{id}`:** cada material ganha `estoqueMinimo` e `versao`.
 - **`GET /api/v1/estoque` e `/pesquisa`:** cada material ganha `estoqueMinimo` (nulo quando não há), `abaixoDoMinimo` e `versaoDoMaterial`, que a tela envia ao salvar.
 - **`GET /api/v1/estoque/pesquisa`:** parâmetro opcional `abaixoDoMinimo`.
 - **`GET /api/v1/estoque/resumo`:** campo novo `materiaisAbaixoDoMinimo`.
@@ -102,7 +103,7 @@ O contrato só cresce; nenhum campo muda ou sai.
 
 | # | Tarefa (um PR) | Critérios | Status | PR |
 |---|---|---|---|---|
-| T1 | V28, regra no material, endpoint, permissão e trilha | CA-01, CA-02, CA-07 a CA-10 (API) | A fazer | |
+| T1 | V28, regra no material, endpoint, permissão e trilha | CA-01, CA-02, CA-07 a CA-10 (API) | Em revisão | |
 | T2 | Mínimo na consulta, no filtro e no resumo do estoque; carga de demonstração | CA-03 a CA-06 | A fazer | |
 | T3 | Telas: definir o mínimo, coluna, filtro, aviso e CSV | CA-09 (tela), CA-11 a CA-15 | A fazer | |
 
@@ -112,4 +113,8 @@ Completada em cada PR.
 
 | Critério | Teste |
 |---|---|
-| | |
+| CA-01 | `MaterialTest`, `DefinirEstoqueMinimoTest`, `EstoqueMinimoApiTest` |
+| CA-02 | `MaterialTest`, `EstoqueMinimoApiTest` |
+| CA-07, CA-08 | `DefinirEstoqueMinimoTest`, `EstoqueMinimoApiTest` |
+| CA-09 (API) | `EstoqueMinimoApiTest` |
+| CA-10 | `EstoqueMinimoMigracaoTest` |

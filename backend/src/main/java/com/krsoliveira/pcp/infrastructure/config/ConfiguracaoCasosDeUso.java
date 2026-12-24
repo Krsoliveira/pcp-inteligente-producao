@@ -42,6 +42,7 @@ import com.krsoliveira.pcp.domain.estoque.ConsultaEstoque;
 import com.krsoliveira.pcp.domain.notafiscal.NotaFiscalEntradaRepository;
 import com.krsoliveira.pcp.application.material.CadastrarMaterial;
 import com.krsoliveira.pcp.application.material.ConsultarMateriais;
+import com.krsoliveira.pcp.application.material.DefinirEstoqueMinimo;
 import com.krsoliveira.pcp.application.ordem.AtualizarStatusOrdemProducao;
 import com.krsoliveira.pcp.application.ordem.AtualizarTipoOrdem;
 import com.krsoliveira.pcp.application.dashboard.ConsultarAtrasosPorCentro;
@@ -312,6 +313,11 @@ public class ConfiguracaoCasosDeUso {
     @Bean
     CadastrarMaterial cadastrarMaterial(MaterialRepository materialRepository, ExecucaoAuditada execucao) {
         return new CadastrarMaterial(materialRepository, execucao);
+    }
+
+    @Bean
+    DefinirEstoqueMinimo definirEstoqueMinimo(MaterialRepository materialRepository, ExecucaoAuditada execucao) {
+        return new DefinirEstoqueMinimo(materialRepository, execucao);
     }
 
     @Bean

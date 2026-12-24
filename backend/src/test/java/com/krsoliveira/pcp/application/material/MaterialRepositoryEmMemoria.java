@@ -46,6 +46,11 @@ public class MaterialRepositoryEmMemoria implements MaterialRepository {
     }
 
     @Override
+    public Optional<Material> buscarPorIdParaAtualizar(UUID id) {
+        return buscarPorId(id);
+    }
+
+    @Override
     public Optional<Material> buscarPorCodigo(String codigo) {
         return materiais.stream().filter(m -> m.getCodigo().equals(codigo)).findFirst();
     }
