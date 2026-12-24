@@ -10,6 +10,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -49,6 +50,13 @@ public class MaterialJpaEntity {
     @Column(name = "atualizado_por", nullable = false, length = 150)
     private String atualizadoPor;
 
+    @Column(name = "estoque_minimo", precision = 12, scale = 4)
+    private BigDecimal estoqueMinimo;
+
+    /** Conferida no caso de uso, sob SELECT ... FOR UPDATE (ADR-0034); por isso não é o @Version do JPA. */
+    @Column(nullable = false)
+    private long versao;
+
     protected MaterialJpaEntity() {}
 
     public static MaterialJpaEntity deDominio(Material material) {
@@ -63,11 +71,13 @@ public class MaterialJpaEntity {
         entity.atualizadoEm = a.alteradoEm();
         entity.criadoPor = a.criadoPor();
         entity.atualizadoPor = a.alteradoPor();
+        entity.estoqueMinimo = material.getEstoqueMinimo();
+        entity.versao = material.getVersao();
         return entity;
     }
 
     public Material paraDominio() {
         return Material.reconstituir(id, codigo, descricao, tipo, unidadeDeMedida,
-                new Assinatura(criadoPor, criadoEm, atualizadoPor, atualizadoEm));
+                new Assinatura(criadoPor, criadoEm, atualizadoPor, atualizadoEm), estoqueMinimo, versao);
     }
 }

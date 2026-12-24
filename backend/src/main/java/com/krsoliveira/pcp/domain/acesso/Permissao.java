@@ -14,6 +14,7 @@ public enum Permissao {
 
     MATERIAL_VISUALIZAR("Materiais", "Consultar materiais"),
     MATERIAL_CADASTRAR("Materiais", "Cadastrar materiais"),
+    MATERIAL_DEFINIR_ESTOQUE_MINIMO("Materiais", "Definir o estoque mínimo dos materiais"),
 
     LISTA_VISUALIZAR_ATIVAS("Listas técnicas", "Ver apenas as versões ativas"),
     LISTA_VISUALIZAR_TODAS("Listas técnicas", "Ver todas as versões (em revisão, ativas e obsoletas)"),

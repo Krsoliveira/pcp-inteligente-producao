@@ -3,8 +3,10 @@ package com.krsoliveira.pcp.domain.material;
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import com.krsoliveira.pcp.domain.auditoria.Assinatura;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
+import com.krsoliveira.pcp.domain.comum.PrecisaoDeQuantidade;
 import com.krsoliveira.pcp.domain.comum.UnidadeDeMedida;
 
 /**
@@ -15,21 +17,29 @@ import com.krsoliveira.pcp.domain.comum.UnidadeDeMedida;
  */
 public class Material {
 
+    /** O banco guarda até 8 dígitos inteiros. */
+    private static final BigDecimal LIMITE_DO_ESTOQUE_MINIMO = new BigDecimal("100000000");
+
     private final UUID id;
     private final String codigo;
     private final String descricao;
     private final TipoMaterial tipo;
     private final String unidadeDeMedida;
     private final Assinatura assinatura;
+    /** Nulo quando o material não tem mínimo. */
+    private final BigDecimal estoqueMinimo;
+    private final long versao;
 
     private Material(UUID id, String codigo, String descricao, TipoMaterial tipo,
-                     String unidadeDeMedida, Assinatura assinatura) {
+                     String unidadeDeMedida, Assinatura assinatura, BigDecimal estoqueMinimo, long versao) {
         this.id = id;
         this.codigo = codigo;
         this.descricao = descricao;
         this.tipo = tipo;
         this.unidadeDeMedida = unidadeDeMedida;
         this.assinatura = assinatura;
+        this.estoqueMinimo = estoqueMinimo;
+        this.versao = versao;
     }
 
     /**
@@ -49,7 +59,34 @@ public class Material {
         }
         CodigoMaterial.validar(codigo, tipo);
         return new Material(UUID.randomUUID(), codigo,
-                descricao.trim(), tipo, UnidadeDeMedida.normalizar(unidadeDeMedida), Assinatura.nova(usuario));
+                descricao.trim(), tipo, UnidadeDeMedida.normalizar(unidadeDeMedida), Assinatura.nova(usuario),
+                null, 0);
+    }
+
+    /** Define o estoque mínimo, na unidade do material; {@code null} deixa o material sem mínimo. */
+    public Material comEstoqueMinimo(BigDecimal quantidade, String usuario) {
+        validarEstoqueMinimo(quantidade);
+        return new Material(id, codigo, descricao, tipo, unidadeDeMedida, assinatura.alterada(usuario), quantidade, versao + 1);
+    }
+
+    private static void validarEstoqueMinimo(BigDecimal quantidade) {
+        if (quantidade == null) {
+            return;
+        }
+        if (quantidade.signum() <= 0) {
+            throw new RegraDeNegocioException("O estoque mínimo deve ser maior que zero.");
+        }
+        PrecisaoDeQuantidade.exigir(quantidade, "O estoque mínimo");
+        if (quantidade.compareTo(LIMITE_DO_ESTOQUE_MINIMO) >= 0) {
+            throw new RegraDeNegocioException("O estoque mínimo deve ser menor que 100.000.000.");
+        }
+    }
+
+    /** Reconstrói um material que nunca teve o mínimo alterado. */
+    public static Material reconstituir(UUID id, String codigo, String descricao,
+                                        TipoMaterial tipo, String unidadeDeMedida,
+                                        Assinatura assinatura) {
+        return reconstituir(id, codigo, descricao, tipo, unidadeDeMedida, assinatura, null, 0);
     }
 
     /**
@@ -58,8 +95,8 @@ public class Material {
      */
     public static Material reconstituir(UUID id, String codigo, String descricao,
                                         TipoMaterial tipo, String unidadeDeMedida,
-                                        Assinatura assinatura) {
-        return new Material(id, codigo, descricao, tipo, unidadeDeMedida, assinatura);
+                                        Assinatura assinatura, BigDecimal estoqueMinimo, long versao) {
+        return new Material(id, codigo, descricao, tipo, unidadeDeMedida, assinatura, estoqueMinimo, versao);
     }
 
     public UUID getId() { return id; }
@@ -67,6 +104,8 @@ public class Material {
     public String getDescricao() { return descricao; }
     public TipoMaterial getTipo() { return tipo; }
     public String getUnidadeDeMedida() { return unidadeDeMedida; }
+    public BigDecimal getEstoqueMinimo() { return estoqueMinimo; }
+    public long getVersao() { return versao; }
     public Assinatura getAssinatura() { return assinatura; }
     public Instant getCriadoEm() { return assinatura.criadoEm(); }
     public Instant getAtualizadoEm() { return assinatura.alteradoEm(); }

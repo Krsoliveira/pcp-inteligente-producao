@@ -18,6 +18,9 @@ public interface MaterialRepository {
 
     Optional<Material> buscarPorId(UUID id);
 
+    /** O material, bloqueado até o fim da transação: duas edições simultâneas entram em fila (ADR-0034). */
+    Optional<Material> buscarPorIdParaAtualizar(UUID id);
+
     /** Os materiais destes ids numa consulta só (evita uma busca por linha ao montar uma lista). */
     List<Material> buscarPorIds(Collection<UUID> ids);
 

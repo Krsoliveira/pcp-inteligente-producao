@@ -3,6 +3,7 @@ package com.krsoliveira.pcp.infrastructure.web.dto;
 import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.domain.material.TipoMaterial;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -15,7 +16,9 @@ public record MaterialResponse(
         Instant criadoEm,
         Instant atualizadoEm,
         String criadoPor,
-        String atualizadoPor
+        String atualizadoPor,
+        BigDecimal estoqueMinimo,
+        long versao
 ) {
     public static MaterialResponse de(Material material) {
         return new MaterialResponse(
@@ -27,7 +30,9 @@ public record MaterialResponse(
                 material.getCriadoEm(),
                 material.getAtualizadoEm(),
                 material.getAssinatura().criadoPor(),
-                material.getAssinatura().alteradoPor()
+                material.getAssinatura().alteradoPor(),
+                material.getEstoqueMinimo(),
+                material.getVersao()
         );
     }
 }
