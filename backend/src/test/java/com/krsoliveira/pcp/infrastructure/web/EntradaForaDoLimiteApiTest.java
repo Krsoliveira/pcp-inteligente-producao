@@ -1,14 +1,14 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
+import com.krsoliveira.pcp.ComApiDeTeste;
 import com.krsoliveira.pcp.ComFornecedoresDeTeste;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -17,7 +17,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-import java.net.URI;
 import java.util.List;
 import java.util.Map;
 
@@ -41,14 +40,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 @ComFornecedoresDeTeste
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @SuppressWarnings({"unchecked", "rawtypes"})
-@AutoConfigureTestRestTemplate
+@ComApiDeTeste
 class EntradaForaDoLimiteApiTest {
 
     private static final String ORDENS = "/api/v1/ordens-producao";
     private static final String MENSAGEM = "Um dos valores informados está fora do limite ou do formato aceito.";
 
     @Autowired
-    private TestRestTemplate rest;
+    private ApiDeTeste rest;
 
     private String token;
     private String aco;
@@ -107,8 +106,8 @@ class EntradaForaDoLimiteApiTest {
     @Test
     @DisplayName("byte nulo em parâmetro de busca: 400")
     void byteNuloNaBusca() {
-        ResponseEntity<Map> resposta = rest.exchange(URI.create(rest.getRootUri() + ORDENS + "/pesquisa?busca=a%00b"),
-                HttpMethod.GET, comAuth(null), Map.class);
+        ResponseEntity<Map> resposta = rest.exchange(ORDENS + "/pesquisa?busca={busca}",
+                HttpMethod.GET, comAuth(null), Map.class, "a\0b");
 
         assertErroDeEntrada(resposta);
     }

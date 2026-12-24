@@ -1,6 +1,8 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
+import com.krsoliveira.pcp.ComApiDeTeste;
 import com.krsoliveira.pcp.ComFornecedoresDeTeste;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -8,8 +10,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -41,14 +41,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 @ComFornecedoresDeTeste
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @SuppressWarnings({"unchecked", "rawtypes"})
-@AutoConfigureTestRestTemplate
+@ComApiDeTeste
 class RelatorioConsumoApiTest {
 
     private static final String RELATORIO = "/api/v1/relatorios/consumo-de-ordens";
     private static final String FIM = "2026-09-10";
 
     @Autowired
-    private TestRestTemplate rest;
+    private ApiDeTeste rest;
 
     private String token;
     private String codigoDaOrdem;

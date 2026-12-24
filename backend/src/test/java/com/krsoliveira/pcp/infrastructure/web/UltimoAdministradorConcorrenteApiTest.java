@@ -1,12 +1,12 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
+import com.krsoliveira.pcp.ComApiDeTeste;
 import com.krsoliveira.pcp.domain.usuario.UsuarioRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -39,7 +39,7 @@ import static org.assertj.core.api.Assertions.assertThat;
                 "pcp.seguranca.rate-limit.trocar-senha=1000"
         })
 @BancoDeTesteIsolado
-@AutoConfigureTestRestTemplate
+@ComApiDeTeste
 @SuppressWarnings("unchecked")
 class UltimoAdministradorConcorrenteApiTest {
 
@@ -49,7 +49,7 @@ class UltimoAdministradorConcorrenteApiTest {
     private static final String SENHA_NOVA = "Senha@123!nova";
 
     @Autowired
-    private TestRestTemplate rest;
+    private ApiDeTeste rest;
 
     @Autowired
     private UsuarioRepository usuarios;

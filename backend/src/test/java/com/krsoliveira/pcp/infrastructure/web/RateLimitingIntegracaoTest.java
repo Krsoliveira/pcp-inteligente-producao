@@ -19,9 +19,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Todas as chamadas saem do mesmo IP de conexão (loopback). Variar o header
  * X-Forwarded-For — que o cliente controla — não pode dar um bucket novo.
  *
- * Usa o HttpClient do JDK de propósito: o Apache HttpClient 5, que o
- * TestRestTemplate escolhe quando está no classpath, repete respostas 429
- * respeitando o Retry-After (60 s) e mascararia o resultado.
+ * Usa o HttpClient do JDK de propósito: o Spring escolhe o cliente dos outros
+ * testes pelo classpath, e o Apache HttpClient 5 repete respostas 429
+ * respeitando o Retry-After (60 s), o que mascararia o resultado.
  */
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,

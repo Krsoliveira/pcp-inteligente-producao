@@ -9,8 +9,6 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -49,11 +47,11 @@ import com.krsoliveira.pcp.infrastructure.security.JwtService;
 @ComFornecedoresDeTeste
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@AutoConfigureTestRestTemplate
+@ComApiDeTeste
 class OrdemProducaoApiTest {
 
     @Autowired
-    private TestRestTemplate rest;
+    private ApiDeTeste rest;
 
     @Autowired
     private JwtService jwtService;

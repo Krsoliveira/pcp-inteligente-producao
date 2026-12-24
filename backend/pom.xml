@@ -132,21 +132,10 @@
       <version>1.5.1</version>
       <scope>test</scope>
     </dependency>
-    <!-- TestRestTemplate (no Boot 4 saiu do @SpringBootTest e virou módulo próprio) -->
+    <!-- RestTestClient, usado pelo ApiDeTeste -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-resttestclient</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-restclient</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <!-- Cliente HTTP que suporta PATCH no TestRestTemplate -->
-    <dependency>
-      <groupId>org.apache.httpcomponents.client5</groupId>
-      <artifactId>httpclient5</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>

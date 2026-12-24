@@ -1,12 +1,12 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
+import com.krsoliveira.pcp.ComApiDeTeste;
 import com.krsoliveira.pcp.ComFornecedoresDeTeste;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -40,7 +40,7 @@ import static org.assertj.core.api.Assertions.assertThat;
         })
 @BancoDeTesteIsolado
 @ComFornecedoresDeTeste
-@AutoConfigureTestRestTemplate
+@ComApiDeTeste
 @Import(RelogioDoSistemaApiTest.RelogioFixo.class)
 @SuppressWarnings({"unchecked", "rawtypes"})
 class RelogioDoSistemaApiTest {
@@ -55,7 +55,7 @@ class RelogioDoSistemaApiTest {
     }
 
     @Autowired
-    private TestRestTemplate rest;
+    private ApiDeTeste rest;
 
     @Test
     @DisplayName("a ordem só fica atrasada quando o dia no fuso configurado passa do fim planejado, na resposta e no resumo")

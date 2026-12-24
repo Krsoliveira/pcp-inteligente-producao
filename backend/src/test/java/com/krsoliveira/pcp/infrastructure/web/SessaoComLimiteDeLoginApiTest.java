@@ -15,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Login barrado pelo limite de tentativas não abre sessão, nem com a senha certa. Usa o HttpClient do JDK pelo mesmo
- * motivo de {@link RateLimitingIntegracaoTest}: o do TestRestTemplate repete a resposta 429.
+ * motivo de {@link RateLimitingIntegracaoTest}: outro cliente pode repetir a resposta 429.
  */
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
