@@ -1,9 +1,13 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
 import com.krsoliveira.pcp.ComApiDeTeste;
 import com.krsoliveira.pcp.ComFornecedoresDeTeste;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -17,11 +21,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-import java.util.List;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-
 /**
  * Pesquisa paginada de notas fiscais e do estoque, e resumo de alertas, de ponta a ponta com PostgreSQL real.
  *
@@ -32,11 +31,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
-                "app.admin.nome=Administrador de Teste",
-                "app.admin.email=admin@pcp.com",
-                "app.admin.senha=Senha@123",
-                "pcp.seguranca.rate-limit.login=1000",
-                "pcp.seguranca.rate-limit.registrar=1000"
+            "app.admin.nome=Administrador de Teste",
+            "app.admin.email=admin@pcp.com",
+            "app.admin.senha=Senha@123",
+            "pcp.seguranca.rate-limit.login=1000",
+            "pcp.seguranca.rate-limit.registrar=1000"
         })
 @BancoDeTesteIsolado
 @ComFornecedoresDeTeste
@@ -56,8 +55,12 @@ class PesquisaDeNotasEEstoqueApiTest {
     @BeforeAll
     @SuppressWarnings("unchecked")
     void prepararMassa() {
-        token = (String) rest.postForEntity("/api/v1/auth/login",
-                semAuth(Map.of("email", "admin@pcp.com", "senha", "Senha@123")), Map.class).getBody().get("token");
+        token = (String) rest.postForEntity(
+                        "/api/v1/auth/login",
+                        semAuth(Map.of("email", "admin@pcp.com", "senha", "Senha@123")),
+                        Map.class)
+                .getBody()
+                .get("token");
 
         idAco = criarMaterial("Aço inox", "MATERIA_PRIMA", "kg");
         criarMaterial("Alumínio", "MATERIA_PRIMA", "kg");
@@ -106,7 +109,8 @@ class PesquisaDeNotasEEstoqueApiTest {
     @Test
     @DisplayName("notas: período invertido devolve 422; curinga digitado (%) é texto comum")
     void notasValidacoes() {
-        assertThat(pesquisarNotas("?de=2026-09-30&ate=2026-09-01").getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(pesquisarNotas("?de=2026-09-30&ate=2026-09-01").getStatusCode())
+                .isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(pesquisarNotas("?busca=%25").getBody()).containsEntry("total", 0);
         assertThat(pesquisarNotas("?busca=NF_00").getBody()).containsEntry("total", 0);
     }
@@ -114,9 +118,12 @@ class PesquisaDeNotasEEstoqueApiTest {
     @Test
     @DisplayName("notas e estoque: sem token devolvem 401")
     void exigemAutenticacao() {
-        assertThat(rest.getForEntity(NOTAS + "/pesquisa", Map.class).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
-        assertThat(rest.getForEntity(ESTOQUE + "/pesquisa", Map.class).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
-        assertThat(rest.getForEntity(ESTOQUE + "/resumo", Map.class).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(rest.getForEntity(NOTAS + "/pesquisa", Map.class).getStatusCode())
+                .isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(rest.getForEntity(ESTOQUE + "/pesquisa", Map.class).getStatusCode())
+                .isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(rest.getForEntity(ESTOQUE + "/resumo", Map.class).getStatusCode())
+                .isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
     // ------------------------------------------------------------------ estoque
@@ -143,7 +150,8 @@ class PesquisaDeNotasEEstoqueApiTest {
         assertThat(pesquisarEstoque("?somenteComSaldo=true").getBody()).containsEntry("total", 1);
         assertThat(pesquisarEstoque("?somenteComSaldo=false").getBody()).containsEntry("total", 3);
 
-        List<Map<String, Object>> aco = (List<Map<String, Object>>) pesquisarEstoque("?busca=aço").getBody().get("itens");
+        List<Map<String, Object>> aco = (List<Map<String, Object>>)
+                pesquisarEstoque("?busca=aço").getBody().get("itens");
         String codigo = (String) aco.get(0).get("codigo");
         String formatado = codigo.substring(0, 3) + "." + codigo.substring(3, 6) + "." + codigo.substring(6);
         assertThat(pesquisarEstoque("?busca=" + formatado).getBody()).containsEntry("total", 1);
@@ -161,7 +169,8 @@ class PesquisaDeNotasEEstoqueApiTest {
         ResponseEntity<Map> resposta = rest.exchange(ESTOQUE + "/resumo", HttpMethod.GET, comAuth(null), Map.class);
 
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(resposta.getBody()).containsEntry("totalMateriais", 3)
+        assertThat(resposta.getBody())
+                .containsEntry("totalMateriais", 3)
                 .containsEntry("materiaisVencendo", 0)
                 .containsEntry("materiasPrimasSemSaldo", 1);
     }
@@ -179,20 +188,40 @@ class PesquisaDeNotasEEstoqueApiTest {
     }
 
     private String criarMaterial(String descricao, String tipo, String unidade) {
-        ResponseEntity<Void> resposta = rest.postForEntity("/api/v1/materiais", comAuth(Map.of(
-                "descricao", descricao, "tipo", tipo, "unidadeDeMedida", unidade)), Void.class);
+        ResponseEntity<Void> resposta = rest.postForEntity(
+                "/api/v1/materiais",
+                comAuth(Map.of("descricao", descricao, "tipo", tipo, "unidadeDeMedida", unidade)),
+                Void.class);
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         String location = resposta.getHeaders().getLocation().toString();
         return location.substring(location.lastIndexOf('/') + 1);
     }
 
     private void registrarNota(String fornecedor, String numero, String recebimento, String lote) {
-        ResponseEntity<Map> resposta = rest.postForEntity(NOTAS, comAuth(Map.of(
-                "fornecedor", fornecedor, "numero", numero,
-                "dataEmissao", recebimento, "dataRecebimento", recebimento,
-                "itens", List.of(Map.of(
-                        "materialId", idAco, "quantidade", 250, "numeroLote", lote,
-                        "dataFabricacao", "2026-08-01", "dataValidade", "2031-08-01")))), Map.class);
+        ResponseEntity<Map> resposta = rest.postForEntity(
+                NOTAS,
+                comAuth(Map.of(
+                        "fornecedor",
+                        fornecedor,
+                        "numero",
+                        numero,
+                        "dataEmissao",
+                        recebimento,
+                        "dataRecebimento",
+                        recebimento,
+                        "itens",
+                        List.of(Map.of(
+                                "materialId",
+                                idAco,
+                                "quantidade",
+                                250,
+                                "numeroLote",
+                                lote,
+                                "dataFabricacao",
+                                "2026-08-01",
+                                "dataValidade",
+                                "2031-08-01")))),
+                Map.class);
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.CREATED);
     }
 

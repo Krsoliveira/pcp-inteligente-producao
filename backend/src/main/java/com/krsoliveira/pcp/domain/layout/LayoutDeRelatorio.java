@@ -1,7 +1,6 @@
 package com.krsoliveira.pcp.domain.layout;
 
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
-
 import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
@@ -13,8 +12,14 @@ import java.util.UUID;
  * @param colunas   chaves na ordem escolhida; quais existem é assunto da tela
  * @param versao    soma 1 a cada alteração: quem editou sobre uma versão antiga é recusado (ADR-0034)
  */
-public record LayoutDeRelatorio(UUID id, UUID usuarioId, RelatorioExportavel relatorio, String nome, List<String> colunas,
-                                OrientacaoDaPagina orientacao, long versao) {
+public record LayoutDeRelatorio(
+        UUID id,
+        UUID usuarioId,
+        RelatorioExportavel relatorio,
+        String nome,
+        List<String> colunas,
+        OrientacaoDaPagina orientacao,
+        long versao) {
 
     public static final int TAMANHO_MAXIMO_DO_NOME = 60;
     public static final int MAXIMO_DE_COLUNAS = 30;
@@ -30,8 +35,12 @@ public record LayoutDeRelatorio(UUID id, UUID usuarioId, RelatorioExportavel rel
         }
     }
 
-    public static LayoutDeRelatorio criar(UUID usuarioId, RelatorioExportavel relatorio, String nome, List<String> colunas,
-                                          OrientacaoDaPagina orientacao) {
+    public static LayoutDeRelatorio criar(
+            UUID usuarioId,
+            RelatorioExportavel relatorio,
+            String nome,
+            List<String> colunas,
+            OrientacaoDaPagina orientacao) {
         return new LayoutDeRelatorio(UUID.randomUUID(), usuarioId, relatorio, nome, colunas, orientacao, 0);
     }
 
@@ -50,7 +59,8 @@ public record LayoutDeRelatorio(UUID id, UUID usuarioId, RelatorioExportavel rel
         }
         String limpo = nome.trim();
         if (limpo.length() > TAMANHO_MAXIMO_DO_NOME) {
-            throw new RegraDeNegocioException("O nome do layout deve ter no máximo %d caracteres.".formatted(TAMANHO_MAXIMO_DO_NOME));
+            throw new RegraDeNegocioException(
+                    "O nome do layout deve ter no máximo %d caracteres.".formatted(TAMANHO_MAXIMO_DO_NOME));
         }
         return limpo;
     }

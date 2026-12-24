@@ -5,7 +5,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-
 import java.time.Instant;
 import java.util.UUID;
 
@@ -66,7 +65,7 @@ class UsuarioJpaEntity {
     }
 
     Usuario paraDominio() {
-        return Usuario.reconstituir(id, nome, email, senhaHash, perfilId, deveTrocarSenha, criadoEm, senhaAlteradaEm, ativo,
-                sessaoAtual);
+        return Usuario.reconstituir(
+                id, nome, email, senhaHash, perfilId, deveTrocarSenha, criadoEm, senhaAlteradaEm, ativo, sessaoAtual);
     }
 }

@@ -9,7 +9,6 @@ package com.krsoliveira.pcp.domain.lote;
  * VENCIDO     — data de validade expirada (calculado na consulta: ver {@link Lote#statusEm}).
  */
 public enum StatusLote {
-
     DISPONIVEL,
     BLOQUEADO,
     CONSUMIDO,

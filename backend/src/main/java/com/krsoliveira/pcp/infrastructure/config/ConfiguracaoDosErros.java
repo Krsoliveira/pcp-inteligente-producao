@@ -1,13 +1,12 @@
 package com.krsoliveira.pcp.infrastructure.config;
 
+import java.net.URI;
+import java.util.List;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpRequest;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
-
-import java.net.URI;
-import java.util.List;
 
 /**
  * Mantém o {@code instance} (endereço da requisição) em toda resposta de erro. Até o Spring Framework 7.0 ele era

@@ -28,12 +28,18 @@ public class CadastrarFornecedor {
                 throw FornecedorJaCadastradoException.peloNome(outro);
             });
             if (fornecedor.cnpj() != null) {
-                fornecedores.buscarOutroComCnpj(fornecedor.cnpj(), fornecedor.id()).ifPresent(outro -> {
-                    throw FornecedorJaCadastradoException.peloCnpj(outro);
-                });
+                fornecedores
+                        .buscarOutroComCnpj(fornecedor.cnpj(), fornecedor.id())
+                        .ifPresent(outro -> {
+                            throw FornecedorJaCadastradoException.peloCnpj(outro);
+                        });
             }
             fornecedores.salvar(fornecedor);
-            ctx.registrar(TipoEntidade.FORNECEDOR, fornecedor.id(), fornecedor.nome(), AcaoAuditoria.CRIADO,
+            ctx.registrar(
+                    TipoEntidade.FORNECEDOR,
+                    fornecedor.id(),
+                    fornecedor.nome(),
+                    AcaoAuditoria.CRIADO,
                     Detalhes.com("nome", fornecedor.nome()).e("cnpj", fornecedor.cnpj()));
             return fornecedor;
         });

@@ -8,7 +8,6 @@ import com.krsoliveira.pcp.domain.auditoria.TipoEntidade;
 import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.domain.material.MaterialRepository;
 import com.krsoliveira.pcp.domain.material.TipoMaterial;
-
 import java.util.UUID;
 
 /**
@@ -34,11 +33,14 @@ public class CadastrarMaterial {
                 throw new RegraDeNegocioException("O tipo do material é obrigatório.");
             }
             String codigo = materialRepository.proximoCodigo(comando.tipo());
-            Material material = Material.criar(codigo, comando.descricao(),
-                    comando.tipo(), comando.unidadeDeMedida(), ctx.usuario());
+            Material material = Material.criar(
+                    codigo, comando.descricao(), comando.tipo(), comando.unidadeDeMedida(), ctx.usuario());
             materialRepository.salvar(material);
 
-            ctx.registrar(TipoEntidade.MATERIAL, material.getId(), material.getCodigo(),
+            ctx.registrar(
+                    TipoEntidade.MATERIAL,
+                    material.getId(),
+                    material.getCodigo(),
                     AcaoAuditoria.CRIADO,
                     Detalhes.com("codigo", material.getCodigo())
                             .e("descricao", material.getDescricao())

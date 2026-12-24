@@ -1,11 +1,10 @@
 package com.krsoliveira.pcp.application.centro;
 
+import com.krsoliveira.pcp.domain.auditoria.Pagina;
 import com.krsoliveira.pcp.domain.centro.CentroDeTrabalho;
 import com.krsoliveira.pcp.domain.centro.CentroDeTrabalhoRepository;
 import com.krsoliveira.pcp.domain.centro.FiltroCentros;
-import com.krsoliveira.pcp.domain.auditoria.Pagina;
 import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
-
 import java.util.UUID;
 
 /** Caso de uso: consultar os centros de trabalho. */

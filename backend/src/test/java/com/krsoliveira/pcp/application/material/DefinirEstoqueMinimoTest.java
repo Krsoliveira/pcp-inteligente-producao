@@ -1,5 +1,8 @@
 package com.krsoliveira.pcp.application.material;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.application.comum.EdicaoConcorrenteException;
 import com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria;
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
@@ -7,17 +10,13 @@ import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
 import com.krsoliveira.pcp.domain.auditoria.TipoEntidade;
 import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.domain.material.TipoMaterial;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 /** Definir, mudar e remover o estoque mínimo, com repositório em memória. */
 class DefinirEstoqueMinimoTest {
@@ -47,7 +46,8 @@ class DefinirEstoqueMinimoTest {
             assertThat(e.getAcao()).isEqualTo(AcaoAuditoria.ALTERADO);
             assertThat(e.getReferencia()).isEqualTo("110000001");
         });
-        assertThat(trilha.eventos()).extracting(e -> e.getDetalhes().get("estoqueMinimo"))
+        assertThat(trilha.eventos())
+                .extracting(e -> e.getDetalhes().get("estoqueMinimo"))
                 .containsExactly(mudanca(null, "500"), mudanca("500", "600"), mudanca("600", null));
     }
 
@@ -67,7 +67,8 @@ class DefinirEstoqueMinimoTest {
     void versaoAntiga() {
         definir("500", 0);
 
-        assertThatThrownBy(() -> definir("900", 0)).isInstanceOf(EdicaoConcorrenteException.class)
+        assertThatThrownBy(() -> definir("900", 0))
+                .isInstanceOf(EdicaoConcorrenteException.class)
                 .hasMessageContaining("110000001");
 
         assertThat(atual().getEstoqueMinimo()).isEqualByComparingTo("500");
@@ -78,14 +79,15 @@ class DefinirEstoqueMinimoTest {
     @DisplayName("valor inválido ou material inexistente não registra nada")
     void recusas() {
         assertThatThrownBy(() -> definir("0", 0)).isInstanceOf(RegraDeNegocioException.class);
-        assertThatThrownBy(() -> casoDeUso.executar(new DefinirEstoqueMinimo.Comando(UUID.randomUUID(), BigDecimal.ONE, 0)))
+        assertThatThrownBy(() ->
+                        casoDeUso.executar(new DefinirEstoqueMinimo.Comando(UUID.randomUUID(), BigDecimal.ONE, 0)))
                 .isInstanceOf(MaterialNaoEncontradoException.class);
         assertThat(trilha.eventos()).isEmpty();
     }
 
     private Material definir(String quantidade, long versao) {
-        return casoDeUso.executar(new DefinirEstoqueMinimo.Comando(material.getId(),
-                quantidade == null ? null : new BigDecimal(quantidade), versao));
+        return casoDeUso.executar(new DefinirEstoqueMinimo.Comando(
+                material.getId(), quantidade == null ? null : new BigDecimal(quantidade), versao));
     }
 
     private Material atual() {

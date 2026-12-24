@@ -2,14 +2,13 @@ package com.krsoliveira.pcp.application.consumo;
 
 import com.krsoliveira.pcp.domain.consumo.ConsumoMaterial;
 import com.krsoliveira.pcp.domain.consumo.ConsumoMaterialRepository;
-
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.Objects;
-import java.util.Collection;
 
 public class ConsumoMaterialRepositoryEmMemoria implements ConsumoMaterialRepository {
 

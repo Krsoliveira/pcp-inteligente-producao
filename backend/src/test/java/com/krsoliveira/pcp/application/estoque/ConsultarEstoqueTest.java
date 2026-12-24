@@ -1,5 +1,8 @@
 package com.krsoliveira.pcp.application.estoque;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.application.material.MaterialNaoEncontradoException;
 import com.krsoliveira.pcp.application.material.MaterialRepositoryEmMemoria;
 import com.krsoliveira.pcp.domain.auditoria.Pagina;
@@ -11,17 +14,13 @@ import com.krsoliveira.pcp.domain.estoque.ResumoEstoque;
 import com.krsoliveira.pcp.domain.material.FiltroMateriais;
 import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.domain.material.TipoMaterial;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class ConsultarEstoqueTest {
 
@@ -39,7 +38,9 @@ class ConsultarEstoqueTest {
 
         @Override
         public PosicaoEstoque posicaoDe(UUID materialId, LocalDate hoje) {
-            return posicoes(hoje).stream().filter(p -> p.materialId().equals(materialId)).findFirst()
+            return posicoes(hoje).stream()
+                    .filter(p -> p.materialId().equals(materialId))
+                    .findFirst()
                     .orElseGet(() -> PosicaoEstoque.vazia(materialId));
         }
 
@@ -64,8 +65,8 @@ class ConsultarEstoqueTest {
         Material viga = Material.criar("103000001", "Viga", TipoMaterial.PRODUTO_ACABADO, "un", "t");
         materiais.salvar(aco);
         materiais.salvar(viga);
-        var posicaoAco = new PosicaoEstoque(aco.getId(), new BigDecimal("120"), 2, BigDecimal.ONE,
-                HOJE.plusDays(30), null, 2);
+        var posicaoAco =
+                new PosicaoEstoque(aco.getId(), new BigDecimal("120"), 2, BigDecimal.ONE, HOJE.plusDays(30), null, 2);
 
         var estoque = new ConsultarEstoque(new PosicoesProntas(List.of(posicaoAco)), materiais).executar(HOJE);
 
@@ -90,10 +91,22 @@ class ConsultarEstoqueTest {
         viga = Material.criar("103000001", "Viga", TipoMaterial.PRODUTO_ACABADO, "un", "t");
         List.of(aco, cobre, zinco, viga).forEach(materiais::salvar);
         var posicoes = List.of(
-                new PosicaoEstoque(aco.getId(), new BigDecimal("50"), 1, BigDecimal.ZERO, HOJE.plusDays(10),
-                        Instant.parse("2026-10-02T10:00:00Z"), 1),
-                new PosicaoEstoque(cobre.getId(), BigDecimal.ZERO, 0, new BigDecimal("5"), null,
-                        Instant.parse("2026-09-01T10:00:00Z"), 1));
+                new PosicaoEstoque(
+                        aco.getId(),
+                        new BigDecimal("50"),
+                        1,
+                        BigDecimal.ZERO,
+                        HOJE.plusDays(10),
+                        Instant.parse("2026-10-02T10:00:00Z"),
+                        1),
+                new PosicaoEstoque(
+                        cobre.getId(),
+                        BigDecimal.ZERO,
+                        0,
+                        new BigDecimal("5"),
+                        null,
+                        Instant.parse("2026-09-01T10:00:00Z"),
+                        1));
         return new ConsultarEstoque(new PosicoesProntas(posicoes), materiais);
     }
 
@@ -103,9 +116,13 @@ class ConsultarEstoqueTest {
         var consulta = estoqueDeExemplo();
 
         assertThat(consulta.porMaterial(aco.getId(), HOJE))
-                .isEqualTo(consulta.executar(HOJE).stream().filter(i -> i.material().equals(aco)).findFirst().orElseThrow());
+                .isEqualTo(consulta.executar(HOJE).stream()
+                        .filter(i -> i.material().equals(aco))
+                        .findFirst()
+                        .orElseThrow());
         assertThat(consulta.porMaterial(viga.getId(), HOJE).posicao()).isEqualTo(PosicaoEstoque.vazia(viga.getId()));
-        assertThatThrownBy(() -> consulta.porMaterial(UUID.randomUUID(), HOJE)).isInstanceOf(MaterialNaoEncontradoException.class);
+        assertThatThrownBy(() -> consulta.porMaterial(UUID.randomUUID(), HOJE))
+                .isInstanceOf(MaterialNaoEncontradoException.class);
     }
 
     @Test
@@ -114,8 +131,12 @@ class ConsultarEstoqueTest {
         var pagina = estoqueDeExemplo().pesquisar(FILTRO, PedidoDePagina.de(2, 25), HOJE);
 
         assertThat(pagina.itens()).extracting(i -> i.material().getCodigo()).containsExactly("110000001", "110000002");
-        assertThat(pagina.itens()).allSatisfy(i -> assertThat(i.posicao().materialId()).isEqualTo(i.material().getId()));
-        assertThat(pagina).extracting(Pagina::pagina, Pagina::tamanho, Pagina::total).containsExactly(2, 25, 42L);
+        assertThat(pagina.itens())
+                .allSatisfy(i -> assertThat(i.posicao().materialId())
+                        .isEqualTo(i.material().getId()));
+        assertThat(pagina)
+                .extracting(Pagina::pagina, Pagina::tamanho, Pagina::total)
+                .containsExactly(2, 25, 42L);
     }
 
     @Test

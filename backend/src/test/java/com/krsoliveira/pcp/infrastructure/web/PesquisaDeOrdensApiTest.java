@@ -1,8 +1,12 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
 import com.krsoliveira.pcp.ComApiDeTeste;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,11 +20,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-import java.util.List;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-
 /**
  * Pesquisa paginada de ordens e resumo do dashboard, de ponta a ponta com PostgreSQL real.
  *
@@ -30,11 +29,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
-                "app.admin.nome=Administrador de Teste",
-                "app.admin.email=admin@pcp.com",
-                "app.admin.senha=Senha@123",
-                "pcp.seguranca.rate-limit.login=1000",
-                "pcp.seguranca.rate-limit.registrar=1000"
+            "app.admin.nome=Administrador de Teste",
+            "app.admin.email=admin@pcp.com",
+            "app.admin.senha=Senha@123",
+            "pcp.seguranca.rate-limit.login=1000",
+            "pcp.seguranca.rate-limit.registrar=1000"
         })
 @BancoDeTesteIsolado
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -51,29 +50,57 @@ class PesquisaDeOrdensApiTest {
     @BeforeAll
     @SuppressWarnings("unchecked")
     void prepararMassa() {
-        token = (String) rest.postForEntity("/api/v1/auth/login",
-                semAuth(Map.of("email", "admin@pcp.com", "senha", "Senha@123")), Map.class).getBody().get("token");
+        token = (String) rest.postForEntity(
+                        "/api/v1/auth/login",
+                        semAuth(Map.of("email", "admin@pcp.com", "senha", "Senha@123")),
+                        Map.class)
+                .getBody()
+                .get("token");
 
-        String componente = idDe(rest.postForEntity("/api/v1/materiais", comAuth(Map.of(
-                "descricao", "Aço", "tipo", "MATERIA_PRIMA", "unidadeDeMedida", "kg")), Void.class));
-        String produto = idDe(rest.postForEntity("/api/v1/materiais", comAuth(Map.of(
-                "descricao", "Viga", "tipo", "PRODUTO_ACABADO", "unidadeDeMedida", "un")), Void.class));
-        String lista = idDe(rest.postForEntity("/api/v1/listas-tecnicas", comAuth(Map.of(
-                "materialId", produto, "versao", "v1",
-                "itens", List.of(Map.of("materialComponenteId", componente,
-                        "quantidadePlanejada", 5.0, "unidadeDeMedida", "kg")))), Void.class));
+        String componente = idDe(rest.postForEntity(
+                "/api/v1/materiais",
+                comAuth(Map.of("descricao", "Aço", "tipo", "MATERIA_PRIMA", "unidadeDeMedida", "kg")),
+                Void.class));
+        String produto = idDe(rest.postForEntity(
+                "/api/v1/materiais",
+                comAuth(Map.of("descricao", "Viga", "tipo", "PRODUTO_ACABADO", "unidadeDeMedida", "un")),
+                Void.class));
+        String lista = idDe(rest.postForEntity(
+                "/api/v1/listas-tecnicas",
+                comAuth(Map.of(
+                        "materialId",
+                        produto,
+                        "versao",
+                        "v1",
+                        "itens",
+                        List.of(Map.of(
+                                "materialComponenteId",
+                                componente,
+                                "quantidadePlanejada",
+                                5.0,
+                                "unidadeDeMedida",
+                                "kg")))),
+                Void.class));
         rest.exchange("/api/v1/listas-tecnicas/" + lista + "/ativar", HttpMethod.PATCH, comAuth(null), Void.class);
 
         for (int i = 1; i <= 5; i++) {
-            criarOrdem("OP-A-00" + i, produto, lista, "2020-01-01", "2020-01-" + (15 - i)); // código maior, fim mais antigo
+            criarOrdem(
+                    "OP-A-00" + i,
+                    produto,
+                    lista,
+                    "2020-01-01",
+                    "2020-01-" + (15 - i)); // código maior, fim mais antigo
         }
         String liberada = null;
         for (int i = 1; i <= 2; i++) {
             ResponseEntity<Map> criada = criarOrdem("OP-B-00" + i, produto, lista, "2999-01-01", "2999-01-10");
             if (i == 1) liberada = (String) criada.getBody().get("id");
         }
-        rest.exchange(ORDENS + "/" + liberada + "/status", HttpMethod.PATCH,
-                comAuth(Map.of("status", "LIBERADA")), Map.class);
+        rest.exchange(
+                ORDENS + "/" + liberada + "/status",
+                HttpMethod.PATCH,
+                comAuth(Map.of("status", "LIBERADA")),
+                Map.class);
     }
 
     @Test
@@ -83,16 +110,21 @@ class PesquisaDeOrdensApiTest {
         Map<String, Object> corpo = pesquisar("?tamanho=3").getBody();
 
         assertThat((List<?>) corpo.get("itens")).hasSize(3);
-        assertThat(corpo).containsEntry("total", 7).containsEntry("pagina", 0)
-                .containsEntry("tamanho", 3).containsEntry("totalPaginas", 3);
+        assertThat(corpo)
+                .containsEntry("total", 7)
+                .containsEntry("pagina", 0)
+                .containsEntry("tamanho", 3)
+                .containsEntry("totalPaginas", 3);
     }
 
     @Test
     @DisplayName("última página traz só o que sobrou; as mais recentes vêm primeiro")
     @SuppressWarnings("unchecked")
     void ultimaPaginaEOrdenacao() {
-        List<Map<String, Object>> primeira = (List<Map<String, Object>>) pesquisar("?tamanho=3&pagina=0").getBody().get("itens");
-        List<Map<String, Object>> ultima = (List<Map<String, Object>>) pesquisar("?tamanho=3&pagina=2").getBody().get("itens");
+        List<Map<String, Object>> primeira = (List<Map<String, Object>>)
+                pesquisar("?tamanho=3&pagina=0").getBody().get("itens");
+        List<Map<String, Object>> ultima = (List<Map<String, Object>>)
+                pesquisar("?tamanho=3&pagina=2").getBody().get("itens");
 
         assertThat(primeira.get(0)).containsEntry("codigo", "OP-B-002");
         assertThat(ultima).hasSize(1);
@@ -130,7 +162,8 @@ class PesquisaDeOrdensApiTest {
         assertThat((List<Map<String, Object>>) corpo.get("itens"))
                 .allSatisfy(ordem -> assertThat((String) ordem.get("codigo")).startsWith("OP-A-"))
                 .allSatisfy(ordem -> assertThat(ordem).containsEntry("atrasada", true));
-        Map<String, Object> resumo = rest.exchange("/api/v1/dashboard/resumo", HttpMethod.GET, comAuth(null), Map.class).getBody();
+        Map<String, Object> resumo = rest.exchange("/api/v1/dashboard/resumo", HttpMethod.GET, comAuth(null), Map.class)
+                .getBody();
         assertThat(corpo.get("total")).isEqualTo(resumo.get("ordensAtrasadas"));
     }
 
@@ -138,13 +171,16 @@ class PesquisaDeOrdensApiTest {
     @DisplayName("ordenacao=FIM_PLANEJADO traz a mais atrasada primeiro, com o mesmo total; valor desconhecido é 400")
     @SuppressWarnings("unchecked")
     void ordenaPeloFimPlanejado() {
-        Map<String, Object> corpo = pesquisar("?atrasadas=true&ordenacao=FIM_PLANEJADO").getBody();
+        Map<String, Object> corpo =
+                pesquisar("?atrasadas=true&ordenacao=FIM_PLANEJADO").getBody();
         List<Map<String, Object>> itens = (List<Map<String, Object>>) corpo.get("itens");
 
         assertThat(corpo).containsEntry("total", 5);
-        assertThat(itens).extracting(o -> o.get("codigo"))
+        assertThat(itens)
+                .extracting(o -> o.get("codigo"))
                 .containsExactly("OP-A-005", "OP-A-004", "OP-A-003", "OP-A-002", "OP-A-001");
-        List<Map<String, Object>> todas = (List<Map<String, Object>>) pesquisar("?ordenacao=FIM_PLANEJADO").getBody().get("itens");
+        List<Map<String, Object>> todas = (List<Map<String, Object>>)
+                pesquisar("?ordenacao=FIM_PLANEJADO").getBody().get("itens");
         assertThat(todas).extracting(o -> o.get("codigo")).endsWith("OP-B-001", "OP-B-002");
         assertThat(pesquisar("?ordenacao=QUALQUER").getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
@@ -171,44 +207,60 @@ class PesquisaDeOrdensApiTest {
         assertThat(pesquisar("?fimDe=2999-01-10").getBody()).containsEntry("total", 2);
         assertThat(pesquisar("?fimAte=2020-01-09").getBody()).containsEntry("total", 0);
         assertThat(pesquisar("?fimDe=2020-01-01&fimAte=2020-01-31").getBody()).containsEntry("total", 5);
-        assertThat(pesquisar("?fimDe=2020-02-01&fimAte=2020-01-01").getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(pesquisar("?fimDe=2020-02-01&fimAte=2020-01-01").getStatusCode())
+                .isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
     }
 
     @Test
-    @DisplayName("atrasos por centro: só centros com ordens abertas depois do fim planejado, com os dias da mais antiga")
+    @DisplayName(
+            "atrasos por centro: só centros com ordens abertas depois do fim planejado, com os dias da mais antiga")
     @SuppressWarnings("unchecked")
     void atrasosPorCentro() {
-        ResponseEntity<List> resposta = rest.exchange("/api/v1/dashboard/atrasos-por-centro", HttpMethod.GET, comAuth(null), List.class);
+        ResponseEntity<List> resposta =
+                rest.exchange("/api/v1/dashboard/atrasos-por-centro", HttpMethod.GET, comAuth(null), List.class);
 
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.OK);
         List<Map<String, Object>> centros = resposta.getBody();
         assertThat(centros).hasSize(1);
-        assertThat(centros.get(0)).containsEntry("centroDeTrabalho", "Usinagem CNC").containsEntry("ordensAtrasadas", 5);
-        assertThat(((Number) centros.get(0).get("diasDeAtrasoDaMaisAntiga")).longValue()).isGreaterThan(365);
+        assertThat(centros.get(0))
+                .containsEntry("centroDeTrabalho", "Usinagem CNC")
+                .containsEntry("ordensAtrasadas", 5);
+        assertThat(((Number) centros.get(0).get("diasDeAtrasoDaMaisAntiga")).longValue())
+                .isGreaterThan(365);
     }
 
     @Test
     @DisplayName("entregas por mês: um item por mês em ordem, no formato AAAA-MM, e a quantidade de meses é limitada")
     @SuppressWarnings("unchecked")
     void entregasPorMes() {
-        List<Map<String, Object>> padrao = rest.exchange("/api/v1/dashboard/entregas-por-mes", HttpMethod.GET, comAuth(null), List.class).getBody();
-        List<Map<String, Object>> tres = rest.exchange("/api/v1/dashboard/entregas-por-mes?meses=3", HttpMethod.GET, comAuth(null), List.class).getBody();
-        List<Map<String, Object>> exagero = rest.exchange("/api/v1/dashboard/entregas-por-mes?meses=999", HttpMethod.GET, comAuth(null), List.class).getBody();
+        List<Map<String, Object>> padrao = rest.exchange(
+                        "/api/v1/dashboard/entregas-por-mes", HttpMethod.GET, comAuth(null), List.class)
+                .getBody();
+        List<Map<String, Object>> tres = rest.exchange(
+                        "/api/v1/dashboard/entregas-por-mes?meses=3", HttpMethod.GET, comAuth(null), List.class)
+                .getBody();
+        List<Map<String, Object>> exagero = rest.exchange(
+                        "/api/v1/dashboard/entregas-por-mes?meses=999", HttpMethod.GET, comAuth(null), List.class)
+                .getBody();
 
         assertThat(padrao).hasSize(12);
         assertThat(tres).hasSize(3);
         assertThat(exagero).hasSize(24);
-        assertThat(padrao).extracting(m -> (String) m.get("mes")).allSatisfy(mes -> assertThat(mes).matches("\\d{4}-\\d{2}"))
+        assertThat(padrao)
+                .extracting(m -> (String) m.get("mes"))
+                .allSatisfy(mes -> assertThat(mes).matches("\\d{4}-\\d{2}"))
                 .isSorted();
         assertThat(padrao.get(0)).containsKeys("noPrazo", "comAtraso", "abertasAtrasadas", "abertasNoPrazo");
         // as ordens da massa têm fim em 2020 e em 2999: fora da janela, a série vem zerada
-        assertThat(padrao).allSatisfy(m -> assertThat(m).containsEntry("noPrazo", 0).containsEntry("abertasAtrasadas", 0));
+        assertThat(padrao)
+                .allSatisfy(m -> assertThat(m).containsEntry("noPrazo", 0).containsEntry("abertasAtrasadas", 0));
     }
 
     @Test
     @DisplayName("período invertido devolve 422 e data inválida devolve 400")
     void periodoInvalido() {
-        assertThat(pesquisar("?de=2026-09-30&ate=2026-09-01").getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(pesquisar("?de=2026-09-30&ate=2026-09-01").getStatusCode())
+                .isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(pesquisar("?de=ontem").getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
@@ -236,25 +288,37 @@ class PesquisaDeOrdensApiTest {
     @Test
     @DisplayName("sem token a pesquisa e o resumo devolvem 401")
     void exigeAutenticacao() {
-        assertThat(rest.getForEntity(ORDENS + "/pesquisa", Map.class).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
-        assertThat(rest.getForEntity("/api/v1/dashboard/resumo", Map.class).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
-        assertThat(rest.getForEntity("/api/v1/dashboard/entregas-por-mes", List.class).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
-        assertThat(rest.getForEntity("/api/v1/dashboard/atrasos-por-centro", List.class).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(rest.getForEntity(ORDENS + "/pesquisa", Map.class).getStatusCode())
+                .isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(rest.getForEntity("/api/v1/dashboard/resumo", Map.class).getStatusCode())
+                .isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(rest.getForEntity("/api/v1/dashboard/entregas-por-mes", List.class)
+                        .getStatusCode())
+                .isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(rest.getForEntity("/api/v1/dashboard/atrasos-por-centro", List.class)
+                        .getStatusCode())
+                .isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
     @Test
     @DisplayName("resumo: total, ordens por status, atrasadas e lotes disponíveis")
     @SuppressWarnings("unchecked")
     void resumo() {
-        ResponseEntity<Map> resposta = rest.exchange("/api/v1/dashboard/resumo", HttpMethod.GET, comAuth(null), Map.class);
+        ResponseEntity<Map> resposta =
+                rest.exchange("/api/v1/dashboard/resumo", HttpMethod.GET, comAuth(null), Map.class);
 
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.OK);
         Map<String, Object> corpo = resposta.getBody();
-        assertThat(corpo).containsEntry("totalOrdens", 7).containsEntry("ordensAtrasadas", 5)
+        assertThat(corpo)
+                .containsEntry("totalOrdens", 7)
+                .containsEntry("ordensAtrasadas", 5)
                 .containsEntry("lotesDisponiveis", 0);
         assertThat((Map<String, Object>) corpo.get("ordensPorStatus"))
-                .containsEntry("PLANEJADA", 6).containsEntry("LIBERADA", 1)
-                .containsEntry("EM_PRODUCAO", 0).containsEntry("CONCLUIDA", 0).containsEntry("CANCELADA", 0);
+                .containsEntry("PLANEJADA", 6)
+                .containsEntry("LIBERADA", 1)
+                .containsEntry("EM_PRODUCAO", 0)
+                .containsEntry("CONCLUIDA", 0)
+                .containsEntry("CANCELADA", 0);
     }
 
     // ------------------------------------------------------------------ apoio
@@ -263,12 +327,13 @@ class PesquisaDeOrdensApiTest {
     @Test
     @DisplayName("a listagem sem paginação continua devolvendo todas as ordens, e o OpenAPI a marca como obsoleta")
     void listagemSemPaginacaoObsoleta() {
-        ResponseEntity<List> todas = rest.exchange("/api/v1/ordens-producao", HttpMethod.GET, comAuth(null), List.class);
+        ResponseEntity<List> todas =
+                rest.exchange("/api/v1/ordens-producao", HttpMethod.GET, comAuth(null), List.class);
         assertThat(todas.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(todas.getBody()).hasSize(7);
 
-        Map<String, Map<String, Map<String, Object>>> caminhos =
-                (Map<String, Map<String, Map<String, Object>>>) rest.getForObject("/v3/api-docs", Map.class).get("paths");
+        Map<String, Map<String, Map<String, Object>>> caminhos = (Map<String, Map<String, Map<String, Object>>>)
+                rest.getForObject("/v3/api-docs", Map.class).get("paths");
         Map<String, Object> listagem = caminhos.get("/api/v1/ordens-producao").get("get");
         assertThat(listagem).containsEntry("deprecated", true);
         assertThat((String) listagem.get("description")).contains("/api/v1/ordens-producao/pesquisa");
@@ -279,11 +344,26 @@ class PesquisaDeOrdensApiTest {
         return rest.exchange(ORDENS + "/pesquisa" + consulta, HttpMethod.GET, comAuth(null), Map.class);
     }
 
-    private ResponseEntity<Map> criarOrdem(String codigo, String materialId, String listaId, String inicio, String fim) {
-        ResponseEntity<Map> resposta = rest.postForEntity(ORDENS, comAuth(Map.of(
-                "codigo", codigo, "materialId", materialId, "listaTecnicaId", listaId,
-                "centroDeTrabalho", "Usinagem CNC", "quantidade", 10,
-                "inicioPlanejado", inicio, "fimPlanejado", fim)), Map.class);
+    private ResponseEntity<Map> criarOrdem(
+            String codigo, String materialId, String listaId, String inicio, String fim) {
+        ResponseEntity<Map> resposta = rest.postForEntity(
+                ORDENS,
+                comAuth(Map.of(
+                        "codigo",
+                        codigo,
+                        "materialId",
+                        materialId,
+                        "listaTecnicaId",
+                        listaId,
+                        "centroDeTrabalho",
+                        "Usinagem CNC",
+                        "quantidade",
+                        10,
+                        "inicioPlanejado",
+                        inicio,
+                        "fimPlanejado",
+                        fim)),
+                Map.class);
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         return resposta;
     }

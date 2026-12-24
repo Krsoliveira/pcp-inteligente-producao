@@ -7,7 +7,6 @@ import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
 import com.krsoliveira.pcp.domain.auditoria.TipoEntidade;
 import com.krsoliveira.pcp.domain.centro.CentroDeTrabalho;
 import com.krsoliveira.pcp.domain.centro.CentroDeTrabalhoRepository;
-
 import java.util.Objects;
 import java.util.UUID;
 
@@ -32,8 +31,8 @@ public class EditarCentroDeTrabalho {
         return execucao.executar(ctx -> {
             CentroDeTrabalho atual = centros.buscarPorIdParaAtualizar(comando.id())
                     .orElseThrow(() -> new CentroDeTrabalhoNaoEncontradoException(comando.id()));
-            EdicaoConcorrenteException.exigirVersaoAtual(comando.versao(), atual.versao(),
-                    "O centro de trabalho \"%s\"".formatted(atual.nome()));
+            EdicaoConcorrenteException.exigirVersaoAtual(
+                    comando.versao(), atual.versao(), "O centro de trabalho \"%s\"".formatted(atual.nome()));
 
             CentroDeTrabalho novo = atual.alterar(comando.nome(), comando.descricao(), ctx.usuario());
             boolean mudaNome = !novo.nome().equals(atual.nome());

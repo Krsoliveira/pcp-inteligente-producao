@@ -7,16 +7,15 @@ import com.krsoliveira.pcp.domain.estoque.FiltroEstoque;
 import com.krsoliveira.pcp.domain.estoque.PosicaoEstoque;
 import com.krsoliveira.pcp.domain.estoque.ResumoEstoque;
 import com.krsoliveira.pcp.domain.material.TipoMaterial;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Repository;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Repository;
 
 /**
  * ADAPTADOR de leitura: posição de estoque agregada no banco a partir dos lotes, uma
@@ -35,14 +34,18 @@ public class EstoqueConsultaAdapter implements ConsultaEstoque {
 
     @Override
     public List<PosicaoEstoque> posicoes(LocalDate hoje) {
-        return estoque.posicoes(hoje).stream().map(EstoqueConsultaAdapter::posicao).toList();
+        return estoque.posicoes(hoje).stream()
+                .map(EstoqueConsultaAdapter::posicao)
+                .toList();
     }
 
     @Override
     public PosicaoEstoque posicaoDe(UUID materialId, LocalDate hoje) {
         // Lista de no máximo uma linha: sem lote, o GROUP BY não devolve nenhuma.
-        return estoque.posicaoDe(materialId, hoje).stream().map(EstoqueConsultaAdapter::posicao)
-                .findFirst().orElseGet(() -> PosicaoEstoque.vazia(materialId));
+        return estoque.posicaoDe(materialId, hoje).stream()
+                .map(EstoqueConsultaAdapter::posicao)
+                .findFirst()
+                .orElseGet(() -> PosicaoEstoque.vazia(materialId));
     }
 
     @Override
@@ -54,10 +57,17 @@ public class EstoqueConsultaAdapter implements ConsultaEstoque {
                 tipo == null ? EnumSet.allOf(TipoMaterial.class) : EnumSet.of(tipo),
                 PesquisaJpa.contem(busca == null ? "" : busca),
                 digitos == null ? NENHUM_CODIGO : "%" + digitos + "%",
-                filtro.somenteComSaldo(), filtro.abaixoDoMinimo(), hoje,
+                filtro.somenteComSaldo(),
+                filtro.abaixoDoMinimo(),
+                hoje,
                 PesquisaJpa.pagina(pedido.pagina(), pedido.tamanho(), Sort.unsorted()));
-        return new Pagina<>(pagina.getContent().stream().map(EstoqueConsultaAdapter::posicao).toList(),
-                pedido.pagina(), pedido.tamanho(), pagina.getTotalElements());
+        return new Pagina<>(
+                pagina.getContent().stream()
+                        .map(EstoqueConsultaAdapter::posicao)
+                        .toList(),
+                pedido.pagina(),
+                pedido.tamanho(),
+                pagina.getTotalElements());
     }
 
     @Override
@@ -71,8 +81,14 @@ public class EstoqueConsultaAdapter implements ConsultaEstoque {
     }
 
     private static PosicaoEstoque posicao(Object[] linha) {
-        return new PosicaoEstoque((UUID) linha[0], decimal(linha[1]), ((Number) linha[2]).intValue(),
-                decimal(linha[3]), (LocalDate) linha[4], (Instant) linha[5], ((Number) linha[6]).intValue());
+        return new PosicaoEstoque(
+                (UUID) linha[0],
+                decimal(linha[1]),
+                ((Number) linha[2]).intValue(),
+                decimal(linha[3]),
+                (LocalDate) linha[4],
+                (Instant) linha[5],
+                ((Number) linha[6]).intValue());
     }
 
     private static BigDecimal decimal(Object valor) {

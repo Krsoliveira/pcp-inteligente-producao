@@ -2,11 +2,10 @@ package com.krsoliveira.pcp.infrastructure.persistence;
 
 import com.krsoliveira.pcp.domain.usuario.Usuario;
 import com.krsoliveira.pcp.domain.usuario.UsuarioRepository;
-import org.springframework.stereotype.Repository;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.stereotype.Repository;
 
 /**
  * Adaptador que implementa o port de domínio {@link UsuarioRepository}
@@ -44,7 +43,9 @@ public class UsuarioRepositoryAdapter implements UsuarioRepository {
 
     @Override
     public List<Usuario> listarTodos() {
-        return springData.findAllByOrderByNomeAsc().stream().map(UsuarioJpaEntity::paraDominio).toList();
+        return springData.findAllByOrderByNomeAsc().stream()
+                .map(UsuarioJpaEntity::paraDominio)
+                .toList();
     }
 
     @Override

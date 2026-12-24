@@ -18,7 +18,6 @@ import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducaoRepository;
 import com.krsoliveira.pcp.domain.ordem.TipoOrdem;
 import com.krsoliveira.pcp.domain.ordem.TipoOrdemRepository;
-
 import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;
@@ -41,14 +40,15 @@ public class EditarOrdemProducao {
     private final RegraDoCentroNaOrdem regraDoCentro;
     private final ExecucaoAuditada execucao;
 
-    public EditarOrdemProducao(OrdemProducaoRepository ordemRepository,
-                               ConsumoMaterialRepository consumoRepository,
-                               ProjetarConsumoMaterial projetarConsumoMaterial,
-                               MaterialRepository materialRepository,
-                               ListaTecnicaRepository listaTecnicaRepository,
-                               TipoOrdemRepository tipoOrdemRepository,
-                               CentroDeTrabalhoRepository centroRepository,
-                               ExecucaoAuditada execucao) {
+    public EditarOrdemProducao(
+            OrdemProducaoRepository ordemRepository,
+            ConsumoMaterialRepository consumoRepository,
+            ProjetarConsumoMaterial projetarConsumoMaterial,
+            MaterialRepository materialRepository,
+            ListaTecnicaRepository listaTecnicaRepository,
+            TipoOrdemRepository tipoOrdemRepository,
+            CentroDeTrabalhoRepository centroRepository,
+            ExecucaoAuditada execucao) {
         this.ordemRepository = ordemRepository;
         this.consumoRepository = consumoRepository;
         this.projetarConsumoMaterial = projetarConsumoMaterial;
@@ -60,17 +60,24 @@ public class EditarOrdemProducao {
     }
 
     /** @param versao versão da ordem quando a tela abriu a edição */
-    public record Comando(UUID id, UUID listaTecnicaId, String centroDeTrabalho, int quantidade,
-                          LocalDate inicioPlanejado, LocalDate fimPlanejado, long versao) {}
+    public record Comando(
+            UUID id,
+            UUID listaTecnicaId,
+            String centroDeTrabalho,
+            int quantidade,
+            LocalDate inicioPlanejado,
+            LocalDate fimPlanejado,
+            long versao) {}
 
     public OrdemProducao executar(Comando comando) {
         return execucao.executar(ctx -> {
-            OrdemProducao ordem = ordemRepository.buscarPorIdParaAtualizar(comando.id())
+            OrdemProducao ordem = ordemRepository
+                    .buscarPorIdParaAtualizar(comando.id())
                     .orElseThrow(() -> new OrdemProducaoNaoEncontradaException(comando.id()));
             // Antes da versão: para quem perdeu a corrida com a liberação, este é o motivo que explica a recusa.
             ordem.exigirEmPlanejamento();
-            EdicaoConcorrenteException.exigirVersaoAtual(comando.versao(), ordem.getVersao(),
-                    "O planejamento da ordem %s".formatted(ordem.getCodigo()));
+            EdicaoConcorrenteException.exigirVersaoAtual(
+                    comando.versao(), ordem.getVersao(), "O planejamento da ordem %s".formatted(ordem.getCodigo()));
 
             boolean mudaLista = !ordem.getListaTecnicaId().equals(comando.listaTecnicaId());
             boolean refazConsumo = mudaLista || ordem.getQuantidade() != comando.quantidade();
@@ -79,20 +86,28 @@ public class EditarOrdemProducao {
             }
             Detalhes detalhes = Detalhes.vazio();
             if (mudaLista) {
-                detalhes.mudanca("versaoListaTecnica", versaoDaLista(ordem.getListaTecnicaId()),
+                detalhes.mudanca(
+                        "versaoListaTecnica",
+                        versaoDaLista(ordem.getListaTecnicaId()),
                         validarListaNova(ordem, comando.listaTecnicaId()).getVersao());
             }
 
             String centroAntes = ordem.getCentroDeTrabalho();
             // A ordem pode manter o centro que já tem, mesmo desativado depois.
-            if (comando.centroDeTrabalho() == null || !centroAntes.equals(comando.centroDeTrabalho().trim())) {
+            if (comando.centroDeTrabalho() == null
+                    || !centroAntes.equals(comando.centroDeTrabalho().trim())) {
                 regraDoCentro.exigirCentroAtivo(comando.centroDeTrabalho());
             }
             int quantidadeAntes = ordem.getQuantidade();
             LocalDate inicioAntes = ordem.getInicioPlanejado();
             LocalDate fimAntes = ordem.getFimPlanejado();
-            ordem.editar(comando.listaTecnicaId(), comando.centroDeTrabalho(), comando.quantidade(),
-                    comando.inicioPlanejado(), comando.fimPlanejado(), ctx.usuario());
+            ordem.editar(
+                    comando.listaTecnicaId(),
+                    comando.centroDeTrabalho(),
+                    comando.quantidade(),
+                    comando.inicioPlanejado(),
+                    comando.fimPlanejado(),
+                    ctx.usuario());
             OrdemProducao salva = ordemRepository.salvar(ordem);
             if (refazConsumo) {
                 consumoRepository.excluirDaOrdem(salva.getId());
@@ -104,7 +119,8 @@ public class EditarOrdemProducao {
             registrarMudanca(detalhes, "quantidade", quantidadeAntes, salva.getQuantidade());
             registrarMudanca(detalhes, "inicioPlanejado", inicioAntes, salva.getInicioPlanejado());
             registrarMudanca(detalhes, "fimPlanejado", fimAntes, salva.getFimPlanejado());
-            ctx.registrar(TipoEntidade.ORDEM_PRODUCAO, salva.getId(), salva.getCodigo(), AcaoAuditoria.ALTERADO, detalhes);
+            ctx.registrar(
+                    TipoEntidade.ORDEM_PRODUCAO, salva.getId(), salva.getCodigo(), AcaoAuditoria.ALTERADO, detalhes);
             return salva;
         });
     }
@@ -124,14 +140,19 @@ public class EditarOrdemProducao {
     private ListaTecnica validarListaNova(OrdemProducao ordem, UUID listaTecnicaId) {
         ListaTecnica lista = regrasDaLista.exigirVersaoEmUso(listaTecnicaId, ordem.getMaterialId());
         UUID tipoId = ordem.getTipoOrdemId();
-        TipoOrdem tipo = tipoId == null ? null : tipoOrdemRepository.buscarPorId(tipoId)
-                .orElseThrow(() -> new TipoOrdemNaoEncontradoException(tipoId));
+        TipoOrdem tipo = tipoId == null
+                ? null
+                : tipoOrdemRepository
+                        .buscarPorId(tipoId)
+                        .orElseThrow(() -> new TipoOrdemNaoEncontradoException(tipoId));
         regrasDaLista.validarConsumoDeProdutoAcabado(lista, tipo);
         return lista;
     }
 
     private String versaoDaLista(UUID listaTecnicaId) {
-        return listaTecnicaRepository.buscarPorId(listaTecnicaId).map(ListaTecnica::getVersao)
+        return listaTecnicaRepository
+                .buscarPorId(listaTecnicaId)
+                .map(ListaTecnica::getVersao)
                 .orElseThrow(() -> new ListaTecnicaNaoEncontradaException(listaTecnicaId));
     }
 

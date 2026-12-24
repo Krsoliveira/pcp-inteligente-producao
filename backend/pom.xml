@@ -182,6 +182,20 @@
           </execution>
         </executions>
       </plugin>
+      <!-- Formatar o código Java: mvn spotless:apply. O fim de linha fica como está em cada máquina (CRLF no Windows). -->
+      <plugin>
+        <groupId>com.diffplug.spotless</groupId>
+        <artifactId>spotless-maven-plugin</artifactId>
+        <version>3.12.0</version>
+        <configuration>
+          <lineEndings>PRESERVE</lineEndings>
+          <java>
+            <palantirJavaFormat>
+              <version>2.103.0</version>
+            </palantirJavaFormat>
+          </java>
+        </configuration>
+      </plugin>
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>

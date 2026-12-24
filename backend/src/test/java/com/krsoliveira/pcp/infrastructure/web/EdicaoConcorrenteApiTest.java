@@ -1,8 +1,19 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
 import com.krsoliveira.pcp.ComApiDeTeste;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -18,18 +29,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.function.Supplier;
-
-import static org.assertj.core.api.Assertions.assertThat;
-
 /**
  * Edição simultânea do mesmo registro (ADR-0034): quem salva sobre uma versão que já não é a atual recebe 409 e não
  * apaga a alteração de quem salvou antes. A corrida de verdade só aparece no PostgreSQL real; repetida porque depende
@@ -38,10 +37,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
-                "app.admin.nome=Administrador de Teste",
-                "app.admin.email=admin@pcp.com",
-                "app.admin.senha=Senha@123",
-                "pcp.seguranca.rate-limit.login=1000"
+            "app.admin.nome=Administrador de Teste",
+            "app.admin.email=admin@pcp.com",
+            "app.admin.senha=Senha@123",
+            "pcp.seguranca.rate-limit.login=1000"
         })
 @BancoDeTesteIsolado
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -62,9 +61,12 @@ class EdicaoConcorrenteApiTest {
 
     @BeforeAll
     void entrar() {
-        token = (String) rest.postForEntity("/api/v1/auth/login",
-                new HttpEntity<>(Map.of("email", "admin@pcp.com", "senha", "Senha@123"), json()), Map.class)
-                .getBody().get("token");
+        token = (String) rest.postForEntity(
+                        "/api/v1/auth/login",
+                        new HttpEntity<>(Map.of("email", "admin@pcp.com", "senha", "Senha@123"), json()),
+                        Map.class)
+                .getBody()
+                .get("token");
     }
 
     @Nested
@@ -78,8 +80,11 @@ class EdicaoConcorrenteApiTest {
             String id = novoPerfil();
 
             assertThat(numero(buscar(PERFIS, id).get("versao"))).isZero();
-            List<Map<String, Object>> lista = rest.exchange(PERFIS, HttpMethod.GET, comAuth(null), List.class).getBody();
-            assertThat(lista).filteredOn(p -> id.equals(p.get("id"))).singleElement()
+            List<Map<String, Object>> lista = rest.exchange(PERFIS, HttpMethod.GET, comAuth(null), List.class)
+                    .getBody();
+            assertThat(lista)
+                    .filteredOn(p -> id.equals(p.get("id")))
+                    .singleElement()
                     .satisfies(p -> assertThat(numero(p.get("versao"))).isZero());
         }
 
@@ -117,8 +122,8 @@ class EdicaoConcorrenteApiTest {
         void nomeRepetidoSemCodigo() {
             String outro = novoPerfil();
             String id = novoPerfil();
-            Map<String, Object> corpo = new HashMap<>(Map.of("nome", nomeAtual(PERFIS, outro), "descricao", "",
-                    "permissoes", PERMISSOES, "versao", 0L));
+            Map<String, Object> corpo = new HashMap<>(
+                    Map.of("nome", nomeAtual(PERFIS, outro), "descricao", "", "permissoes", PERMISSOES, "versao", 0L));
 
             ResponseEntity<Map> resposta = rest.exchange(PERFIS + "/" + id, HttpMethod.PUT, comAuth(corpo), Map.class);
 
@@ -146,8 +151,9 @@ class EdicaoConcorrenteApiTest {
         void alteracaoSimultanea() throws Exception {
             String id = novoPerfil();
 
-            assertThat(emParalelo(() -> alterarPerfil(id, "A", 0L).getStatusCode().value(),
-                    () -> alterarPerfil(id, "B", 0L).getStatusCode().value()))
+            assertThat(emParalelo(
+                            () -> alterarPerfil(id, "A", 0L).getStatusCode().value(),
+                            () -> alterarPerfil(id, "B", 0L).getStatusCode().value()))
                     .containsExactlyInAnyOrder(200, 409);
             assertThat(numero(buscar(PERFIS, id).get("versao"))).isEqualTo(1);
         }
@@ -164,8 +170,11 @@ class EdicaoConcorrenteApiTest {
             String id = novoTipo();
 
             assertThat(numero(buscar(TIPOS, id).get("versao"))).isZero();
-            List<Map<String, Object>> lista = rest.exchange(TIPOS, HttpMethod.GET, comAuth(null), List.class).getBody();
-            assertThat(lista).filteredOn(t -> id.equals(t.get("id"))).singleElement()
+            List<Map<String, Object>> lista = rest.exchange(TIPOS, HttpMethod.GET, comAuth(null), List.class)
+                    .getBody();
+            assertThat(lista)
+                    .filteredOn(t -> id.equals(t.get("id")))
+                    .singleElement()
                     .satisfies(t -> assertThat(numero(t.get("versao"))).isZero());
         }
 
@@ -197,37 +206,41 @@ class EdicaoConcorrenteApiTest {
         void alteracaoSimultanea() throws Exception {
             String id = novoTipo();
 
-            assertThat(emParalelo(() -> alterarTipo(id, "A", 0L).getStatusCode().value(),
-                    () -> alterarTipo(id, "B", 0L).getStatusCode().value()))
+            assertThat(emParalelo(
+                            () -> alterarTipo(id, "A", 0L).getStatusCode().value(),
+                            () -> alterarTipo(id, "B", 0L).getStatusCode().value()))
                     .containsExactlyInAnyOrder(200, 409);
             assertThat(numero(buscar(TIPOS, id).get("versao"))).isEqualTo(1);
         }
     }
 
     private String novoPerfil() {
-        ResponseEntity<Map> criado = rest.postForEntity(PERFIS, comAuth(Map.of(
-                "nome", "Perfil concorrente " + (++sequencia), "descricao", "", "permissoes", PERMISSOES)), Map.class);
+        ResponseEntity<Map> criado = rest.postForEntity(
+                PERFIS,
+                comAuth(Map.of(
+                        "nome", "Perfil concorrente " + (++sequencia), "descricao", "", "permissoes", PERMISSOES)),
+                Map.class);
         assertThat(criado.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         return (String) criado.getBody().get("id");
     }
 
     private String novoTipo() {
-        ResponseEntity<Map> criado = rest.postForEntity(TIPOS, comAuth(Map.of(
-                "nome", "Tipo concorrente " + (++sequencia), "cor", "#1565c0")), Map.class);
+        ResponseEntity<Map> criado = rest.postForEntity(
+                TIPOS, comAuth(Map.of("nome", "Tipo concorrente " + (++sequencia), "cor", "#1565c0")), Map.class);
         assertThat(criado.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         return (String) criado.getBody().get("id");
     }
 
     private ResponseEntity<Map> alterarPerfil(String id, String descricao, Long versao) {
-        Map<String, Object> corpo = new HashMap<>(Map.of("nome", nomeAtual(PERFIS, id), "descricao", descricao,
-                "permissoes", PERMISSOES));
+        Map<String, Object> corpo =
+                new HashMap<>(Map.of("nome", nomeAtual(PERFIS, id), "descricao", descricao, "permissoes", PERMISSOES));
         corpo.put("versao", versao);
         return rest.exchange(PERFIS + "/" + id, HttpMethod.PUT, comAuth(corpo), Map.class);
     }
 
     private ResponseEntity<Map> alterarTipo(String id, String descricao, Long versao) {
-        Map<String, Object> corpo = new HashMap<>(Map.of("nome", nomeAtual(TIPOS, id), "descricao", descricao,
-                "cor", "#2e7d32"));
+        Map<String, Object> corpo =
+                new HashMap<>(Map.of("nome", nomeAtual(TIPOS, id), "descricao", descricao, "cor", "#2e7d32"));
         corpo.put("versao", versao);
         return rest.exchange(TIPOS + "/" + id, HttpMethod.PUT, comAuth(corpo), Map.class);
     }
@@ -237,7 +250,8 @@ class EdicaoConcorrenteApiTest {
     }
 
     private Map<String, Object> buscar(String recurso, String id) {
-        return rest.exchange(recurso + "/" + id, HttpMethod.GET, comAuth(null), Map.class).getBody();
+        return rest.exchange(recurso + "/" + id, HttpMethod.GET, comAuth(null), Map.class)
+                .getBody();
     }
 
     private static long numero(Object valor) {

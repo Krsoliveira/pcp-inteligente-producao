@@ -1,8 +1,12 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
 import com.krsoliveira.pcp.ComApiDeTeste;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,11 +20,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-import java.util.List;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-
 /**
  * Quem troca a senha porque suspeita de um vazamento precisa derrubar o token que está em circulação. O token guarda a
  * emissão em segundos, então os testes esperam o segundo virar antes de mudar a senha.
@@ -28,12 +27,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
-                "app.admin.nome=Administrador de Teste",
-                "app.admin.email=admin@pcp.com",
-                "app.admin.senha=Senha@123",
-                "pcp.seguranca.rate-limit.login=1000",
-                "pcp.seguranca.rate-limit.registrar=1000",
-                "pcp.seguranca.rate-limit.trocar-senha=1000"
+            "app.admin.nome=Administrador de Teste",
+            "app.admin.email=admin@pcp.com",
+            "app.admin.senha=Senha@123",
+            "pcp.seguranca.rate-limit.login=1000",
+            "pcp.seguranca.rate-limit.registrar=1000",
+            "pcp.seguranca.rate-limit.trocar-senha=1000"
         })
 @BancoDeTesteIsolado
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -63,7 +62,8 @@ class TokenDepoisDaTrocaDeSenhaApiTest {
         assertThat(eu(antigo).getStatusCode()).isEqualTo(HttpStatus.OK);
 
         Thread.sleep(PARA_O_SEGUNDO_VIRAR_MS);
-        assertThat(trocarSenha(antigo, SENHA, SENHA + "!nova").getStatusCode().is2xxSuccessful()).isTrue();
+        assertThat(trocarSenha(antigo, SENHA, SENHA + "!nova").getStatusCode().is2xxSuccessful())
+                .isTrue();
 
         assertThat(eu(antigo).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
         assertThat(eu(login(email, SENHA + "!nova")).getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -86,8 +86,11 @@ class TokenDepoisDaTrocaDeSenhaApiTest {
         String antigo = login(email, SENHA);
 
         Thread.sleep(PARA_O_SEGUNDO_VIRAR_MS);
-        ResponseEntity<Void> redefinida = rest.exchange(ACESSOS + "/usuarios/" + idDoUsuario(email) + "/redefinir-senha", HttpMethod.POST,
-                comToken(admin, Map.of("senhaProvisoria", "Provisoria@123")), Void.class);
+        ResponseEntity<Void> redefinida = rest.exchange(
+                ACESSOS + "/usuarios/" + idDoUsuario(email) + "/redefinir-senha",
+                HttpMethod.POST,
+                comToken(admin, Map.of("senhaProvisoria", "Provisoria@123")),
+                Void.class);
         assertThat(redefinida.getStatusCode().is2xxSuccessful()).isTrue();
 
         assertThat(eu(antigo).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
@@ -111,18 +114,37 @@ class TokenDepoisDaTrocaDeSenhaApiTest {
     void mudarPerfilNaoDerrubaToken() throws InterruptedException {
         String email = cadastrar("perfil@teste.local");
         String token = login(email, SENHA);
-        Object outroPerfil = rest.exchange(ACESSOS + "/perfis", HttpMethod.POST, comToken(admin, Map.of("nome", "Só ordens", "descricao", "",
-                "permissoes", List.of("ORDEM_VISUALIZAR"))), Map.class).getBody().get("id");
+        Object outroPerfil = rest.exchange(
+                        ACESSOS + "/perfis",
+                        HttpMethod.POST,
+                        comToken(
+                                admin,
+                                Map.of(
+                                        "nome",
+                                        "Só ordens",
+                                        "descricao",
+                                        "",
+                                        "permissoes",
+                                        List.of("ORDEM_VISUALIZAR"))),
+                        Map.class)
+                .getBody()
+                .get("id");
 
         Thread.sleep(PARA_O_SEGUNDO_VIRAR_MS);
-        assertThat(rest.exchange(ACESSOS + "/usuarios/" + idDoUsuario(email) + "/perfil", HttpMethod.PATCH,
-                comToken(admin, Map.of("perfilId", outroPerfil)), Map.class).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(rest.exchange(
+                                ACESSOS + "/usuarios/" + idDoUsuario(email) + "/perfil",
+                                HttpMethod.PATCH,
+                                comToken(admin, Map.of("perfilId", outroPerfil)),
+                                Map.class)
+                        .getStatusCode())
+                .isEqualTo(HttpStatus.OK);
 
         assertThat(eu(token).getStatusCode()).isEqualTo(HttpStatus.OK);
     }
 
     private String cadastrar(String email) {
-        rest.postForEntity("/api/v1/auth/registrar", json(Map.of("nome", "Pessoa", "email", email, "senha", SENHA)), Void.class);
+        rest.postForEntity(
+                "/api/v1/auth/registrar", json(Map.of("nome", "Pessoa", "email", email, "senha", SENHA)), Void.class);
         return email;
     }
 
@@ -139,12 +161,22 @@ class TokenDepoisDaTrocaDeSenhaApiTest {
     }
 
     private ResponseEntity<Void> trocarSenha(String token, String atual, String nova) {
-        return rest.exchange(ACESSOS + "/minha-senha", HttpMethod.PUT, comToken(token, Map.of("senhaAtual", atual, "novaSenha", nova)), Void.class);
+        return rest.exchange(
+                ACESSOS + "/minha-senha",
+                HttpMethod.PUT,
+                comToken(token, Map.of("senhaAtual", atual, "novaSenha", nova)),
+                Void.class);
     }
 
     private String idDoUsuario(String email) {
-        List<Map<String, Object>> usuarios = rest.exchange(ACESSOS + "/usuarios", HttpMethod.GET, comToken(admin, null), List.class).getBody();
-        return (String) usuarios.stream().filter(u -> email.equals(u.get("email"))).findFirst().orElseThrow().get("id");
+        List<Map<String, Object>> usuarios = rest.exchange(
+                        ACESSOS + "/usuarios", HttpMethod.GET, comToken(admin, null), List.class)
+                .getBody();
+        return (String) usuarios.stream()
+                .filter(u -> email.equals(u.get("email")))
+                .findFirst()
+                .orElseThrow()
+                .get("id");
     }
 
     private static HttpEntity<Object> json(Object corpo) {

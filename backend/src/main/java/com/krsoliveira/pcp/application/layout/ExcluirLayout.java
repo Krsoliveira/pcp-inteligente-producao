@@ -3,7 +3,6 @@ package com.krsoliveira.pcp.application.layout;
 import com.krsoliveira.pcp.application.comum.Transacao;
 import com.krsoliveira.pcp.domain.layout.LayoutDeRelatorio;
 import com.krsoliveira.pcp.domain.layout.LayoutDeRelatorioRepository;
-
 import java.util.UUID;
 
 /** Caso de uso: excluir um layout da pessoa logada. É definitivo; nenhum outro dado depende dele. */
@@ -21,8 +20,8 @@ public class ExcluirLayout {
 
     public void executar(UUID id) {
         transacao.executar(() -> {
-            LayoutDeRelatorio layout = layouts.buscar(id, dono.idParaGravar())
-                    .orElseThrow(() -> new LayoutNaoEncontradoException(id));
+            LayoutDeRelatorio layout =
+                    layouts.buscar(id, dono.idParaGravar()).orElseThrow(() -> new LayoutNaoEncontradoException(id));
             dono.exigirAcessoAo(layout.relatorio());
             layouts.excluir(layout);
             return layout;

@@ -11,13 +11,11 @@ import jakarta.validation.constraints.Size;
  * @param cnpj opcional, numérico ou alfanumérico, com ou sem pontuação
  */
 public record CadastrarFornecedorRequest(
-
         @NotBlank(message = "nome é obrigatório")
         @Size(max = Fornecedor.TAMANHO_MAXIMO_DO_NOME, message = "nome deve ter no máximo 150 caracteres")
         String nome,
 
-        @CnpjValido
-        String cnpj) {
+        @CnpjValido String cnpj) {
 
     public CadastrarFornecedor.Comando paraComando() {
         return new CadastrarFornecedor.Comando(nome, cnpj);

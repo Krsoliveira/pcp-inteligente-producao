@@ -10,10 +10,18 @@ import java.util.UUID;
  *
  * @param desvio consumida − planejada; {@code null} se o consumo não tem quantidade consumida
  */
-public record LinhaDeConsumoDeOrdem(UUID ordemId, String ordemCodigo, LocalDate fimPlanejado,
-                                    String produtoCodigo, String produtoDescricao,
-                                    String componenteCodigo, String componenteDescricao, String unidadeDeMedida,
-                                    BigDecimal quantidadePlanejada, BigDecimal quantidadeConsumida, BigDecimal desvio) {
+public record LinhaDeConsumoDeOrdem(
+        UUID ordemId,
+        String ordemCodigo,
+        LocalDate fimPlanejado,
+        String produtoCodigo,
+        String produtoDescricao,
+        String componenteCodigo,
+        String componenteDescricao,
+        String unidadeDeMedida,
+        BigDecimal quantidadePlanejada,
+        BigDecimal quantidadeConsumida,
+        BigDecimal desvio) {
 
     private static final BigDecimal CEM = BigDecimal.valueOf(100);
     private static final int CASAS_DO_PERCENTUAL = 2;

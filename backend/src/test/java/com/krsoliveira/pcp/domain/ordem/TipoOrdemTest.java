@@ -1,14 +1,14 @@
 package com.krsoliveira.pcp.domain.ordem;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class TipoOrdemTest {
 
@@ -19,14 +19,23 @@ class TipoOrdemTest {
     class Conversao {
 
         private TipoOrdem conversao() {
-            return TipoOrdem.reconstituir(java.util.UUID.randomUUID(), "Conversão", "Acabado em semiacabado", "#6a1b9a", "CNV", true,
-                    new com.krsoliveira.pcp.domain.auditoria.Assinatura("sistema", java.time.Instant.now(), "sistema", java.time.Instant.now()), 0);
+            return TipoOrdem.reconstituir(
+                    java.util.UUID.randomUUID(),
+                    "Conversão",
+                    "Acabado em semiacabado",
+                    "#6a1b9a",
+                    "CNV",
+                    true,
+                    new com.krsoliveira.pcp.domain.auditoria.Assinatura(
+                            "sistema", java.time.Instant.now(), "sistema", java.time.Instant.now()),
+                    0);
         }
 
         @Test
         @DisplayName("tipos criados pelo usuário nunca são Conversão")
         void tiposDoUsuarioNaoSaoConversao() {
-            assertThat(TipoOrdem.criar("Retrabalho", null, "#c62828", USUARIO).isConversao()).isFalse();
+            assertThat(TipoOrdem.criar("Retrabalho", null, "#c62828", USUARIO).isConversao())
+                    .isFalse();
         }
 
         @Test
@@ -36,15 +45,21 @@ class TipoOrdemTest {
 
             assertThat(tipo.isConversao()).isTrue();
             assertThatThrownBy(() -> tipo.atualizar("Outro nome", null, "#000000", USUARIO))
-                    .isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("do sistema");
+                    .isInstanceOf(RegraDeNegocioException.class)
+                    .hasMessageContaining("do sistema");
             assertThat(tipo.getNome()).isEqualTo("Conversão");
         }
 
         @Test
         @DisplayName("reconstituir sem a marca mantém o comportamento antigo (não é Conversão)")
         void reconstituirSemMarca() {
-            TipoOrdem tipo = TipoOrdem.reconstituir(java.util.UUID.randomUUID(), "Normal", null, "#1565c0",
-                    new com.krsoliveira.pcp.domain.auditoria.Assinatura("a", java.time.Instant.now(), "a", java.time.Instant.now()));
+            TipoOrdem tipo = TipoOrdem.reconstituir(
+                    java.util.UUID.randomUUID(),
+                    "Normal",
+                    null,
+                    "#1565c0",
+                    new com.krsoliveira.pcp.domain.auditoria.Assinatura(
+                            "a", java.time.Instant.now(), "a", java.time.Instant.now()));
 
             assertThat(tipo.isConversao()).isFalse();
         }
@@ -98,8 +113,11 @@ class TipoOrdemTest {
         @Test
         @DisplayName("CA-06: é guardada em maiúsculas e pode faltar")
         void normaliza() {
-            assertThat(TipoOrdem.criar("Produção", null, "#1565c0", "prd", USUARIO).getSigla()).isEqualTo("PRD");
-            assertThat(TipoOrdem.criar("Produção", null, "#1565c0", USUARIO).getSigla()).isNull();
+            assertThat(TipoOrdem.criar("Produção", null, "#1565c0", "prd", USUARIO)
+                            .getSigla())
+                    .isEqualTo("PRD");
+            assertThat(TipoOrdem.criar("Produção", null, "#1565c0", USUARIO).getSigla())
+                    .isNull();
         }
 
         @ParameterizedTest
@@ -107,7 +125,8 @@ class TipoOrdemTest {
         @DisplayName("CA-06: fora de 2 a 4 letras, ou a reservada OP, é recusada")
         void recusaInvalida(String sigla) {
             assertThatThrownBy(() -> TipoOrdem.criar("Produção", null, "#1565c0", sigla, USUARIO))
-                    .isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("sigla");
+                    .isInstanceOf(RegraDeNegocioException.class)
+                    .hasMessageContaining("sigla");
         }
 
         @Test

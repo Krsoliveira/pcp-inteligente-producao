@@ -7,7 +7,6 @@ import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
 import com.krsoliveira.pcp.domain.auditoria.TipoEntidade;
 import com.krsoliveira.pcp.domain.fornecedor.Fornecedor;
 import com.krsoliveira.pcp.domain.fornecedor.FornecedorRepository;
-
 import java.util.Objects;
 import java.util.UUID;
 
@@ -30,10 +29,11 @@ public class EditarFornecedor {
 
     public Fornecedor executar(Comando comando) {
         return execucao.executar(ctx -> {
-            Fornecedor atual = fornecedores.buscarPorIdParaAtualizar(comando.id())
+            Fornecedor atual = fornecedores
+                    .buscarPorIdParaAtualizar(comando.id())
                     .orElseThrow(() -> new FornecedorNaoEncontradoException(comando.id()));
-            EdicaoConcorrenteException.exigirVersaoAtual(comando.versao(), atual.versao(),
-                    "O fornecedor \"%s\"".formatted(atual.nome()));
+            EdicaoConcorrenteException.exigirVersaoAtual(
+                    comando.versao(), atual.versao(), "O fornecedor \"%s\"".formatted(atual.nome()));
 
             Fornecedor novo = atual.alterar(comando.nome(), comando.cnpj(), ctx.usuario());
             boolean mudaNome = !novo.nome().equals(atual.nome());

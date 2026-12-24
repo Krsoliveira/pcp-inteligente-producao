@@ -6,7 +6,6 @@ import com.krsoliveira.pcp.domain.centro.CentroDeTrabalho;
 import com.krsoliveira.pcp.domain.centro.CentroDeTrabalhoRepository;
 import com.krsoliveira.pcp.domain.centro.FiltroCentros;
 import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
-
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -50,7 +49,9 @@ public class CentroDeTrabalhoRepositoryEmMemoria implements CentroDeTrabalhoRepo
 
     @Override
     public Pagina<CentroDeTrabalho> pesquisar(FiltroCentros filtro, PedidoDePagina pedido) {
-        List<CentroDeTrabalho> todos = porId.values().stream().sorted(Comparator.comparing(CentroDeTrabalho::nome)).toList();
+        List<CentroDeTrabalho> todos = porId.values().stream()
+                .sorted(Comparator.comparing(CentroDeTrabalho::nome))
+                .toList();
         return new Pagina<>(todos, pedido.pagina(), pedido.tamanho(), todos.size());
     }
 }

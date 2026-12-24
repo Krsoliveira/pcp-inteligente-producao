@@ -23,7 +23,8 @@ public class TrocarMinhaSenha {
     private final CodificadorDeSenha codificador;
     private final ExecucaoAuditada execucao;
 
-    public TrocarMinhaSenha(UsuarioRepository usuarioRepository, CodificadorDeSenha codificador, ExecucaoAuditada execucao) {
+    public TrocarMinhaSenha(
+            UsuarioRepository usuarioRepository, CodificadorDeSenha codificador, ExecucaoAuditada execucao) {
         this.usuarioRepository = usuarioRepository;
         this.codificador = codificador;
         this.execucao = execucao;
@@ -31,7 +32,8 @@ public class TrocarMinhaSenha {
 
     public void executar(String senhaAtual, String novaSenha) {
         execucao.executar(ctx -> {
-            Usuario usuario = usuarioRepository.porEmail(ctx.usuario())
+            Usuario usuario = usuarioRepository
+                    .porEmail(ctx.usuario())
                     .orElseThrow(() -> new IllegalStateException("Usuário autenticado não encontrado."));
 
             if (senhaAtual == null || !codificador.verificar(senhaAtual, usuario.getSenhaHash())) {
@@ -45,7 +47,11 @@ public class TrocarMinhaSenha {
             boolean eraProvisoria = usuario.isDeveTrocarSenha();
             usuario.trocarSenha(codificador.codificar(novaSenha));
             usuarioRepository.salvar(usuario);
-            ctx.registrar(TipoEntidade.USUARIO, usuario.getId(), usuario.getEmail(), AcaoAuditoria.SENHA_ALTERADA,
+            ctx.registrar(
+                    TipoEntidade.USUARIO,
+                    usuario.getId(),
+                    usuario.getEmail(),
+                    AcaoAuditoria.SENHA_ALTERADA,
                     Detalhes.com("eraProvisoria", eraProvisoria));
             return null;
         });

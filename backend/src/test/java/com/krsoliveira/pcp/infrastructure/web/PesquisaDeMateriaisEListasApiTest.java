@@ -1,8 +1,12 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
 import com.krsoliveira.pcp.ComApiDeTeste;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,11 +20,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-import java.util.List;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-
 /**
  * Pesquisa paginada de materiais e de listas técnicas, de ponta a ponta com PostgreSQL real.
  *
@@ -30,11 +29,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
-                "app.admin.nome=Administrador de Teste",
-                "app.admin.email=admin@pcp.com",
-                "app.admin.senha=Senha@123",
-                "pcp.seguranca.rate-limit.login=1000",
-                "pcp.seguranca.rate-limit.registrar=1000"
+            "app.admin.nome=Administrador de Teste",
+            "app.admin.email=admin@pcp.com",
+            "app.admin.senha=Senha@123",
+            "pcp.seguranca.rate-limit.login=1000",
+            "pcp.seguranca.rate-limit.registrar=1000"
         })
 @BancoDeTesteIsolado
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -55,8 +54,12 @@ class PesquisaDeMateriaisEListasApiTest {
     @BeforeAll
     @SuppressWarnings("unchecked")
     void prepararMassa() {
-        token = (String) rest.postForEntity("/api/v1/auth/login",
-                semAuth(Map.of("email", "admin@pcp.com", "senha", "Senha@123")), Map.class).getBody().get("token");
+        token = (String) rest.postForEntity(
+                        "/api/v1/auth/login",
+                        semAuth(Map.of("email", "admin@pcp.com", "senha", "Senha@123")),
+                        Map.class)
+                .getBody()
+                .get("token");
 
         idAco = criarMaterial("Aço inox", "MATERIA_PRIMA", "kg");
         criarMaterial("Alumínio", "MATERIA_PRIMA", "kg");
@@ -94,7 +97,8 @@ class PesquisaDeMateriaisEListasApiTest {
     @DisplayName("materiais: busca pelo código formatado (103.000.001) e pelo código só com dígitos")
     @SuppressWarnings("unchecked")
     void materiaisBuscaPorCodigo() {
-        List<Map<String, Object>> viga = (List<Map<String, Object>>) pesquisarMateriais("?busca=viga").getBody().get("itens");
+        List<Map<String, Object>> viga = (List<Map<String, Object>>)
+                pesquisarMateriais("?busca=viga").getBody().get("itens");
         String codigo = (String) viga.get(0).get("codigo");
         String formatado = codigo.substring(0, 3) + "." + codigo.substring(3, 6) + "." + codigo.substring(6);
 
@@ -106,8 +110,10 @@ class PesquisaDeMateriaisEListasApiTest {
     @DisplayName("materiais: filtra por tipo e combina com a busca")
     void materiaisFiltroPorTipo() {
         assertThat(pesquisarMateriais("?tipo=MATERIA_PRIMA").getBody()).containsEntry("total", 2);
-        assertThat(pesquisarMateriais("?tipo=PRODUTO_ACABADO&busca=viga").getBody()).containsEntry("total", 1);
-        assertThat(pesquisarMateriais("?tipo=MATERIA_PRIMA&busca=viga").getBody()).containsEntry("total", 0);
+        assertThat(pesquisarMateriais("?tipo=PRODUTO_ACABADO&busca=viga").getBody())
+                .containsEntry("total", 1);
+        assertThat(pesquisarMateriais("?tipo=MATERIA_PRIMA&busca=viga").getBody())
+                .containsEntry("total", 0);
     }
 
     @Test
@@ -120,7 +126,8 @@ class PesquisaDeMateriaisEListasApiTest {
     @DisplayName("materiais: tipo desconhecido devolve 400 e sem token devolve 401")
     void materiaisValidaEntradaEAutenticacao() {
         assertThat(pesquisarMateriais("?tipo=INEXISTENTE").getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-        assertThat(rest.getForEntity(MATERIAIS + "/pesquisa", Map.class).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(rest.getForEntity(MATERIAIS + "/pesquisa", Map.class).getStatusCode())
+                .isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
     // ------------------------------------------------------------------ listas técnicas
@@ -143,7 +150,8 @@ class PesquisaDeMateriaisEListasApiTest {
         assertThat(pesquisarListas("?materialId=" + idViga).getBody()).containsEntry("total", 2);
         assertThat(pesquisarListas("?status=ATIVA").getBody()).containsEntry("total", 1);
         assertThat(pesquisarListas("?status=EM_REVISAO").getBody()).containsEntry("total", 2);
-        assertThat(pesquisarListas("?materialId=" + idViga + "&status=ATIVA").getBody()).containsEntry("total", 1);
+        assertThat(pesquisarListas("?materialId=" + idViga + "&status=ATIVA").getBody())
+                .containsEntry("total", 1);
         assertThat(pesquisarListas("?materialId=" + idAco).getBody()).containsEntry("total", 0);
     }
 
@@ -151,7 +159,8 @@ class PesquisaDeMateriaisEListasApiTest {
     @DisplayName("listas: material com formato inválido devolve 400 e sem token devolve 401")
     void listasValidaEntradaEAutenticacao() {
         assertThat(pesquisarListas("?materialId=nao-e-uuid").getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-        assertThat(rest.getForEntity(LISTAS + "/pesquisa", Map.class).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(rest.getForEntity(LISTAS + "/pesquisa", Map.class).getStatusCode())
+                .isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
     // ------------------------------------------------------------------ apoio
@@ -167,17 +176,26 @@ class PesquisaDeMateriaisEListasApiTest {
     }
 
     private String criarMaterial(String descricao, String tipo, String unidade) {
-        ResponseEntity<Void> resposta = rest.postForEntity(MATERIAIS, comAuth(Map.of(
-                "descricao", descricao, "tipo", tipo, "unidadeDeMedida", unidade)), Void.class);
+        ResponseEntity<Void> resposta = rest.postForEntity(
+                MATERIAIS,
+                comAuth(Map.of("descricao", descricao, "tipo", tipo, "unidadeDeMedida", unidade)),
+                Void.class);
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         return idDe(resposta);
     }
 
     private String criarLista(String materialId, String versao) {
-        ResponseEntity<Void> resposta = rest.postForEntity(LISTAS, comAuth(Map.of(
-                "materialId", materialId, "versao", versao,
-                "itens", List.of(Map.of("materialComponenteId", idAco,
-                        "quantidadePlanejada", 2.0, "unidadeDeMedida", "kg")))), Void.class);
+        ResponseEntity<Void> resposta = rest.postForEntity(
+                LISTAS,
+                comAuth(Map.of(
+                        "materialId",
+                        materialId,
+                        "versao",
+                        versao,
+                        "itens",
+                        List.of(Map.of(
+                                "materialComponenteId", idAco, "quantidadePlanejada", 2.0, "unidadeDeMedida", "kg")))),
+                Void.class);
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         return idDe(resposta);
     }

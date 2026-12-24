@@ -30,12 +30,15 @@ class NomesDosSchemasTest {
     @DisplayName("cada tipo da API tem um nome próprio na documentação")
     void nomesNaoSeRepetem() throws IOException {
         Map<String, List<String>> tiposPorNome = tiposDaApi().stream()
-                .collect(groupingBy(NomesDosSchemasTest::nomeDoSchema, TreeMap::new, mapping(Class::getName, toList())));
+                .collect(
+                        groupingBy(NomesDosSchemasTest::nomeDoSchema, TreeMap::new, mapping(Class::getName, toList())));
         assertThat(tiposPorNome).containsKeys("LoteResponse", "LancarConsumoRequest");
 
         tiposPorNome.values().removeIf(tipos -> tipos.size() == 1);
 
-        assertThat(tiposPorNome).as("Dê um nome próprio a cada tipo com @Schema(name = ...)").isEmpty();
+        assertThat(tiposPorNome)
+                .as("Dê um nome próprio a cada tipo com @Schema(name = ...)")
+                .isEmpty();
     }
 
     private static List<Class<?>> tiposDaApi() throws IOException {

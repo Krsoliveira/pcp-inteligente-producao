@@ -1,15 +1,14 @@
 package com.krsoliveira.pcp.infrastructure.persistence;
 
 import jakarta.persistence.LockModeType;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
 
 public interface MaterialSpringDataRepository
         extends JpaRepository<MaterialJpaEntity, UUID>, JpaSpecificationExecutor<MaterialJpaEntity> {
@@ -21,7 +20,9 @@ public interface MaterialSpringDataRepository
     @Query("SELECT m FROM MaterialJpaEntity m WHERE m.id = :id")
     Optional<MaterialJpaEntity> buscarParaAtualizar(@Param("id") UUID id);
 
-    @Query(value = "SELECT unidade_de_medida FROM material UNION SELECT unidade_de_medida FROM item_lista_tecnica ORDER BY 1",
+    @Query(
+            value =
+                    "SELECT unidade_de_medida FROM material UNION SELECT unidade_de_medida FROM item_lista_tecnica ORDER BY 1",
             nativeQuery = true)
     List<String> listarUnidadesDeMedida();
 

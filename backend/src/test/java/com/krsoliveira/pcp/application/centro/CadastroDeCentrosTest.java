@@ -1,18 +1,17 @@
 package com.krsoliveira.pcp.application.centro;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.application.comum.EdicaoConcorrenteException;
 import com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria;
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
 import com.krsoliveira.pcp.domain.centro.CentroDeTrabalho;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.util.Map;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 /** Cadastrar, editar, desativar e reativar um centro de trabalho. */
 class CadastroDeCentrosTest {
@@ -69,7 +68,8 @@ class CadastroDeCentrosTest {
         cadastrar("Montagem", null);
 
         assertThat(editar(centro.id(), "Corte", null, 0).nome()).isEqualTo("Corte");
-        assertThatThrownBy(() -> editar(centro.id(), "MONTAGEM", null, 1)).isInstanceOf(NomeDeCentroJaUtilizadoException.class);
+        assertThatThrownBy(() -> editar(centro.id(), "MONTAGEM", null, 1))
+                .isInstanceOf(NomeDeCentroJaUtilizadoException.class);
         assertThat(centros.buscarPorId(centro.id()).orElseThrow().nome()).isEqualTo("Corte");
     }
 
@@ -98,11 +98,16 @@ class CadastroDeCentrosTest {
         UUID id = cadastrar("Corte", null).id();
 
         assertThat(situacao.desativar(id).ativo()).isFalse();
-        assertThatThrownBy(() -> situacao.desativar(id)).isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("já está desativado");
+        assertThatThrownBy(() -> situacao.desativar(id))
+                .isInstanceOf(RegraDeNegocioException.class)
+                .hasMessageContaining("já está desativado");
         assertThat(situacao.reativar(id).ativo()).isTrue();
-        assertThatThrownBy(() -> situacao.reativar(id)).isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("já está ativo");
+        assertThatThrownBy(() -> situacao.reativar(id))
+                .isInstanceOf(RegraDeNegocioException.class)
+                .hasMessageContaining("já está ativo");
 
-        assertThat(trilha.eventos(AcaoAuditoria.STATUS_ALTERADO)).extracting(e -> e.getDetalhes().get("status"))
+        assertThat(trilha.eventos(AcaoAuditoria.STATUS_ALTERADO))
+                .extracting(e -> e.getDetalhes().get("status"))
                 .containsExactly(Map.of("de", "ATIVO", "para", "INATIVO"), Map.of("de", "INATIVO", "para", "ATIVO"));
     }
 
@@ -111,7 +116,8 @@ class CadastroDeCentrosTest {
     void inexistente() {
         UUID id = UUID.randomUUID();
 
-        assertThatThrownBy(() -> editar(id, "Corte", null, 0)).isInstanceOf(CentroDeTrabalhoNaoEncontradoException.class);
+        assertThatThrownBy(() -> editar(id, "Corte", null, 0))
+                .isInstanceOf(CentroDeTrabalhoNaoEncontradoException.class);
         assertThatThrownBy(() -> situacao.desativar(id)).isInstanceOf(CentroDeTrabalhoNaoEncontradoException.class);
         assertThatThrownBy(() -> new ConsultarCentrosDeTrabalho(centros).porId(id))
                 .isInstanceOf(CentroDeTrabalhoNaoEncontradoException.class);

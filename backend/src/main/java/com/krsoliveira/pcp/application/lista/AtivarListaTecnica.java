@@ -8,7 +8,6 @@ import com.krsoliveira.pcp.domain.lista.ListaTecnica;
 import com.krsoliveira.pcp.domain.lista.ListaTecnicaRepository;
 import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.domain.material.MaterialRepository;
-
 import java.util.UUID;
 
 /**
@@ -22,9 +21,10 @@ public class AtivarListaTecnica {
     private final MaterialRepository materialRepository;
     private final ExecucaoAuditada execucao;
 
-    public AtivarListaTecnica(ListaTecnicaRepository listaTecnicaRepository,
-                              MaterialRepository materialRepository,
-                              ExecucaoAuditada execucao) {
+    public AtivarListaTecnica(
+            ListaTecnicaRepository listaTecnicaRepository,
+            MaterialRepository materialRepository,
+            ExecucaoAuditada execucao) {
         this.listaTecnicaRepository = listaTecnicaRepository;
         this.materialRepository = materialRepository;
         this.execucao = execucao;
@@ -32,15 +32,21 @@ public class AtivarListaTecnica {
 
     public void executar(UUID listaTecnicaId) {
         execucao.executar(ctx -> {
-            ListaTecnica lista = listaTecnicaRepository.buscarPorIdParaAtualizar(listaTecnicaId)
+            ListaTecnica lista = listaTecnicaRepository
+                    .buscarPorIdParaAtualizar(listaTecnicaId)
                     .orElseThrow(() -> new ListaTecnicaNaoEncontradaException(listaTecnicaId));
-            String codigoMaterial = materialRepository.buscarPorId(lista.getMaterialId())
-                    .map(Material::getCodigo).orElse("?");
+            String codigoMaterial = materialRepository
+                    .buscarPorId(lista.getMaterialId())
+                    .map(Material::getCodigo)
+                    .orElse("?");
 
             lista.ativar(ctx.usuario());
             listaTecnicaRepository.salvar(lista);
-            ctx.registrar(TipoEntidade.LISTA_TECNICA, lista.getId(),
-                    lista.referencia(codigoMaterial), AcaoAuditoria.ATIVADA,
+            ctx.registrar(
+                    TipoEntidade.LISTA_TECNICA,
+                    lista.getId(),
+                    lista.referencia(codigoMaterial),
+                    AcaoAuditoria.ATIVADA,
                     Detalhes.com("versao", lista.getVersao()));
             return null;
         });

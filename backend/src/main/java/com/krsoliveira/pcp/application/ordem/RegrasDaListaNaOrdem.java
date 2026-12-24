@@ -10,7 +10,6 @@ import com.krsoliveira.pcp.domain.lista.StatusListaTecnica;
 import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.domain.material.MaterialRepository;
 import com.krsoliveira.pcp.domain.ordem.TipoOrdem;
-
 import java.util.List;
 import java.util.UUID;
 
@@ -30,7 +29,8 @@ class RegrasDaListaNaOrdem {
      * versões podem estar ativas ao mesmo tempo (ADR-0019), a escolha é explícita e validada aqui.
      */
     ListaTecnica exigirVersaoEmUso(UUID listaTecnicaId, UUID materialId) {
-        ListaTecnica lista = listaTecnicaRepository.buscarPorIdParaUso(listaTecnicaId)
+        ListaTecnica lista = listaTecnicaRepository
+                .buscarPorIdParaUso(listaTecnicaId)
                 .orElseThrow(() -> new ListaTecnicaNaoEncontradaException(listaTecnicaId));
         if (!lista.getMaterialId().equals(materialId)) {
             throw new RegraDeNegocioException("A versão da lista técnica escolhida não é do material da ordem.");

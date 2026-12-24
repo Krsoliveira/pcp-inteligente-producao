@@ -7,5 +7,4 @@ import java.time.LocalDate;
  *
  * @param fimPlanejadoMaisAntigo o fim planejado mais antigo entre elas (a que está atrasada há mais tempo)
  */
-public record AtrasoPorCentro(String centroDeTrabalho, long ordensAtrasadas, LocalDate fimPlanejadoMaisAntigo) {
-}
+public record AtrasoPorCentro(String centroDeTrabalho, long ordensAtrasadas, LocalDate fimPlanejadoMaisAntigo) {}

@@ -1,22 +1,21 @@
 package com.krsoliveira.pcp.application.ordem;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import com.krsoliveira.pcp.domain.auditoria.Pagina;
 import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
 import com.krsoliveira.pcp.domain.ordem.FiltroOrdens;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.StatusOrdemProducao;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class ConsultarOrdensProducaoTest {
 
@@ -78,7 +77,8 @@ class ConsultarOrdensProducaoTest {
     void maisRecentesPrimeiro() {
         Pagina<OrdemProducao> pagina = casoDeUso.pesquisar(FiltroOrdens.semFiltro(), PedidoDePagina.de(0, 3));
 
-        assertThat(pagina.itens()).extracting(OrdemProducao::getCodigo)
+        assertThat(pagina.itens())
+                .extracting(OrdemProducao::getCodigo)
                 .containsExactly("OP-B-001", "OP-A-007", "OP-A-006");
     }
 
@@ -93,8 +93,8 @@ class ConsultarOrdensProducaoTest {
     @Test
     @DisplayName("filtra por status")
     void filtroPorStatus() {
-        Pagina<OrdemProducao> pagina = casoDeUso.pesquisar(
-                new FiltroOrdens(null, StatusOrdemProducao.LIBERADA), PedidoDePagina.de(0, 25));
+        Pagina<OrdemProducao> pagina =
+                casoDeUso.pesquisar(new FiltroOrdens(null, StatusOrdemProducao.LIBERADA), PedidoDePagina.de(0, 25));
 
         assertThat(pagina.total()).isEqualTo(1);
     }
@@ -102,8 +102,8 @@ class ConsultarOrdensProducaoTest {
     @Test
     @DisplayName("busca e status se combinam")
     void buscaEStatus() {
-        Pagina<OrdemProducao> pagina = casoDeUso.pesquisar(
-                new FiltroOrdens("OP-A", StatusOrdemProducao.LIBERADA), PedidoDePagina.de(0, 25));
+        Pagina<OrdemProducao> pagina =
+                casoDeUso.pesquisar(new FiltroOrdens("OP-A", StatusOrdemProducao.LIBERADA), PedidoDePagina.de(0, 25));
 
         assertThat(pagina.total()).isZero();
     }
@@ -114,14 +114,17 @@ class ConsultarOrdensProducaoTest {
         repositorio.salvar(ordemComInicio("OP-C-001", LocalDate.of(2026, 3, 10)));
         repositorio.salvar(ordemComInicio("OP-C-002", LocalDate.of(2026, 3, 20)));
 
-        var noPeriodo = casoDeUso.pesquisar(new FiltroOrdens(null, null, LocalDate.of(2026, 3, 10), LocalDate.of(2026, 3, 20)),
+        var noPeriodo = casoDeUso.pesquisar(
+                new FiltroOrdens(null, null, LocalDate.of(2026, 3, 10), LocalDate.of(2026, 3, 20)),
                 PedidoDePagina.de(0, 25));
-        var soDepois = casoDeUso.pesquisar(new FiltroOrdens(null, null, LocalDate.of(2026, 3, 11), null),
-                PedidoDePagina.de(0, 25));
-        var soAntes = casoDeUso.pesquisar(new FiltroOrdens(null, null, null, LocalDate.of(2026, 3, 10)),
-                PedidoDePagina.de(0, 25));
+        var soDepois = casoDeUso.pesquisar(
+                new FiltroOrdens(null, null, LocalDate.of(2026, 3, 11), null), PedidoDePagina.de(0, 25));
+        var soAntes = casoDeUso.pesquisar(
+                new FiltroOrdens(null, null, null, LocalDate.of(2026, 3, 10)), PedidoDePagina.de(0, 25));
 
-        assertThat(noPeriodo.itens()).extracting(OrdemProducao::getCodigo).containsExactlyInAnyOrder("OP-C-001", "OP-C-002");
+        assertThat(noPeriodo.itens())
+                .extracting(OrdemProducao::getCodigo)
+                .containsExactlyInAnyOrder("OP-C-001", "OP-C-002");
         assertThat(soDepois.itens()).extracting(OrdemProducao::getCodigo).containsExactly("OP-C-002");
         assertThat(soAntes.total()).isEqualTo(8 + 1); // as 8 de janeiro e a de 10/03
     }
@@ -135,7 +138,8 @@ class ConsultarOrdensProducaoTest {
         repositorio.salvar(ordemComInicio("OP-D-002", LocalDate.of(2026, 5, 5)));
 
         var pagina = casoDeUso.pesquisar(
-                new FiltroOrdens("OP-D", StatusOrdemProducao.LIBERADA, LocalDate.of(2026, 5, 1), LocalDate.of(2026, 5, 31)),
+                new FiltroOrdens(
+                        "OP-D", StatusOrdemProducao.LIBERADA, LocalDate.of(2026, 5, 1), LocalDate.of(2026, 5, 31)),
                 PedidoDePagina.de(0, 25));
 
         assertThat(pagina.itens()).extracting(OrdemProducao::getCodigo).containsExactly("OP-D-001");
@@ -149,8 +153,7 @@ class ConsultarOrdensProducaoTest {
         repositorio.salvar(cancelada);
         LocalDate fim = LocalDate.of(2026, 1, 10); // fim planejado das ordens do cenário
 
-        var noDiaDoFim = casoDeUso.pesquisar(
-                new FiltroOrdens(null, null, null, null, fim), PedidoDePagina.de(0, 25));
+        var noDiaDoFim = casoDeUso.pesquisar(new FiltroOrdens(null, null, null, null, fim), PedidoDePagina.de(0, 25));
         var umDiaDepois = casoDeUso.pesquisar(
                 new FiltroOrdens(null, null, null, null, fim.plusDays(1)), PedidoDePagina.de(0, 25));
 
@@ -160,33 +163,65 @@ class ConsultarOrdensProducaoTest {
     }
 
     @Test
-    @DisplayName("centro de trabalho (nome exato) e fim planejado entram no filtro; período do fim invertido é recusado")
+    @DisplayName(
+            "centro de trabalho (nome exato) e fim planejado entram no filtro; período do fim invertido é recusado")
     void filtroPorCentroEFim() {
-        repositorio.salvar(OrdemProducao.criar("OP-F-001", UUID.randomUUID(), UUID.randomUUID(), null, "Soldagem", 10,
-                LocalDate.of(2026, 6, 1), LocalDate.of(2026, 6, 20), "teste"));
+        repositorio.salvar(OrdemProducao.criar(
+                "OP-F-001",
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                null,
+                "Soldagem",
+                10,
+                LocalDate.of(2026, 6, 1),
+                LocalDate.of(2026, 6, 20),
+                "teste"));
 
-        var soldagem = casoDeUso.pesquisar(new FiltroOrdens(null, null, null, null, null, "Soldagem", null, null), PedidoDePagina.de(0, 25));
-        var minusculas = casoDeUso.pesquisar(new FiltroOrdens(null, null, null, null, null, "soldagem", null, null), PedidoDePagina.de(0, 25));
-        var emJunho = casoDeUso.pesquisar(new FiltroOrdens(null, null, null, null, null, null,
-                LocalDate.of(2026, 6, 1), LocalDate.of(2026, 6, 30)), PedidoDePagina.de(0, 25));
-        var emJaneiro = casoDeUso.pesquisar(new FiltroOrdens(null, null, null, null, null, null,
-                LocalDate.of(2026, 1, 10), LocalDate.of(2026, 1, 10)), PedidoDePagina.de(0, 25));
+        var soldagem = casoDeUso.pesquisar(
+                new FiltroOrdens(null, null, null, null, null, "Soldagem", null, null), PedidoDePagina.de(0, 25));
+        var minusculas = casoDeUso.pesquisar(
+                new FiltroOrdens(null, null, null, null, null, "soldagem", null, null), PedidoDePagina.de(0, 25));
+        var emJunho = casoDeUso.pesquisar(
+                new FiltroOrdens(
+                        null, null, null, null, null, null, LocalDate.of(2026, 6, 1), LocalDate.of(2026, 6, 30)),
+                PedidoDePagina.de(0, 25));
+        var emJaneiro = casoDeUso.pesquisar(
+                new FiltroOrdens(
+                        null, null, null, null, null, null, LocalDate.of(2026, 1, 10), LocalDate.of(2026, 1, 10)),
+                PedidoDePagina.de(0, 25));
 
         assertThat(soldagem.itens()).extracting(OrdemProducao::getCodigo).containsExactly("OP-F-001");
         assertThat(minusculas.total()).isZero();
         assertThat(emJunho.itens()).extracting(OrdemProducao::getCodigo).containsExactly("OP-F-001");
         assertThat(emJaneiro.total()).isEqualTo(8); // as 8 ordens do cenário terminam em 10/01
-        assertThatThrownBy(() -> new FiltroOrdens(null, null, null, null, null, null,
-                LocalDate.of(2026, 7, 1), LocalDate.of(2026, 6, 1))).isInstanceOf(RegraDeNegocioException.class);
+        assertThatThrownBy(() -> new FiltroOrdens(
+                        null, null, null, null, null, null, LocalDate.of(2026, 7, 1), LocalDate.of(2026, 6, 1)))
+                .isInstanceOf(RegraDeNegocioException.class);
     }
 
     private static OrdemProducao ordemComInicio(String codigo, LocalDate inicio) {
-        return OrdemProducao.criar(codigo, UUID.randomUUID(), UUID.randomUUID(), null, "Usinagem", 10,
-                inicio, inicio.plusDays(5), "teste");
+        return OrdemProducao.criar(
+                codigo,
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                null,
+                "Usinagem",
+                10,
+                inicio,
+                inicio.plusDays(5),
+                "teste");
     }
 
     private static OrdemProducao ordem(String codigo) {
-        return OrdemProducao.criar(codigo, UUID.randomUUID(), UUID.randomUUID(), null, "Usinagem", 10,
-                LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 10), "teste");
+        return OrdemProducao.criar(
+                codigo,
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                null,
+                "Usinagem",
+                10,
+                LocalDate.of(2026, 1, 1),
+                LocalDate.of(2026, 1, 10),
+                "teste");
     }
 }

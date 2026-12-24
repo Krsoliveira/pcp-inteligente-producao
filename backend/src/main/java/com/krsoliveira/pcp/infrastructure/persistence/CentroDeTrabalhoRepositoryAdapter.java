@@ -1,20 +1,19 @@
 package com.krsoliveira.pcp.infrastructure.persistence;
 
+import com.krsoliveira.pcp.domain.auditoria.Pagina;
 import com.krsoliveira.pcp.domain.centro.CentroDeTrabalho;
 import com.krsoliveira.pcp.domain.centro.CentroDeTrabalhoRepository;
 import com.krsoliveira.pcp.domain.centro.FiltroCentros;
-import com.krsoliveira.pcp.domain.auditoria.Pagina;
 import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
 import jakarta.persistence.criteria.Predicate;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.jpa.domain.Specification;
-import org.springframework.stereotype.Repository;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Repository;
 
 /** ADAPTADOR: implementa a porta {@link CentroDeTrabalhoRepository} usando JPA/PostgreSQL. */
 @Repository
@@ -60,16 +59,22 @@ public class CentroDeTrabalhoRepositoryAdapter implements CentroDeTrabalhoReposi
         Specification<CentroDeTrabalhoJpaEntity> criterios = (centro, consulta, cb) -> {
             List<Predicate> condicoes = new ArrayList<>();
             if (filtro.busca() != null) {
-                condicoes.add(cb.like(cb.lower(centro.get("nome")), PesquisaJpa.contem(filtro.busca()), PesquisaJpa.ESCAPE));
+                condicoes.add(
+                        cb.like(cb.lower(centro.get("nome")), PesquisaJpa.contem(filtro.busca()), PesquisaJpa.ESCAPE));
             }
             if (filtro.ativo() != null) {
                 condicoes.add(cb.equal(centro.get("ativo"), filtro.ativo()));
             }
             return cb.and(condicoes.toArray(new Predicate[0]));
         };
-        Page<CentroDeTrabalhoJpaEntity> pagina = springData.findAll(criterios,
-                PesquisaJpa.pagina(pedido.pagina(), pedido.tamanho(), Sort.by("nome", "id")));
-        return new Pagina<>(pagina.getContent().stream().map(CentroDeTrabalhoJpaEntity::paraDominio).toList(),
-                pedido.pagina(), pedido.tamanho(), pagina.getTotalElements());
+        Page<CentroDeTrabalhoJpaEntity> pagina = springData.findAll(
+                criterios, PesquisaJpa.pagina(pedido.pagina(), pedido.tamanho(), Sort.by("nome", "id")));
+        return new Pagina<>(
+                pagina.getContent().stream()
+                        .map(CentroDeTrabalhoJpaEntity::paraDominio)
+                        .toList(),
+                pedido.pagina(),
+                pedido.tamanho(),
+                pagina.getTotalElements());
     }
 }

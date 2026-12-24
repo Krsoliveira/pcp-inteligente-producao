@@ -1,7 +1,6 @@
 package com.krsoliveira.pcp.domain.usuario;
 
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
-
 import java.time.Instant;
 import java.util.UUID;
 
@@ -21,11 +20,20 @@ public class Usuario {
     private Instant senhaAlteradaEm;
     /** Desativado não entra nem usa sessão aberta, mas continua na trilha de auditoria e nas assinaturas. */
     private boolean ativo;
+
     private final UUID sessaoAtual;
 
-    private Usuario(UUID id, String nome, String email, String senhaHash,
-                    UUID perfilId, boolean deveTrocarSenha, Instant criadoEm, Instant senhaAlteradaEm, boolean ativo,
-                    UUID sessaoAtual) {
+    private Usuario(
+            UUID id,
+            String nome,
+            String email,
+            String senhaHash,
+            UUID perfilId,
+            boolean deveTrocarSenha,
+            Instant criadoEm,
+            Instant senhaAlteradaEm,
+            boolean ativo,
+            UUID sessaoAtual) {
         this.id = id;
         this.nome = nome;
         this.email = email;
@@ -55,8 +63,17 @@ public class Usuario {
         if (perfilId == null) {
             throw new IllegalArgumentException("Perfil é obrigatório.");
         }
-        return new Usuario(UUID.randomUUID(), nome.trim(), email.trim().toLowerCase(),
-                senhaHash, perfilId, false, Instant.now(), null, true, null);
+        return new Usuario(
+                UUID.randomUUID(),
+                nome.trim(),
+                email.trim().toLowerCase(),
+                senhaHash,
+                perfilId,
+                false,
+                Instant.now(),
+                null,
+                true,
+                null);
     }
 
     /**
@@ -73,11 +90,19 @@ public class Usuario {
      * Reconstrói um usuário existente a partir do banco de dados.
      * Não revalida invariantes: os dados já passaram por {@link #criar}.
      */
-    public static Usuario reconstituir(UUID id, String nome, String email, String senhaHash,
-                                       UUID perfilId, boolean deveTrocarSenha, Instant criadoEm, Instant senhaAlteradaEm,
-                                       boolean ativo, UUID sessaoAtual) {
-        return new Usuario(id, nome, email, senhaHash, perfilId, deveTrocarSenha, criadoEm, senhaAlteradaEm, ativo,
-                sessaoAtual);
+    public static Usuario reconstituir(
+            UUID id,
+            String nome,
+            String email,
+            String senhaHash,
+            UUID perfilId,
+            boolean deveTrocarSenha,
+            Instant criadoEm,
+            Instant senhaAlteradaEm,
+            boolean ativo,
+            UUID sessaoAtual) {
+        return new Usuario(
+                id, nome, email, senhaHash, perfilId, deveTrocarSenha, criadoEm, senhaAlteradaEm, ativo, sessaoAtual);
     }
 
     /** Tira o acesso sem apagar o usuário. Quem pode, e se é o último Administrador, é decidido pelo caso de uso. */
@@ -126,16 +151,43 @@ public class Usuario {
         this.perfilId = novoPerfilId;
     }
 
-    public UUID getId() { return id; }
-    public String getNome() { return nome; }
-    public String getEmail() { return email; }
-    public String getSenhaHash() { return senhaHash; }
-    public UUID getPerfilId() { return perfilId; }
-    public boolean isDeveTrocarSenha() { return deveTrocarSenha; }
-    public boolean isAtivo() { return ativo; }
-    public Instant getCriadoEm() { return criadoEm; }
+    public UUID getId() {
+        return id;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getSenhaHash() {
+        return senhaHash;
+    }
+
+    public UUID getPerfilId() {
+        return perfilId;
+    }
+
+    public boolean isDeveTrocarSenha() {
+        return deveTrocarSenha;
+    }
+
+    public boolean isAtivo() {
+        return ativo;
+    }
+
+    public Instant getCriadoEm() {
+        return criadoEm;
+    }
     /** Última mudança de senha; nula se não mudou desde que isso passou a ser guardado. Token emitido antes não vale. */
-    public Instant getSenhaAlteradaEm() { return senhaAlteradaEm; }
+    public Instant getSenhaAlteradaEm() {
+        return senhaAlteradaEm;
+    }
     /** A única sessão aceita da conta, trocada por {@link UsuarioRepository#registrarSessao}; nula se nunca entrou. */
-    public UUID getSessaoAtual() { return sessaoAtual; }
+    public UUID getSessaoAtual() {
+        return sessaoAtual;
+    }
 }

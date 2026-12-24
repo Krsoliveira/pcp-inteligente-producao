@@ -6,7 +6,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
@@ -80,9 +79,16 @@ public class ConsumoMaterialJpaEntity {
     }
 
     public ConsumoMaterial paraDominio() {
-        return ConsumoMaterial.reconstituir(id, ordemProducaoId, materialId,
-                quantidadePlanejada, quantidadeConsumida, unidadeDeMedida,
-                justificativa, justificadoPor, justificadoEm,
+        return ConsumoMaterial.reconstituir(
+                id,
+                ordemProducaoId,
+                materialId,
+                quantidadePlanejada,
+                quantidadeConsumida,
+                unidadeDeMedida,
+                justificativa,
+                justificadoPor,
+                justificadoEm,
                 new Assinatura(criadoPor, criadoEm, atualizadoPor, atualizadoEm));
     }
 }

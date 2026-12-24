@@ -1,17 +1,16 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
-import com.krsoliveira.pcp.BancoDeTesteIsolado;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.server.LocalServerPort;
+import static org.assertj.core.api.Assertions.assertThat;
 
+import com.krsoliveira.pcp.BancoDeTesteIsolado;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
 
 /**
  * Rate limiting de ponta a ponta, com o servidor real.
@@ -26,9 +25,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
-                "pcp.seguranca.rate-limit.login=2",
-                "pcp.seguranca.rate-limit.registrar=1000",
-                "pcp.seguranca.rate-limit.trocar-senha=2"
+            "pcp.seguranca.rate-limit.login=2",
+            "pcp.seguranca.rate-limit.registrar=1000",
+            "pcp.seguranca.rate-limit.trocar-senha=2"
         })
 @BancoDeTesteIsolado
 class RateLimitingIntegracaoTest {
@@ -82,10 +81,12 @@ class RateLimitingIntegracaoTest {
     }
 
     private HttpResponse<String> trocarSenha(String forwardedFor) throws Exception {
-        HttpRequest requisicao = HttpRequest.newBuilder(URI.create("http://localhost:" + porta + "/api/v1/acessos/minha-senha"))
+        HttpRequest requisicao = HttpRequest.newBuilder(
+                        URI.create("http://localhost:" + porta + "/api/v1/acessos/minha-senha"))
                 .header("Content-Type", "application/json")
                 .header("X-Forwarded-For", forwardedFor)
-                .PUT(HttpRequest.BodyPublishers.ofString("{\"senhaAtual\":\"qualquer123\",\"novaSenha\":\"outraSenha123\"}"))
+                .PUT(HttpRequest.BodyPublishers.ofString(
+                        "{\"senhaAtual\":\"qualquer123\",\"novaSenha\":\"outraSenha123\"}"))
                 .build();
         return cliente.send(requisicao, HttpResponse.BodyHandlers.ofString());
     }

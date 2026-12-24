@@ -3,11 +3,10 @@ package com.krsoliveira.pcp.infrastructure.persistence;
 import com.krsoliveira.pcp.domain.layout.LayoutDeRelatorio;
 import com.krsoliveira.pcp.domain.layout.LayoutDeRelatorioRepository;
 import com.krsoliveira.pcp.domain.layout.RelatorioExportavel;
-import org.springframework.stereotype.Repository;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.stereotype.Repository;
 
 /** ADAPTADOR: implementa a porta {@link LayoutDeRelatorioRepository} usando JPA/PostgreSQL. */
 @Repository
@@ -21,7 +20,9 @@ public class LayoutDeRelatorioRepositoryAdapter implements LayoutDeRelatorioRepo
 
     @Override
     public List<LayoutDeRelatorio> listar(UUID usuarioId, RelatorioExportavel relatorio) {
-        return springData.listar(usuarioId, relatorio).stream().map(LayoutDeRelatorioJpaEntity::paraDominio).toList();
+        return springData.listar(usuarioId, relatorio).stream()
+                .map(LayoutDeRelatorioJpaEntity::paraDominio)
+                .toList();
     }
 
     @Override

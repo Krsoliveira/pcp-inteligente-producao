@@ -1,8 +1,12 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
 import com.krsoliveira.pcp.ComApiDeTeste;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,11 +20,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-import java.util.List;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-
 /**
  * Ordem dos eventos da trilha de auditoria: do mais recente ao mais antigo (padrão, como sempre foi) ou do mais antigo
  * ao mais recente (histórico lido como o fluxo do registro). Prova com PostgreSQL real, num registro com três eventos:
@@ -29,11 +28,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
-                "app.admin.nome=Administrador de Teste",
-                "app.admin.email=admin@pcp.com",
-                "app.admin.senha=Senha@123",
-                "pcp.seguranca.rate-limit.login=1000",
-                "pcp.seguranca.rate-limit.registrar=1000"
+            "app.admin.nome=Administrador de Teste",
+            "app.admin.email=admin@pcp.com",
+            "app.admin.senha=Senha@123",
+            "pcp.seguranca.rate-limit.login=1000",
+            "pcp.seguranca.rate-limit.registrar=1000"
         })
 @BancoDeTesteIsolado
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -51,19 +50,38 @@ class OrdemDosEventosApiTest {
 
     @BeforeAll
     void prepararMassa() {
-        token = (String) rest.postForEntity("/api/v1/auth/login",
-                semAuth(Map.of("email", "admin@pcp.com", "senha", "Senha@123")), Map.class).getBody().get("token");
-        String aco = idDe(rest.postForEntity("/api/v1/materiais", comAuth(Map.of(
-                "descricao", "Aço", "tipo", "MATERIA_PRIMA", "unidadeDeMedida", "kg")), Void.class));
-        String viga = idDe(rest.postForEntity("/api/v1/materiais", comAuth(Map.of(
-                "descricao", "Viga", "tipo", "PRODUTO_ACABADO", "unidadeDeMedida", "un")), Void.class));
-        idLista = idDe(rest.postForEntity(LISTAS, comAuth(Map.of("materialId", viga, "versao", "v1",
-                "itens", List.of(Map.of("materialComponenteId", aco, "quantidadePlanejada", 1.0, "unidadeDeMedida", "kg")))),
+        token = (String) rest.postForEntity(
+                        "/api/v1/auth/login",
+                        semAuth(Map.of("email", "admin@pcp.com", "senha", "Senha@123")),
+                        Map.class)
+                .getBody()
+                .get("token");
+        String aco = idDe(rest.postForEntity(
+                "/api/v1/materiais",
+                comAuth(Map.of("descricao", "Aço", "tipo", "MATERIA_PRIMA", "unidadeDeMedida", "kg")),
+                Void.class));
+        String viga = idDe(rest.postForEntity(
+                "/api/v1/materiais",
+                comAuth(Map.of("descricao", "Viga", "tipo", "PRODUTO_ACABADO", "unidadeDeMedida", "un")),
+                Void.class));
+        idLista = idDe(rest.postForEntity(
+                LISTAS,
+                comAuth(Map.of(
+                        "materialId",
+                        viga,
+                        "versao",
+                        "v1",
+                        "itens",
+                        List.of(Map.of(
+                                "materialComponenteId", aco, "quantidadePlanejada", 1.0, "unidadeDeMedida", "kg")))),
                 Void.class));
         assertThat(rest.exchange(LISTAS + "/" + idLista + "/ativar", HttpMethod.PATCH, comAuth(null), Void.class)
-                .getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
-        assertThat(rest.exchange(LISTAS + "/" + idLista + "/retirar-de-uso", HttpMethod.PATCH, comAuth(null), Void.class)
-                .getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+                        .getStatusCode())
+                .isEqualTo(HttpStatus.NO_CONTENT);
+        assertThat(rest.exchange(
+                                LISTAS + "/" + idLista + "/retirar-de-uso", HttpMethod.PATCH, comAuth(null), Void.class)
+                        .getStatusCode())
+                .isEqualTo(HttpStatus.NO_CONTENT);
     }
 
     @Test
@@ -94,9 +112,11 @@ class OrdemDosEventosApiTest {
     @Test
     @DisplayName("ordem desconhecida devolve 400, e sem token continua 401")
     void entradasInvalidas() {
-        assertThat(rest.exchange(consulta("&ordem=ALEATORIA"), HttpMethod.GET, comAuth(null), Map.class).getStatusCode())
+        assertThat(rest.exchange(consulta("&ordem=ALEATORIA"), HttpMethod.GET, comAuth(null), Map.class)
+                        .getStatusCode())
                 .isEqualTo(HttpStatus.BAD_REQUEST);
-        assertThat(rest.exchange(consulta("&ordem=ANTIGOS_PRIMEIRO"), HttpMethod.GET, semAuth(null), Map.class).getStatusCode())
+        assertThat(rest.exchange(consulta("&ordem=ANTIGOS_PRIMEIRO"), HttpMethod.GET, semAuth(null), Map.class)
+                        .getStatusCode())
                 .isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
@@ -110,8 +130,8 @@ class OrdemDosEventosApiTest {
     private List<String> acoes(String complemento) {
         ResponseEntity<Map> resposta = rest.exchange(consulta(complemento), HttpMethod.GET, comAuth(null), Map.class);
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.OK);
-        return ((List<Map<String, Object>>) resposta.getBody().get("itens")).stream()
-                .map(evento -> (String) evento.get("acao")).toList();
+        return ((List<Map<String, Object>>) resposta.getBody().get("itens"))
+                .stream().map(evento -> (String) evento.get("acao")).toList();
     }
 
     private static String idDe(ResponseEntity<?> resposta) {

@@ -1,7 +1,6 @@
 package com.krsoliveira.pcp.domain.fornecedor;
 
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
-
 import java.util.Locale;
 import java.util.regex.Pattern;
 
@@ -18,8 +17,7 @@ public final class Cnpj {
     private static final int MENOR_PESO = 2;
     private static final int MODULO = 11;
 
-    private Cnpj() {
-    }
+    private Cnpj() {}
 
     /** Os 14 caracteres, sem pontuação e em maiúsculas, ou nulo se vier em branco. */
     public static String validar(String informado) {

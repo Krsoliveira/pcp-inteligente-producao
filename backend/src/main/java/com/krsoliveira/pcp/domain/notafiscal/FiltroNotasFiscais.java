@@ -1,7 +1,6 @@
 package com.krsoliveira.pcp.domain.notafiscal;
 
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
-
 import java.time.LocalDate;
 
 /**

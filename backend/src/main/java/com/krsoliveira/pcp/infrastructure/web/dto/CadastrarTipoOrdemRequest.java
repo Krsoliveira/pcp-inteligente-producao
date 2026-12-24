@@ -13,9 +13,7 @@ import jakarta.validation.constraints.Size;
  * @param cor código hexadecimal de 7 caracteres (ex.: "#1565c0")
  */
 public record CadastrarTipoOrdemRequest(
-
-        @NotBlank(message = "nome é obrigatório")
-        @Size(max = 60, message = "nome deve ter no máximo 60 caracteres")
+        @NotBlank(message = "nome é obrigatório") @Size(max = 60, message = "nome deve ter no máximo 60 caracteres")
         String nome,
 
         @Size(max = 200, message = "descrição deve ter no máximo 200 caracteres")

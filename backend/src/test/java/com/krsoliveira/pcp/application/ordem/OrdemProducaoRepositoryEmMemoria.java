@@ -8,18 +8,17 @@ import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducaoRepository;
 import com.krsoliveira.pcp.domain.ordem.OrdenacaoDeOrdens;
 import com.krsoliveira.pcp.domain.ordem.StatusOrdemProducao;
-
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.Objects;
-import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
@@ -60,8 +59,12 @@ public class OrdemProducaoRepositoryEmMemoria implements OrdemProducaoRepository
     @Override
     public Pagina<OrdemProducao> pesquisar(FiltroOrdens filtro, OrdenacaoDeOrdens ordenacao, PedidoDePagina pedido) {
         Comparator<OrdemProducao> sequencia = switch (ordenacao) {
-            case MAIS_RECENTES -> Comparator.comparing(OrdemProducao::getCriadaEm).thenComparing(OrdemProducao::getCodigo).reversed();
-            case FIM_PLANEJADO -> Comparator.comparing(OrdemProducao::getFimPlanejado).thenComparing(OrdemProducao::getCodigo);
+            case MAIS_RECENTES ->
+                Comparator.comparing(OrdemProducao::getCriadaEm)
+                        .thenComparing(OrdemProducao::getCodigo)
+                        .reversed();
+            case FIM_PLANEJADO ->
+                Comparator.comparing(OrdemProducao::getFimPlanejado).thenComparing(OrdemProducao::getCodigo);
         };
         List<OrdemProducao> filtradas = dados.values().stream()
                 .filter(o -> filtro.status() == null || o.getStatus() == filtro.status())
@@ -70,7 +73,8 @@ public class OrdemProducaoRepositoryEmMemoria implements OrdemProducaoRepository
                 .filter(o -> filtro.de() == null || !o.getInicioPlanejado().isBefore(filtro.de()))
                 .filter(o -> filtro.ate() == null || !o.getInicioPlanejado().isAfter(filtro.ate()))
                 .filter(o -> filtro.atrasadasEm() == null || o.estaAtrasada(filtro.atrasadasEm()))
-                .filter(o -> filtro.centroDeTrabalho() == null || o.getCentroDeTrabalho().equals(filtro.centroDeTrabalho()))
+                .filter(o -> filtro.centroDeTrabalho() == null
+                        || o.getCentroDeTrabalho().equals(filtro.centroDeTrabalho()))
                 .filter(o -> filtro.fimDe() == null || !o.getFimPlanejado().isBefore(filtro.fimDe()))
                 .filter(o -> filtro.fimAte() == null || !o.getFimPlanejado().isAfter(filtro.fimAte()))
                 .sorted(sequencia)
@@ -90,7 +94,8 @@ public class OrdemProducaoRepositoryEmMemoria implements OrdemProducaoRepository
     @Override
     public List<OrdemProducao> listarComFimPlanejadoEntre(LocalDate de, LocalDate ate) {
         return dados.values().stream()
-                .filter(o -> !o.getFimPlanejado().isBefore(de) && !o.getFimPlanejado().isAfter(ate))
+                .filter(o -> !o.getFimPlanejado().isBefore(de)
+                        && !o.getFimPlanejado().isAfter(ate))
                 .toList();
     }
 
@@ -100,9 +105,15 @@ public class OrdemProducaoRepositoryEmMemoria implements OrdemProducaoRepository
                 .filter(o -> o.estaAtrasada(hoje))
                 .collect(Collectors.groupingBy(OrdemProducao::getCentroDeTrabalho));
         return porCentro.entrySet().stream()
-                .map(e -> new AtrasoPorCentro(e.getKey(), e.getValue().size(),
-                        e.getValue().stream().map(OrdemProducao::getFimPlanejado).min(Comparator.naturalOrder()).orElseThrow()))
-                .sorted(Comparator.comparingLong(AtrasoPorCentro::ordensAtrasadas).reversed()
+                .map(e -> new AtrasoPorCentro(
+                        e.getKey(),
+                        e.getValue().size(),
+                        e.getValue().stream()
+                                .map(OrdemProducao::getFimPlanejado)
+                                .min(Comparator.naturalOrder())
+                                .orElseThrow()))
+                .sorted(Comparator.comparingLong(AtrasoPorCentro::ordensAtrasadas)
+                        .reversed()
                         .thenComparing(AtrasoPorCentro::centroDeTrabalho))
                 .toList();
     }

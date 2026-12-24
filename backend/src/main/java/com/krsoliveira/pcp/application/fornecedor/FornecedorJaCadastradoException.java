@@ -20,8 +20,9 @@ public class FornecedorJaCadastradoException extends ConflitoException {
 
     /** O inativo não aparece para escolha na nota: sem esta explicação, a recusa pareceria um engano. */
     private static FornecedorJaCadastradoException comSituacao(String motivo, Fornecedor existente) {
-        return new FornecedorJaCadastradoException(existente.ativo()
-                ? motivo + "."
-                : motivo + ", mas ele está inativo. Para usá-lo, reative-o em Cadastros › Fornecedores.");
+        return new FornecedorJaCadastradoException(
+                existente.ativo()
+                        ? motivo + "."
+                        : motivo + ", mas ele está inativo. Para usá-lo, reative-o em Cadastros › Fornecedores.");
     }
 }

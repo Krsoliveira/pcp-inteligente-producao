@@ -5,7 +5,6 @@ import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
 import com.krsoliveira.pcp.domain.fornecedor.FiltroFornecedores;
 import com.krsoliveira.pcp.domain.fornecedor.Fornecedor;
 import com.krsoliveira.pcp.domain.fornecedor.FornecedorRepository;
-
 import java.util.UUID;
 
 /** Caso de uso: consultar os fornecedores. */

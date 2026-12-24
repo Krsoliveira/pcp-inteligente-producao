@@ -1,7 +1,6 @@
 package com.krsoliveira.pcp.application.auth;
 
 import com.krsoliveira.pcp.domain.usuario.UsuarioRepository;
-
 import java.util.UUID;
 
 /**

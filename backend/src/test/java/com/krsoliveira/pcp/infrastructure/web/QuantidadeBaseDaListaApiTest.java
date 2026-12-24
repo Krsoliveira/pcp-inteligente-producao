@@ -1,8 +1,15 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
 import com.krsoliveira.pcp.ComApiDeTeste;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,14 +23,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-
 /**
  * Quantidade base da lista técnica (ADR-0027), de ponta a ponta com PostgreSQL real: a V17 grava a base, o consumo da
  * ordem usa quantidade do item ÷ base × quantidade da ordem, e a comparação de versões é por unidade produzida.
@@ -31,11 +30,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
-                "app.admin.nome=Administrador de Teste",
-                "app.admin.email=admin@pcp.com",
-                "app.admin.senha=Senha@123",
-                "pcp.seguranca.rate-limit.login=1000",
-                "pcp.seguranca.rate-limit.registrar=1000"
+            "app.admin.nome=Administrador de Teste",
+            "app.admin.email=admin@pcp.com",
+            "app.admin.senha=Senha@123",
+            "pcp.seguranca.rate-limit.login=1000",
+            "pcp.seguranca.rate-limit.registrar=1000"
         })
 @BancoDeTesteIsolado
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -56,8 +55,12 @@ class QuantidadeBaseDaListaApiTest {
 
     @BeforeAll
     void prepararMassa() {
-        token = (String) rest.postForEntity("/api/v1/auth/login", semAuth(Map.of("email", "admin@pcp.com", "senha", "Senha@123")), Map.class)
-                .getBody().get("token");
+        token = (String) rest.postForEntity(
+                        "/api/v1/auth/login",
+                        semAuth(Map.of("email", "admin@pcp.com", "senha", "Senha@123")),
+                        Map.class)
+                .getBody()
+                .get("token");
         aco = material("Aço", "MATERIA_PRIMA", "kg");
         produto = material("Viga", "PRODUTO_ACABADO", "un");
     }
@@ -90,8 +93,12 @@ class QuantidadeBaseDaListaApiTest {
 
         String ordem = criarOrdem(material, lista, 50).getBody().get("id").toString();
 
-        List<Map<String, Object>> consumos = rest.exchange(ORDENS + "/" + ordem + "/consumos", HttpMethod.GET, comAuth(null), List.class).getBody();
-        assertThat(consumos).singleElement().satisfies(c -> assertThat(numero(c, "quantidadePlanejada")).isEqualByComparingTo("100"));
+        List<Map<String, Object>> consumos = rest.exchange(
+                        ORDENS + "/" + ordem + "/consumos", HttpMethod.GET, comAuth(null), List.class)
+                .getBody();
+        assertThat(consumos)
+                .singleElement()
+                .satisfies(c -> assertThat(numero(c, "quantidadePlanejada")).isEqualByComparingTo("100"));
     }
 
     @Test
@@ -103,8 +110,11 @@ class QuantidadeBaseDaListaApiTest {
 
         String ordem = criarOrdem(material, lista, 50).getBody().get("id").toString();
 
-        assertThat(rest.exchange(ORDENS + "/" + ordem + "/consumos", HttpMethod.GET, comAuth(null), List.class).getBody())
-                .singleElement().satisfies(c -> assertThat(numero((Map<String, Object>) c, "quantidadePlanejada")).isEqualByComparingTo("100"));
+        assertThat(rest.exchange(ORDENS + "/" + ordem + "/consumos", HttpMethod.GET, comAuth(null), List.class)
+                        .getBody())
+                .singleElement()
+                .satisfies(c -> assertThat(numero((Map<String, Object>) c, "quantidadePlanejada"))
+                        .isEqualByComparingTo("100"));
     }
 
     @Test
@@ -118,7 +128,9 @@ class QuantidadeBaseDaListaApiTest {
 
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat((String) resposta.getBody().get("detail")).contains("arredonda para zero");
-        Map<String, Object> pesquisa = rest.exchange(ORDENS + "/pesquisa?busca=OP-QB-" + sequencia, HttpMethod.GET, comAuth(null), Map.class).getBody();
+        Map<String, Object> pesquisa = rest.exchange(
+                        ORDENS + "/pesquisa?busca=OP-QB-" + sequencia, HttpMethod.GET, comAuth(null), Map.class)
+                .getBody();
         assertThat(pesquisa).containsEntry("total", 0); // a transação desfez a ordem
     }
 
@@ -135,8 +147,10 @@ class QuantidadeBaseDaListaApiTest {
 
         assertThat(iguais).containsEntry("temDiferencas", false);
         assertThat((List<?>) iguais.get("iguais")).hasSize(1);
-        assertThat(numero((Map<String, Object>) iguais.get("versaoA"), "quantidadeBase")).isEqualByComparingTo("100");
-        assertThat(numero((Map<String, Object>) iguais.get("versaoB"), "quantidadeBase")).isEqualByComparingTo("1");
+        assertThat(numero((Map<String, Object>) iguais.get("versaoA"), "quantidadeBase"))
+                .isEqualByComparingTo("100");
+        assertThat(numero((Map<String, Object>) iguais.get("versaoB"), "quantidadeBase"))
+                .isEqualByComparingTo("1");
         assertThat(alterados).containsEntry("temDiferencas", true);
         assertThat((List<?>) alterados.get("alterados")).hasSize(1);
     }
@@ -147,33 +161,63 @@ class QuantidadeBaseDaListaApiTest {
         return material("Produto " + (++sequencia), "PRODUTO_ACABADO", "un");
     }
 
-    private ResponseEntity<Map> tentarCadastrar(String materialId, String versao, String base, String quantidadeDoItem) {
-        Map<String, Object> corpo = new HashMap<>(Map.of("materialId", materialId, "versao", versao,
-                "itens", List.of(Map.of("materialComponenteId", aco, "quantidadePlanejada", new BigDecimal(quantidadeDoItem), "unidadeDeMedida", "kg"))));
+    private ResponseEntity<Map> tentarCadastrar(
+            String materialId, String versao, String base, String quantidadeDoItem) {
+        Map<String, Object> corpo = new HashMap<>(Map.of(
+                "materialId",
+                materialId,
+                "versao",
+                versao,
+                "itens",
+                List.of(Map.of(
+                        "materialComponenteId",
+                        aco,
+                        "quantidadePlanejada",
+                        new BigDecimal(quantidadeDoItem),
+                        "unidadeDeMedida",
+                        "kg"))));
         if (base != null) corpo.put("quantidadeBase", new BigDecimal(base));
         return rest.postForEntity(LISTAS, comAuth(corpo), Map.class);
     }
 
     private String cadastrar(String materialId, String versao, String base, String quantidadeDoItem) {
         ResponseEntity<Map> resposta = tentarCadastrar(materialId, versao, base, quantidadeDoItem);
-        assertThat(resposta.getStatusCode()).as("cadastrar lista: " + resposta.getBody()).isEqualTo(HttpStatus.CREATED);
+        assertThat(resposta.getStatusCode())
+                .as("cadastrar lista: " + resposta.getBody())
+                .isEqualTo(HttpStatus.CREATED);
         String location = resposta.getHeaders().getLocation().toString();
         return location.substring(location.lastIndexOf('/') + 1);
     }
 
     private Map<String, Object> lista(String id) {
-        return rest.exchange(LISTAS + "/" + id, HttpMethod.GET, comAuth(null), Map.class).getBody();
+        return rest.exchange(LISTAS + "/" + id, HttpMethod.GET, comAuth(null), Map.class)
+                .getBody();
     }
 
     private Map<String, Object> comparar(String a, String b) {
-        return rest.exchange(LISTAS + "/comparar?a=" + a + "&b=" + b, HttpMethod.GET, comAuth(null), Map.class).getBody();
+        return rest.exchange(LISTAS + "/comparar?a=" + a + "&b=" + b, HttpMethod.GET, comAuth(null), Map.class)
+                .getBody();
     }
 
     private ResponseEntity<Map> criarOrdem(String materialId, String listaId, int quantidade) {
-        return rest.postForEntity(ORDENS, comAuth(Map.of(
-                "codigo", "OP-QB-" + sequencia + "-" + (++sequencia), "materialId", materialId, "listaTecnicaId", listaId,
-                "centroDeTrabalho", "Usinagem CNC", "quantidade", quantidade,
-                "inicioPlanejado", LocalDate.now().toString(), "fimPlanejado", LocalDate.now().plusDays(10).toString())), Map.class);
+        return rest.postForEntity(
+                ORDENS,
+                comAuth(Map.of(
+                        "codigo",
+                        "OP-QB-" + sequencia + "-" + (++sequencia),
+                        "materialId",
+                        materialId,
+                        "listaTecnicaId",
+                        listaId,
+                        "centroDeTrabalho",
+                        "Usinagem CNC",
+                        "quantidade",
+                        quantidade,
+                        "inicioPlanejado",
+                        LocalDate.now().toString(),
+                        "fimPlanejado",
+                        LocalDate.now().plusDays(10).toString())),
+                Map.class);
     }
 
     private static BigDecimal numero(Map<String, Object> mapa, String campo) {
@@ -181,8 +225,10 @@ class QuantidadeBaseDaListaApiTest {
     }
 
     private String material(String descricao, String tipo, String unidade) {
-        ResponseEntity<Void> resposta = rest.postForEntity("/api/v1/materiais", comAuth(Map.of(
-                "descricao", descricao, "tipo", tipo, "unidadeDeMedida", unidade)), Void.class);
+        ResponseEntity<Void> resposta = rest.postForEntity(
+                "/api/v1/materiais",
+                comAuth(Map.of("descricao", descricao, "tipo", tipo, "unidadeDeMedida", unidade)),
+                Void.class);
         String location = resposta.getHeaders().getLocation().toString();
         return location.substring(location.lastIndexOf('/') + 1);
     }

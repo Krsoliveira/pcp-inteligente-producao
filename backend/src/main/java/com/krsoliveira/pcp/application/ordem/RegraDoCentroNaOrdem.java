@@ -17,7 +17,8 @@ class RegraDoCentroNaOrdem {
         if (nome == null || nome.isBlank()) {
             throw new RegraDeNegocioException("O centro de trabalho é obrigatório.");
         }
-        CentroDeTrabalho centro = centroRepository.buscarPorNomeParaUso(nome.trim())
+        CentroDeTrabalho centro = centroRepository
+                .buscarPorNomeParaUso(nome.trim())
                 .orElseThrow(() -> new RegraDeNegocioException(
                         "O centro de trabalho \"%s\" não está cadastrado.".formatted(nome.trim())));
         if (!centro.ativo()) {

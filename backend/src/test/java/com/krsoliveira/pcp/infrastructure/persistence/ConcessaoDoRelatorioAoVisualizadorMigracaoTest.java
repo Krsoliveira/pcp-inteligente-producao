@@ -1,6 +1,11 @@
 package com.krsoliveira.pcp.infrastructure.persistence;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,18 +13,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-
 /** A V19 concede o relatório de consumo ao Visualizador, assina o perfil e deixa um único evento na trilha. */
-@SpringBootTest(properties = {
-        "app.admin.nome=Administrador de Teste",
-        "app.admin.email=admin@pcp.com",
-        "app.admin.senha=Senha@123"
-})
+@SpringBootTest(
+        properties = {
+            "app.admin.nome=Administrador de Teste",
+            "app.admin.email=admin@pcp.com",
+            "app.admin.senha=Senha@123"
+        })
 @BancoDeTesteIsolado
 class ConcessaoDoRelatorioAoVisualizadorMigracaoTest {
 
@@ -34,21 +34,28 @@ class ConcessaoDoRelatorioAoVisualizadorMigracaoTest {
     @DisplayName("o Visualizador tem a permissão; o perfil fica assinado pela migração e a trilha registra a concessão")
     void concedeAssinaERegistra() {
         assertThat(temAPermissao()).isTrue();
-        assertThat(jdbc.queryForObject("SELECT atualizado_por FROM perfil_acesso WHERE id = ?::uuid", String.class, VISUALIZADOR))
+        assertThat(jdbc.queryForObject(
+                        "SELECT atualizado_por FROM perfil_acesso WHERE id = ?::uuid", String.class, VISUALIZADOR))
                 .isEqualTo(MIGRACAO);
 
         Map<String, Object> evento = jdbc.queryForMap(
                 "SELECT tipo_entidade, referencia, acao, detalhes->>'permissoesAdicionadas' AS adicionadas, detalhes->>'perfil' AS perfil"
-                        + " FROM evento_auditoria WHERE usuario = ? AND entidade_id = ?::uuid", MIGRACAO, VISUALIZADOR);
-        assertThat(evento).containsEntry("tipo_entidade", "PERFIL_ACESSO").containsEntry("acao", "ALTERADO")
-                .containsEntry("referencia", "Visualizador").containsEntry("perfil", "Visualizador")
+                        + " FROM evento_auditoria WHERE usuario = ? AND entidade_id = ?::uuid",
+                MIGRACAO,
+                VISUALIZADOR);
+        assertThat(evento)
+                .containsEntry("tipo_entidade", "PERFIL_ACESSO")
+                .containsEntry("acao", "ALTERADO")
+                .containsEntry("referencia", "Visualizador")
+                .containsEntry("perfil", "Visualizador")
                 .containsEntry("adicionadas", PERMISSAO);
     }
 
     @Test
     @DisplayName("não mexe em outros perfis: só o Visualizador recebe a permissão pela migração")
     void soOVisualizador() {
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM perfil_acesso_permissao WHERE permissao = ?", Integer.class, PERMISSAO))
+        assertThat(jdbc.queryForObject(
+                        "SELECT COUNT(*) FROM perfil_acesso_permissao WHERE permissao = ?", Integer.class, PERMISSAO))
                 .isEqualTo(1);
     }
 
@@ -59,13 +66,16 @@ class ConcessaoDoRelatorioAoVisualizadorMigracaoTest {
                 .getContentAsString(StandardCharsets.UTF_8));
 
         assertThat(temAPermissao()).isTrue();
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM evento_auditoria WHERE usuario = ?", Integer.class, MIGRACAO))
+        assertThat(jdbc.queryForObject(
+                        "SELECT COUNT(*) FROM evento_auditoria WHERE usuario = ?", Integer.class, MIGRACAO))
                 .isEqualTo(1);
     }
 
     private boolean temAPermissao() {
         return Boolean.TRUE.equals(jdbc.queryForObject(
                 "SELECT EXISTS (SELECT 1 FROM perfil_acesso_permissao WHERE perfil_id = ?::uuid AND permissao = ?)",
-                Boolean.class, VISUALIZADOR, PERMISSAO));
+                Boolean.class,
+                VISUALIZADOR,
+                PERMISSAO));
     }
 }

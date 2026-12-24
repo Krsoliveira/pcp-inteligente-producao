@@ -6,7 +6,6 @@ import com.krsoliveira.pcp.domain.consumo.ConsumoMaterial;
 import com.krsoliveira.pcp.domain.consumo.ConsumoMaterialRepository;
 import com.krsoliveira.pcp.domain.lista.ListaTecnica;
 import com.krsoliveira.pcp.domain.lista.ListaTecnicaRepository;
-
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
@@ -26,17 +25,17 @@ public class ProjetarConsumoMaterial {
     private final ConsumoMaterialRepository consumoRepository;
     private final ListaTecnicaRepository listaTecnicaRepository;
 
-    public ProjetarConsumoMaterial(ConsumoMaterialRepository consumoRepository,
-                                   ListaTecnicaRepository listaTecnicaRepository) {
+    public ProjetarConsumoMaterial(
+            ConsumoMaterialRepository consumoRepository, ListaTecnicaRepository listaTecnicaRepository) {
         this.consumoRepository = consumoRepository;
         this.listaTecnicaRepository = listaTecnicaRepository;
     }
 
-    public record Comando(UUID ordemProducaoId, UUID listaTecnicaId, int quantidadeOrdem,
-                          String usuario) {}
+    public record Comando(UUID ordemProducaoId, UUID listaTecnicaId, int quantidadeOrdem, String usuario) {}
 
     public List<ConsumoMaterial> executar(Comando comando) {
-        ListaTecnica lista = listaTecnicaRepository.buscarPorId(comando.listaTecnicaId())
+        ListaTecnica lista = listaTecnicaRepository
+                .buscarPorId(comando.listaTecnicaId())
                 .orElseThrow(() -> new ListaTecnicaNaoEncontradaException(comando.listaTecnicaId()));
 
         // quantidade do item ÷ base da lista × quantidade da ordem (ADR-0027)
@@ -46,12 +45,19 @@ public class ProjetarConsumoMaterial {
                     if (necessaria.signum() <= 0) {
                         throw new RegraDeNegocioException(
                                 ("Um componente da lista (base %s) arredonda para zero numa ordem de %d: "
-                                        + "aumente a quantidade da ordem.")
-                                        .formatted(lista.getQuantidadeBase().stripTrailingZeros().toPlainString(),
+                                                + "aumente a quantidade da ordem.")
+                                        .formatted(
+                                                lista.getQuantidadeBase()
+                                                        .stripTrailingZeros()
+                                                        .toPlainString(),
                                                 comando.quantidadeOrdem()));
                     }
-                    return ConsumoMaterial.projetar(comando.ordemProducaoId(), item.getMaterialComponenteId(),
-                            necessaria, item.getUnidadeDeMedida(), comando.usuario());
+                    return ConsumoMaterial.projetar(
+                            comando.ordemProducaoId(),
+                            item.getMaterialComponenteId(),
+                            necessaria,
+                            item.getUnidadeDeMedida(),
+                            comando.usuario());
                 })
                 .toList();
 

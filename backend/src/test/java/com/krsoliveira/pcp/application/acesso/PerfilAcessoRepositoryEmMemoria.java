@@ -4,7 +4,6 @@ import com.krsoliveira.pcp.domain.acesso.PerfilAcesso;
 import com.krsoliveira.pcp.domain.acesso.PerfilAcessoRepository;
 import com.krsoliveira.pcp.domain.acesso.Permissao;
 import com.krsoliveira.pcp.domain.auditoria.Assinatura;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -24,10 +23,24 @@ public class PerfilAcessoRepositoryEmMemoria implements PerfilAcessoRepository {
     private final List<PerfilAcesso> perfis = new ArrayList<>();
 
     public PerfilAcessoRepositoryEmMemoria() {
-        perfis.add(PerfilAcesso.reconstituir(ID_ADMINISTRADOR, "Administrador", "Todas as permissões.",
-                true, false, Set.of(), Assinatura.nova("sistema"), 0));
-        perfis.add(PerfilAcesso.reconstituir(ID_VISUALIZADOR, "Visualizador", "Só consulta.", false, true,
-                Set.of(Permissao.DASHBOARD_VISUALIZAR, Permissao.LISTA_VISUALIZAR_ATIVAS), Assinatura.nova("sistema"), 0));
+        perfis.add(PerfilAcesso.reconstituir(
+                ID_ADMINISTRADOR,
+                "Administrador",
+                "Todas as permissões.",
+                true,
+                false,
+                Set.of(),
+                Assinatura.nova("sistema"),
+                0));
+        perfis.add(PerfilAcesso.reconstituir(
+                ID_VISUALIZADOR,
+                "Visualizador",
+                "Só consulta.",
+                false,
+                true,
+                Set.of(Permissao.DASHBOARD_VISUALIZAR, Permissao.LISTA_VISUALIZAR_ATIVAS),
+                Assinatura.nova("sistema"),
+                0));
     }
 
     @Override
@@ -59,7 +72,9 @@ public class PerfilAcessoRepositoryEmMemoria implements PerfilAcessoRepository {
 
     @Override
     public List<PerfilAcesso> listarTodos() {
-        return perfis.stream().sorted(Comparator.comparing(p -> p.getNome().toLowerCase())).toList();
+        return perfis.stream()
+                .sorted(Comparator.comparing(p -> p.getNome().toLowerCase()))
+                .toList();
     }
 
     @Override

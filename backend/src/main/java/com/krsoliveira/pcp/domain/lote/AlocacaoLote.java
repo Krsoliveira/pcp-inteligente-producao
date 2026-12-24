@@ -21,8 +21,8 @@ public final class AlocacaoLote {
     private final String criadoPor;
     private final Instant criadoEm;
 
-    private AlocacaoLote(UUID id, UUID consumoMaterialId, UUID loteId, BigDecimal quantidade,
-                         String criadoPor, Instant criadoEm) {
+    private AlocacaoLote(
+            UUID id, UUID consumoMaterialId, UUID loteId, BigDecimal quantidade, String criadoPor, Instant criadoEm) {
         this.id = id;
         this.consumoMaterialId = consumoMaterialId;
         this.loteId = loteId;
@@ -32,20 +32,37 @@ public final class AlocacaoLote {
     }
 
     /** Só o {@link Lote} cria alocações — depois de validar material, status, validade e saldo. */
-    static AlocacaoLote registrar(UUID consumoMaterialId, UUID loteId, BigDecimal quantidade,
-                                  String usuario, Instant quando) {
+    static AlocacaoLote registrar(
+            UUID consumoMaterialId, UUID loteId, BigDecimal quantidade, String usuario, Instant quando) {
         return new AlocacaoLote(UUID.randomUUID(), consumoMaterialId, loteId, quantidade, usuario, quando);
     }
 
-    public static AlocacaoLote reconstituir(UUID id, UUID consumoMaterialId, UUID loteId,
-                                            BigDecimal quantidade, String criadoPor, Instant criadoEm) {
+    public static AlocacaoLote reconstituir(
+            UUID id, UUID consumoMaterialId, UUID loteId, BigDecimal quantidade, String criadoPor, Instant criadoEm) {
         return new AlocacaoLote(id, consumoMaterialId, loteId, quantidade, criadoPor, criadoEm);
     }
 
-    public UUID getId() { return id; }
-    public UUID getConsumoMaterialId() { return consumoMaterialId; }
-    public UUID getLoteId() { return loteId; }
-    public BigDecimal getQuantidade() { return quantidade; }
-    public String getCriadoPor() { return criadoPor; }
-    public Instant getCriadoEm() { return criadoEm; }
+    public UUID getId() {
+        return id;
+    }
+
+    public UUID getConsumoMaterialId() {
+        return consumoMaterialId;
+    }
+
+    public UUID getLoteId() {
+        return loteId;
+    }
+
+    public BigDecimal getQuantidade() {
+        return quantidade;
+    }
+
+    public String getCriadoPor() {
+        return criadoPor;
+    }
+
+    public Instant getCriadoEm() {
+        return criadoEm;
+    }
 }

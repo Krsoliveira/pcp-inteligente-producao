@@ -1,5 +1,9 @@
 package com.krsoliveira.pcp.application.notafiscal;
 
+import static com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria.USUARIO_TESTE;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria;
 import com.krsoliveira.pcp.application.fornecedor.FornecedorRepositoryEmMemoria;
 import com.krsoliveira.pcp.application.lote.LoteRepositoryEmMemoria;
@@ -12,18 +16,13 @@ import com.krsoliveira.pcp.domain.lote.Lote;
 import com.krsoliveira.pcp.domain.lote.StatusLote;
 import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.domain.material.TipoMaterial;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
-
-import static com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria.USUARIO_TESTE;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class RegistrarEntradaNotaFiscalTest {
 
@@ -36,7 +35,9 @@ class RegistrarEntradaNotaFiscalTest {
     private final LoteRepositoryEmMemoria lotes = new LoteRepositoryEmMemoria();
     private final NotaFiscalEntradaRepositoryEmMemoria notas = new NotaFiscalEntradaRepositoryEmMemoria();
     private final FornecedorRepositoryEmMemoria fornecedores = new FornecedorRepositoryEmMemoria()
-            .com("Aços Brasil Ltda", true).com("AÇOS BRASIL LTDA", true).com("Metalúrgica Sul", true)
+            .com("Aços Brasil Ltda", true)
+            .com("AÇOS BRASIL LTDA", true)
+            .com("Metalúrgica Sul", true)
             .com("Aços Antigos", false);
     private final TrilhaDeAuditoriaEmMemoria trilha = new TrilhaDeAuditoriaEmMemoria();
     private final RegistrarEntradaNotaFiscal casoDeUso =
@@ -57,20 +58,20 @@ class RegistrarEntradaNotaFiscalTest {
     }
 
     private RegistrarEntradaNotaFiscal.Item item(UUID materialId, String numeroLote) {
-        return new RegistrarEntradaNotaFiscal.Item(materialId, new BigDecimal("500.0000"), numeroLote,
-                FABRICACAO, VALIDADE);
+        return new RegistrarEntradaNotaFiscal.Item(
+                materialId, new BigDecimal("500.0000"), numeroLote, FABRICACAO, VALIDADE);
     }
 
-    private RegistrarEntradaNotaFiscal.Comando comando(String fornecedor, String numero,
-                                                       RegistrarEntradaNotaFiscal.Item... itens) {
+    private RegistrarEntradaNotaFiscal.Comando comando(
+            String fornecedor, String numero, RegistrarEntradaNotaFiscal.Item... itens) {
         return new RegistrarEntradaNotaFiscal.Comando(fornecedor, numero, EMISSAO, RECEBIMENTO, List.of(itens));
     }
 
     @Test
     @DisplayName("registra a nota e um lote DISPONIVEL por item, ligado à nota")
     void registraNotaComItens() {
-        var resultado = casoDeUso.executar(comando(" Aços Brasil Ltda ", " 12345 ",
-                item(aco.getId(), " ab-2609/01 "), item(tinta.getId(), "T-77")));
+        var resultado = casoDeUso.executar(comando(
+                " Aços Brasil Ltda ", " 12345 ", item(aco.getId(), " ab-2609/01 "), item(tinta.getId(), "T-77")));
 
         var nota = resultado.nota();
         assertThat(nota.getFornecedor()).isEqualTo("Aços Brasil Ltda");
@@ -90,17 +91,21 @@ class RegistrarEntradaNotaFiscalTest {
     @Test
     @DisplayName("registra a entrada de cada lote e a nota na trilha de auditoria")
     void registraEventos() {
-        var resultado = casoDeUso.executar(comando("Aços Brasil Ltda", "12345",
-                item(aco.getId(), "L1"), item(tinta.getId(), "L2")));
+        var resultado = casoDeUso.executar(
+                comando("Aços Brasil Ltda", "12345", item(aco.getId(), "L1"), item(tinta.getId(), "L2")));
 
         assertThat(trilha.eventos()).hasSize(3);
-        assertThat(trilha.eventos()).filteredOn(e -> e.getTipoEntidade() == TipoEntidade.LOTE)
-                .hasSize(2).allSatisfy(e -> assertThat(e.getAcao()).isEqualTo(AcaoAuditoria.ENTRADA_REGISTRADA));
+        assertThat(trilha.eventos())
+                .filteredOn(e -> e.getTipoEntidade() == TipoEntidade.LOTE)
+                .hasSize(2)
+                .allSatisfy(e -> assertThat(e.getAcao()).isEqualTo(AcaoAuditoria.ENTRADA_REGISTRADA));
         assertThat(trilha.eventos()).last().satisfies(e -> {
             assertThat(e.getTipoEntidade()).isEqualTo(TipoEntidade.NOTA_FISCAL);
             assertThat(e.getEntidadeId()).isEqualTo(resultado.nota().getId());
             assertThat(e.getReferencia()).isEqualTo("12345");
-            assertThat(e.getDetalhes()).containsEntry("fornecedor", "Aços Brasil Ltda").containsEntry("itens", 2);
+            assertThat(e.getDetalhes())
+                    .containsEntry("fornecedor", "Aços Brasil Ltda")
+                    .containsEntry("itens", 2);
             assertThat(e.getDetalhes().get("lotes").toString()).contains("110000001", "lote L1");
         });
     }
@@ -151,8 +156,8 @@ class RegistrarEntradaNotaFiscalTest {
     @Test
     @DisplayName("o mesmo lote do mesmo material não pode repetir dentro da nota")
     void loteRepetidoNaNota() {
-        assertThatThrownBy(() -> casoDeUso.executar(comando("Aços Brasil Ltda", "12345",
-                item(aco.getId(), "L1"), item(aco.getId(), "L1"))))
+        assertThatThrownBy(() -> casoDeUso.executar(
+                        comando("Aços Brasil Ltda", "12345", item(aco.getId(), "L1"), item(aco.getId(), "L1"))))
                 .isInstanceOf(RegraDeNegocioException.class)
                 .hasMessageContaining("se repete");
     }
@@ -169,8 +174,8 @@ class RegistrarEntradaNotaFiscalTest {
     @Test
     @DisplayName("somente matéria-prima entra por nota fiscal")
     void somenteMateriaPrima() {
-        assertThatThrownBy(() -> casoDeUso.executar(comando("Aços Brasil Ltda", "12345",
-                item(semiacabado.getId(), "L1"))))
+        assertThatThrownBy(
+                        () -> casoDeUso.executar(comando("Aços Brasil Ltda", "12345", item(semiacabado.getId(), "L1"))))
                 .isInstanceOf(RegraDeNegocioException.class)
                 .hasMessageContaining("matéria-prima");
     }
@@ -178,16 +183,16 @@ class RegistrarEntradaNotaFiscalTest {
     @Test
     @DisplayName("material inexistente é rejeitado")
     void materialInexistente() {
-        assertThatThrownBy(() -> casoDeUso.executar(comando("Aços Brasil Ltda", "12345",
-                item(UUID.randomUUID(), "L1"))))
+        assertThatThrownBy(
+                        () -> casoDeUso.executar(comando("Aços Brasil Ltda", "12345", item(UUID.randomUUID(), "L1"))))
                 .isInstanceOf(MaterialNaoEncontradoException.class);
     }
 
     @Test
     @DisplayName("recebimento anterior à emissão é rejeitado")
     void recebimentoAntesDaEmissao() {
-        assertThatThrownBy(() -> casoDeUso.executar(new RegistrarEntradaNotaFiscal.Comando("Aços Brasil Ltda",
-                "12345", RECEBIMENTO, EMISSAO, List.of(item(aco.getId(), "L1")))))
+        assertThatThrownBy(() -> casoDeUso.executar(new RegistrarEntradaNotaFiscal.Comando(
+                        "Aços Brasil Ltda", "12345", RECEBIMENTO, EMISSAO, List.of(item(aco.getId(), "L1")))))
                 .isInstanceOf(RegraDeNegocioException.class)
                 .hasMessageContaining("anterior à emissão");
     }

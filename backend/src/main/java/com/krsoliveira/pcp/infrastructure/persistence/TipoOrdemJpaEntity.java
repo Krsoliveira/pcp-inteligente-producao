@@ -6,7 +6,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-
 import java.time.Instant;
 import java.util.UUID;
 
@@ -72,7 +71,14 @@ public class TipoOrdemJpaEntity {
     }
 
     public TipoOrdem paraDominio() {
-        return TipoOrdem.reconstituir(id, nome, descricao, cor, sigla, conversao,
-                new Assinatura(criadoPor, criadoEm, atualizadoPor, atualizadoEm), versao);
+        return TipoOrdem.reconstituir(
+                id,
+                nome,
+                descricao,
+                cor,
+                sigla,
+                conversao,
+                new Assinatura(criadoPor, criadoEm, atualizadoPor, atualizadoEm),
+                versao);
     }
 }

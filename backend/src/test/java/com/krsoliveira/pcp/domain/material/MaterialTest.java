@@ -1,17 +1,16 @@
 package com.krsoliveira.pcp.domain.material;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
+import java.math.BigDecimal;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
-
-import java.math.BigDecimal;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Testes unitários do domínio — JUnit puro, sem Spring, sem banco.
@@ -43,8 +42,7 @@ class MaterialTest {
         @Test
         @DisplayName("rejeita código em branco")
         void rejeitaCodigoEmBranco() {
-            assertThatThrownBy(() ->
-                    Material.criar("  ", "Descrição", TipoMaterial.MATERIA_PRIMA, "kg", USUARIO))
+            assertThatThrownBy(() -> Material.criar("  ", "Descrição", TipoMaterial.MATERIA_PRIMA, "kg", USUARIO))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("código");
         }
@@ -52,8 +50,8 @@ class MaterialTest {
         @Test
         @DisplayName("rejeita código fora da faixa do tipo")
         void rejeitaCodigoForaDaFaixa() {
-            assertThatThrownBy(() ->
-                    Material.criar("103000001", "Descrição", TipoMaterial.MATERIA_PRIMA, "kg", USUARIO))
+            assertThatThrownBy(
+                            () -> Material.criar("103000001", "Descrição", TipoMaterial.MATERIA_PRIMA, "kg", USUARIO))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("faixa");
         }
@@ -61,8 +59,7 @@ class MaterialTest {
         @Test
         @DisplayName("rejeita descrição em branco")
         void rejeitaDescricaoEmBranco() {
-            assertThatThrownBy(() ->
-                    Material.criar("105000001", "", TipoMaterial.SEMIACABADO, "m", USUARIO))
+            assertThatThrownBy(() -> Material.criar("105000001", "", TipoMaterial.SEMIACABADO, "m", USUARIO))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("descrição");
         }
@@ -70,8 +67,7 @@ class MaterialTest {
         @Test
         @DisplayName("rejeita tipo nulo")
         void rejeitaTipoNulo() {
-            assertThatThrownBy(() ->
-                    Material.criar("103000001", "Descrição", null, "un", USUARIO))
+            assertThatThrownBy(() -> Material.criar("103000001", "Descrição", null, "un", USUARIO))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("tipo");
         }
@@ -79,8 +75,8 @@ class MaterialTest {
         @Test
         @DisplayName("rejeita unidade de medida em branco")
         void rejeitaUnidadeEmBranco() {
-            assertThatThrownBy(() ->
-                    Material.criar("103000001", "Descrição", TipoMaterial.PRODUTO_ACABADO, "  ", USUARIO))
+            assertThatThrownBy(
+                            () -> Material.criar("103000001", "Descrição", TipoMaterial.PRODUTO_ACABADO, "  ", USUARIO))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("unidade");
         }
@@ -110,7 +106,8 @@ class MaterialTest {
         @CsvSource({"99.9999, true", "100, false", "100.0000, false", "100.0001, false", "0, true"})
         @DisplayName("CA-03, CA-05: abaixo é só menor que o mínimo; sem mínimo nunca está abaixo")
         void abaixoDoMinimo(BigDecimal saldo, boolean esperado) {
-            assertThat(material.comEstoqueMinimo(new BigDecimal("100"), USUARIO).estaAbaixoDoMinimo(saldo)).isEqualTo(esperado);
+            assertThat(material.comEstoqueMinimo(new BigDecimal("100"), USUARIO).estaAbaixoDoMinimo(saldo))
+                    .isEqualTo(esperado);
             assertThat(material.estaAbaixoDoMinimo(saldo)).isFalse();
         }
 
@@ -118,7 +115,8 @@ class MaterialTest {
         @ValueSource(strings = {"0.0001", "99999999.9999", "1.50000"})
         @DisplayName("CA-02: aceita de 0,0001 a 99.999.999,9999")
         void limitesAceitos(String quantidade) {
-            assertThat(material.comEstoqueMinimo(new BigDecimal(quantidade), USUARIO).getEstoqueMinimo())
+            assertThat(material.comEstoqueMinimo(new BigDecimal(quantidade), USUARIO)
+                            .getEstoqueMinimo())
                     .isEqualByComparingTo(quantidade);
         }
 
@@ -127,7 +125,8 @@ class MaterialTest {
         @DisplayName("CA-02: recusa zero, negativo, mais de 4 casas e mais de 8 dígitos inteiros")
         void recusaInvalido(String quantidade) {
             assertThatThrownBy(() -> material.comEstoqueMinimo(new BigDecimal(quantidade), USUARIO))
-                    .isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("O estoque mínimo");
+                    .isInstanceOf(RegraDeNegocioException.class)
+                    .hasMessageContaining("O estoque mínimo");
         }
     }
 

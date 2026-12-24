@@ -1,20 +1,19 @@
 package com.krsoliveira.pcp.infrastructure.security;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.sun.management.ThreadMXBean;
 import io.jsonwebtoken.JwtBuilder;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
+import java.lang.management.ManagementFactory;
+import java.security.KeyPair;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-
-import java.lang.management.ManagementFactory;
-import java.security.KeyPair;
-import java.util.stream.Stream;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * CVE-2026-142242: o JJWT descompacta sem limite o token criptografado (JWE), e um token pequeno pode esgotar a memória.
@@ -32,9 +31,15 @@ class TokenCompactadoTest {
 
     static Stream<String> tokensDeQuemNaoTemAChave() {
         return Stream.of(
-                compactado().encryptWith(PAR_RSA.getPublic(), Jwts.KEY.RSA_OAEP_256, Jwts.ENC.A256GCM).compact(),
-                compactado().encryptWith(Jwts.KEY.A256KW.key().build(), Jwts.KEY.A256KW, Jwts.ENC.A256GCM).compact(),
-                compactado().encryptWith(Jwts.ENC.A256GCM.key().build(), Jwts.ENC.A256GCM).compact(),
+                compactado()
+                        .encryptWith(PAR_RSA.getPublic(), Jwts.KEY.RSA_OAEP_256, Jwts.ENC.A256GCM)
+                        .compact(),
+                compactado()
+                        .encryptWith(Jwts.KEY.A256KW.key().build(), Jwts.KEY.A256KW, Jwts.ENC.A256GCM)
+                        .compact(),
+                compactado()
+                        .encryptWith(Jwts.ENC.A256GCM.key().build(), Jwts.ENC.A256GCM)
+                        .compact(),
                 compactado().signWith(Jwts.SIG.HS256.key().build()).compact(),
                 compactado().compact());
     }
@@ -45,8 +50,8 @@ class TokenCompactadoTest {
     void recusadoSemDescompactar(String token) {
         jwtService.gerarToken("aquecimento@teste.local", null);
 
-        long alocada = memoriaAlocadaPor(() ->
-                assertThatThrownBy(() -> jwtService.extrairEmail(token)).isInstanceOf(JwtException.class));
+        long alocada = memoriaAlocadaPor(
+                () -> assertThatThrownBy(() -> jwtService.extrairEmail(token)).isInstanceOf(JwtException.class));
 
         assertThat(alocada).isLessThan(LIMITE_DA_RECUSA);
     }
@@ -54,10 +59,12 @@ class TokenCompactadoTest {
     @Test
     @DisplayName("controle: quem configura a chave de decifrar abre o conteúdo inteiro, e a medição enxerga isso")
     void medicaoEnxergaADescompactacao() {
-        String token = compactado().encryptWith(PAR_RSA.getPublic(), Jwts.KEY.RSA_OAEP_256, Jwts.ENC.A256GCM).compact();
+        String token = compactado()
+                .encryptWith(PAR_RSA.getPublic(), Jwts.KEY.RSA_OAEP_256, Jwts.ENC.A256GCM)
+                .compact();
 
-        long alocada = memoriaAlocadaPor(() ->
-                Jwts.parser().decryptWith(PAR_RSA.getPrivate()).build().parseEncryptedContent(token));
+        long alocada = memoriaAlocadaPor(
+                () -> Jwts.parser().decryptWith(PAR_RSA.getPrivate()).build().parseEncryptedContent(token));
 
         assertThat(alocada).isGreaterThan(TAMANHO_ABERTO);
     }

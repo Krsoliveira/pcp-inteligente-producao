@@ -6,7 +6,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
-
 import java.util.UUID;
 
 /**
@@ -16,16 +15,13 @@ import java.util.UUID;
  * @param versao a versão que a tela leu. Se não for mais a atual, a alteração é recusada com 409 (ADR-0034).
  */
 public record EditarFornecedorRequest(
-
         @NotBlank(message = "nome é obrigatório")
         @Size(max = Fornecedor.TAMANHO_MAXIMO_DO_NOME, message = "nome deve ter no máximo 150 caracteres")
         String nome,
 
-        @CnpjValido
-        String cnpj,
+        @CnpjValido String cnpj,
 
-        @NotNull(message = "versão é obrigatória")
-        @PositiveOrZero(message = "versão inválida")
+        @NotNull(message = "versão é obrigatória") @PositiveOrZero(message = "versão inválida")
         Long versao) {
 
     public EditarFornecedor.Comando paraComando(UUID id) {

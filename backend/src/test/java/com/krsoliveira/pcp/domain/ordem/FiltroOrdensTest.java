@@ -1,13 +1,12 @@
 package com.krsoliveira.pcp.domain.ordem;
 
-import com.krsoliveira.pcp.domain.RegraDeNegocioException;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
-import java.time.LocalDate;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.krsoliveira.pcp.domain.RegraDeNegocioException;
+import java.time.LocalDate;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class FiltroOrdensTest {
 
@@ -41,8 +40,10 @@ class FiltroOrdensTest {
     @Test
     @DisplayName("período com um só limite ou com datas iguais é válido")
     void periodoValido() {
-        assertThat(new FiltroOrdens(null, null, LocalDate.of(2026, 9, 1), null).de()).isEqualTo(LocalDate.of(2026, 9, 1));
-        assertThat(new FiltroOrdens(null, null, null, LocalDate.of(2026, 9, 1)).ate()).isEqualTo(LocalDate.of(2026, 9, 1));
+        assertThat(new FiltroOrdens(null, null, LocalDate.of(2026, 9, 1), null).de())
+                .isEqualTo(LocalDate.of(2026, 9, 1));
+        assertThat(new FiltroOrdens(null, null, null, LocalDate.of(2026, 9, 1)).ate())
+                .isEqualTo(LocalDate.of(2026, 9, 1));
         assertThat(new FiltroOrdens(null, null, LocalDate.of(2026, 9, 1), LocalDate.of(2026, 9, 1)).ate())
                 .isEqualTo(LocalDate.of(2026, 9, 1));
     }

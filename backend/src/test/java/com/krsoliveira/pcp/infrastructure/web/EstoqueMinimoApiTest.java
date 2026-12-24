@@ -1,9 +1,21 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
 import com.krsoliveira.pcp.ComApiDeTeste;
 import com.krsoliveira.pcp.ComFornecedoresDeTeste;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.RepeatedTest;
@@ -18,28 +30,15 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.Callable;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
-
-import static org.assertj.core.api.Assertions.assertThat;
-
 /** Estoque mínimo do material pela API, com PostgreSQL real: contrato, permissão, trilha e edição simultânea. */
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
-                "app.admin.nome=Administrador de Teste",
-                "app.admin.email=admin@pcp.com",
-                "app.admin.senha=Senha@123",
-                "pcp.seguranca.rate-limit.login=1000",
-                "pcp.seguranca.rate-limit.trocar-senha=1000"
+            "app.admin.nome=Administrador de Teste",
+            "app.admin.email=admin@pcp.com",
+            "app.admin.senha=Senha@123",
+            "pcp.seguranca.rate-limit.login=1000",
+            "pcp.seguranca.rate-limit.trocar-senha=1000"
         })
 @BancoDeTesteIsolado
 @ComFornecedoresDeTeste
@@ -72,17 +71,29 @@ class EstoqueMinimoApiTest {
         String material = novoMaterial();
         assertThat(ler(material)).containsEntry("estoqueMinimo", null).containsEntry("versao", 0);
 
-        assertThat(definir(admin, material, 1500.5, 0).getBody()).containsEntry("estoqueMinimo", 1500.5).containsEntry("versao", 1);
-        assertThat(ler(material)).containsEntry("estoqueMinimo", 1500.5).containsEntry("atualizadoPor", "admin@pcp.com");
+        assertThat(definir(admin, material, 1500.5, 0).getBody())
+                .containsEntry("estoqueMinimo", 1500.5)
+                .containsEntry("versao", 1);
+        assertThat(ler(material))
+                .containsEntry("estoqueMinimo", 1500.5)
+                .containsEntry("atualizadoPor", "admin@pcp.com");
         assertThat(definir(admin, material, 1500.5, 1).getBody()).containsEntry("versao", 1);
-        assertThat(definir(admin, material, null, 1).getBody()).containsEntry("estoqueMinimo", null).containsEntry("versao", 2);
+        assertThat(definir(admin, material, null, 1).getBody())
+                .containsEntry("estoqueMinimo", null)
+                .containsEntry("versao", 2);
 
-        var eventos = (List<Map<String, Object>>) chamar(admin, HttpMethod.GET,
-                "/api/v1/auditoria/eventos?tipoEntidade=MATERIAL&entidadeId=" + material + "&ordem=ANTIGOS_PRIMEIRO", null)
-                .getBody().get("itens");
+        var eventos = (List<Map<String, Object>>) chamar(
+                        admin,
+                        HttpMethod.GET,
+                        "/api/v1/auditoria/eventos?tipoEntidade=MATERIAL&entidadeId=" + material
+                                + "&ordem=ANTIGOS_PRIMEIRO",
+                        null)
+                .getBody()
+                .get("itens");
         assertThat(eventos).extracting(e -> e.get("acao")).containsExactly("CRIADO", "ALTERADO", "ALTERADO");
         assertThat(((Map<String, Map<String, Object>>) eventos.get(1).get("detalhes")).get("estoqueMinimo"))
-                .containsEntry("de", null).containsEntry("para", "1500.5");
+                .containsEntry("de", null)
+                .containsEntry("para", "1500.5");
     }
 
     @Test
@@ -91,13 +102,19 @@ class EstoqueMinimoApiTest {
         String material = novoMaterial();
 
         for (Object invalido : List.of(0, -1, 1.00001, 100_000_000, "muito")) {
-            assertThat(definir(admin, material, invalido, 0).getStatusCode().value()).as("%s", invalido).isEqualTo(400);
+            assertThat(definir(admin, material, invalido, 0).getStatusCode().value())
+                    .as("%s", invalido)
+                    .isEqualTo(400);
         }
         assertThat(definir(admin, material, 10, null).getStatusCode().value()).isEqualTo(400);
-        assertThat(definir(admin, "00000000-0000-0000-0000-000000000009", 10, 0).getStatusCode().value()).isEqualTo(404);
+        assertThat(definir(admin, "00000000-0000-0000-0000-000000000009", 10, 0)
+                        .getStatusCode()
+                        .value())
+                .isEqualTo(404);
 
         assertThat(ler(material)).containsEntry("estoqueMinimo", null).containsEntry("versao", 0);
-        assertThat(definir(admin, material, 99999999.9999, 0).getStatusCode().value()).isEqualTo(200);
+        assertThat(definir(admin, material, 99999999.9999, 0).getStatusCode().value())
+                .isEqualTo(200);
     }
 
     @Test
@@ -105,16 +122,30 @@ class EstoqueMinimoApiTest {
     void permissoes() {
         String material = novoMaterial();
 
-        assertThat(rest.exchange(MATERIAIS + "/" + material + "/estoque-minimo", HttpMethod.PUT,
-                new HttpEntity<>(Map.of("quantidade", 1, "versao", 0), json()), Map.class).getStatusCode().value()).isEqualTo(401);
+        assertThat(rest.exchange(
+                                MATERIAIS + "/" + material + "/estoque-minimo",
+                                HttpMethod.PUT,
+                                new HttpEntity<>(Map.of("quantidade", 1, "versao", 0), json()),
+                                Map.class)
+                        .getStatusCode()
+                        .value())
+                .isEqualTo(401);
         for (String outra : List.of("MATERIAL_CADASTRAR", "MATERIAL_VISUALIZAR", "ESTOQUE_VISUALIZAR")) {
-            assertThat(definir(usuarioCom(outra), material, 10, 0).getStatusCode().value()).as(outra).isEqualTo(403);
+            assertThat(definir(usuarioCom(outra), material, 10, 0)
+                            .getStatusCode()
+                            .value())
+                    .as(outra)
+                    .isEqualTo(403);
         }
-        assertThat(definir(usuarioCom("MATERIAL_DEFINIR_ESTOQUE_MINIMO"), material, 10, 0).getStatusCode().value()).isEqualTo(200);
+        assertThat(definir(usuarioCom("MATERIAL_DEFINIR_ESTOQUE_MINIMO"), material, 10, 0)
+                        .getStatusCode()
+                        .value())
+                .isEqualTo(200);
     }
 
     @Test
-    @DisplayName("CA-03 a CA-06: a consulta mostra o mínimo; bloqueado e vencido não contam; filtro e resumo têm o mesmo total")
+    @DisplayName(
+            "CA-03 a CA-06: a consulta mostra o mínimo; bloqueado e vencido não contam; filtro e resumo têm o mesmo total")
     void consultaDoEstoque() {
         String justo = materialComLotes("Consulta justo", Map.of("J1", 100));
         String falta = materialComLotes("Consulta falta", Map.of("F1", 99.9999));
@@ -128,19 +159,31 @@ class EstoqueMinimoApiTest {
         }
         String semMinimo = material("Consulta sem mínimo");
 
-        assertThat(abaixo("&busca=consulta")).extracting(i -> i.get("materialId"))
+        assertThat(abaixo("&busca=consulta"))
+                .extracting(i -> i.get("materialId"))
                 .containsExactlyInAnyOrder(falta, bloqueado, vencido, semLote);
         assertThat(abaixo("&busca=consulta&somenteComSaldo=true")).hasSize(3);
         assertThat(abaixo("&busca=consulta&tipo=PRODUTO_ACABADO")).isEmpty();
 
         Map<String, Object> noEstoque = estoque("?busca=consulta bloqueado").getFirst();
-        assertThat(noEstoque).containsEntry("estoqueMinimo", 100.0).containsEntry("abaixoDoMinimo", true)
-                .containsEntry("versaoDoMaterial", 1).containsEntry("saldoDisponivel", 80.0).containsEntry("saldoIndisponivel", 50.0);
-        assertThat(estoque("?busca=consulta sem mínimo").getFirst()).containsEntry("materialId", semMinimo)
-                .containsEntry("estoqueMinimo", null).containsEntry("abaixoDoMinimo", false).containsEntry("versaoDoMaterial", 0);
+        assertThat(noEstoque)
+                .containsEntry("estoqueMinimo", 100.0)
+                .containsEntry("abaixoDoMinimo", true)
+                .containsEntry("versaoDoMaterial", 1)
+                .containsEntry("saldoDisponivel", 80.0)
+                .containsEntry("saldoIndisponivel", 50.0);
+        assertThat(estoque("?busca=consulta sem mínimo").getFirst())
+                .containsEntry("materialId", semMinimo)
+                .containsEntry("estoqueMinimo", null)
+                .containsEntry("abaixoDoMinimo", false)
+                .containsEntry("versaoDoMaterial", 0);
 
-        assertThat(chamar(admin, HttpMethod.GET, ESTOQUE + "/resumo", null).getBody().get("materiaisAbaixoDoMinimo"))
-                .isEqualTo(chamar(admin, HttpMethod.GET, ESTOQUE + "/pesquisa?abaixoDoMinimo=true&tamanho=1", null).getBody().get("total"));
+        assertThat(chamar(admin, HttpMethod.GET, ESTOQUE + "/resumo", null)
+                        .getBody()
+                        .get("materiaisAbaixoDoMinimo"))
+                .isEqualTo(chamar(admin, HttpMethod.GET, ESTOQUE + "/pesquisa?abaixoDoMinimo=true&tamanho=1", null)
+                        .getBody()
+                        .get("total"));
     }
 
     @RepeatedTest(REPETICOES)
@@ -151,7 +194,9 @@ class EstoqueMinimoApiTest {
         var respostas = emParalelo(() -> definir(admin, material, 10, 0), () -> definir(admin, material, 20, 0));
 
         assertThat(status(respostas)).containsExactlyInAnyOrder(200, 409);
-        assertThat(respostas).filteredOn(r -> r.getStatusCode().value() == 409).singleElement()
+        assertThat(respostas)
+                .filteredOn(r -> r.getStatusCode().value() == 409)
+                .singleElement()
                 .satisfies(r -> assertThat(r.getBody()).containsEntry("codigo", "EDICAO_CONCORRENTE"));
         assertThat(ler(material)).containsEntry("versao", 1);
     }
@@ -163,16 +208,38 @@ class EstoqueMinimoApiTest {
     }
 
     private String material(String descricao) {
-        return id(post(admin, MATERIAIS, Map.of("descricao", descricao, "tipo", "MATERIA_PRIMA", "unidadeDeMedida", "kg")));
+        return id(post(
+                admin, MATERIAIS, Map.of("descricao", descricao, "tipo", "MATERIA_PRIMA", "unidadeDeMedida", "kg")));
     }
 
     private String materialComLotes(String descricao, Map<String, Number> quantidadePorLote) {
         String material = material(descricao);
-        id(post(admin, "/api/v1/notas-fiscais", Map.of("fornecedor", "Fornecedor", "numero", "NF " + descricao,
-                "dataEmissao", "2026-08-01", "dataRecebimento", "2026-08-02",
-                "itens", quantidadePorLote.entrySet().stream().map(lote -> Map.of("materialId", material,
-                        "numeroLote", lote.getKey(), "quantidade", lote.getValue(),
-                        "dataFabricacao", "2026-08-01", "dataValidade", "2099-08-01")).toList())));
+        id(post(
+                admin,
+                "/api/v1/notas-fiscais",
+                Map.of(
+                        "fornecedor",
+                        "Fornecedor",
+                        "numero",
+                        "NF " + descricao,
+                        "dataEmissao",
+                        "2026-08-01",
+                        "dataRecebimento",
+                        "2026-08-02",
+                        "itens",
+                        quantidadePorLote.entrySet().stream()
+                                .map(lote -> Map.of(
+                                        "materialId",
+                                        material,
+                                        "numeroLote",
+                                        lote.getKey(),
+                                        "quantidade",
+                                        lote.getValue(),
+                                        "dataFabricacao",
+                                        "2026-08-01",
+                                        "dataValidade",
+                                        "2099-08-01"))
+                                .toList())));
         return material;
     }
 
@@ -181,7 +248,9 @@ class EstoqueMinimoApiTest {
     }
 
     private List<Map<String, Object>> estoque(String consulta) {
-        return (List<Map<String, Object>>) chamar(admin, HttpMethod.GET, ESTOQUE + "/pesquisa" + consulta, null).getBody().get("itens");
+        return (List<Map<String, Object>>) chamar(admin, HttpMethod.GET, ESTOQUE + "/pesquisa" + consulta, null)
+                .getBody()
+                .get("itens");
     }
 
     private Map<String, Object> ler(String material) {
@@ -201,22 +270,36 @@ class EstoqueMinimoApiTest {
 
     /** Token de um usuário novo cujo perfil só tem a permissão informada. */
     private String usuarioCom(String permissao) {
-        String perfil = (String) post(admin, "/api/v1/acessos/perfis",
-                Map.of("nome", "Só " + permissao, "descricao", "", "permissoes", List.of(permissao))).getBody().get("id");
+        String perfil = (String) post(
+                        admin,
+                        "/api/v1/acessos/perfis",
+                        Map.of("nome", "Só " + permissao, "descricao", "", "permissoes", List.of(permissao)))
+                .getBody()
+                .get("id");
         String email = permissao.toLowerCase() + "@pcp.com";
-        post(admin, "/api/v1/acessos/usuarios", Map.of("nome", "Operador", "email", email, "senhaProvisoria", SENHA, "perfilId", perfil));
-        chamar(entrar(email, SENHA), HttpMethod.PUT, "/api/v1/acessos/minha-senha",
+        post(
+                admin,
+                "/api/v1/acessos/usuarios",
+                Map.of("nome", "Operador", "email", email, "senhaProvisoria", SENHA, "perfilId", perfil));
+        chamar(
+                entrar(email, SENHA),
+                HttpMethod.PUT,
+                "/api/v1/acessos/minha-senha",
                 Map.of("senhaAtual", SENHA, "novaSenha", SENHA + "!nova"));
         return entrar(email, SENHA + "!nova");
     }
 
     private String entrar(String email, String senha) {
-        return (String) rest.postForEntity("/api/v1/auth/login", new HttpEntity<>(Map.of("email", email, "senha", senha), json()),
-                Map.class).getBody().get("token");
+        return (String) rest.postForEntity(
+                        "/api/v1/auth/login",
+                        new HttpEntity<>(Map.of("email", email, "senha", senha), json()),
+                        Map.class)
+                .getBody()
+                .get("token");
     }
 
-    private static List<ResponseEntity<Map>> emParalelo(Callable<ResponseEntity<Map>> primeira, Callable<ResponseEntity<Map>> segunda)
-            throws Exception {
+    private static List<ResponseEntity<Map>> emParalelo(
+            Callable<ResponseEntity<Map>> primeira, Callable<ResponseEntity<Map>> segunda) throws Exception {
         ExecutorService pool = Executors.newFixedThreadPool(2);
         try {
             CountDownLatch largada = new CountDownLatch(1);
@@ -228,7 +311,8 @@ class EstoqueMinimoApiTest {
                 }));
             }
             largada.countDown();
-            return List.of(futuros.get(0).get(30, TimeUnit.SECONDS), futuros.get(1).get(30, TimeUnit.SECONDS));
+            return List.of(
+                    futuros.get(0).get(30, TimeUnit.SECONDS), futuros.get(1).get(30, TimeUnit.SECONDS));
         } finally {
             pool.shutdownNow();
         }
@@ -243,7 +327,9 @@ class EstoqueMinimoApiTest {
     }
 
     private static String id(ResponseEntity<?> resposta) {
-        assertThat(resposta.getStatusCode().value()).as(String.valueOf(resposta.getBody())).isEqualTo(201);
+        assertThat(resposta.getStatusCode().value())
+                .as(String.valueOf(resposta.getBody()))
+                .isEqualTo(201);
         String caminho = resposta.getHeaders().getLocation().getPath();
         return caminho.substring(caminho.lastIndexOf('/') + 1);
     }

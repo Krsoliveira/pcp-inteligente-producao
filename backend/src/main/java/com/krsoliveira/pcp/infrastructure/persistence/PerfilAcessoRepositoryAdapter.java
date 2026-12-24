@@ -2,11 +2,10 @@ package com.krsoliveira.pcp.infrastructure.persistence;
 
 import com.krsoliveira.pcp.domain.acesso.PerfilAcesso;
 import com.krsoliveira.pcp.domain.acesso.PerfilAcessoRepository;
-import org.springframework.stereotype.Repository;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.stereotype.Repository;
 
 /** Adaptador: implementa a porta {@link PerfilAcessoRepository} com Spring Data JPA. */
 @Repository
@@ -45,7 +44,9 @@ public class PerfilAcessoRepositoryAdapter implements PerfilAcessoRepository {
 
     @Override
     public List<PerfilAcesso> listarTodos() {
-        return springData.findAllByOrderByNomeAsc().stream().map(PerfilAcessoJpaEntity::paraDominio).toList();
+        return springData.findAllByOrderByNomeAsc().stream()
+                .map(PerfilAcessoJpaEntity::paraDominio)
+                .toList();
     }
 
     @Override

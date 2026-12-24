@@ -3,7 +3,6 @@ package com.krsoliveira.pcp.infrastructure.web.dto;
 import com.krsoliveira.pcp.domain.lista.ComparacaoDeVersoes;
 import com.krsoliveira.pcp.domain.lista.ListaTecnica;
 import com.krsoliveira.pcp.domain.lista.StatusListaTecnica;
-
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
@@ -19,22 +18,40 @@ public record ComparacaoDeVersoesResponse(
         List<ItemComparadoResponse> adicionados,
         List<ItemComparadoResponse> removidos,
         List<ItemComparadoResponse> alterados,
-        List<ItemComparadoResponse> iguais
-) {
-    public record VersaoResumo(UUID id, UUID listaId, UUID materialId, String versao, BigDecimal quantidadeBase,
-                               StatusListaTecnica status, String numeroLista) {
+        List<ItemComparadoResponse> iguais) {
+    public record VersaoResumo(
+            UUID id,
+            UUID listaId,
+            UUID materialId,
+            String versao,
+            BigDecimal quantidadeBase,
+            StatusListaTecnica status,
+            String numeroLista) {
         static VersaoResumo de(ListaTecnica lista) {
-            return new VersaoResumo(lista.getId(), lista.getListaId(), lista.getMaterialId(),
-                    lista.getVersao(), lista.getQuantidadeBase(), lista.getStatus(), lista.getNumeroFormatado());
+            return new VersaoResumo(
+                    lista.getId(),
+                    lista.getListaId(),
+                    lista.getMaterialId(),
+                    lista.getVersao(),
+                    lista.getQuantidadeBase(),
+                    lista.getStatus(),
+                    lista.getNumeroFormatado());
         }
     }
 
-    public record ItemComparadoResponse(UUID materialComponenteId,
-                                        BigDecimal quantidadeA, String unidadeA,
-                                        BigDecimal quantidadeB, String unidadeB) {
+    public record ItemComparadoResponse(
+            UUID materialComponenteId,
+            BigDecimal quantidadeA,
+            String unidadeA,
+            BigDecimal quantidadeB,
+            String unidadeB) {
         static ItemComparadoResponse de(ComparacaoDeVersoes.ItemComparado item) {
-            return new ItemComparadoResponse(item.materialComponenteId(), item.quantidadeA(), item.unidadeA(),
-                    item.quantidadeB(), item.unidadeB());
+            return new ItemComparadoResponse(
+                    item.materialComponenteId(),
+                    item.quantidadeA(),
+                    item.unidadeA(),
+                    item.quantidadeB(),
+                    item.unidadeB());
         }
     }
 

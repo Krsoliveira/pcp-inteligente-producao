@@ -1,16 +1,15 @@
 package com.krsoliveira.pcp.domain.lista;
 
-import com.krsoliveira.pcp.domain.RegraDeNegocioException;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
 
 /**
  * Testes unitários do domínio — JUnit puro, sem Spring, sem banco.
@@ -42,7 +41,8 @@ class ListaTecnicaTest {
         @DisplayName("sem informar, a base é 1: as listas continuam significando 'por 1 unidade'")
         void padraoEhUm() {
             assertThat(listaValida().getQuantidadeBase()).isEqualByComparingTo("1");
-            assertThat(ListaTecnica.criarVersao(MATERIAL_ID, UUID.randomUUID(), 1L, "v2", itensValidos(), USUARIO).getQuantidadeBase())
+            assertThat(ListaTecnica.criarVersao(MATERIAL_ID, UUID.randomUUID(), 1L, "v2", itensValidos(), USUARIO)
+                            .getQuantidadeBase())
                     .isEqualByComparingTo("1");
         }
 
@@ -58,12 +58,19 @@ class ListaTecnicaTest {
         @Test
         @DisplayName("recusa base zero, negativa, nula, com mais de 4 casas ou de 100 milhões para cima")
         void recusaBasesInvalidas() {
-            assertThatThrownBy(() -> comBase("0")).isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("maior que zero");
+            assertThatThrownBy(() -> comBase("0"))
+                    .isInstanceOf(RegraDeNegocioException.class)
+                    .hasMessageContaining("maior que zero");
             assertThatThrownBy(() -> comBase("-1")).isInstanceOf(RegraDeNegocioException.class);
-            assertThatThrownBy(() -> ListaTecnica.criar(MATERIAL_ID, 1L, "v1", (BigDecimal) null, itensValidos(), USUARIO))
+            assertThatThrownBy(
+                            () -> ListaTecnica.criar(MATERIAL_ID, 1L, "v1", (BigDecimal) null, itensValidos(), USUARIO))
                     .isInstanceOf(RegraDeNegocioException.class);
-            assertThatThrownBy(() -> comBase("1.00001")).isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("4 casas");
-            assertThatThrownBy(() -> comBase("100000000")).isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("menor que");
+            assertThatThrownBy(() -> comBase("1.00001"))
+                    .isInstanceOf(RegraDeNegocioException.class)
+                    .hasMessageContaining("4 casas");
+            assertThatThrownBy(() -> comBase("100000000"))
+                    .isInstanceOf(RegraDeNegocioException.class)
+                    .hasMessageContaining("menor que");
         }
 
         @Test
@@ -71,7 +78,8 @@ class ListaTecnicaTest {
         void quantidadeNecessaria() {
             ItemListaTecnica item = ItemListaTecnica.criar(COMPONENTE_ID, new BigDecimal("200"), "kg");
 
-            assertThat(comBase("100").quantidadeNecessaria(item, 50)).isEqualByComparingTo("100"); // 200 kg por 100 un, ordem de 50
+            assertThat(comBase("100").quantidadeNecessaria(item, 50))
+                    .isEqualByComparingTo("100"); // 200 kg por 100 un, ordem de 50
             assertThat(comBase("1").quantidadeNecessaria(item, 50)).isEqualByComparingTo("10000"); // a conta de sempre
             assertThat(comBase("100").quantidadeNecessaria(item, 1)).isEqualByComparingTo("2");
         }
@@ -90,10 +98,25 @@ class ListaTecnicaTest {
         void reconstituir() {
             ListaTecnica base = comBase("100");
 
-            ListaTecnica igual = ListaTecnica.reconstituir(base.getId(), base.getListaId(), 1L, MATERIAL_ID, "v1", new BigDecimal("100"),
-                    base.getStatus(), itensValidos(), base.getAssinatura());
-            ListaTecnica antiga = ListaTecnica.reconstituir(base.getId(), base.getListaId(), 1L, MATERIAL_ID, "v1",
-                    base.getStatus(), itensValidos(), base.getAssinatura());
+            ListaTecnica igual = ListaTecnica.reconstituir(
+                    base.getId(),
+                    base.getListaId(),
+                    1L,
+                    MATERIAL_ID,
+                    "v1",
+                    new BigDecimal("100"),
+                    base.getStatus(),
+                    itensValidos(),
+                    base.getAssinatura());
+            ListaTecnica antiga = ListaTecnica.reconstituir(
+                    base.getId(),
+                    base.getListaId(),
+                    1L,
+                    MATERIAL_ID,
+                    "v1",
+                    base.getStatus(),
+                    itensValidos(),
+                    base.getAssinatura());
 
             assertThat(igual.getQuantidadeBase()).isEqualByComparingTo("100");
             assertThat(antiga.getQuantidadeBase()).isEqualByComparingTo("1");
@@ -145,7 +168,8 @@ class ListaTecnicaTest {
         @DisplayName("o número da lista deve ser maior que zero")
         void numeroDaListaInvalido() {
             assertThatThrownBy(() -> ListaTecnica.criar(MATERIAL_ID, 0L, "v1", itensValidos(), USUARIO))
-                    .isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("número da lista");
+                    .isInstanceOf(RegraDeNegocioException.class)
+                    .hasMessageContaining("número da lista");
             assertThatThrownBy(() -> ListaTecnica.criar(MATERIAL_ID, -3L, "v1", itensValidos(), USUARIO))
                     .isInstanceOf(RegraDeNegocioException.class);
         }
@@ -153,7 +177,8 @@ class ListaTecnicaTest {
         @Test
         @DisplayName("nova versão leva o número da lista que recebeu")
         void versaoLevaONumeroDaLista() {
-            ListaTecnica v2 = ListaTecnica.criarVersao(MATERIAL_ID, UUID.randomUUID(), 12L, "v2", itensValidos(), USUARIO);
+            ListaTecnica v2 =
+                    ListaTecnica.criarVersao(MATERIAL_ID, UUID.randomUUID(), 12L, "v2", itensValidos(), USUARIO);
 
             assertThat(v2.getNumeroFormatado()).isEqualTo("LT-0012");
         }
@@ -256,8 +281,7 @@ class ListaTecnicaTest {
         @Test
         @DisplayName("rejeita quantidade zero ou negativa")
         void rejeitaQuantidadeInvalida() {
-            assertThatThrownBy(() ->
-                    ItemListaTecnica.criar(COMPONENTE_ID, BigDecimal.ZERO, "kg"))
+            assertThatThrownBy(() -> ItemListaTecnica.criar(COMPONENTE_ID, BigDecimal.ZERO, "kg"))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("quantidade");
         }
@@ -265,8 +289,7 @@ class ListaTecnicaTest {
         @Test
         @DisplayName("rejeita componente nulo")
         void rejeitaComponenteNulo() {
-            assertThatThrownBy(() ->
-                    ItemListaTecnica.criar(null, new BigDecimal("1"), "un"))
+            assertThatThrownBy(() -> ItemListaTecnica.criar(null, new BigDecimal("1"), "un"))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("componente");
         }

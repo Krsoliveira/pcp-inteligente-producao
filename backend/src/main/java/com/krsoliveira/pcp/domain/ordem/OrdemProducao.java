@@ -1,9 +1,8 @@
 package com.krsoliveira.pcp.domain.ordem;
 
-import com.krsoliveira.pcp.domain.comum.PrecisaoDeQuantidade;
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import com.krsoliveira.pcp.domain.auditoria.Assinatura;
-
+import com.krsoliveira.pcp.domain.comum.PrecisaoDeQuantidade;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -43,11 +42,20 @@ public class OrdemProducao {
     /** Soma 1 a cada alteração; a edição sobre uma versão antiga é recusada (ADR-0034). */
     private long versao;
 
-    private OrdemProducao(UUID id, String codigo, UUID materialId, UUID listaTecnicaId,
-                          UUID tipoOrdemId, String centroDeTrabalho, int quantidade,
-                          BigDecimal quantidadeProduzida,
-                          LocalDate inicioPlanejado, LocalDate fimPlanejado,
-                          StatusOrdemProducao status, Assinatura assinatura, long versao) {
+    private OrdemProducao(
+            UUID id,
+            String codigo,
+            UUID materialId,
+            UUID listaTecnicaId,
+            UUID tipoOrdemId,
+            String centroDeTrabalho,
+            int quantidade,
+            BigDecimal quantidadeProduzida,
+            LocalDate inicioPlanejado,
+            LocalDate fimPlanejado,
+            StatusOrdemProducao status,
+            Assinatura assinatura,
+            long versao) {
         this.id = id;
         this.codigo = codigo;
         this.materialId = materialId;
@@ -69,10 +77,16 @@ public class OrdemProducao {
      *
      * @param tipoOrdemId categorização da ordem (opcional — pode ser {@code null})
      */
-    public static OrdemProducao criar(String codigo, UUID materialId, UUID listaTecnicaId,
-                                      UUID tipoOrdemId, String centroDeTrabalho, int quantidade,
-                                      LocalDate inicioPlanejado, LocalDate fimPlanejado,
-                                      String usuario) {
+    public static OrdemProducao criar(
+            String codigo,
+            UUID materialId,
+            UUID listaTecnicaId,
+            UUID tipoOrdemId,
+            String centroDeTrabalho,
+            int quantidade,
+            LocalDate inicioPlanejado,
+            LocalDate fimPlanejado,
+            String usuario) {
         if (codigo == null || codigo.isBlank()) {
             throw new RegraDeNegocioException("O código da ordem é obrigatório.");
         }
@@ -80,13 +94,28 @@ public class OrdemProducao {
             throw new RegraDeNegocioException("O material da ordem é obrigatório.");
         }
         validarPlanejamento(listaTecnicaId, centroDeTrabalho, quantidade, inicioPlanejado, fimPlanejado);
-        return new OrdemProducao(UUID.randomUUID(), codigo.trim(), materialId, listaTecnicaId,
-                tipoOrdemId, centroDeTrabalho.trim(), quantidade, null,
-                inicioPlanejado, fimPlanejado, StatusOrdemProducao.PLANEJADA, Assinatura.nova(usuario), 0);
+        return new OrdemProducao(
+                UUID.randomUUID(),
+                codigo.trim(),
+                materialId,
+                listaTecnicaId,
+                tipoOrdemId,
+                centroDeTrabalho.trim(),
+                quantidade,
+                null,
+                inicioPlanejado,
+                fimPlanejado,
+                StatusOrdemProducao.PLANEJADA,
+                Assinatura.nova(usuario),
+                0);
     }
 
-    private static void validarPlanejamento(UUID listaTecnicaId, String centroDeTrabalho, int quantidade,
-                                            LocalDate inicioPlanejado, LocalDate fimPlanejado) {
+    private static void validarPlanejamento(
+            UUID listaTecnicaId,
+            String centroDeTrabalho,
+            int quantidade,
+            LocalDate inicioPlanejado,
+            LocalDate fimPlanejado) {
         if (listaTecnicaId == null) {
             throw new RegraDeNegocioException("A lista técnica da ordem é obrigatória.");
         }
@@ -100,8 +129,7 @@ public class OrdemProducao {
             throw new RegraDeNegocioException("As datas planejadas de início e fim são obrigatórias.");
         }
         if (fimPlanejado.isBefore(inicioPlanejado)) {
-            throw new RegraDeNegocioException(
-                    "A data de fim planejada não pode ser anterior à de início.");
+            throw new RegraDeNegocioException("A data de fim planejada não pode ser anterior à de início.");
         }
     }
 
@@ -109,24 +137,47 @@ public class OrdemProducao {
      * Reconstrói uma ordem EXISTENTE a partir do banco de dados ou de carga inicial.
      * Não revalida invariantes: os dados persistidos já passaram por {@link #criar}.
      */
-    public static OrdemProducao reconstituir(UUID id, String codigo, UUID materialId,
-                                             UUID listaTecnicaId, UUID tipoOrdemId,
-                                             String centroDeTrabalho, int quantidade,
-                                             BigDecimal quantidadeProduzida,
-                                             LocalDate inicioPlanejado, LocalDate fimPlanejado,
-                                             StatusOrdemProducao status, Assinatura assinatura,
-                                             long versao) {
-        return new OrdemProducao(id, codigo, materialId, listaTecnicaId, tipoOrdemId,
-                centroDeTrabalho, quantidade, quantidadeProduzida,
-                inicioPlanejado, fimPlanejado, status, assinatura, versao);
+    public static OrdemProducao reconstituir(
+            UUID id,
+            String codigo,
+            UUID materialId,
+            UUID listaTecnicaId,
+            UUID tipoOrdemId,
+            String centroDeTrabalho,
+            int quantidade,
+            BigDecimal quantidadeProduzida,
+            LocalDate inicioPlanejado,
+            LocalDate fimPlanejado,
+            StatusOrdemProducao status,
+            Assinatura assinatura,
+            long versao) {
+        return new OrdemProducao(
+                id,
+                codigo,
+                materialId,
+                listaTecnicaId,
+                tipoOrdemId,
+                centroDeTrabalho,
+                quantidade,
+                quantidadeProduzida,
+                inicioPlanejado,
+                fimPlanejado,
+                status,
+                assinatura,
+                versao);
     }
 
     /**
      * Altera o planejamento da ordem. Código, material e tipo não mudam. Se a lista ou a quantidade mudar, o consumo
      * planejado precisa ser refeito: é responsabilidade do caso de uso {@code EditarOrdemProducao}.
      */
-    public void editar(UUID listaTecnicaId, String centroDeTrabalho, int quantidade,
-                       LocalDate inicioPlanejado, LocalDate fimPlanejado, String usuario) {
+    public void editar(
+            UUID listaTecnicaId,
+            String centroDeTrabalho,
+            int quantidade,
+            LocalDate inicioPlanejado,
+            LocalDate fimPlanejado,
+            String usuario) {
         exigirEmPlanejamento();
         validarPlanejamento(listaTecnicaId, centroDeTrabalho, quantidade, inicioPlanejado, fimPlanejado);
         registrarAlteracao(assinatura.alterada(usuario));
@@ -155,8 +206,7 @@ public class OrdemProducao {
     public void alterarStatusPara(StatusOrdemProducao novoStatus, String usuario) {
         Assinatura alterada = assinatura.alterada(usuario);
         if (!status.podeTransicionarPara(novoStatus)) {
-            throw new RegraDeNegocioException(
-                    "Transição de status inválida: %s -> %s.".formatted(status, novoStatus));
+            throw new RegraDeNegocioException("Transição de status inválida: %s -> %s.".formatted(status, novoStatus));
         }
         this.status = novoStatus;
         registrarAlteracao(alterada);
@@ -208,19 +258,63 @@ public class OrdemProducao {
                 && !assinatura.alteradoEm().atZone(fuso).toLocalDate().isAfter(fimPlanejado);
     }
 
-    public UUID getId() { return id; }
-    public String getCodigo() { return codigo; }
-    public UUID getMaterialId() { return materialId; }
-    public UUID getListaTecnicaId() { return listaTecnicaId; }
-    public UUID getTipoOrdemId() { return tipoOrdemId; }
-    public String getCentroDeTrabalho() { return centroDeTrabalho; }
-    public int getQuantidade() { return quantidade; }
-    public BigDecimal getQuantidadeProduzida() { return quantidadeProduzida; }
-    public LocalDate getInicioPlanejado() { return inicioPlanejado; }
-    public LocalDate getFimPlanejado() { return fimPlanejado; }
-    public StatusOrdemProducao getStatus() { return status; }
-    public long getVersao() { return versao; }
-    public Assinatura getAssinatura() { return assinatura; }
-    public Instant getCriadaEm() { return assinatura.criadoEm(); }
-    public Instant getAtualizadaEm() { return assinatura.alteradoEm(); }
+    public UUID getId() {
+        return id;
+    }
+
+    public String getCodigo() {
+        return codigo;
+    }
+
+    public UUID getMaterialId() {
+        return materialId;
+    }
+
+    public UUID getListaTecnicaId() {
+        return listaTecnicaId;
+    }
+
+    public UUID getTipoOrdemId() {
+        return tipoOrdemId;
+    }
+
+    public String getCentroDeTrabalho() {
+        return centroDeTrabalho;
+    }
+
+    public int getQuantidade() {
+        return quantidade;
+    }
+
+    public BigDecimal getQuantidadeProduzida() {
+        return quantidadeProduzida;
+    }
+
+    public LocalDate getInicioPlanejado() {
+        return inicioPlanejado;
+    }
+
+    public LocalDate getFimPlanejado() {
+        return fimPlanejado;
+    }
+
+    public StatusOrdemProducao getStatus() {
+        return status;
+    }
+
+    public long getVersao() {
+        return versao;
+    }
+
+    public Assinatura getAssinatura() {
+        return assinatura;
+    }
+
+    public Instant getCriadaEm() {
+        return assinatura.criadoEm();
+    }
+
+    public Instant getAtualizadaEm() {
+        return assinatura.alteradoEm();
+    }
 }

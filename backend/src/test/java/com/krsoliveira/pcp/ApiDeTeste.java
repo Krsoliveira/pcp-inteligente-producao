@@ -29,8 +29,8 @@ public class ApiDeTeste {
         return exchange(caminho, HttpMethod.POST, entidade, tipo, variaveis);
     }
 
-    public <T> ResponseEntity<T> exchange(String caminho, HttpMethod metodo, HttpEntity<?> pedido, Class<T> tipo,
-                                          Object... variaveis) {
+    public <T> ResponseEntity<T> exchange(
+            String caminho, HttpMethod metodo, HttpEntity<?> pedido, Class<T> tipo, Object... variaveis) {
         RestTestClient.RequestBodySpec requisicao = cliente.method(metodo).uri(caminho, variaveis);
         if (pedido != null) {
             requisicao.headers(cabecalhos -> cabecalhos.putAll(pedido.getHeaders()));
@@ -39,7 +39,8 @@ public class ApiDeTeste {
             }
         }
         EntityExchangeResult<T> resultado = requisicao.exchange().returnResult(tipo);
-        return ResponseEntity.status(resultado.getStatus()).headers(resultado.getResponseHeaders())
+        return ResponseEntity.status(resultado.getStatus())
+                .headers(resultado.getResponseHeaders())
                 .body(resultado.getResponseBody());
     }
 }

@@ -1,5 +1,7 @@
 package com.krsoliveira.pcp.infrastructure.persistence;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
 import com.krsoliveira.pcp.application.estoque.ConsultarEstoque;
 import com.krsoliveira.pcp.application.estoque.ConsultarEstoque.ItemEstoque;
@@ -10,13 +12,6 @@ import com.krsoliveira.pcp.domain.estoque.ResumoEstoque;
 import com.krsoliveira.pcp.domain.material.FiltroMateriais;
 import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.domain.material.TipoMaterial;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.jdbc.core.JdbcTemplate;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -24,8 +19,12 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * Pesquisa e alertas do estoque, feitos no banco, com PostgreSQL real. A regra de referência está aqui, escrita em Java
@@ -52,24 +51,33 @@ class EstoqueEmSqlTest {
         List.of("lote", "nota_fiscal_entrada", "material").forEach(tabela -> jdbc.update("DELETE FROM " + tabela));
         jdbc.update("INSERT INTO fornecedor (id, nome, criado_em, atualizado_em, criado_por, atualizado_por) "
                 + "VALUES (gen_random_uuid(), 'F', now(), now(), 't', 't') ON CONFLICT (nome) DO NOTHING");
-        jdbc.update("INSERT INTO nota_fiscal_entrada VALUES (?, 'F', 'NF', DATE '2026-01-01', DATE '2026-01-01', now(), now(), 't', 't')", nota);
+        jdbc.update(
+                "INSERT INTO nota_fiscal_entrada VALUES (?, 'F', 'NF', DATE '2026-01-01', DATE '2026-01-01', now(), now(), 't', 't')",
+                nota);
     }
 
     @Test
-    @DisplayName("com 130 materiais e todas as combinações de filtro, o banco e a regra dão as mesmas páginas e alertas")
+    @DisplayName(
+            "com 130 materiais e todas as combinações de filtro, o banco e a regra dão as mesmas páginas e alertas")
     void igualARegraDeReferencia() {
         massaVariada();
         List<ItemEstoque> todos = estoque.executar(HOJE);
         assertThat(todos).hasSize(130);
 
-        for (String busca : new String[] {null, "MATERIAL 1", "aço", "AÇO", "100%", "_", "110.000.0", "03000001", "nada disso"}) {
-            for (TipoMaterial tipo : new TipoMaterial[] {null, TipoMaterial.MATERIA_PRIMA, TipoMaterial.PRODUTO_ACABADO}) {
+        for (String busca :
+                new String[] {null, "MATERIAL 1", "aço", "AÇO", "100%", "_", "110.000.0", "03000001", "nada disso"}) {
+            for (TipoMaterial tipo :
+                    new TipoMaterial[] {null, TipoMaterial.MATERIA_PRIMA, TipoMaterial.PRODUTO_ACABADO}) {
                 for (int opcoes = 0; opcoes < 4; opcoes++) {
-                    var filtro = new FiltroEstoque(new FiltroMateriais(busca, tipo), (opcoes & 1) == 1, (opcoes & 2) == 2);
+                    var filtro =
+                            new FiltroEstoque(new FiltroMateriais(busca, tipo), (opcoes & 1) == 1, (opcoes & 2) == 2);
                     List<ItemEstoque> esperados = pelaRegra(todos, filtro);
                     List<ItemEstoque> obtidos = todasAsPaginas(filtro, esperados.size());
 
-                    assertThat(obtidos).as("%s", filtro).usingRecursiveComparison().isEqualTo(esperados);
+                    assertThat(obtidos)
+                            .as("%s", filtro)
+                            .usingRecursiveComparison()
+                            .isEqualTo(esperados);
                 }
             }
         }
@@ -77,7 +85,8 @@ class EstoqueEmSqlTest {
     }
 
     @Test
-    @DisplayName("entrada mais recente primeiro; empate e quem nunca teve entrada, por código; página além do fim vem vazia")
+    @DisplayName(
+            "entrada mais recente primeiro; empate e quem nunca teve entrada, por código; página além do fim vem vazia")
     void ordemEPaginas() {
         UUID antigo = material("110000001", "Antigo", null);
         UUID recenteB = material("110000003", "Recente B", null);
@@ -90,7 +99,8 @@ class EstoqueEmSqlTest {
 
         assertThat(descricoes(FiltroEstoque.semFiltro(), PRIMEIRA))
                 .containsExactly("Recente A", "Recente B", "Antigo", "Sem entrada A", "Sem entrada B");
-        assertThat(descricoes(FiltroEstoque.semFiltro(), PedidoDePagina.de(1, 2))).containsExactly("Antigo", "Sem entrada A");
+        assertThat(descricoes(FiltroEstoque.semFiltro(), PedidoDePagina.de(1, 2)))
+                .containsExactly("Antigo", "Sem entrada A");
         for (int pagina : new int[] {3, Integer.MAX_VALUE}) {
             Pagina<ItemEstoque> alem = estoque.pesquisar(FiltroEstoque.semFiltro(), PedidoDePagina.de(pagina, 2), HOJE);
             assertThat(alem.itens()).isEmpty();
@@ -99,7 +109,8 @@ class EstoqueEmSqlTest {
     }
 
     @Test
-    @DisplayName("limites: vence hoje conta como saldo; o 30º dia entra no alerta e o 31º não; saldo igual ao mínimo não está abaixo")
+    @DisplayName(
+            "limites: vence hoje conta como saldo; o 30º dia entra no alerta e o 31º não; saldo igual ao mínimo não está abaixo")
     void limites() {
         lote(material("110000001", "Vence hoje", "10"), 10, "DISPONIVEL", 0, 1);
         lote(material("110000002", "Venceu ontem", "10"), 10, "DISPONIVEL", -1, 1);
@@ -118,7 +129,8 @@ class EstoqueEmSqlTest {
     @Test
     @DisplayName("sem nenhum material, a página vem vazia e os alertas zerados")
     void vazio() {
-        assertThat(estoque.pesquisar(FiltroEstoque.semFiltro(), PRIMEIRA, HOJE).total()).isZero();
+        assertThat(estoque.pesquisar(FiltroEstoque.semFiltro(), PRIMEIRA, HOJE).total())
+                .isZero();
         assertThat(estoque.resumo(HOJE)).isEqualTo(new ResumoEstoque(0, 0, 0, 0));
     }
 
@@ -127,9 +139,12 @@ class EstoqueEmSqlTest {
     private static List<ItemEstoque> pelaRegra(List<ItemEstoque> todos, FiltroEstoque filtro) {
         return todos.stream()
                 .filter(i -> atende(i.material(), filtro.material()))
-                .filter(i -> !filtro.somenteComSaldo() || i.posicao().saldoDisponivel().signum() > 0)
+                .filter(i -> !filtro.somenteComSaldo()
+                        || i.posicao().saldoDisponivel().signum() > 0)
                 .filter(i -> !filtro.abaixoDoMinimo() || i.abaixoDoMinimo())
-                .sorted(Comparator.comparing((ItemEstoque i) -> i.posicao().ultimaEntrada(), Comparator.nullsLast(Comparator.reverseOrder()))
+                .sorted(Comparator.comparing(
+                                (ItemEstoque i) -> i.posicao().ultimaEntrada(),
+                                Comparator.nullsLast(Comparator.reverseOrder()))
                         .thenComparing(i -> i.material().getCodigo()))
                 .toList();
     }
@@ -137,16 +152,25 @@ class EstoqueEmSqlTest {
     private static boolean atende(Material material, FiltroMateriais filtro) {
         String digitos = filtro.digitosDoCodigo();
         return (filtro.tipo() == null || material.getTipo() == filtro.tipo())
-                && (filtro.busca() == null || material.getDescricao().toLowerCase().contains(filtro.busca().toLowerCase())
+                && (filtro.busca() == null
+                        || material.getDescricao()
+                                .toLowerCase()
+                                .contains(filtro.busca().toLowerCase())
                         || (digitos != null && material.getCodigo().contains(digitos)));
     }
 
     private static ResumoEstoque resumoPelaRegra(List<ItemEstoque> todos) {
         LocalDate limite = HOJE.plusDays(DIAS_DE_ALERTA);
-        return new ResumoEstoque(todos.size(),
-                todos.stream().map(i -> i.posicao().proximoVencimento()).filter(v -> v != null && !v.isAfter(limite)).count(),
-                todos.stream().filter(i -> i.material().getTipo() == TipoMaterial.MATERIA_PRIMA
-                        && i.posicao().saldoDisponivel().signum() <= 0).count(),
+        return new ResumoEstoque(
+                todos.size(),
+                todos.stream()
+                        .map(i -> i.posicao().proximoVencimento())
+                        .filter(v -> v != null && !v.isAfter(limite))
+                        .count(),
+                todos.stream()
+                        .filter(i -> i.material().getTipo() == TipoMaterial.MATERIA_PRIMA
+                                && i.posicao().saldoDisponivel().signum() <= 0)
+                        .count(),
                 todos.stream().filter(ItemEstoque::abaixoDoMinimo).count());
     }
 
@@ -165,7 +189,9 @@ class EstoqueEmSqlTest {
     }
 
     private List<String> descricoes(FiltroEstoque filtro, PedidoDePagina pedido) {
-        return estoque.pesquisar(filtro, pedido, HOJE).itens().stream().map(i -> i.material().getDescricao()).toList();
+        return estoque.pesquisar(filtro, pedido, HOJE).itens().stream()
+                .map(i -> i.material().getDescricao())
+                .toList();
     }
 
     /** Sorteio com semente fixa, só entre valores de fronteira: a massa é sempre a mesma. */
@@ -177,9 +203,15 @@ class EstoqueEmSqlTest {
         String[] status = {"DISPONIVEL", "DISPONIVEL", "DISPONIVEL", "BLOQUEADO", "VENCIDO", "CONSUMIDO"};
         int[] validades = {-1, 0, 1, 30, 31, 200};
         for (int n = 1; n <= 130; n++) {
-            UUID id = material(prefixos[n % 3] + "%06d".formatted(n), nomes[sorteio.nextInt(4)] + n, minimos[sorteio.nextInt(5)]);
+            UUID id = material(
+                    prefixos[n % 3] + "%06d".formatted(n), nomes[sorteio.nextInt(4)] + n, minimos[sorteio.nextInt(5)]);
             for (int lotes = sorteio.nextInt(5); lotes > 0; lotes--) {
-                lote(id, sorteio.nextInt(3) * 5, status[sorteio.nextInt(6)], validades[sorteio.nextInt(6)], sorteio.nextInt(12));
+                lote(
+                        id,
+                        sorteio.nextInt(3) * 5,
+                        status[sorteio.nextInt(6)],
+                        validades[sorteio.nextInt(6)],
+                        sorteio.nextInt(12));
             }
         }
     }
@@ -191,18 +223,31 @@ class EstoqueEmSqlTest {
             default -> "MATERIA_PRIMA";
         };
         UUID id = UUID.randomUUID();
-        jdbc.update("INSERT INTO material (id, codigo, descricao, tipo, unidade_de_medida, criado_em, atualizado_em, criado_por, atualizado_por, estoque_minimo) "
-                + "VALUES (?, ?, ?, ?, 'KG', now(), now(), 't', 't', ?)", id, codigo, descricao, tipo, minimo == null ? null : new BigDecimal(minimo));
+        jdbc.update(
+                "INSERT INTO material (id, codigo, descricao, tipo, unidade_de_medida, criado_em, atualizado_em, criado_por, atualizado_por, estoque_minimo) "
+                        + "VALUES (?, ?, ?, ?, 'KG', now(), now(), 't', 't', ?)",
+                id,
+                codigo,
+                descricao,
+                tipo,
+                minimo == null ? null : new BigDecimal(minimo));
         return id;
     }
 
     private void lote(UUID material, int saldo, String status, int diasParaVencer, int diasDesdeAEntrada) {
-        jdbc.update("INSERT INTO lote (id, numero_lote, material_id, quantidade, saldo, unidade_de_medida, data_fabricacao, data_validade, "
+        jdbc.update(
+                "INSERT INTO lote (id, numero_lote, material_id, quantidade, saldo, unidade_de_medida, data_fabricacao, data_validade, "
                         + "status, criado_em, atualizado_em, criado_por, atualizado_por, fornecedor, nota_fiscal, data_emissao_nf, "
                         + "data_recebimento, nota_fiscal_entrada_id) "
                         + "VALUES (?, ?, ?, 100, ?, 'KG', DATE '2026-01-01', ?, ?, TIMESTAMPTZ '2026-10-03 10:00Z' - make_interval(days => ?), "
                         + "now(), 't', 't', 'F', 'NF', DATE '2026-01-01', DATE '2026-01-01', ?)",
-                UUID.randomUUID(), UUID.randomUUID().toString().substring(0, 18).toUpperCase(), material, saldo,
-                HOJE.plusDays(diasParaVencer), status, diasDesdeAEntrada, nota);
+                UUID.randomUUID(),
+                UUID.randomUUID().toString().substring(0, 18).toUpperCase(),
+                material,
+                saldo,
+                HOJE.plusDays(diasParaVencer),
+                status,
+                diasDesdeAEntrada,
+                nota);
     }
 }

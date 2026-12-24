@@ -1,8 +1,8 @@
 package com.krsoliveira.pcp.infrastructure.persistence;
 
 import com.krsoliveira.pcp.domain.auditoria.Assinatura;
-import com.krsoliveira.pcp.domain.lote.OrigemCompra;
 import com.krsoliveira.pcp.domain.lote.Lote;
+import com.krsoliveira.pcp.domain.lote.OrigemCompra;
 import com.krsoliveira.pcp.domain.lote.StatusLote;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -10,7 +10,6 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -114,11 +113,19 @@ public class LoteJpaEntity {
     }
 
     public Lote paraDominio() {
-        return Lote.reconstituir(id, numeroLote, materialId, ordemProducaoId,
-                notaFiscal == null ? null
-                        : new OrigemCompra(fornecedor, notaFiscal, dataEmissaoNf, dataRecebimento),
+        return Lote.reconstituir(
+                id,
+                numeroLote,
+                materialId,
+                ordemProducaoId,
+                notaFiscal == null ? null : new OrigemCompra(fornecedor, notaFiscal, dataEmissaoNf, dataRecebimento),
                 notaFiscalId,
-                quantidade, saldo, unidadeDeMedida, dataFabricacao, dataValidade, status,
+                quantidade,
+                saldo,
+                unidadeDeMedida,
+                dataFabricacao,
+                dataValidade,
+                status,
                 new Assinatura(criadoPor, criadoEm, atualizadoPor, atualizadoEm));
     }
 }

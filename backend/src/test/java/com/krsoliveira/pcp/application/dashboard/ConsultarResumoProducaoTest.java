@@ -1,19 +1,18 @@
 package com.krsoliveira.pcp.application.dashboard;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.krsoliveira.pcp.application.lote.LoteRepositoryEmMemoria;
 import com.krsoliveira.pcp.application.ordem.OrdemProducaoRepositoryEmMemoria;
 import com.krsoliveira.pcp.domain.lote.Lote;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.StatusOrdemProducao;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class ConsultarResumoProducaoTest {
 
@@ -54,7 +53,8 @@ class ConsultarResumoProducaoTest {
         ResumoProducao resumo = casoDeUso.executar(HOJE);
 
         assertThat(resumo.totalOrdens()).isEqualTo(3);
-        assertThat(resumo.ordensPorStatus()).containsEntry(StatusOrdemProducao.PLANEJADA, 2L)
+        assertThat(resumo.ordensPorStatus())
+                .containsEntry(StatusOrdemProducao.PLANEJADA, 2L)
                 .containsEntry(StatusOrdemProducao.LIBERADA, 1L)
                 .containsEntry(StatusOrdemProducao.CONCLUIDA, 0L);
     }
@@ -82,12 +82,27 @@ class ConsultarResumoProducaoTest {
     }
 
     private static OrdemProducao ordem(String codigo, LocalDate fimPlanejado) {
-        return OrdemProducao.criar(codigo, UUID.randomUUID(), UUID.randomUUID(), null, "Usinagem", 10,
-                LocalDate.of(2020, 1, 1), fimPlanejado, "teste");
+        return OrdemProducao.criar(
+                codigo,
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                null,
+                "Usinagem",
+                10,
+                LocalDate.of(2020, 1, 1),
+                fimPlanejado,
+                "teste");
     }
 
     private static Lote lote(String numero, LocalDate validade) {
-        return Lote.criar(numero, UUID.randomUUID(), UUID.randomUUID(), new BigDecimal("10"), "un",
-                LocalDate.of(2026, 1, 1), validade, "teste");
+        return Lote.criar(
+                numero,
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                new BigDecimal("10"),
+                "un",
+                LocalDate.of(2026, 1, 1),
+                validade,
+                "teste");
     }
 }
