@@ -18,6 +18,11 @@ public interface FornecedorSpringDataRepository
     @Query("SELECT f FROM FornecedorJpaEntity f WHERE f.nome = :nome")
     Optional<FornecedorJpaEntity> buscarParaUso(@Param("nome") String nome);
 
+    /** SELECT ... FOR UPDATE: espera também as notas que estão usando o fornecedor. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT f FROM FornecedorJpaEntity f WHERE f.id = :id")
+    Optional<FornecedorJpaEntity> buscarParaAtualizar(@Param("id") UUID id);
+
     boolean existsByNomeIgnoreCaseAndIdNot(String nome, UUID id);
 
     boolean existsByCnpjAndIdNot(String cnpj, UUID id);

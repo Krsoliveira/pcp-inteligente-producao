@@ -45,6 +45,11 @@ public class FornecedorRepositoryAdapter implements FornecedorRepository {
     }
 
     @Override
+    public Optional<Fornecedor> buscarPorIdParaAtualizar(UUID id) {
+        return springData.buscarParaAtualizar(id).map(FornecedorJpaEntity::paraDominio);
+    }
+
+    @Override
     public boolean nomeUsadoPorOutro(String nome, UUID id) {
         springData.bloquearCadastro(CHAVE_BLOQUEIO_CADASTRO);
         return springData.existsByNomeIgnoreCaseAndIdNot(nome, id);
