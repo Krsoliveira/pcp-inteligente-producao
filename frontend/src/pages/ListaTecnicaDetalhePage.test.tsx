@@ -2,10 +2,12 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ativarListaTecnica, buscarListaTecnicaPorId, cadastrarListaTecnica, listarListasTecnicas, retirarListaTecnicaDeUso } from '../api/listasTecnicas'
+import { consultarEventosAuditoria } from '../api/auditoria'
 import { listarMateriais } from '../api/materiais'
 import { erroDeRede, erroHttp } from '../test/erros'
-import { listaTecnica, material } from '../test/fabricas'
+import { listaTecnica, material, pagina } from '../test/fabricas'
 import { renderizarTela } from '../test/renderizar'
+import type { AcaoAuditoria, EventoAuditoria } from '../types'
 import { ListaTecnicaDetalhePage } from './ListaTecnicaDetalhePage'
 
 vi.mock('../api/listasTecnicas', () => ({
@@ -15,6 +17,7 @@ vi.mock('../api/listasTecnicas', () => ({
   listarListasTecnicas: vi.fn(),
   cadastrarListaTecnica: vi.fn(),
 }))
+vi.mock('../api/auditoria', () => ({ consultarEventosAuditoria: vi.fn() }))
 vi.mock('../api/materiais', () => ({ listarMateriais: vi.fn(), listarUnidades: vi.fn()}))
 
 const buscarMock = vi.mocked(buscarListaTecnicaPorId)
@@ -23,6 +26,13 @@ const retirarMock = vi.mocked(retirarListaTecnicaDeUso)
 const versoesMock = vi.mocked(listarListasTecnicas)
 const cadastrarMock = vi.mocked(cadastrarListaTecnica)
 const materiaisMock = vi.mocked(listarMateriais)
+
+const auditoriaMock = vi.mocked(consultarEventosAuditoria)
+
+const evento = (acao: AcaoAuditoria): EventoAuditoria => ({
+  id: `e-${acao}`, tipoEntidade: 'LISTA_TECNICA', entidadeId: 'l-1', referencia: 'LT-0001', acao,
+  usuario: 'ana', ocorridoEm: '2026-10-01T10:00:00Z', detalhes: { versao: 'v1' },
+})
 
 const PADRAO = '/listas-tecnicas/:id'
 
@@ -44,6 +54,7 @@ describe('ListaTecnicaDetalhePage', () => {
       material({ id: 'm-2', codigo: '110000001', descricao: 'Aço inox', tipo: 'MATERIA_PRIMA', unidadeDeMedida: 'kg' }),
     ])
     buscarMock.mockResolvedValue(listaTecnica())
+    auditoriaMock.mockReset().mockResolvedValue(pagina([evento('CRIADO')]))
   })
 
   it('mostra a quantidade base, na unidade do material produzido', async () => {
@@ -88,6 +99,47 @@ describe('ListaTecnicaDetalhePage', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Ativar esta versão' }))
 
     expect(ativarMock).toHaveBeenCalledWith('l-1')
+  })
+
+  it('mostra o histórico da versão aberta', async () => {
+    montar()
+
+    expect(await screen.findByText('Histórico desta versão')).toBeInTheDocument()
+    expect(await screen.findByText('Criado')).toBeInTheDocument()
+    expect(auditoriaMock).toHaveBeenCalledWith(expect.objectContaining({ tipoEntidade: 'LISTA_TECNICA', entidadeId: 'l-1' }))
+  })
+
+  it('sem AUDITORIA_VISUALIZAR não mostra nem pede o histórico', async () => {
+    renderizarTela(<ListaTecnicaDetalhePage />, {
+      rotas: ['/listas-tecnicas/l-1'], padrao: PADRAO, permissoes: ['LISTA_VISUALIZAR_TODAS'],
+    })
+
+    await screen.findByRole('heading', { name: 'Viga metálica' })
+
+    expect(screen.queryByText('Histórico desta versão')).not.toBeInTheDocument()
+    expect(auditoriaMock).not.toHaveBeenCalled()
+  })
+
+  it('ao ativar, o histórico mostra o evento novo sem recarregar a página', async () => {
+    ativarMock.mockImplementation(async () => { auditoriaMock.mockResolvedValue(pagina([evento('CRIADO'), evento('ATIVADA')])) })
+    montar()
+    await screen.findByText('Criado')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Ativar esta versão' }))
+
+    expect(await screen.findByText('Versão ativada')).toBeInTheDocument()
+  })
+
+  it('ao retirar de uso, o histórico mostra o evento novo sem recarregar a página', async () => {
+    buscarMock.mockResolvedValue(listaTecnica({ status: 'ATIVA' }))
+    retirarMock.mockImplementation(async () => { auditoriaMock.mockResolvedValue(pagina([evento('CRIADO'), evento('OBSOLETADA')])) })
+    montar()
+    await screen.findByText('Criado')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Retirar de uso' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Retirar de uso' }))
+
+    expect(await screen.findByText('Versão obsoletada')).toBeInTheDocument()
   })
 
   it('não oferece ativar uma versão que já está ativa', async () => {

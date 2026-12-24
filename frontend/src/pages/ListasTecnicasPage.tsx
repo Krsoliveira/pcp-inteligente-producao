@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { SePermitido } from '../components/SePermitido'
 import { usePermissoes } from '../hooks/usePermissoes'
 import { useNavigate } from 'react-router-dom'
+import { invalidarListasTecnicas } from '../api/invalidacao'
 import { pesquisarListasTecnicas } from '../api/listasTecnicas'
 import { ResumoDaTabela, useTabelaInterativa } from '../components/consulta/TabelaInterativa'
 import { ListaTecnicaTable, colunasDeListas } from '../components/listas/ListaTecnicaTable'
@@ -47,7 +48,7 @@ export function ListasTecnicasPage() {
 
   const { mutate: ativar, error: erroAtivar } = useMutation({
     mutationFn: ativarListaTecnica,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['listas-tecnicas'] }),
+    onSuccess: () => invalidarListasTecnicas(queryClient),
   })
 
   const itensRecentes = recentes.data?.itens ?? []
