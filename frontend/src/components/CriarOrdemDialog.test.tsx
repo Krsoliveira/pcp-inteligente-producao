@@ -124,6 +124,34 @@ describe('CriarOrdemDialog: versão da lista técnica', () => {
     expect(criarMock).not.toHaveBeenCalled()
   })
 
+  it('mostra o consumo previsto antes de criar e o refaz ao trocar a quantidade', async () => {
+    const itens = [{ id: 'i-1', materialComponenteId: 'm-2', quantidadePlanejada: 2, unidadeDeMedida: 'kg', componenteCodigo: '110000001', componenteDescricao: 'Chapa' }]
+    listasMock.mockResolvedValue([listaTecnica({ status: 'ATIVA', quantidadeBase: 1, itens })])
+    montar()
+    await escolherMaterial()
+    expect(await screen.findByText(/O consumo previsto aparece aqui/)).toBeInTheDocument()
+
+    await userEvent.type(screen.getByLabelText(/^Quantidade/), '1')
+    const previa = screen.getByRole('table', { name: 'Consumo previsto' })
+    expect(previa).toHaveTextContent('110.000.001Chapa2 kg')
+    await userEvent.type(screen.getByLabelText(/^Quantidade/), '0')
+
+    expect(previa).toHaveTextContent('20 kg')
+    expect(criarMock).not.toHaveBeenCalled()
+  })
+
+  it('avisa antes de criar quando um componente arredonda para zero', async () => {
+    const itens = [{ id: 'i-1', materialComponenteId: 'm-2', quantidadePlanejada: 0.0001, unidadeDeMedida: 'kg' }]
+    listasMock.mockResolvedValue([listaTecnica({ status: 'ATIVA', quantidadeBase: 100, itens })])
+    montar()
+    await escolherMaterial()
+    await screen.findByText(/O consumo previsto aparece aqui/)
+
+    await userEvent.type(screen.getByLabelText(/^Quantidade/), '1')
+
+    expect(screen.getByRole('alert')).toHaveTextContent(/arredonda para zero/)
+  })
+
   it('envia a versão escolhida entre as que estão em uso', async () => {
     listasMock.mockResolvedValue([
       listaTecnica({ id: 'l-1', versao: 'v1', status: 'ATIVA' }),

@@ -19,6 +19,7 @@ import type { OrdemProducao } from '../../types'
 import { apenasDigitosSemZeroAEsquerda } from '../../utils/camposDaOrdem'
 import { ehEdicaoConcorrente, mensagemDeErroDaApi } from '../../utils/mensagensDeErro'
 import { CampoCentroDeTrabalho } from './CampoCentroDeTrabalho'
+import { PreviaDoConsumo } from './PreviaDoConsumo'
 
 interface EditarOrdemDialogProps {
   ordem: OrdemProducao
@@ -65,6 +66,7 @@ export function EditarOrdemDialog({ ordem, versaoDaListaAtual, unidadeDeMedida, 
   const outrasVersoesEmUso = listas.filter((l) => l.status === 'ATIVA' && l.id !== lida.listaTecnicaId)
   const listaLida = listas.find((l) => l.id === lida.listaTecnicaId)
   const nomeDaListaLida = listaLida?.versao ?? (lida.listaTecnicaId === ordem.listaTecnicaId ? versaoDaListaAtual : undefined)
+  const listaEscolhida = listas.find((l) => l.id === campos.listaTecnicaId)
   const originais = camposDe(lida)
   const mudou = (Object.keys(originais) as (keyof Campos)[]).some((campo) => campos[campo] !== originais[campo])
   const refazConsumo = campos.listaTecnicaId !== lida.listaTecnicaId || Number(campos.quantidade) !== lida.quantidade
@@ -150,6 +152,11 @@ export function EditarOrdemDialog({ ordem, versaoDaListaAtual, unidadeDeMedida, 
             {refazConsumo && (
               <Grid size={12}>
                 <Alert severity="info">Ao salvar, o consumo planejado da ordem é recalculado.</Alert>
+              </Grid>
+            )}
+            {refazConsumo && listaEscolhida && (
+              <Grid size={12}>
+                <PreviaDoConsumo lista={listaEscolhida} quantidadeDaOrdem={Number(campos.quantidade)} />
               </Grid>
             )}
             <Grid size={12}>

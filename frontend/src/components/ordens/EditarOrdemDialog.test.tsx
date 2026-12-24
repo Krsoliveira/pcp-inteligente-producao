@@ -76,6 +76,20 @@ describe('EditarOrdemDialog', () => {
     expect(screen.getByText(/consumo planejado da ordem é recalculado/)).toBeInTheDocument()
   })
 
+  it('mostra o consumo previsto com a versão e a quantidade novas, só depois de mudar', async () => {
+    const itens = [{ id: 'i-9', materialComponenteId: 'm-2', quantidadePlanejada: 3, unidadeDeMedida: 'kg' }]
+    vi.mocked(listarListasTecnicas).mockResolvedValue([listaTecnica({ status: 'ATIVA' }), listaTecnica({ id: 'l-2', versao: 'v2', status: 'ATIVA', itens })])
+    montar()
+    await userEvent.click(screen.getByRole('combobox', { name: /^Versão da lista/ }))
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+
+    await userEvent.click(await screen.findByRole('option', { name: 'v2' }))
+    expect(screen.getByRole('table', { name: 'Consumo previsto' })).toHaveTextContent('30 kg')
+    await trocarQuantidade('5')
+
+    expect(screen.getByRole('table', { name: 'Consumo previsto' })).toHaveTextContent('15 kg')
+  })
+
   it('oferece a lista atual, mesmo fora de uso, e as outras versões ativas', async () => {
     montar()
     await waitFor(() => expect(screen.getByRole('combobox', { name: /^Versão da lista/ })).toHaveTextContent('v1 (fora de uso)'))
