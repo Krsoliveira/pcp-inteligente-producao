@@ -80,7 +80,7 @@ Esta seção registra controles técnicos. Ela não afirma conformidade com a LG
 - Podem ser centenas de fornecedores: o campo da nota busca no servidor enquanto a pessoa digita, em vez de carregar todos.
 - Grafias diferentes que já existem entram como fornecedores separados, porque a migração não altera notas. O gestor desativa o que sobrar.
 - O CNPJ é opcional porque os registros atuais não o têm. O cadastro não consulta a Receita Federal.
-- Antes de implementar a RN-03, conferir no [manual da Receita](https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/documentos-tecnicos/cnpj/manual-dv-cnpj.pdf) o cálculo do dígito e se alguma letra é proibida.
+- O CNPJ segue o [manual da Receita](https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/documentos-tecnicos/cnpj/manual-dv-cnpj.pdf): 12 posições com números ou letras de A a Z e dois dígitos numéricos. O mesmo caractere repetido nas 14 posições é recusado.
 - Fica no monólito, como pede a issue: não há motivo medido para um microsserviço.
 
 ## Fora de escopo
@@ -111,8 +111,8 @@ Esta seção registra controles técnicos. Ela não afirma conformidade com a LG
 
 | # | Tarefa (um PR) | Critérios | Status | PR |
 |---|---|---|---|---|
-| T1 | V30, ADR-0050, carga de demonstração e validação do fornecedor ao lançar a nota | CA-04 (API), CA-06 (desativação), CA-09 | Em revisão | |
-| T2 | Cadastro no backend, em dois PRs: domínio com CNPJ, casos de uso e persistência; depois, endpoints e permissões | CA-01, CA-02, CA-05 a CA-08, CA-10 (API), CA-11 | A fazer | |
+| T1 | V30, ADR-0050, carga de demonstração e validação do fornecedor ao lançar a nota | CA-04 (API), CA-06 (desativação), CA-09 | Concluída | [358](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/358) |
+| T2 | Cadastro no backend, em dois PRs: domínio com CNPJ, casos de uso e persistência; depois, endpoints e permissões | CA-01, CA-02, CA-05 a CA-08, CA-10 (API), CA-11 | Primeiro PR em revisão | |
 | T3 | Tela de fornecedores | CA-10 (tela), CA-12 | A fazer | |
 | T4 | Escolher o fornecedor na entrada de nota, com o atalho de cadastro | CA-03, CA-04 (tela), CA-13 | A fazer | |
 
@@ -121,6 +121,8 @@ Esta seção registra controles técnicos. Ela não afirma conformidade com a LG
 | Critério | Teste |
 |---|---|
 | CA-04 (API) | `RegistrarEntradaNotaFiscalTest`, `FornecedorDaNotaApiTest` |
+| CA-01, CA-11 (cadastro) | `CadastroDeFornecedoresTest` |
+| CA-02 (regras) | `CnpjTest`, `CadastroDeFornecedoresTest` |
 | CA-06 (desativação) | `FornecedorDaNotaApiTest` |
 | CA-09 | `FornecedorMigracaoTest` |
 

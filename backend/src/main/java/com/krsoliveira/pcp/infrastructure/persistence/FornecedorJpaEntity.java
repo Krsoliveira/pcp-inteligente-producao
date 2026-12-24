@@ -21,6 +21,9 @@ public class FornecedorJpaEntity {
     @Column(nullable = false, unique = true, length = 150)
     private String nome;
 
+    @Column(unique = true, length = 14)
+    private String cnpj;
+
     @Column(nullable = false)
     private boolean ativo;
 
@@ -46,6 +49,7 @@ public class FornecedorJpaEntity {
         FornecedorJpaEntity entity = new FornecedorJpaEntity();
         entity.id = fornecedor.id();
         entity.nome = fornecedor.nome();
+        entity.cnpj = fornecedor.cnpj();
         entity.ativo = fornecedor.ativo();
         entity.criadoEm = fornecedor.assinatura().criadoEm();
         entity.atualizadoEm = fornecedor.assinatura().alteradoEm();
@@ -56,7 +60,7 @@ public class FornecedorJpaEntity {
     }
 
     public Fornecedor paraDominio() {
-        return new Fornecedor(id, nome, ativo,
+        return new Fornecedor(id, nome, cnpj, ativo,
                 new Assinatura(criadoPor, criadoEm, atualizadoPor, atualizadoEm), versao);
     }
 }
