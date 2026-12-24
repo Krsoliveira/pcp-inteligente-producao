@@ -28,7 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * O IP é sempre o da conexão ({@code getRemoteAddr}). O header X-Forwarded-For
  * é controlado pelo cliente e nunca é lido aqui: atrás de proxy, é o Tomcat
- * ({@code server.forward-headers-strategy=native}, perfil prod) que o aplica,
+ * ({@code server.request.header.forwarded.strategy=web-server}, perfil prod) que o aplica,
  * e só quando a requisição vem de um proxy confiável.
  *
  * Ao exceder o limite, retorna HTTP 429 com o header Retry-After (segundos) e corpo

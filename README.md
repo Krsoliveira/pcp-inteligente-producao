@@ -178,7 +178,7 @@ flowchart LR
 
 | Camada | Tecnologias |
 |---|---|
-| **Backend** | Java 21, Spring Boot 4.1, Spring Security, JPA/Hibernate, Flyway, Bean Validation, springdoc-openapi (Swagger) |
+| **Backend** | Java 21, Spring Boot 4.2, Spring Security, JPA/Hibernate, Flyway, Bean Validation, springdoc-openapi (Swagger) |
 | **Frontend** | React 19, TypeScript, Vite, Material UI 9, TanStack Query, Zustand, ECharts |
 | **Dados** | PostgreSQL 18, gerador Python (biblioteca padrão) |
 | **Testes** | JUnit 5, AssertJ, Testcontainers (backend); Vitest, Testing Library (frontend) |

@@ -2,11 +2,13 @@ package com.krsoliveira.pcp.infrastructure.config;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.config.YamlPropertiesFactoryBean;
 import org.springframework.core.io.ClassPathResource;
 
+import java.util.Properties;
 import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -19,16 +21,25 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ProxiesConfiaveisDoPerfilProdTest {
 
     private static final String PREFIXO = "${PROXIES_CONFIAVEIS:";
+    private static Properties perfilProd;
     private static Pattern proxiesConfiaveis;
 
     @BeforeAll
     static void lerOPadraoDoPerfilProd() {
         YamlPropertiesFactoryBean yaml = new YamlPropertiesFactoryBean();
         yaml.setResources(new ClassPathResource("application-prod.yml"));
-        String valor = yaml.getObject().getProperty("server.tomcat.remoteip.internal-proxies");
+        perfilProd = yaml.getObject();
+        String valor = perfilProd.getProperty("server.tomcat.remoteip.internal-proxies");
         assertThat(valor).startsWith(PREFIXO).endsWith("}");
         // O Tomcat compara o endereço inteiro com a expressão (matches), como aqui.
         proxiesConfiaveis = Pattern.compile(valor.substring(PREFIXO.length(), valor.length() - 1));
+    }
+
+    @Test
+    @DisplayName("o Tomcat é quem aplica os cabeçalhos do proxy, pelo nome de propriedade do Spring Boot 4.2")
+    void tomcatAplicaOsCabecalhosDoProxy() {
+        assertThat(perfilProd.getProperty("server.request.header.forwarded.strategy")).isEqualTo("web-server");
+        assertThat(perfilProd).doesNotContainKey("server.forward-headers-strategy");
     }
 
     @ParameterizedTest
