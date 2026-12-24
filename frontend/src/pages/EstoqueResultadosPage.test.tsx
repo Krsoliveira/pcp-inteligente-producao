@@ -5,9 +5,13 @@ import { consultarResumoEstoque, pesquisarEstoque } from '../api/estoque'
 import { erroHttp } from '../test/erros'
 import { pagina, posicaoEstoque } from '../test/fabricas'
 import { renderizarTela } from '../test/renderizar'
+import { baixarArquivo } from '../utils/baixarArquivo'
 import { baixarCsv } from '../utils/csv'
+import { montarPdf } from '../utils/pdf'
 import { EstoqueResultadosPage } from './EstoqueResultadosPage'
 
+vi.mock('../utils/baixarArquivo', () => ({ baixarArquivo: vi.fn() }))
+vi.mock('../utils/pdf', () => ({ montarPdf: vi.fn() }))
 vi.mock('../utils/csv', async (original) => ({ ...await original<typeof import('../utils/csv')>(), baixarCsv: vi.fn() }))
 vi.mock('../api/estoque', () => ({ pesquisarEstoque: vi.fn(), consultarResumoEstoque: vi.fn() }))
 
@@ -227,5 +231,42 @@ describe('EstoqueResultadosPage: exportar CSV', () => {
 
     await screen.findByText('Nenhum material cadastrado')
     expect(await botao()).toBeDisabled()
+  })
+})
+
+describe('EstoqueResultadosPage: exportar PDF', () => {
+  const muitas = Array.from({ length: 150 }, (_, i) => posicaoEstoque({ materialId: `m-${i}`, codigo: String(110000001 + i), descricao: `Tubo ${i}` }))
+  const gerar = async () => {
+    await userEvent.click(await screen.findByRole('button', { name: 'Exportar PDF' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Gerar PDF' }))
+  }
+
+  beforeEach(() => {
+    vi.mocked(baixarArquivo).mockReset()
+    vi.mocked(montarPdf).mockReset()
+    pesquisarMock.mockReset().mockImplementation(async ({ pagina: n = 0, tamanho = 25 }) =>
+      pagina(muitas.slice(n * tamanho, (n + 1) * tamanho), { total: muitas.length }))
+  })
+
+  it('CA-01, CA-04: traz todas as páginas da pesquisa, com os filtros descritos', async () => {
+    montar(`${ROTA}?busca=tubo&tipo=MATERIA_PRIMA&somenteComSaldo=true`)
+    await screen.findByText('Tubo 0')
+    await gerar()
+
+    await waitFor(() => expect(baixarArquivo).toHaveBeenCalledTimes(1))
+    expect(vi.mocked(baixarArquivo).mock.calls[0][0]).toMatch(/^estoque_\d{4}-\d{2}-\d{2}\.pdf$/)
+    const { filtros, linhas } = vi.mocked(montarPdf).mock.calls[0][0]
+    expect(filtros).toEqual(['Código ou descrição contém "tubo"', 'Tipo: Matéria-prima', 'Só com saldo'])
+    expect(linhas.map((l) => l[1])).toEqual(muitas.map((m) => m.descricao))
+  })
+
+  it('CA-06: se uma página falhar, avisa na janela e não baixa nada', async () => {
+    montar()
+    await screen.findByText('Tubo 0')
+    pesquisarMock.mockResolvedValueOnce(pagina(muitas.slice(0, 100), { total: 150 })).mockRejectedValueOnce(erroHttp(500))
+    await gerar()
+
+    expect(await screen.findByText(/temporariamente indisponível/)).toBeVisible()
+    expect(baixarArquivo).not.toHaveBeenCalled()
   })
 })
