@@ -1,9 +1,12 @@
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz'
+import AddIcon from '@mui/icons-material/Add'
+import CloseIcon from '@mui/icons-material/Close'
+import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import Chip from '@mui/material/Chip'
-import { alpha, type Palette } from '@mui/material/styles'
+import { alpha } from '@mui/material/styles'
 import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
 import Skeleton from '@mui/material/Skeleton'
@@ -16,47 +19,41 @@ import TableRow from '@mui/material/TableRow'
 import TextField from '@mui/material/TextField'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { compararListasTecnicas, listarListasTecnicas } from '../api/listasTecnicas'
 import { listarMateriais } from '../api/materiais'
+import { ComparacaoDeVariasVersoes } from '../components/listas/ComparacaoDeVariasVersoes'
+import { COR_DA_SITUACAO, contagem, linhasDa, type Situacao } from '../components/listas/situacaoDoComponente'
 import { PageHeader } from '../components/PageHeader'
 import { StatusListaBadge } from '../components/StatusBadge'
 import { useParametrosDaUrl } from '../hooks/useParametrosDaUrl'
 import { formatarCodigoMaterial, formatarQuantidade } from '../utils/formatacao'
 import { mensagemDeErroDaApi } from '../utils/mensagensDeErro'
-import type { ComparacaoDeVersoes, ItemComparado } from '../types'
 
-type Situacao = 'alterado' | 'adicionado' | 'removido' | 'igual'
-
-/** Tom escuro do tema em cada situação: o texto fica sobre fundo tingido da mesma cor (design-system.md). */
-const SITUACAO: Record<Situacao, { rotulo: string; cor: (paleta: Palette) => string }> = {
-  alterado: { rotulo: 'Alterado', cor: (p) => p.warning.dark },
-  adicionado: { rotulo: 'Adicionado em B', cor: (p) => p.success.main },
-  removido: { rotulo: 'Removido em B', cor: (p) => p.error.dark },
-  igual: { rotulo: 'Igual', cor: (p) => p.grey[700] },
+const ROTULO: Record<Situacao, string> = {
+  alterado: 'Alterado',
+  adicionado: 'Adicionado em B',
+  removido: 'Removido em B',
+  igual: 'Igual',
 }
 
-const contagem = (n: number, singular: string, plural: string) => `${n} ${n === 1 ? singular : plural}`
-
-/** Linhas da comparação, das diferenças para o que não mudou. */
-function linhasDa(comparacao: ComparacaoDeVersoes): Array<{ situacao: Situacao; item: ItemComparado }> {
-  return [
-    ...comparacao.alterados.map((item) => ({ situacao: 'alterado' as const, item })),
-    ...comparacao.adicionados.map((item) => ({ situacao: 'adicionado' as const, item })),
-    ...comparacao.removidos.map((item) => ({ situacao: 'removido' as const, item })),
-    ...comparacao.iguais.map((item) => ({ situacao: 'igual' as const, item })),
-  ]
-}
+/** Cada versão além da primeira é uma consulta e uma coluna: cinco ainda cabem na tela. */
+const MAXIMO_DE_VERSOES = 5
+const LETRAS = ['A', 'B', 'C', 'D', 'E']
 
 /**
  * Comparação de duas versões da mesma lista técnica (ADR-0019): o que foi adicionado, removido ou
- * alterado de A para B. As versões vêm na URL (?a=&b=) e podem ser trocadas na própria tela.
+ * alterado de A para B. As versões vêm na URL (?a=&b=) e podem ser trocadas na própria tela. Com mais
+ * versões (?mais=id,id), cada uma é comparada com A, a referência (#231).
  */
 export function ListaTecnicaComparacaoPage() {
   const url = useParametrosDaUrl()
   const a = url.texto('a')
   const b = url.texto('b')
+  const mais = [...new Set(url.texto('mais').split(','))].filter((id) => id && id !== a && id !== b).slice(0, MAXIMO_DE_VERSOES - 2)
+  const escolhidas = [a, b, ...mais]
+  const varias = mais.length > 0
 
   const comparacaoQuery = useQuery({
     queryKey: ['listas-tecnicas', 'comparacao', a, b],
@@ -65,13 +62,25 @@ export function ListaTecnicaComparacaoPage() {
     retry: false,
     placeholderData: keepPreviousData,
   })
+  const extras = useQueries({
+    queries: mais.map((id) => ({
+      queryKey: ['listas-tecnicas', 'comparacao', a, id],
+      queryFn: () => compararListasTecnicas(a, id),
+      enabled: !!a && !!b,
+      retry: false,
+    })),
+  })
   const { data: materiais = [] } = useQuery({ queryKey: ['materiais'], queryFn: listarMateriais })
   const materialPorId = new Map(materiais.map((m) => [m.id, m]))
   const comparacao = comparacaoQuery.data
+  // A comparação anterior, exibida enquanto a nova carrega, pode ter outra referência: não entra junto das demais.
+  const comparacaoAtual = comparacaoQuery.isPlaceholderData || comparacaoQuery.isError ? undefined : comparacao
+  const prontas = [comparacaoAtual, ...extras.map((e) => e.data)].filter((c) => c !== undefined)
 
   // O produto da última comparação que deu certo: mantém os seletores na tela mesmo se a próxima falhar.
   const [materialId, setMaterialId] = useState<string>()
-  if (comparacao && comparacao.versaoA.materialId !== materialId) setMaterialId(comparacao.versaoA.materialId)
+  const materialComparado = (comparacao ?? prontas[0])?.versaoA.materialId
+  if (materialComparado && materialComparado !== materialId) setMaterialId(materialComparado)
   const { data: versoes = [] } = useQuery({
     queryKey: ['listas-tecnicas', 'versoes', materialId],
     queryFn: () => listarListasTecnicas(materialId!),
@@ -81,16 +90,20 @@ export function ListaTecnicaComparacaoPage() {
   const material = materialId ? materialPorId.get(materialId) : undefined
   const codigo = material ? formatarCodigoMaterial(material.codigo) : '—'
 
-  const seletor = (rotulo: string, valor: string, onChange: (id: string) => void) => (
-    <TextField select size="small" label={rotulo} value={versoes.some((v) => v.id === valor) ? valor : ''}
-      onChange={(e) => onChange(e.target.value)} sx={{ minWidth: 200 }}>
+  const rotuloDaVersao = (id: string) => versoes.find((v) => v.id === id)?.versao ?? LETRAS[escolhidas.indexOf(id)]
+  const proximaLivre = versoes.find((v) => !escolhidas.includes(v.id))
+
+  const mostrar = ([novaA, novaB, ...outras]: string[]) => url.atualizar({ a: novaA, b: novaB, mais: outras.join(',') })
+  // Escolher uma versão que já está na tela troca as duas de lugar (com duas, v2 → v1 vira v1 → v2).
+  const escolher = (posicao: number, id: string) =>
+    mostrar(escolhidas.map((atual, i) => (i === posicao ? id : atual === id ? escolhidas[posicao] : atual)))
+
+  const seletor = (posicao: number) => (
+    <TextField select size="small" label={`Versão ${LETRAS[posicao]}`} value={versoes.some((v) => v.id === escolhidas[posicao]) ? escolhidas[posicao] : ''}
+      onChange={(e) => escolher(posicao, e.target.value)} sx={{ minWidth: varias ? 120 : 200 }}>
       {versoes.map((v) => <MenuItem key={v.id} value={v.id}>{v.versao}</MenuItem>)}
     </TextField>
   )
-
-  // Escolher de um lado a versão que está do outro inverte a comparação (v2 → v1 vira v1 → v2).
-  const escolherA = (id: string) => url.atualizar(id === b ? { a: id, b: a } : { a: id })
-  const escolherB = (id: string) => url.atualizar(id === a ? { a: b, b: id } : { b: id })
 
   return (
     <Box>
@@ -104,14 +117,27 @@ export function ListaTecnicaComparacaoPage() {
 
       {materialId && (
         <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center', mb: 2 }}>
-          {seletor('Versão A', a, escolherA)}
+          {seletor(0)}
           <Tooltip title="Inverter versões">
-            <IconButton aria-label="Inverter versões" size="small" onClick={() => url.atualizar({ a: b, b: a })}>
+            <IconButton aria-label="Inverter versões" size="small" onClick={() => escolher(0, b)}>
               <SwapHorizIcon fontSize="small" />
             </IconButton>
           </Tooltip>
-          {seletor('Versão B', b, escolherB)}
-          {comparacao && !comparacaoQuery.isError && (
+          {seletor(1)}
+          {mais.map((id, i) => (
+            <Box key={id} sx={{ display: 'flex', alignItems: 'center' }}>
+              {seletor(i + 2)}
+              <Tooltip title="Tirar da comparação">
+                <IconButton aria-label={`Tirar a versão ${rotuloDaVersao(id)} da comparação`} size="small" onClick={() => mostrar(escolhidas.filter((v) => v !== id))}>
+                  <CloseIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            </Box>
+          ))}
+          {proximaLivre && escolhidas.length < MAXIMO_DE_VERSOES && (
+            <Button size="small" startIcon={<AddIcon />} onClick={() => mostrar([...escolhidas, proximaLivre.id])}>Adicionar versão</Button>
+          )}
+          {!varias && comparacao && !comparacaoQuery.isError && (
             <>
               <StatusListaBadge status={comparacao.versaoA.status} />
               <StatusListaBadge status={comparacao.versaoB.status} />
@@ -120,14 +146,25 @@ export function ListaTecnicaComparacaoPage() {
         </Box>
       )}
 
-      {comparacaoQuery.isLoading && <Skeleton variant="rounded" height={240} />}
+      {(varias ? prontas.length === 0 && (comparacaoQuery.isFetching || extras.some((e) => e.isLoading)) : comparacaoQuery.isLoading) && <Skeleton variant="rounded" height={240} />}
       {comparacaoQuery.isError && (
         <Alert severity="error">{mensagemDeErroDaApi(comparacaoQuery.error, 'Não foi possível comparar as versões.')}</Alert>
       )}
 
-      {comparacao && !comparacaoQuery.isError && (
-        <>
+      {extras.map((e, i) => e.isError && (
+        <Alert key={mais[i]} severity="error" sx={{ mt: 1 }}>
+          Versão {rotuloDaVersao(mais[i])}: {mensagemDeErroDaApi(e.error, 'não foi possível comparar.')}
+        </Alert>
+      ))}
 
+      {varias && prontas.length > 0 && (
+        <Box sx={{ mt: prontas.length < escolhidas.length - 1 ? 2 : 0 }}>
+          <ComparacaoDeVariasVersoes comparacoes={prontas} materialPorId={materialPorId} />
+        </Box>
+      )}
+
+      {!varias && comparacao && !comparacaoQuery.isError && (
+        <>
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2 }}>
             <Chip size="small" label={contagem(comparacao.alterados.length, 'alterado', 'alterados')} />
             <Chip size="small" label={contagem(comparacao.adicionados.length, 'adicionado', 'adicionados')} />
@@ -164,11 +201,11 @@ export function ListaTecnicaComparacaoPage() {
                 <TableBody>
                   {linhasDa(comparacao).map(({ situacao, item }) => {
                     const componente = materialPorId.get(item.materialComponenteId)
-                    const { rotulo, cor } = SITUACAO[situacao]
+                    const cor = COR_DA_SITUACAO[situacao]
                     return (
                       <TableRow key={`${situacao}-${item.materialComponenteId}`} hover>
                         <TableCell>
-                          <Chip label={rotulo} size="small" sx={(t) => ({ bgcolor: alpha(cor(t.palette), 0.08), color: cor(t.palette), fontWeight: 600, fontSize: '0.7rem', border: 'none' })} />
+                          <Chip label={ROTULO[situacao]} size="small" sx={(t) => ({ bgcolor: alpha(cor(t.palette), 0.08), color: cor(t.palette), fontWeight: 600, fontSize: '0.7rem', border: 'none' })} />
                         </TableCell>
                         <TableCell>
                           <Typography
