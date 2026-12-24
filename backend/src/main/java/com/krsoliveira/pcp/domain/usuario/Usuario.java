@@ -21,9 +21,11 @@ public class Usuario {
     private Instant senhaAlteradaEm;
     /** Desativado não entra nem usa sessão aberta, mas continua na trilha de auditoria e nas assinaturas. */
     private boolean ativo;
+    private final UUID sessaoAtual;
 
     private Usuario(UUID id, String nome, String email, String senhaHash,
-                    UUID perfilId, boolean deveTrocarSenha, Instant criadoEm, Instant senhaAlteradaEm, boolean ativo) {
+                    UUID perfilId, boolean deveTrocarSenha, Instant criadoEm, Instant senhaAlteradaEm, boolean ativo,
+                    UUID sessaoAtual) {
         this.id = id;
         this.nome = nome;
         this.email = email;
@@ -33,6 +35,7 @@ public class Usuario {
         this.criadoEm = criadoEm;
         this.senhaAlteradaEm = senhaAlteradaEm;
         this.ativo = ativo;
+        this.sessaoAtual = sessaoAtual;
     }
 
     /**
@@ -53,7 +56,7 @@ public class Usuario {
             throw new IllegalArgumentException("Perfil é obrigatório.");
         }
         return new Usuario(UUID.randomUUID(), nome.trim(), email.trim().toLowerCase(),
-                senhaHash, perfilId, false, Instant.now(), null, true);
+                senhaHash, perfilId, false, Instant.now(), null, true, null);
     }
 
     /**
@@ -72,8 +75,9 @@ public class Usuario {
      */
     public static Usuario reconstituir(UUID id, String nome, String email, String senhaHash,
                                        UUID perfilId, boolean deveTrocarSenha, Instant criadoEm, Instant senhaAlteradaEm,
-                                       boolean ativo) {
-        return new Usuario(id, nome, email, senhaHash, perfilId, deveTrocarSenha, criadoEm, senhaAlteradaEm, ativo);
+                                       boolean ativo, UUID sessaoAtual) {
+        return new Usuario(id, nome, email, senhaHash, perfilId, deveTrocarSenha, criadoEm, senhaAlteradaEm, ativo,
+                sessaoAtual);
     }
 
     /** Tira o acesso sem apagar o usuário. Quem pode, e se é o último Administrador, é decidido pelo caso de uso. */
@@ -132,4 +136,6 @@ public class Usuario {
     public Instant getCriadoEm() { return criadoEm; }
     /** Última mudança de senha; nula se não mudou desde que isso passou a ser guardado. Token emitido antes não vale. */
     public Instant getSenhaAlteradaEm() { return senhaAlteradaEm; }
+    /** A única sessão aceita da conta, trocada por {@link UsuarioRepository#registrarSessao}; nula se nunca entrou. */
+    public UUID getSessaoAtual() { return sessaoAtual; }
 }

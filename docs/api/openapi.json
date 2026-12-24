@@ -2703,7 +2703,7 @@
     },
     "/api/v1/auth/login" : {
       "post" : {
-        "description" : "Envie o token no cabeçalho: Authorization: Bearer {token}",
+        "description" : "Envie o token no cabeçalho: Authorization: Bearer {token}. Cada conta tem uma sessão por vez: o login encerra a sessão anterior, que passa a receber 401 com o código SESSAO_SUBSTITUIDA.",
         "operationId" : "login",
         "requestBody" : {
           "content" : {

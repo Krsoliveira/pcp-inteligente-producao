@@ -44,6 +44,10 @@ class UsuarioJpaEntity {
     @Column(nullable = false)
     private boolean ativo;
 
+    /** Só o login a grava, por um UPDATE próprio: salvar o usuário não pode restaurar uma sessão antiga (ADR-0046). */
+    @Column(name = "sessao_atual", insertable = false, updatable = false)
+    private UUID sessaoAtual;
+
     protected UsuarioJpaEntity() {}
 
     static UsuarioJpaEntity de(Usuario usuario) {
@@ -57,10 +61,12 @@ class UsuarioJpaEntity {
         e.criadoEm = usuario.getCriadoEm();
         e.senhaAlteradaEm = usuario.getSenhaAlteradaEm();
         e.ativo = usuario.isAtivo();
+        e.sessaoAtual = usuario.getSessaoAtual();
         return e;
     }
 
     Usuario paraDominio() {
-        return Usuario.reconstituir(id, nome, email, senhaHash, perfilId, deveTrocarSenha, criadoEm, senhaAlteradaEm, ativo);
+        return Usuario.reconstituir(id, nome, email, senhaHash, perfilId, deveTrocarSenha, criadoEm, senhaAlteradaEm, ativo,
+                sessaoAtual);
     }
 }

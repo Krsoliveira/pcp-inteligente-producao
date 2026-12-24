@@ -1,9 +1,9 @@
 # Spec: Sessão única por usuário
 
-- **Status**: Aprovada (2026-12-23)
+- **Status**: Implementada (2026-12-24)
 - **Data**: 2026-12-23
 - **Issue**: [#223](https://github.com/Krsoliveira/pcp-inteligente-producao/issues/223)
-- **ADRs relacionados**: [0005](../adr/0005-autenticacao-jwt.md) (JWT), [0021](../adr/0021-troca-de-senha-no-primeiro-acesso.md) (senha derruba tokens), [0035](../adr/0035-logs-de-seguranca-e-desempenho.md) (logs de segurança); a decisão vira o ADR-0046
+- **ADRs relacionados**: [0005](../adr/0005-autenticacao-jwt.md) (JWT), [0021](../adr/0021-troca-de-senha-no-primeiro-acesso.md) (senha derruba tokens), [0035](../adr/0035-logs-de-seguranca-e-desempenho.md) (logs de segurança); a decisão está no [ADR-0046](../adr/0046-sessao-unica-por-usuario.md)
 - **Risco**: Alto (autenticação, migração de banco e resposta nova em todos os endpoints)
 
 ## Problema
@@ -93,7 +93,7 @@ Vale para toda conta. Não há permissão nova, nem exceção por perfil. (P1)
 | # | Tarefa (um PR) | Critérios | Status | PR |
 |---|---|---|---|---|
 | T1 | Frontend: 401 de token antigo não apaga a sessão nova, e o login explica a substituição | CA-09, CA-10, CA-11 | Concluída | [#324](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/324) |
-| T2 | Backend: V27, `sid`, recusa, log de segurança, ADR-0046, contrato e execução do DAST | CA-01 a CA-08, CA-12 | A fazer | |
+| T2 | Backend: V27, `sid`, recusa, log de segurança, ADR-0046, contrato e execução do DAST | CA-01 a CA-08, CA-12 | Concluída | [#325](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/325) |
 
 O frontend vai primeiro: sem o código novo ele não muda nada para o usuário, e quando o backend entrar a explicação já existe.
 
@@ -103,6 +103,9 @@ Completada em cada PR.
 
 | Critério | Teste |
 |---|---|
+| CA-01, CA-02, CA-04 a CA-08, RN-06 | `SessaoUnicaApiTest` |
+| CA-03 | `SessaoUnicaApiTest`, `SessaoComLimiteDeLoginApiTest` |
 | CA-09 | `client.test.ts`, `LoginPage.test.tsx` |
 | CA-10 | `client.test.ts` |
 | CA-11 | `client.test.ts` |
+| CA-12 | `SessaoUnicaApiTest` |

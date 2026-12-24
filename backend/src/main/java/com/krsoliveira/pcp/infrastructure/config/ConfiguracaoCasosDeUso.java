@@ -11,6 +11,7 @@ import com.krsoliveira.pcp.application.acesso.ExcluirPerfilAcesso;
 import com.krsoliveira.pcp.application.acesso.DesativacaoDeUsuario;
 import com.krsoliveira.pcp.application.acesso.RedefinirSenhaDoUsuario;
 import com.krsoliveira.pcp.application.acesso.TrocarMinhaSenha;
+import com.krsoliveira.pcp.application.auth.AbrirSessao;
 import com.krsoliveira.pcp.application.auth.RegistrarUsuario;
 import com.krsoliveira.pcp.application.centro.CadastrarCentroDeTrabalho;
 import com.krsoliveira.pcp.application.centro.ConsultarCentrosDeTrabalho;
@@ -424,5 +425,10 @@ public class ConfiguracaoCasosDeUso {
                                       ExecucaoAuditada execucao,
                                       @Value("${pcp.seguranca.autocadastro-habilitado:true}") boolean autocadastroHabilitado) {
         return new RegistrarUsuario(usuarioRepository, perfilRepository, codificadorDeSenha, execucao, autocadastroHabilitado);
+    }
+
+    @Bean
+    AbrirSessao abrirSessao(UsuarioRepository usuarioRepository) {
+        return new AbrirSessao(usuarioRepository);
     }
 }

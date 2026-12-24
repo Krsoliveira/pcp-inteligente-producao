@@ -1,9 +1,9 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import com.krsoliveira.pcp.application.auth.AbrirSessao;
 import com.krsoliveira.pcp.application.auth.RegistrarUsuario;
 import com.krsoliveira.pcp.infrastructure.security.EventosDeSeguranca;
 import com.krsoliveira.pcp.infrastructure.security.JwtService;
-import com.krsoliveira.pcp.infrastructure.security.UsuarioDetailsService;
 import com.krsoliveira.pcp.infrastructure.web.dto.LoginRequest;
 import com.krsoliveira.pcp.infrastructure.web.dto.RegistrarRequest;
 import com.krsoliveira.pcp.infrastructure.web.dto.TokenResponse;
@@ -15,12 +15,13 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.UUID;
 
 /**
  * Endpoints PÚBLICOS de autenticação — não exigem token JWT.
@@ -36,16 +37,16 @@ public class AuthController {
     private final RegistrarUsuario registrarUsuario;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
-    private final UsuarioDetailsService usuarioDetailsService;
+    private final AbrirSessao abrirSessao;
 
     public AuthController(RegistrarUsuario registrarUsuario,
                           AuthenticationManager authenticationManager,
                           JwtService jwtService,
-                          UsuarioDetailsService usuarioDetailsService) {
+                          AbrirSessao abrirSessao) {
         this.registrarUsuario = registrarUsuario;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
-        this.usuarioDetailsService = usuarioDetailsService;
+        this.abrirSessao = abrirSessao;
     }
 
     @PostMapping("/registrar")
@@ -61,7 +62,8 @@ public class AuthController {
 
     @PostMapping("/login")
     @Operation(summary = "Autentica o usuário e devolve um token JWT Bearer",
-            description = "Envie o token no cabeçalho: Authorization: Bearer {token}")
+            description = "Envie o token no cabeçalho: Authorization: Bearer {token}. Cada conta tem uma sessão por vez: "
+                    + "o login encerra a sessão anterior, que passa a receber 401 com o código SESSAO_SUBSTITUIDA.")
     public TokenResponse login(@Valid @RequestBody LoginRequest request) {
         try {
             authenticationManager.authenticate(
@@ -72,8 +74,8 @@ public class AuthController {
                     e instanceof DisabledException ? "usuario_desativado" : "credenciais_invalidas");
             throw e;
         }
-        UserDetails userDetails = usuarioDetailsService.loadUserByUsername(request.email());
+        UUID sessao = abrirSessao.executar(request.email());
         EventosDeSeguranca.loginComSucesso(request.email());
-        return new TokenResponse(jwtService.gerarToken(userDetails));
+        return new TokenResponse(jwtService.gerarToken(request.email(), sessao));
     }
 }

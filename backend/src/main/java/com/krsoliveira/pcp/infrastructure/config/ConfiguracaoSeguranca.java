@@ -4,12 +4,12 @@ import com.krsoliveira.pcp.infrastructure.security.AtividadeFilter;
 import com.krsoliveira.pcp.infrastructure.security.JwtAuthenticationFilter;
 import com.krsoliveira.pcp.infrastructure.security.LimiteTamanhoCorpoFilter;
 import com.krsoliveira.pcp.infrastructure.security.RateLimitingFilter;
+import com.krsoliveira.pcp.infrastructure.security.RespostaDeNaoAutenticado;
 import com.krsoliveira.pcp.infrastructure.security.UsuarioDetailsService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.ProviderManager;
@@ -22,7 +22,6 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.web.cors.CorsConfiguration;
@@ -120,8 +119,7 @@ public class ConfiguracaoSeguranca {
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint(
-                                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
+                        .authenticationEntryPoint(new RespostaDeNaoAutenticado())
                 )
                 // Limite de corpo e rate limiting ficam DEPOIS do CorsFilter: as respostas 413 e
                 // 429 também precisam dos cabeçalhos CORS, senão o navegador as descarta e o

@@ -38,6 +38,11 @@ public class UsuarioRepositoryAdapter implements UsuarioRepository {
     }
 
     @Override
+    public boolean registrarSessao(String email, UUID sessao) {
+        return springData.registrarSessao(email, sessao) == 1;
+    }
+
+    @Override
     public List<Usuario> listarTodos() {
         return springData.findAllByOrderByNomeAsc().stream().map(UsuarioJpaEntity::paraDominio).toList();
     }

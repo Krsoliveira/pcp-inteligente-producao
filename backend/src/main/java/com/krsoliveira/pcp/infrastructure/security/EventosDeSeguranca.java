@@ -6,7 +6,8 @@ import org.slf4j.LoggerFactory;
 import java.util.regex.Pattern;
 
 /**
- * Registra, em log, os eventos de segurança que ajudam a investigar abuso: login, acesso negado e limite excedido.
+ * Registra, em log, os eventos de segurança que ajudam a investigar abuso: login, sessão substituída, acesso
+ * negado e limite excedido.
  *
  * <p>Dado pessoal não vai para o log: o e-mail aparece mascarado ({@code a***@dominio.com}) e nunca se registra senha,
  * token nem corpo de requisição. O e-mail vem do cliente, então também é higienizado contra quebra de linha (injeção
@@ -35,6 +36,11 @@ public final class EventosDeSeguranca {
 
     public static void acessoNegado(String usuario, String metodo, String caminho) {
         LOG.warn("acesso_negado usuario={} requisicao={} {}", mascarar(usuario), apenasImprimiveis(metodo),
+                apenasImprimiveis(caminho));
+    }
+
+    public static void sessaoSubstituida(String usuario, String metodo, String caminho) {
+        LOG.warn("sessao_substituida usuario={} requisicao={} {}", mascarar(usuario), apenasImprimiveis(metodo),
                 apenasImprimiveis(caminho));
     }
 
