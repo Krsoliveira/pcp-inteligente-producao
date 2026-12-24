@@ -87,3 +87,4 @@ Regras dos ADRs deste projeto:
 | [0046](adr/0046-sessao-unica-por-usuario.md) | Sessão única por usuário | Aceito |
 | [0047](adr/0047-spring-boot-4-2-e-o-campo-instance.md) | Spring Boot 4.2 e o campo `instance` dos erros | Aceito |
 | [0048](adr/0048-pdf-gerado-no-navegador.md) | PDF gerado no navegador, com jsPDF e fonte incorporada | Aceito |
+| [0049](adr/0049-leitura-do-qr-pela-camera.md) | Leitura do QR da etiqueta pela câmera, com @zxing/library | Aceito |

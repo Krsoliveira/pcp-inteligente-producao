@@ -7,6 +7,7 @@ import Skeleton from '@mui/material/Skeleton'
 import WarehouseIcon from '@mui/icons-material/WarehouseOutlined'
 import { useQuery } from '@tanstack/react-query'
 import { pesquisarEstoque } from '../api/estoque'
+import { LerQr } from '../components/lotes/LerQr'
 import { AlertaDeEstoque } from '../components/suprimentos/AlertaDeEstoque'
 import { CamposFiltroEstoque } from '../components/suprimentos/CamposFiltroEstoque'
 import { ResumoDaTabela, useTabelaInterativa } from '../components/consulta/TabelaInterativa'
@@ -55,7 +56,12 @@ export function EstoquePage() {
         titulo="Estoque"
         subtitulo="Pesquise por código, descrição ou tipo, ou veja as últimas entradas · saldo calculado a partir dos lotes"
         breadcrumbs={[{ label: 'Suprimentos' }, { label: 'Estoque' }]}
-        action={<Button component={RouterLink} to="/lotes/resultados" variant="outlined">Ver lotes</Button>}
+        action={(
+          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+            <LerQr />
+            <Button component={RouterLink} to="/lotes/resultados" variant="outlined">Ver lotes</Button>
+          </Box>
+        )}
       />
 
       <AlertaDeEstoque />

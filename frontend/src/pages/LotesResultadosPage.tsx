@@ -9,6 +9,7 @@ import { EmptyState } from '../components/EmptyState'
 import { PageHeader } from '../components/PageHeader'
 import { PaginacaoTabela } from '../components/PaginacaoTabela'
 import { STATUS_DE_LOTE_VALIDOS } from '../components/StatusBadge'
+import { LerQr } from '../components/lotes/LerQr'
 import { ImprimirEtiquetas } from '../components/lotes/ImprimirEtiquetas'
 import { PainelDeConsulta } from '../components/consulta/PainelDeConsulta'
 import { ResumoDaTabela, useTabelaInterativa } from '../components/consulta/TabelaInterativa'
@@ -67,6 +68,7 @@ export function LotesResultadosPage() {
         titulo="Lotes"
         subtitulo={isLoading ? '…' : falhouSemDados ? undefined : filtrando ? contagem(total, 'lote encontrado', 'lotes encontrados') : contagem(total, 'lote cadastrado', 'lotes cadastrados')}
         breadcrumbs={[{ label: 'Suprimentos' }, { label: 'Estoque', href: '/estoque' }, { label: 'Lotes' }]}
+        action={<LerQr />}
       />
 
       <PainelDeConsulta onPesquisar={() => aplicar(vencendo)} onLimpar={limpar}>

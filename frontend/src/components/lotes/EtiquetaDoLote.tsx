@@ -12,6 +12,7 @@ import PrintIcon from '@mui/icons-material/PrintOutlined'
 import { useQuery } from '@tanstack/react-query'
 import { QRCodeSVG } from 'qrcode.react'
 import { buscarOrdemPorId } from '../../api/ordens'
+import { enderecoDoLote } from '../../utils/enderecoDoLote'
 import { contagem, formatarCodigoMaterial, formatarData, formatarQuantidade } from '../../utils/formatacao'
 import type { Lote, Material } from '../../types'
 
@@ -20,11 +21,6 @@ const AREA_DE_IMPRESSAO = 'etiqueta-area-de-impressao'
 /** A etiqueta é impressa: preto no branco, qualquer que seja o tema da tela, para o QR ser lido. */
 const FUNDO_DA_ETIQUETA = '#fff'
 const TINTA_DA_ETIQUETA = '#000'
-
-/** Endereço que o QR code abre: a tela do lote no próprio sistema (pede login; ADR-0028). */
-export function enderecoDoLote(loteId: string): string {
-  return `${window.location.origin}/lotes/${loteId}`
-}
 
 interface EtiquetaProps {
   lote: Lote
