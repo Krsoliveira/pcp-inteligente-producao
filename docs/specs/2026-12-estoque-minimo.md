@@ -1,6 +1,6 @@
 # Spec: Estoque mínimo por material
 
-- **Status**: Aprovada em 2026-12-24
+- **Status**: Implementada; aprovada em 2026-12-24
 - **Data**: 2026-12-24
 - **Issue**: [#230](https://github.com/Krsoliveira/pcp-inteligente-producao/issues/230)
 - **ADRs relacionados**: [0012](../adr/0012-suprimentos-nota-fiscal-estoque.md) (saldo calculado dos lotes), [0020](../adr/0020-controle-de-acesso-por-perfil.md) (permissões), [0034](../adr/0034-bloqueio-otimista-na-edicao.md) (edição concorrente)
@@ -105,7 +105,7 @@ O contrato só cresce; nenhum campo muda ou sai.
 |---|---|---|---|---|
 | T1 | V28, regra no material, endpoint, permissão e trilha | CA-01, CA-02, CA-07 a CA-10 (API) | Implementada | [#342](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/342) |
 | T2 | Mínimo na consulta, no filtro e no resumo do estoque; carga de demonstração | CA-03 a CA-06 | Implementada | [#344](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/344) |
-| T3 | Telas: definir o mínimo, coluna, filtro, aviso e CSV | CA-09 (tela), CA-11 a CA-15 | Em revisão | |
+| T3 | Telas: definir o mínimo, coluna, filtro, aviso e CSV | CA-09 (tela), CA-11 a CA-15 | Implementada | [#345](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/345) |
 
 ## Rastreabilidade
 
