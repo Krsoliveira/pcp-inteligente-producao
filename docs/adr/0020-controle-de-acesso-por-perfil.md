@@ -41,7 +41,7 @@ O Administrador cria o perfil Gerente (e o que mais precisar); o gerente cria o 
 | Área | Permissões |
 |---|---|
 | Painel | `DASHBOARD_VISUALIZAR` |
-| Materiais | `MATERIAL_VISUALIZAR`, `MATERIAL_CADASTRAR` |
+| Materiais | `MATERIAL_VISUALIZAR`, `MATERIAL_CADASTRAR`, `MATERIAL_DEFINIR_ESTOQUE_MINIMO` ([spec](../specs/2026-12-estoque-minimo.md)) |
 | Listas técnicas | `LISTA_VISUALIZAR_ATIVAS`, `LISTA_VISUALIZAR_TODAS`, `LISTA_COMPARAR`, `LISTA_CADASTRAR` (inclui nova versão a partir de outra), `LISTA_ATIVAR`, `LISTA_RETIRAR_DE_USO` |
 | Ordens | `ORDEM_VISUALIZAR`, `ORDEM_CRIAR`, `ORDEM_EDITAR`, `ORDEM_ATUALIZAR_STATUS`, `ORDEM_CONCLUIR` |
 | Consumos | `CONSUMO_VISUALIZAR`, `CONSUMO_REGISTRAR` |

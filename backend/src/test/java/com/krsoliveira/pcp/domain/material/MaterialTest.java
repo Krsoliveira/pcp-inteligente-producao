@@ -4,6 +4,10 @@ import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import java.math.BigDecimal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -78,6 +82,43 @@ class MaterialTest {
                     Material.criar("103000001", "Descrição", TipoMaterial.PRODUTO_ACABADO, "  ", USUARIO))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("unidade");
+        }
+    }
+
+    @Nested
+    @DisplayName("Estoque mínimo")
+    class EstoqueMinimo {
+
+        private final Material material = Material.criar("110000001", "Aço", TipoMaterial.MATERIA_PRIMA, "kg", USUARIO);
+
+        @Test
+        @DisplayName("CA-01: nasce sem mínimo; definir e remover sobem a versão e assinam a alteração")
+        void defineERemove() {
+            assertThat(material.getEstoqueMinimo()).isNull();
+
+            Material com = material.comEstoqueMinimo(new BigDecimal("500"), "gestor@pcp.com");
+            assertThat(com.getEstoqueMinimo()).isEqualByComparingTo("500");
+            assertThat(com.getVersao()).isEqualTo(1);
+            assertThat(com.getAssinatura().alteradoPor()).isEqualTo("gestor@pcp.com");
+            assertThat(com.getAssinatura().criadoPor()).isEqualTo(USUARIO);
+
+            assertThat(com.comEstoqueMinimo(null, USUARIO).getEstoqueMinimo()).isNull();
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"0.0001", "99999999.9999", "1.50000"})
+        @DisplayName("CA-02: aceita de 0,0001 a 99.999.999,9999")
+        void limitesAceitos(String quantidade) {
+            assertThat(material.comEstoqueMinimo(new BigDecimal(quantidade), USUARIO).getEstoqueMinimo())
+                    .isEqualByComparingTo(quantidade);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"0", "-1", "1.00001", "100000000"})
+        @DisplayName("CA-02: recusa zero, negativo, mais de 4 casas e mais de 8 dígitos inteiros")
+        void recusaInvalido(String quantidade) {
+            assertThatThrownBy(() -> material.comEstoqueMinimo(new BigDecimal(quantidade), USUARIO))
+                    .isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("O estoque mínimo");
         }
     }
 

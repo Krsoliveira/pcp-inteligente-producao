@@ -504,6 +504,23 @@
         ],
         "type" : "object"
       },
+      "DefinirEstoqueMinimoRequest" : {
+        "properties" : {
+          "quantidade" : {
+            "minimum" : 1.0E-4,
+            "type" : "number"
+          },
+          "versao" : {
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        },
+        "required" : [
+          "versao"
+        ],
+        "type" : "object"
+      },
       "Destino" : {
         "properties" : {
           "alocacaoId" : {
@@ -1239,6 +1256,9 @@
           "descricao" : {
             "type" : "string"
           },
+          "estoqueMinimo" : {
+            "type" : "number"
+          },
           "id" : {
             "format" : "uuid",
             "type" : "string"
@@ -1253,6 +1273,10 @@
           },
           "unidadeDeMedida" : {
             "type" : "string"
+          },
+          "versao" : {
+            "format" : "int64",
+            "type" : "integer"
           }
         },
         "type" : "object"
@@ -1632,6 +1656,7 @@
                 "DASHBOARD_VISUALIZAR",
                 "MATERIAL_VISUALIZAR",
                 "MATERIAL_CADASTRAR",
+                "MATERIAL_DEFINIR_ESTOQUE_MINIMO",
                 "LISTA_VISUALIZAR_ATIVAS",
                 "LISTA_VISUALIZAR_TODAS",
                 "LISTA_COMPARAR",
@@ -1711,6 +1736,7 @@
                 "DASHBOARD_VISUALIZAR",
                 "MATERIAL_VISUALIZAR",
                 "MATERIAL_CADASTRAR",
+                "MATERIAL_DEFINIR_ESTOQUE_MINIMO",
                 "LISTA_VISUALIZAR_ATIVAS",
                 "LISTA_VISUALIZAR_TODAS",
                 "LISTA_COMPARAR",
@@ -2064,6 +2090,7 @@
                 "DASHBOARD_VISUALIZAR",
                 "MATERIAL_VISUALIZAR",
                 "MATERIAL_CADASTRAR",
+                "MATERIAL_DEFINIR_ESTOQUE_MINIMO",
                 "LISTA_VISUALIZAR_ATIVAS",
                 "LISTA_VISUALIZAR_TODAS",
                 "LISTA_COMPARAR",
@@ -3798,6 +3825,49 @@
           }
         },
         "summary" : "Buscar material por ID",
+        "tags" : [
+          "Materiais"
+        ]
+      }
+    },
+    "/api/v1/materiais/{id}/estoque-minimo" : {
+      "put" : {
+        "description" : "Na unidade do material, maior que zero, com até 4 casas decimais. Sem quantidade (nula), remove o mínimo. O mínimo só avisa: não bloqueia ordem nem consumo. Se a versão enviada não for a atual, 409 com o código EDICAO_CONCORRENTE.",
+        "operationId" : "definirMinimo",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DefinirEstoqueMinimoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaterialResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Definir o estoque mínimo do material",
         "tags" : [
           "Materiais"
         ]

@@ -3,7 +3,9 @@ package com.krsoliveira.pcp.infrastructure.web;
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.krsoliveira.pcp.application.material.CadastrarMaterial;
 import com.krsoliveira.pcp.application.material.ConsultarMateriais;
+import com.krsoliveira.pcp.application.material.DefinirEstoqueMinimo;
 import com.krsoliveira.pcp.infrastructure.web.dto.CadastrarMaterialRequest;
+import com.krsoliveira.pcp.infrastructure.web.dto.DefinirEstoqueMinimoRequest;
 import com.krsoliveira.pcp.infrastructure.web.dto.MaterialResponse;
 import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
 import com.krsoliveira.pcp.domain.material.FiltroMateriais;
@@ -17,6 +19,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -33,11 +36,14 @@ public class MaterialController {
 
     private final CadastrarMaterial cadastrarMaterial;
     private final ConsultarMateriais consultarMateriais;
+    private final DefinirEstoqueMinimo definirEstoqueMinimo;
 
     public MaterialController(CadastrarMaterial cadastrarMaterial,
-                              ConsultarMateriais consultarMateriais) {
+                              ConsultarMateriais consultarMateriais,
+                              DefinirEstoqueMinimo definirEstoqueMinimo) {
         this.cadastrarMaterial = cadastrarMaterial;
         this.consultarMateriais = consultarMateriais;
+        this.definirEstoqueMinimo = definirEstoqueMinimo;
     }
 
     @PreAuthorize("hasAuthority('MATERIAL_CADASTRAR')")
@@ -48,6 +54,16 @@ public class MaterialController {
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}").buildAndExpand(id).toUri();
         return ResponseEntity.created(location).build();
+    }
+
+    @PreAuthorize("hasAuthority('MATERIAL_DEFINIR_ESTOQUE_MINIMO')")
+    @PutMapping("/{id}/estoque-minimo")
+    @Operation(summary = "Definir o estoque mínimo do material",
+            description = "Na unidade do material, maior que zero, com até 4 casas decimais. Sem quantidade (nula), remove o "
+                    + "mínimo. O mínimo só avisa: não bloqueia ordem nem consumo. Se a versão enviada não for a atual, 409 com "
+                    + "o código EDICAO_CONCORRENTE.")
+    public MaterialResponse definirMinimo(@PathVariable UUID id, @RequestBody @Valid DefinirEstoqueMinimoRequest request) {
+        return MaterialResponse.de(definirEstoqueMinimo.executar(request.paraComando(id)));
     }
 
     @PreAuthorize("hasAuthority('MATERIAL_VISUALIZAR')")
