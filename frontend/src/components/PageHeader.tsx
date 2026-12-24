@@ -89,7 +89,7 @@ export function PageHeader({ titulo, subtitulo, breadcrumbs, action }: PageHeade
           </Typography>
         )}
       </Box>
-      {action && <Box sx={{ flexShrink: 0 }}>{action}</Box>}
+      {action && <Box>{action}</Box>}
     </Box>
   )
 }
