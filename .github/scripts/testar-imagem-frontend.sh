@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Testa o Nginx da imagem do frontend contra uma API de mentira: saúde pública e número de processos (#234).
+# Testa o Nginx da imagem do frontend contra uma API de mentira: saúde pública e número de processos (#234, #321).
 # Uso: testar-imagem-frontend.sh <imagem>
 set -euo pipefail
 
@@ -31,6 +31,8 @@ consultas_na_api() { docker logs "$api" 2>&1 | grep -c 'GET /actuator' || true; 
 esperar_o_cache_vencer() { sleep $((VALIDADE_DO_CACHE + 1)); }
 
 # A própria imagem faz o papel da API. O arquivo /tmp/sem-banco simula o banco fora do ar.
+# O auth_delay atrasa cada resposta em 1 s: com uma API instantânea, as consultas simultâneas quase nunca disputam a
+# atualização da resposta guardada, e o teste passaria mesmo com o cache furado.
 CONFIGURACAO_DA_API='server {
   listen 8080;
   add_header Vary Origin always;
@@ -38,8 +40,12 @@ CONFIGURACAO_DA_API='server {
   default_type application/json;
   location / {
     if (-f /tmp/sem-banco) { return 503 "{\"status\":\"DOWN\"}"; }
-    return 200 "{\"status\":\"UP\"}";
+    auth_basic api;
+    auth_basic_user_file /dev/null;
+    auth_delay 1s;
+    error_page 401 =200 @no_ar;
   }
+  location @no_ar { return 200 "{\"status\":\"UP\"}"; }
 }'
 export CONFIGURACAO_DA_API
 
@@ -57,9 +63,9 @@ conferir "só leitura" 403 "$(codigo -X POST "$base/actuator/health")"
 
 esperar_o_cache_vencer
 antes=$(consultas_na_api)
-seq 30 | xargs -P 10 -I{} curl -s -m 15 -o /dev/null -H 'Origin: https://{}.test' "$base/actuator/health?{}"
-novas=$(($(consultas_na_api) - antes))
-conferir "30 consultas variadas em até 5 s chegam no máximo 2 vezes à API" sim "$([ "$novas" -ge 1 ] && [ "$novas" -le 2 ] && echo sim || echo "$novas")"
+seq 30 | xargs -P 30 -I{} curl -s -m 15 -o /dev/null -H 'Origin: https://{}.test' "$base/actuator/health?{}"
+sleep 1
+conferir "com a resposta vencida, 30 consultas simultâneas chegam uma vez à API" 1 "$(($(consultas_na_api) - antes))"
 
 antes=$(consultas_na_api)
 codigo "$base/actuator/env" > /dev/null
