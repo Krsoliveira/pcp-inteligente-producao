@@ -1,3 +1,5 @@
+import { baixarArquivo } from './baixarArquivo'
+
 export type CelulaCsv = string | number | null
 
 /** Marca de UTF-8: sem ela o Excel abre o arquivo com os acentos trocados. */
@@ -22,13 +24,5 @@ function escrever(celula: CelulaCsv): string {
 export const montarCsv = (cabecalho: string[], linhas: CelulaCsv[][]): string =>
   BOM + [cabecalho, ...linhas].map((linha) => linha.map(escrever).join(SEPARADOR) + FIM_DE_LINHA).join('')
 
-/** Entrega o arquivo ao usuário como download, sem passar pelo servidor. */
-export function baixarCsv(nomeDoArquivo: string, conteudo: string) {
-  const url = URL.createObjectURL(new Blob([conteudo], { type: 'text/csv;charset=utf-8' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = nomeDoArquivo
-  link.click()
-  // No próximo ciclo: liberar na hora cancela o download em alguns navegadores.
-  setTimeout(() => URL.revokeObjectURL(url))
-}
+export const baixarCsv = (nomeDoArquivo: string, conteudo: string) =>
+  baixarArquivo(nomeDoArquivo, new Blob([conteudo], { type: 'text/csv;charset=utf-8' }))
