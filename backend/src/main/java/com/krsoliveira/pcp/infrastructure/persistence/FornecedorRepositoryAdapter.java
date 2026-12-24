@@ -50,15 +50,15 @@ public class FornecedorRepositoryAdapter implements FornecedorRepository {
     }
 
     @Override
-    public boolean nomeUsadoPorOutro(String nome, UUID id) {
+    public Optional<Fornecedor> buscarOutroComNome(String nome, UUID id) {
         springData.bloquearCadastro(CHAVE_BLOQUEIO_CADASTRO);
-        return springData.existsByNomeIgnoreCaseAndIdNot(nome, id);
+        return springData.findFirstByNomeIgnoreCaseAndIdNot(nome, id).map(FornecedorJpaEntity::paraDominio);
     }
 
     @Override
-    public boolean cnpjUsadoPorOutro(String cnpj, UUID id) {
+    public Optional<Fornecedor> buscarOutroComCnpj(String cnpj, UUID id) {
         springData.bloquearCadastro(CHAVE_BLOQUEIO_CADASTRO);
-        return springData.existsByCnpjAndIdNot(cnpj, id);
+        return springData.findFirstByCnpjAndIdNot(cnpj, id).map(FornecedorJpaEntity::paraDominio);
     }
 
     @Override

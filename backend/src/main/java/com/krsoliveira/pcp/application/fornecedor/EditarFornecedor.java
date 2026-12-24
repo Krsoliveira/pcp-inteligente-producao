@@ -41,11 +41,15 @@ public class EditarFornecedor {
             if (!mudaNome && !mudaCnpj) {
                 return atual;
             }
-            if (mudaNome && fornecedores.nomeUsadoPorOutro(novo.nome(), novo.id())) {
-                throw FornecedorJaCadastradoException.peloNome(novo.nome());
+            if (mudaNome) {
+                fornecedores.buscarOutroComNome(novo.nome(), novo.id()).ifPresent(outro -> {
+                    throw FornecedorJaCadastradoException.peloNome(outro);
+                });
             }
-            if (mudaCnpj && novo.cnpj() != null && fornecedores.cnpjUsadoPorOutro(novo.cnpj(), novo.id())) {
-                throw FornecedorJaCadastradoException.peloCnpj();
+            if (mudaCnpj && novo.cnpj() != null) {
+                fornecedores.buscarOutroComCnpj(novo.cnpj(), novo.id()).ifPresent(outro -> {
+                    throw FornecedorJaCadastradoException.peloCnpj(outro);
+                });
             }
             fornecedores.salvar(novo);
 

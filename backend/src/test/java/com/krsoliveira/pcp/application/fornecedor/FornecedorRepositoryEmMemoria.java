@@ -47,13 +47,13 @@ public class FornecedorRepositoryEmMemoria implements FornecedorRepository {
     }
 
     @Override
-    public boolean nomeUsadoPorOutro(String nome, UUID id) {
-        return porId.values().stream().anyMatch(f -> f.nome().equalsIgnoreCase(nome) && !f.id().equals(id));
+    public Optional<Fornecedor> buscarOutroComNome(String nome, UUID id) {
+        return porId.values().stream().filter(f -> f.nome().equalsIgnoreCase(nome) && !f.id().equals(id)).findFirst();
     }
 
     @Override
-    public boolean cnpjUsadoPorOutro(String cnpj, UUID id) {
-        return porId.values().stream().anyMatch(f -> cnpj.equals(f.cnpj()) && !f.id().equals(id));
+    public Optional<Fornecedor> buscarOutroComCnpj(String cnpj, UUID id) {
+        return porId.values().stream().filter(f -> cnpj.equals(f.cnpj()) && !f.id().equals(id)).findFirst();
     }
 
     @Override

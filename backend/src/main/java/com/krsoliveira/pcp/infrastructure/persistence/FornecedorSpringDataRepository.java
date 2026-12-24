@@ -23,9 +23,9 @@ public interface FornecedorSpringDataRepository
     @Query("SELECT f FROM FornecedorJpaEntity f WHERE f.id = :id")
     Optional<FornecedorJpaEntity> buscarParaAtualizar(@Param("id") UUID id);
 
-    boolean existsByNomeIgnoreCaseAndIdNot(String nome, UUID id);
+    Optional<FornecedorJpaEntity> findFirstByNomeIgnoreCaseAndIdNot(String nome, UUID id);
 
-    boolean existsByCnpjAndIdNot(String cnpj, UUID id);
+    Optional<FornecedorJpaEntity> findFirstByCnpjAndIdNot(String cnpj, UUID id);
 
     /** pg_advisory_xact_lock: liberado automaticamente no fim da transação. */
     @Query(value = "SELECT CAST(pg_advisory_xact_lock(:chave) AS TEXT)", nativeQuery = true)
