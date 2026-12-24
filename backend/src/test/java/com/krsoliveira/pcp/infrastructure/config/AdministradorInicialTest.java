@@ -42,6 +42,11 @@ class AdministradorInicialTest {
         }
 
         @Override
+        public boolean registrarSessao(String email, UUID sessao) {
+            return usuarios.containsKey(email);
+        }
+
+        @Override
         public List<Usuario> listarTodos() {
             return new ArrayList<>(usuarios.values());
         }

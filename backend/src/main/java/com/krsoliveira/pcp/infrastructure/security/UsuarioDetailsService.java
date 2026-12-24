@@ -44,7 +44,7 @@ public class UsuarioDetailsService implements UserDetailsService {
         Usuario usuario = usuarioRepository.porEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado: " + email));
         return new UsuarioAutenticado(usuario.getEmail(), usuario.getSenhaHash(), usuario.isAtivo(), autoridadesDe(usuario),
-                usuario.getSenhaAlteradaEm());
+                usuario.getSenhaAlteradaEm(), usuario.getSessaoAtual());
     }
 
     private List<GrantedAuthority> autoridadesDe(Usuario usuario) {

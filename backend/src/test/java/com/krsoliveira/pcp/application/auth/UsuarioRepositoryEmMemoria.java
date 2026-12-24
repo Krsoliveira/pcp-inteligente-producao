@@ -4,7 +4,9 @@ import com.krsoliveira.pcp.domain.usuario.Usuario;
 import com.krsoliveira.pcp.domain.usuario.UsuarioRepository;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Comparator;
 import java.util.Optional;
 import java.util.UUID;
@@ -16,6 +18,7 @@ import java.util.UUID;
 public class UsuarioRepositoryEmMemoria implements UsuarioRepository {
 
     private final List<Usuario> usuarios = new ArrayList<>();
+    private final Map<String, UUID> sessoes = new HashMap<>();
 
     @Override
     public Usuario salvar(Usuario usuario) {
@@ -54,6 +57,19 @@ public class UsuarioRepositoryEmMemoria implements UsuarioRepository {
     @Override
     public Optional<Usuario> porIdParaAtualizar(UUID id) {
         return porId(id);
+    }
+
+    @Override
+    public boolean registrarSessao(String email, UUID sessao) {
+        if (porEmail(email).isEmpty()) {
+            return false;
+        }
+        sessoes.put(email, sessao);
+        return true;
+    }
+
+    public UUID sessaoDe(String email) {
+        return sessoes.get(email);
     }
 
     public List<Usuario> todos() {

@@ -64,7 +64,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 chain.doFilter(request, response);
                 return;
             }
-            if (jwtService.isValido(token, userDetails)) {
+            boolean valido = jwtService.isValido(token, userDetails);
+            if (valido && !jwtService.isDaSessaoAtual(token, userDetails)) {
+                // Segue sem autenticação; se a rota for protegida, o 401 leva o motivo (ADR-0046).
+                RespostaDeNaoAutenticado.marcarSessaoSubstituida(request, email);
+            } else if (valido) {
                 UsernamePasswordAuthenticationToken authToken =
                         new UsernamePasswordAuthenticationToken(
                                 userDetails, null, userDetails.getAuthorities());

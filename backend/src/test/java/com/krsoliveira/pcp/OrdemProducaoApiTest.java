@@ -20,9 +20,9 @@ import org.springframework.http.ResponseEntity;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import org.springframework.security.core.userdetails.User;
 import com.krsoliveira.pcp.infrastructure.security.JwtService;
 
 /**
@@ -363,8 +363,7 @@ class OrdemProducaoApiTest {
     @DisplayName("token válido de usuário que não existe mais retorna 401, não 500")
     void tokenDeUsuarioInexistenteRetorna401() {
         // Situação real: o banco foi recriado e o navegador ainda guarda o token antigo.
-        String tokenOrfao = jwtService.gerarToken(
-                User.withUsername("removido@pcp.com").password("x").build());
+        String tokenOrfao = jwtService.gerarToken("removido@pcp.com", UUID.randomUUID());
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth(tokenOrfao);
 

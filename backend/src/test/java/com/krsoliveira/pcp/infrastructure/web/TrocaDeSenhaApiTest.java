@@ -205,7 +205,9 @@ class TrocaDeSenhaApiTest {
         // quem está ao alcance do gerente é redefinido
         assertThat(redefinir(gerente, idDoUsuario(emailAoAlcance), "NovaProvisoria#2").getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
         // as contas protegidas continuam com as senhas delas
-        assertThat(login("admin@pcp.com", SENHA_ADMIN)).isNotBlank();
+        // Entrar de novo encerra a sessão anterior do administrador, que os outros testes usam.
+        admin = login("admin@pcp.com", SENHA_ADMIN);
+        assertThat(admin).isNotBlank();
         assertThat(login(emailAcima, PROVISORIA)).isNotBlank();
     }
 

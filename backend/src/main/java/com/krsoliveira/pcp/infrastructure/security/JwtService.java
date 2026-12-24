@@ -11,6 +11,8 @@ import javax.crypto.SecretKey;
 import java.time.temporal.ChronoUnit;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
+import java.util.Objects;
+import java.util.UUID;
 
 /**
  * Gera e valida tokens JWT com assinatura HMAC-SHA256 (HS256).
@@ -18,6 +20,9 @@ import java.util.Date;
  */
 @Service
 public class JwtService {
+
+    /** Nome registrado para o identificador de sessão (OpenID Connect). */
+    private static final String SESSAO = "sid";
 
     private final SecretKey chave;
     private final long expiracaoMs;
@@ -29,10 +34,11 @@ public class JwtService {
         this.expiracaoMs = expiracaoMs;
     }
 
-    /** Gera um token JWT assinado com o e-mail como subject. */
-    public String gerarToken(UserDetails userDetails) {
+    /** Gera um token JWT assinado com o e-mail como subject e a sessão aberta neste login (ADR-0046). */
+    public String gerarToken(String email, UUID sessao) {
         return Jwts.builder()
-                .subject(userDetails.getUsername())
+                .subject(email)
+                .claim(SESSAO, Objects.toString(sessao, null))
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + expiracaoMs))
                 .signWith(chave)
@@ -49,6 +55,15 @@ public class JwtService {
         String email = extrairEmail(token);
         return email.equals(userDetails.getUsername()) && userDetails.isEnabled() && !isExpirado(token)
                 && !anteriorAMudancaDeSenha(token, userDetails);
+    }
+
+    /**
+     * O token é da sessão atual da conta? Os dois sem sessão também contam: é o token emitido antes de existir sessão
+     * única, de quem ainda não entrou de novo.
+     */
+    boolean isDaSessaoAtual(String token, UserDetails userDetails) {
+        UUID atual = userDetails instanceof UsuarioAutenticado usuario ? usuario.getSessaoAtual() : null;
+        return Objects.equals(claims(token).get(SESSAO, String.class), Objects.toString(atual, null));
     }
 
     /**
