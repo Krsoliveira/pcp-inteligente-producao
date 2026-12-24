@@ -689,6 +689,15 @@ export interface Fornecedor {
   versao: number
 }
 
+export interface CadastrarFornecedorRequest {
+  nome: string
+  cnpj: string | null
+}
+
+export interface EditarFornecedorRequest extends CadastrarFornecedorRequest {
+  versao: number
+}
+
 export interface FiltroFornecedores {
   /** Trecho do nome ou do CNPJ. */
   busca?: string
