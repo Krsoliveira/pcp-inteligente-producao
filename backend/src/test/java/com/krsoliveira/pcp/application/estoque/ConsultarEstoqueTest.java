@@ -92,11 +92,11 @@ class ConsultarEstoqueTest {
     void pesquisaFiltra() {
         var consulta = estoqueDeExemplo();
 
-        var porTipo = consulta.pesquisar(new FiltroEstoque(new FiltroMateriais(null, TipoMaterial.PRODUTO_ACABADO), false),
+        var porTipo = consulta.pesquisar(new FiltroEstoque(new FiltroMateriais(null, TipoMaterial.PRODUTO_ACABADO), false, false),
                 PedidoDePagina.de(0, 25), HOJE);
-        var porBusca = consulta.pesquisar(new FiltroEstoque(new FiltroMateriais("110.000.002", null), false),
+        var porBusca = consulta.pesquisar(new FiltroEstoque(new FiltroMateriais("110.000.002", null), false, false),
                 PedidoDePagina.de(0, 25), HOJE);
-        var comSaldo = consulta.pesquisar(new FiltroEstoque(FiltroMateriais.semFiltro(), true),
+        var comSaldo = consulta.pesquisar(new FiltroEstoque(FiltroMateriais.semFiltro(), true, false),
                 PedidoDePagina.de(0, 25), HOJE);
 
         assertThat(porTipo.itens()).extracting(i -> i.material().getDescricao()).containsExactly("Viga");
@@ -112,6 +112,24 @@ class ConsultarEstoqueTest {
         assertThat(resumo.totalMateriais()).isEqualTo(4);
         assertThat(resumo.materiaisVencendo()).isEqualTo(1);
         assertThat(resumo.materiasPrimasSemSaldo()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("CA-03 a CA-06: compara só o saldo disponível; sem mínimo nunca está abaixo; o filtro e o resumo batem")
+    void abaixoDoMinimo() {
+        var consulta = estoqueDeExemplo();
+        materiais.salvar(aco.comEstoqueMinimo(new BigDecimal("50"), "t"));
+        materiais.salvar(cobre.comEstoqueMinimo(new BigDecimal("5"), "t"));
+        materiais.salvar(viga.comEstoqueMinimo(BigDecimal.ONE, "t"));
+
+        var abaixo = consulta.pesquisar(new FiltroEstoque(FiltroMateriais.semFiltro(), false, true),
+                PedidoDePagina.de(0, 1), HOJE);
+
+        assertThat(abaixo.total()).as("Cobre só tem saldo indisponível; Viga nunca teve lote").isEqualTo(2);
+        assertThat(abaixo.itens()).extracting(i -> i.material().getDescricao()).containsExactly("Cobre");
+        assertThat(consulta.resumo(HOJE).materiaisAbaixoDoMinimo()).isEqualTo(abaixo.total());
+        assertThat(consulta.pesquisar(new FiltroEstoque(new FiltroMateriais(null, TipoMaterial.PRODUTO_ACABADO), false, true),
+                PedidoDePagina.de(0, 25), HOJE).total()).isEqualTo(1);
     }
 
     @Test

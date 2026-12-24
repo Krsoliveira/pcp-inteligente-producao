@@ -39,7 +39,8 @@ public class EstoqueController {
     @GetMapping
     @Operation(summary = "Posição de estoque",
             description = "Todos os materiais com saldo disponível (lotes disponíveis e dentro da validade), "
-                    + "saldo indisponível (bloqueado ou vencido), próximo vencimento e última entrada.")
+                    + "saldo indisponível (bloqueado ou vencido), próximo vencimento, última entrada e estoque mínimo. "
+                    + "Só o saldo disponível é comparado com o mínimo.")
     public ResponseEntity<List<EstoqueResponse>> listar() {
         return ResponseEntity.ok(consultarEstoque.executar(LocalDate.now(relogio)).stream()
                 .map(EstoqueResponse::de).toList());
@@ -48,22 +49,25 @@ public class EstoqueController {
     @GetMapping("/pesquisa")
     @Operation(summary = "Pesquisa o estoque com filtro e paginação",
             description = "Filtra por trecho do código (aceita 103.000.001) ou da descrição, por tipo e, opcionalmente, "
-                    + "só materiais com saldo. Dos materiais com entrada mais recente para os mais antigos. "
-                    + "Tamanho padrão 25, máximo 100.")
+                    + "só materiais com saldo ou só os que estão abaixo do estoque mínimo. "
+                    + "Dos materiais com entrada mais recente para os mais antigos. Tamanho padrão 25, máximo 100.")
     public PaginaResponse<EstoqueResponse> pesquisar(
             @RequestParam(required = false) String busca,
             @RequestParam(required = false) TipoMaterial tipo,
             @RequestParam(required = false) Boolean somenteComSaldo,
+            @RequestParam(required = false) Boolean abaixoDoMinimo,
             @RequestParam(required = false) Integer pagina,
             @RequestParam(required = false) Integer tamanho) {
-        var filtro = new FiltroEstoque(new FiltroMateriais(busca, tipo), Boolean.TRUE.equals(somenteComSaldo));
+        var filtro = new FiltroEstoque(new FiltroMateriais(busca, tipo), Boolean.TRUE.equals(somenteComSaldo),
+                Boolean.TRUE.equals(abaixoDoMinimo));
         var resultado = consultarEstoque.pesquisar(filtro, PedidoDePagina.de(pagina, tamanho), LocalDate.now(relogio));
         return PaginaResponse.de(resultado, EstoqueResponse::de);
     }
 
     @GetMapping("/resumo")
     @Operation(summary = "Alertas do estoque",
-            description = "Materiais com lote vencendo nos próximos 30 dias e matérias-primas sem saldo disponível.")
+            description = "Materiais com lote vencendo nos próximos 30 dias, matérias-primas sem saldo disponível e "
+                    + "materiais abaixo do estoque mínimo.")
     public ResumoEstoqueResponse resumo() {
         return ResumoEstoqueResponse.de(consultarEstoque.resumo(LocalDate.now(relogio)));
     }

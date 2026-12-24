@@ -661,11 +661,17 @@
       },
       "EstoqueResponse" : {
         "properties" : {
+          "abaixoDoMinimo" : {
+            "type" : "boolean"
+          },
           "codigo" : {
             "type" : "string"
           },
           "descricao" : {
             "type" : "string"
+          },
+          "estoqueMinimo" : {
+            "type" : "number"
           },
           "lotesDisponiveis" : {
             "format" : "int32",
@@ -699,6 +705,10 @@
           },
           "unidadeDeMedida" : {
             "type" : "string"
+          },
+          "versaoDoMaterial" : {
+            "format" : "int64",
+            "type" : "integer"
           }
         },
         "type" : "object"
@@ -1930,6 +1940,10 @@
       },
       "ResumoEstoqueResponse" : {
         "properties" : {
+          "materiaisAbaixoDoMinimo" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "materiaisVencendo" : {
             "format" : "int64",
             "type" : "integer"
@@ -3097,7 +3111,7 @@
     },
     "/api/v1/estoque" : {
       "get" : {
-        "description" : "Todos os materiais com saldo disponível (lotes disponíveis e dentro da validade), saldo indisponível (bloqueado ou vencido), próximo vencimento e última entrada.",
+        "description" : "Todos os materiais com saldo disponível (lotes disponíveis e dentro da validade), saldo indisponível (bloqueado ou vencido), próximo vencimento, última entrada e estoque mínimo. Só o saldo disponível é comparado com o mínimo.",
         "operationId" : "listar_7",
         "responses" : {
           "200" : {
@@ -3122,7 +3136,7 @@
     },
     "/api/v1/estoque/pesquisa" : {
       "get" : {
-        "description" : "Filtra por trecho do código (aceita 103.000.001) ou da descrição, por tipo e, opcionalmente, só materiais com saldo. Dos materiais com entrada mais recente para os mais antigos. Tamanho padrão 25, máximo 100.",
+        "description" : "Filtra por trecho do código (aceita 103.000.001) ou da descrição, por tipo e, opcionalmente, só materiais com saldo ou só os que estão abaixo do estoque mínimo. Dos materiais com entrada mais recente para os mais antigos. Tamanho padrão 25, máximo 100.",
         "operationId" : "pesquisar_5",
         "parameters" : [
           {
@@ -3149,6 +3163,14 @@
           {
             "in" : "query",
             "name" : "somenteComSaldo",
+            "required" : false,
+            "schema" : {
+              "type" : "boolean"
+            }
+          },
+          {
+            "in" : "query",
+            "name" : "abaixoDoMinimo",
             "required" : false,
             "schema" : {
               "type" : "boolean"
@@ -3193,7 +3215,7 @@
     },
     "/api/v1/estoque/resumo" : {
       "get" : {
-        "description" : "Materiais com lote vencendo nos próximos 30 dias e matérias-primas sem saldo disponível.",
+        "description" : "Materiais com lote vencendo nos próximos 30 dias, matérias-primas sem saldo disponível e materiais abaixo do estoque mínimo.",
         "operationId" : "resumo",
         "responses" : {
           "200" : {

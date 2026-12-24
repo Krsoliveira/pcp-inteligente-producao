@@ -15,6 +15,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -47,10 +48,14 @@ class EstoqueMinimoApiTest {
 
     private static final int REPETICOES = 5;
     private static final String MATERIAIS = "/api/v1/materiais";
+    private static final String ESTOQUE = "/api/v1/estoque";
     private static final String SENHA = "Senha@123";
 
     @Autowired
     private TestRestTemplate rest;
+
+    @Autowired
+    private JdbcTemplate jdbc;
 
     private String admin;
 
@@ -106,6 +111,36 @@ class EstoqueMinimoApiTest {
         assertThat(definir(usuarioCom("MATERIAL_DEFINIR_ESTOQUE_MINIMO"), material, 10, 0).getStatusCode().value()).isEqualTo(200);
     }
 
+    @Test
+    @DisplayName("CA-03 a CA-06: a consulta mostra o mínimo; bloqueado e vencido não contam; filtro e resumo têm o mesmo total")
+    void consultaDoEstoque() {
+        String justo = materialComLotes("Consulta justo", Map.of("J1", 100));
+        String falta = materialComLotes("Consulta falta", Map.of("F1", 99.9999));
+        String bloqueado = materialComLotes("Consulta bloqueado", Map.of("B1", 80, "B2", 50));
+        String vencido = materialComLotes("Consulta vencido", Map.of("V1", 80, "V2", 50));
+        jdbc.update("UPDATE lote SET status = 'BLOQUEADO' WHERE numero_lote = 'B2'");
+        jdbc.update("UPDATE lote SET data_validade = DATE '2026-08-10' WHERE numero_lote = 'V2'");
+        String semLote = material("Consulta sem lote");
+        for (String comMinimo : List.of(justo, falta, bloqueado, vencido, semLote)) {
+            definir(admin, comMinimo, 100, 0);
+        }
+        String semMinimo = material("Consulta sem mínimo");
+
+        assertThat(abaixo("&busca=consulta")).extracting(i -> i.get("materialId"))
+                .containsExactlyInAnyOrder(falta, bloqueado, vencido, semLote);
+        assertThat(abaixo("&busca=consulta&somenteComSaldo=true")).hasSize(3);
+        assertThat(abaixo("&busca=consulta&tipo=PRODUTO_ACABADO")).isEmpty();
+
+        Map<String, Object> noEstoque = estoque("?busca=consulta bloqueado").getFirst();
+        assertThat(noEstoque).containsEntry("estoqueMinimo", 100.0).containsEntry("abaixoDoMinimo", true)
+                .containsEntry("versaoDoMaterial", 1).containsEntry("saldoDisponivel", 80.0).containsEntry("saldoIndisponivel", 50.0);
+        assertThat(estoque("?busca=consulta sem mínimo").getFirst()).containsEntry("materialId", semMinimo)
+                .containsEntry("estoqueMinimo", null).containsEntry("abaixoDoMinimo", false).containsEntry("versaoDoMaterial", 0);
+
+        assertThat(chamar(admin, HttpMethod.GET, ESTOQUE + "/resumo", null).getBody().get("materiaisAbaixoDoMinimo"))
+                .isEqualTo(chamar(admin, HttpMethod.GET, ESTOQUE + "/pesquisa?abaixoDoMinimo=true&tamanho=1", null).getBody().get("total"));
+    }
+
     @RepeatedTest(REPETICOES)
     @DisplayName("CA-07: duas edições da mesma versão ao mesmo tempo: uma grava, a outra recebe 409 EDICAO_CONCORRENTE")
     void edicaoSimultanea() throws Exception {
@@ -122,7 +157,29 @@ class EstoqueMinimoApiTest {
     // ------------------------------------------------------------------ apoio
 
     private String novoMaterial() {
-        return id(post(admin, MATERIAIS, Map.of("descricao", "Aço", "tipo", "MATERIA_PRIMA", "unidadeDeMedida", "kg")));
+        return material("Aço");
+    }
+
+    private String material(String descricao) {
+        return id(post(admin, MATERIAIS, Map.of("descricao", descricao, "tipo", "MATERIA_PRIMA", "unidadeDeMedida", "kg")));
+    }
+
+    private String materialComLotes(String descricao, Map<String, Number> quantidadePorLote) {
+        String material = material(descricao);
+        id(post(admin, "/api/v1/notas-fiscais", Map.of("fornecedor", "Fornecedor", "numero", "NF " + descricao,
+                "dataEmissao", "2026-08-01", "dataRecebimento", "2026-08-02",
+                "itens", quantidadePorLote.entrySet().stream().map(lote -> Map.of("materialId", material,
+                        "numeroLote", lote.getKey(), "quantidade", lote.getValue(),
+                        "dataFabricacao", "2026-08-01", "dataValidade", "2099-08-01")).toList())));
+        return material;
+    }
+
+    private List<Map<String, Object>> abaixo(String outrosFiltros) {
+        return estoque("?abaixoDoMinimo=true" + outrosFiltros);
+    }
+
+    private List<Map<String, Object>> estoque(String consulta) {
+        return (List<Map<String, Object>>) chamar(admin, HttpMethod.GET, ESTOQUE + "/pesquisa" + consulta, null).getBody().get("itens");
     }
 
     private Map<String, Object> ler(String material) {
