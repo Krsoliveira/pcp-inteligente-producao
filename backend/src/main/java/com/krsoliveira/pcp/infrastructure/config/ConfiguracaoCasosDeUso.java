@@ -28,6 +28,8 @@ import com.krsoliveira.pcp.application.consumo.EstornarConsumoMaterial;
 import com.krsoliveira.pcp.application.consumo.LancarConsumoDaOrdem;
 import com.krsoliveira.pcp.application.consumo.ProjetarConsumoMaterial;
 import com.krsoliveira.pcp.application.consumo.RegistrarConsumoMaterial;
+import com.krsoliveira.pcp.application.fornecedor.CadastrarFornecedor;
+import com.krsoliveira.pcp.application.fornecedor.ConsultarFornecedores;
 import com.krsoliveira.pcp.application.lista.AtivarListaTecnica;
 import com.krsoliveira.pcp.application.lista.CadastrarListaTecnica;
 import com.krsoliveira.pcp.application.lista.CompararListasTecnicas;
@@ -293,6 +295,18 @@ public class ConfiguracaoCasosDeUso {
     AtualizarTipoOrdem atualizarTipoOrdem(TipoOrdemRepository tipoOrdemRepository,
                                           ExecucaoAuditada execucao) {
         return new AtualizarTipoOrdem(tipoOrdemRepository, execucao);
+    }
+
+    // --- Fornecedores ---
+
+    @Bean
+    CadastrarFornecedor cadastrarFornecedor(FornecedorRepository fornecedores, ExecucaoAuditada execucao) {
+        return new CadastrarFornecedor(fornecedores, execucao);
+    }
+
+    @Bean
+    ConsultarFornecedores consultarFornecedores(FornecedorRepository fornecedores) {
+        return new ConsultarFornecedores(fornecedores);
     }
 
     // --- Centros de trabalho ---

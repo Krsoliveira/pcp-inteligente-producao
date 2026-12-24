@@ -516,7 +516,7 @@ public class DataLoader implements CommandLineRunner {
         LeitorCsv.ler(DIRETORIO + "lotes_compra.csv").stream()
                 .map(linha -> linha.get("fornecedor").trim())
                 .distinct()
-                .forEach(nome -> fornecedorRepository.salvar(new Fornecedor(UUID.randomUUID(), nome, true,
+                .forEach(nome -> fornecedorRepository.salvar(new Fornecedor(UUID.randomUUID(), nome, null, true,
                         assinatura(cadastradoEm, cadastradoEm), 0)));
     }
 

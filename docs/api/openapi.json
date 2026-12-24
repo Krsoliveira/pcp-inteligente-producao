@@ -867,7 +867,8 @@
               "USUARIO",
               "NOTA_FISCAL",
               "PERFIL_ACESSO",
-              "CENTRO_DE_TRABALHO"
+              "CENTRO_DE_TRABALHO",
+              "FORNECEDOR"
             ]
           },
           "usuario" : {
@@ -2744,7 +2745,8 @@
                 "USUARIO",
                 "NOTA_FISCAL",
                 "PERFIL_ACESSO",
-                "CENTRO_DE_TRABALHO"
+                "CENTRO_DE_TRABALHO",
+                "FORNECEDOR"
               ],
               "type" : "string"
             }
