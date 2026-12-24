@@ -26,6 +26,7 @@ import { SIGLA_RESERVADA } from '../utils/siglaDoTipo'
 import { mensagemDeErroDaApi } from '../utils/mensagensDeErro'
 import { useSincronizarAoMudar } from '../hooks/useSincronizarAoMudar'
 import { CampoCentroDeTrabalho } from './ordens/CampoCentroDeTrabalho'
+import { PreviaDoConsumo } from './ordens/PreviaDoConsumo'
 
 interface CriarOrdemDialogProps {
   aberto: boolean
@@ -81,6 +82,8 @@ export function CriarOrdemDialog({ aberto, onFechar, onCriada }: CriarOrdemDialo
 
   // Só versões em uso (ATIVA) podem ser escolhidas; o servidor recusa as demais (ADR-0019).
   const versoesEmUso = listasTecnicas.filter((l) => l.status === 'ATIVA')
+
+  const listaEscolhida = versoesEmUso.find((l) => l.id === form.listaTecnicaId)
 
   // Com uma única versão em uso ela já vem selecionada; com mais de uma, o usuário escolhe. Compara o id
   // (texto), não o array: com a consulta desativada, `data = []` cria um array novo a cada render, e cada
@@ -275,6 +278,11 @@ export function CriarOrdemDialog({ aberto, onFechar, onCriada }: CriarOrdemDialo
               ))}
             </TextField>
           </Grid>
+          {listaEscolhida && (
+            <Grid size={12}>
+              <PreviaDoConsumo lista={listaEscolhida} quantidadeDaOrdem={Number(quantidadeTexto)} />
+            </Grid>
+          )}
 
           <Grid size={12}><Divider /></Grid>
 
