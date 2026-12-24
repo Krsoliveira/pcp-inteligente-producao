@@ -440,6 +440,7 @@ export type TipoEntidade =
   | 'USUARIO'
   | 'PERFIL_ACESSO'
   | 'CENTRO_DE_TRABALHO'
+  | 'FORNECEDOR'
 
 export type AcaoAuditoria =
   | 'CRIADO'
@@ -672,6 +673,30 @@ export interface FiltroCentros {
   tamanho?: number
 }
 
+// ---- Fornecedores (ADR-0050) ----
+
+export interface Fornecedor {
+  id: string
+  nome: string
+  /** Os 14 caracteres, sem pontuação. */
+  cnpj: string | null
+  ativo: boolean
+  criadoEm: string
+  atualizadoEm: string
+  criadoPor: string
+  atualizadoPor: string
+  /** Soma 1 a cada alteração; vai de volta no PUT para recusar a edição sobre dados antigos (ADR-0034). */
+  versao: number
+}
+
+export interface FiltroFornecedores {
+  /** Trecho do nome ou do CNPJ. */
+  busca?: string
+  ativo?: boolean
+  pagina?: number
+  tamanho?: number
+}
+
 // ---- Controle de acesso (ADR-0020) ----
 
 /** Capacidades que um perfil pode ter; os nomes são os do catálogo do servidor. */
@@ -684,6 +709,7 @@ export type Permissao =
   | 'CONSUMO_VISUALIZAR' | 'CONSUMO_REGISTRAR' | 'CONSUMO_ADICIONAR_ITEM' | 'CONSUMO_ESTORNAR'
   | 'TIPO_ORDEM_VISUALIZAR' | 'TIPO_ORDEM_GERENCIAR'
   | 'CENTRO_VISUALIZAR' | 'CENTRO_CADASTRAR' | 'CENTRO_EDITAR' | 'CENTRO_DESATIVAR'
+  | 'FORNECEDOR_VISUALIZAR' | 'FORNECEDOR_CADASTRAR' | 'FORNECEDOR_EDITAR' | 'FORNECEDOR_DESATIVAR'
   | 'NOTA_FISCAL_VISUALIZAR' | 'NOTA_FISCAL_REGISTRAR'
   | 'ESTOQUE_VISUALIZAR'
   | 'AUDITORIA_VISUALIZAR'

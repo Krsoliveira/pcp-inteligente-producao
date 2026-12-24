@@ -43,6 +43,11 @@ describe('menu por permissão', () => {
     expect(rotas(com('ORDEM_CRIAR', 'CENTRO_CADASTRAR'))).toEqual([])
   })
 
+  it('CA-10: Fornecedores exige a permissão de visualizar; registrar nota não abre a tela', () => {
+    expect(rotas(com('FORNECEDOR_VISUALIZAR'))).toEqual(['/fornecedores'])
+    expect(rotas(com('NOTA_FISCAL_REGISTRAR', 'FORNECEDOR_CADASTRAR'))).toEqual([])
+  })
+
   it('a primeira tela permitida segue a ordem do menu', () => {
     expect(primeiraRotaPermitida(com('ORDEM_VISUALIZAR', 'MATERIAL_VISUALIZAR'))).toBe('/materiais')
     expect(primeiraRotaPermitida(com('DASHBOARD_VISUALIZAR', 'ORDEM_VISUALIZAR'))).toBe('/dashboard')

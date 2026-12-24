@@ -125,7 +125,7 @@ const SITUACAO_CONFIG: Record<Situacao, { label: string; dot: string; bg: string
 
 export const SituacaoUsuarioBadge = ({ ativo }: { ativo: boolean }) => <SituacaoBadge situacao={ativo ? 'ATIVO' : 'DESATIVADO'} />
 
-export const SituacaoCentroBadge = ({ ativo }: { ativo: boolean }) => <SituacaoBadge situacao={ativo ? 'ATIVO' : 'INATIVO'} />
+export const SituacaoDoCadastroBadge = ({ ativo }: { ativo: boolean }) => <SituacaoBadge situacao={ativo ? 'ATIVO' : 'INATIVO'} />
 
 function SituacaoBadge({ situacao }: { situacao: Situacao }) {
   const cfg = SITUACAO_CONFIG[situacao]

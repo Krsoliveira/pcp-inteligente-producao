@@ -11,8 +11,9 @@ import Typography from '@mui/material/Typography'
 import HistoryIcon from '@mui/icons-material/History'
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { consultarEventosAuditoria } from '../api/auditoria'
+import { formatarCnpj } from '../utils/cnpj'
 import { formatarCodigoMaterial, formatarDataHora, formatarQuantidade } from '../utils/formatacao'
-import { ROTULOS_DE_STATUS, SituacaoCentroBadge, StatusListaBadge, StatusLoteBadge, StatusOrdemBadge } from './StatusBadge'
+import { ROTULOS_DE_STATUS, SituacaoDoCadastroBadge, StatusListaBadge, StatusLoteBadge, StatusOrdemBadge } from './StatusBadge'
 import { TOM_VIVO } from './tonsDosGraficos'
 import ArrowIcon from '@mui/icons-material/ArrowRightAltOutlined'
 import {
@@ -92,6 +93,7 @@ const CAMPO_LABEL: Record<string, string> = {
   dataFabricacao: 'Fabricação',
   dataValidade: 'Validade',
   nome: 'Nome',
+  cnpj: 'CNPJ',
   cor: 'Cor',
   sigla: 'Sigla',
   perfil: 'Perfil',
@@ -192,6 +194,7 @@ function formatarValor(campo: string, valor: unknown, unidade?: string): string 
   if (valor == null || valor === '') return '—'
   if (typeof valor === 'boolean') return valor ? 'Sim' : 'Não'
   const texto = String(valor)
+  if (campo === 'cnpj') return formatarCnpj(texto)
   if (campo === 'material') return formatarCodigoMaterial(texto)
   if (CAMPOS_DE_PERMISSOES.has(campo)) return texto.split(',').map((p) => constanteLegivel(p.trim())).join(', ')
   if (CAMPOS_NUMERICOS.has(campo) && !Number.isNaN(Number(texto))) {
@@ -212,7 +215,7 @@ function SeloDeStatus({ valor }: { valor: string }) {
   if (STATUS_DE_ORDEM.has(valor)) return <StatusOrdemBadge status={valor as StatusOrdem} />
   if (STATUS_DE_LISTA.has(valor)) return <StatusListaBadge status={valor as StatusListaTecnica} />
   if (STATUS_DE_LOTE.has(valor)) return <StatusLoteBadge status={valor as StatusLote} />
-  if (valor === 'ATIVO' || valor === 'INATIVO') return <SituacaoCentroBadge ativo={valor === 'ATIVO'} />
+  if (valor === 'ATIVO' || valor === 'INATIVO') return <SituacaoDoCadastroBadge ativo={valor === 'ATIVO'} />
   return <>{formatarValor('status', valor)}</>
 }
 

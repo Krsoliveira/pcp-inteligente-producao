@@ -112,8 +112,8 @@ Esta seção registra controles técnicos. Ela não afirma conformidade com a LG
 | # | Tarefa (um PR) | Critérios | Status | PR |
 |---|---|---|---|---|
 | T1 | V30, ADR-0050, carga de demonstração e validação do fornecedor ao lançar a nota | CA-04 (API), CA-06 (desativação), CA-09 | Concluída | [358](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/358) |
-| T2 | Cadastro no backend, em três PRs: cadastrar e consultar, com o CNPJ; editar, desativar e reativar; endpoints e permissões | CA-01, CA-02, CA-05 a CA-08, CA-10 (API), CA-11 | Terceiro PR em revisão | [359](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/359), [360](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/360) |
-| T3 | Tela de fornecedores | CA-10 (tela), CA-12 | A fazer | |
+| T2 | Cadastro no backend, em três PRs: cadastrar e consultar, com o CNPJ; editar, desativar e reativar; endpoints e permissões | CA-01, CA-02, CA-05 a CA-08, CA-10 (API), CA-11 | Concluída | [359](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/359), [360](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/360), [361](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/361) |
+| T3 | Tela de fornecedores, em dois PRs: consulta, situação e histórico; cadastro e edição | CA-10 (tela), CA-12 | Primeiro PR em revisão | |
 | T4 | Escolher o fornecedor na entrada de nota, com o atalho de cadastro | CA-03, CA-04 (tela), CA-13 | A fazer | |
 
 ## Rastreabilidade
@@ -127,6 +127,7 @@ Esta seção registra controles técnicos. Ela não afirma conformidade com a LG
 | CA-06 | `FornecedorDaNotaApiTest`, `FornecedoresApiTest` |
 | CA-07 | `CadastroDeFornecedoresTest` (regras), `FornecedoresNoBancoTest`, `FornecedoresApiTest` |
 | CA-09 | `FornecedorMigracaoTest` |
-| CA-10 (API) | `FornecedoresApiTest` |
+| CA-10 | `FornecedoresApiTest`, `FornecedoresPage.test.tsx`, `navegacao.test.tsx` |
+| CA-12 | `FornecedoresPage.test.tsx`; 360 px conferido no navegador |
 
 Os demais critérios entram com o PR da tarefa.
