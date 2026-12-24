@@ -132,9 +132,19 @@ jobs:
         if: hashFiles('frontend/package.json') != ''
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '22'
+          node-version: '26'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      # O Dependabot atualiza só a imagem: sem isto, o CI testaria com um Node e a imagem seria gerada com outro.
+      - name: Mesmo Node na imagem e no CI
+        if: hashFiles('frontend/package.json') != ''
+        run: |
+          imagem=$(sed -nE 's/^FROM node:([0-9]+).*/\1/p' frontend/Dockerfile)
+          ci=$(node -p 'process.versions.node.split(".")[0]')
+          if [ "$imagem" != "$ci" ]; then
+            echo "::error::A imagem do frontend usa o Node '$imagem' e o CI, o '$ci'. Atualize o Dockerfile e o ci.yml juntos."
+            exit 1
+          fi
       - name: Install & build
         if: hashFiles('frontend/package.json') != ''
         working-directory: frontend

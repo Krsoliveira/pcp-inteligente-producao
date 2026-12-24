@@ -205,7 +205,7 @@ flowchart LR
 
 ## Como rodar
 
-**Pré-requisitos:** Docker Desktop, JDK 21, Maven e Node.js 22.22+ ou 24.15+ (exigência do jsdom 30, usado nos testes).
+**Pré-requisitos:** Docker Desktop, JDK 21, Maven e Node.js 26, o mesmo do CI e da imagem (o 24.15+ também serve).
 
 ```bash
 # 1. Infraestrutura
