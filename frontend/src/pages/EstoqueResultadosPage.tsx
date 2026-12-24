@@ -28,35 +28,42 @@ export function EstoqueResultadosPage() {
   const tipoBruto = url.texto('tipo') as TipoMaterial
   const tipoAplicado = TIPOS_DE_ESTOQUE_VALIDOS.includes(tipoBruto) ? tipoBruto : undefined
   const saldoAplicado = url.texto('somenteComSaldo') === 'true'
+  const minimoAplicado = url.texto('abaixoDoMinimo') === 'true'
 
   const [busca, setBusca] = useState(buscaAplicada)
   const [tipo, setTipo] = useState<TipoMaterial | 'TODOS'>(tipoAplicado ?? 'TODOS')
   const [somenteComSaldo, setSomenteComSaldo] = useState(saldoAplicado)
-  useSincronizarAoMudar([buscaAplicada, tipoAplicado, saldoAplicado], () => {
-    setBusca(buscaAplicada); setTipo(tipoAplicado ?? 'TODOS'); setSomenteComSaldo(saldoAplicado)
+  const [abaixoDoMinimo, setAbaixoDoMinimo] = useState(minimoAplicado)
+  useSincronizarAoMudar([buscaAplicada, tipoAplicado, saldoAplicado, minimoAplicado], () => {
+    setBusca(buscaAplicada); setTipo(tipoAplicado ?? 'TODOS'); setSomenteComSaldo(saldoAplicado); setAbaixoDoMinimo(minimoAplicado)
   })
 
-  const filtro = { busca: buscaAplicada || undefined, tipo: tipoAplicado, somenteComSaldo: saldoAplicado || undefined }
+  const filtro = {
+    busca: buscaAplicada || undefined, tipo: tipoAplicado,
+    somenteComSaldo: saldoAplicado || undefined, abaixoDoMinimo: minimoAplicado || undefined,
+  }
   const { itens: posicoes, total, pagina, tamanho, isLoading, isError, error, isPlaceholderData, falhouSemDados } = usePesquisaPaginada({
     url,
-    chave: ['estoque', 'pesquisa', buscaAplicada, tipoAplicado, saldoAplicado],
+    chave: ['estoque', 'pesquisa', buscaAplicada, tipoAplicado, saldoAplicado, minimoAplicado],
     consultar: ({ pagina, tamanho }) => pesquisarEstoque({ ...filtro, pagina, tamanho }),
   })
   const tabela = useTabelaInterativa(posicoes, colunasDeEstoque)
-  const filtrando = buscaAplicada !== '' || tipoAplicado !== undefined || saldoAplicado
+  const filtrando = buscaAplicada !== '' || tipoAplicado !== undefined || saldoAplicado || minimoAplicado
 
-  const aplicar = (comSaldo: boolean) => url.atualizar({
+  const aplicar = ({ comSaldo = somenteComSaldo, abaixo = abaixoDoMinimo } = {}) => url.atualizar({
     busca: busca.trim(),
     tipo: tipo === 'TODOS' ? undefined : tipo,
     somenteComSaldo: comSaldo ? 'true' : undefined,
+    abaixoDoMinimo: abaixo ? 'true' : undefined,
     pagina: undefined,
   })
-  const pesquisar = () => aplicar(somenteComSaldo)
-  // O interruptor aplica na hora, com o que já estiver digitado, como se apertasse Pesquisar.
-  const alternarSaldo = (comSaldo: boolean) => { setSomenteComSaldo(comSaldo); aplicar(comSaldo) }
+  const pesquisar = () => aplicar()
+  // Os interruptores aplicam na hora, com o que já estiver digitado, como se apertasse Pesquisar.
+  const alternarSaldo = (comSaldo: boolean) => { setSomenteComSaldo(comSaldo); aplicar({ comSaldo }) }
+  const alternarMinimo = (abaixo: boolean) => { setAbaixoDoMinimo(abaixo); aplicar({ abaixo }) }
   const limpar = () => {
-    setBusca(''); setTipo('TODOS'); setSomenteComSaldo(false)
-    url.atualizar({ busca: undefined, tipo: undefined, somenteComSaldo: undefined, pagina: undefined })
+    setBusca(''); setTipo('TODOS'); setSomenteComSaldo(false); setAbaixoDoMinimo(false)
+    url.atualizar({ busca: undefined, tipo: undefined, somenteComSaldo: undefined, abaixoDoMinimo: undefined, pagina: undefined })
   }
 
   return (
@@ -72,7 +79,8 @@ export function EstoqueResultadosPage() {
 
       <PainelDeConsulta onPesquisar={pesquisar} onLimpar={limpar}>
         <CamposFiltroEstoque busca={busca} onBusca={setBusca} tipo={tipo} onTipo={setTipo}
-          somenteComSaldo={somenteComSaldo} onSomenteComSaldo={alternarSaldo} />
+          somenteComSaldo={somenteComSaldo} onSomenteComSaldo={alternarSaldo}
+          abaixoDoMinimo={abaixoDoMinimo} onAbaixoDoMinimo={alternarMinimo} />
       </PainelDeConsulta>
 
       {isError && <Alert severity="error" sx={{ mb: 2 }}>{mensagemDeErroAoCarregar(error, 'Não foi possível carregar o estoque.')}</Alert>}

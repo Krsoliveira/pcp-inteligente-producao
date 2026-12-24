@@ -66,7 +66,7 @@ O contrato só cresce; nenhum campo muda ou sai.
 ## Telas
 
 - **Estoque do material:** cartão com o mínimo e, para quem pode, a ação de definir, mudar ou remover. Se houver saldo indisponível, um aviso na própria tela, sem modal: a informação fica sempre à vista e não interrompe quem só está consultando.
-- **Resultados do estoque:** coluna "Mínimo", indicação de quem está abaixo e opção "Abaixo do mínimo" ao lado de "Só com saldo".
+- **Resultados do estoque:** coluna "Mínimo", indicação de quem está abaixo e opção "Abaixo do mínimo" ao lado de "Só com saldo". O CSV e o PDF trazem o mínimo.
 - **Aviso do estoque:** quantos materiais estão abaixo do mínimo, com link para a lista. (P3)
 
 ## Premissas
@@ -104,8 +104,8 @@ O contrato só cresce; nenhum campo muda ou sai.
 | # | Tarefa (um PR) | Critérios | Status | PR |
 |---|---|---|---|---|
 | T1 | V28, regra no material, endpoint, permissão e trilha | CA-01, CA-02, CA-07 a CA-10 (API) | Implementada | [#342](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/342) |
-| T2 | Mínimo na consulta, no filtro e no resumo do estoque; carga de demonstração | CA-03 a CA-06 | Em revisão | |
-| T3 | Telas: definir o mínimo, coluna, filtro, aviso e CSV | CA-09 (tela), CA-11 a CA-15 | A fazer | |
+| T2 | Mínimo na consulta, no filtro e no resumo do estoque; carga de demonstração | CA-03 a CA-06 | Implementada | [#344](https://github.com/Krsoliveira/pcp-inteligente-producao/pull/344) |
+| T3 | Telas: definir o mínimo, coluna, filtro, aviso e CSV | CA-09 (tela), CA-11 a CA-15 | Em revisão | |
 
 ## Rastreabilidade
 
@@ -119,4 +119,8 @@ Completada em cada PR.
 | CA-04, CA-06 | `ConsultarEstoqueTest`, `EstoqueMinimoApiTest` |
 | CA-07, CA-08 | `DefinirEstoqueMinimoTest`, `EstoqueMinimoApiTest` |
 | CA-09 (API) | `EstoqueMinimoApiTest` |
+| CA-09 (tela), CA-15 | `EstoqueMaterialPage.test` |
 | CA-10 | `EstoqueMinimoMigracaoTest` |
+| CA-11 | `quantidadeDigitada.test`, `EstoqueMaterialPage.test` |
+| CA-12 | `AlertaDeEstoque.test` |
+| CA-13, CA-14 | `EstoqueResultadosPage.test`; 360 px e teclado conferidos no navegador |

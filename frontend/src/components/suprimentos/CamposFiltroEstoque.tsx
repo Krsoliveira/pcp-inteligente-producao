@@ -16,9 +16,13 @@ interface CamposFiltroEstoqueProps {
   onTipo: (valor: TipoMaterial | 'TODOS') => void
   somenteComSaldo: boolean
   onSomenteComSaldo: (valor: boolean) => void
+  abaixoDoMinimo: boolean
+  onAbaixoDoMinimo: (valor: boolean) => void
 }
 
-export function CamposFiltroEstoque({ busca, onBusca, tipo, onTipo, somenteComSaldo, onSomenteComSaldo }: CamposFiltroEstoqueProps) {
+export function CamposFiltroEstoque({
+  busca, onBusca, tipo, onTipo, somenteComSaldo, onSomenteComSaldo, abaixoDoMinimo, onAbaixoDoMinimo,
+}: CamposFiltroEstoqueProps) {
   return (
     <>
       <TextField
@@ -38,6 +42,11 @@ export function CamposFiltroEstoque({ busca, onBusca, tipo, onTipo, somenteComSa
       <FormControlLabel
         control={<Switch checked={somenteComSaldo} onChange={(e) => onSomenteComSaldo(e.target.checked)} />}
         label="Só com saldo"
+        sx={{ alignSelf: 'center' }}
+      />
+      <FormControlLabel
+        control={<Switch checked={abaixoDoMinimo} onChange={(e) => onAbaixoDoMinimo(e.target.checked)} />}
+        label="Abaixo do mínimo"
         sx={{ alignSelf: 'center' }}
       />
     </>

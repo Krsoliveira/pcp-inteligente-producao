@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link as RouterLink } from 'react-router-dom'
 import Card from '@mui/material/Card'
 import CardActionArea from '@mui/material/CardActionArea'
@@ -25,9 +26,11 @@ interface KpiCardProps {
   tom?: TomDoKpi
   /** Quando informado, o cartão inteiro vira um link para a tela já filtrada. */
   link?: { para: string; rotulo: string }
+  /** Botão no pé do cartão. Não use junto com `link`: seria um controle dentro do outro. */
+  acao?: ReactNode
 }
 
-export function KpiCard({ titulo, valor, subtitulo, tom, link }: KpiCardProps) {
+export function KpiCard({ titulo, valor, subtitulo, tom, link, acao }: KpiCardProps) {
   const { palette } = useTheme()
   const corDoValor = tom && COR_DO_TOM[tom](palette)
 
@@ -48,6 +51,7 @@ export function KpiCard({ titulo, valor, subtitulo, tom, link }: KpiCardProps) {
           </Typography>
         )}
       </Box>
+      {acao && <Box sx={{ mt: 'auto', pt: 1.5 }}>{acao}</Box>}
       {link && (
         <Box className="kpi-acao" sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 'auto', pt: 1.5, color: 'text.secondary' }}>
           <Typography variant="caption" sx={{ fontWeight: 600 }}>{link.rotulo}</Typography>

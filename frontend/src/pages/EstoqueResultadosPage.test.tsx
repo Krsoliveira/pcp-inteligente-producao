@@ -31,7 +31,7 @@ describe('EstoqueResultadosPage', () => {
   beforeEach(() => {
     pesquisarMock.mockReset()
     pesquisarMock.mockResolvedValue(pagina(posicoes, { total: 2 }))
-    vi.mocked(consultarResumoEstoque).mockResolvedValue({ totalMateriais: 2, materiaisVencendo: 0, materiasPrimasSemSaldo: 1 })
+    vi.mocked(consultarResumoEstoque).mockResolvedValue({ totalMateriais: 2, materiaisVencendo: 0, materiasPrimasSemSaldo: 1, materiaisAbaixoDoMinimo: 0 })
   })
 
   it('um só resultado fica no singular, no total e no resumo da tabela', async () => {
@@ -90,6 +90,31 @@ describe('EstoqueResultadosPage', () => {
 
     await waitFor(() => expect(screen.getByTestId('rota')).toHaveTextContent(`${ROTA}?somenteComSaldo=true`))
     await waitFor(() => expect(pesquisarMock).toHaveBeenLastCalledWith(expect.objectContaining({ somenteComSaldo: true })))
+  })
+
+  it('ligar "Abaixo do mínimo" aplica na hora e mantém os outros filtros; Limpar o desliga', async () => {
+    montar(`${ROTA}?somenteComSaldo=true`)
+    await screen.findByText('Aço inox')
+
+    await userEvent.click(screen.getByRole('switch', { name: 'Abaixo do mínimo' }))
+    await waitFor(() => expect(pesquisarMock).toHaveBeenLastCalledWith(expect.objectContaining({ somenteComSaldo: true, abaixoDoMinimo: true })))
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Limpar' }))
+    await waitFor(() => expect(screen.getByTestId('rota')).not.toHaveTextContent('abaixoDoMinimo'))
+    expect(screen.getByRole('switch', { name: 'Abaixo do mínimo' })).not.toBeChecked()
+  })
+
+  it('CA-13: mostra o mínimo e diz em texto quem está abaixo dele', async () => {
+    pesquisarMock.mockResolvedValue(pagina([
+      posicaoEstoque({ descricao: 'Arame', estoqueMinimo: 900, abaixoDoMinimo: true }),
+      posicaoEstoque({ materialId: 'm-3', codigo: '110000002', descricao: 'Chapa', estoqueMinimo: 100 }),
+    ], { total: 2 }))
+    montar()
+
+    expect(await screen.findByRole('row', { name: /Arame.*900 kg.*Abaixo do mínimo/ })).toBeInTheDocument()
+    const chapa = screen.getByRole('row', { name: /Chapa/ })
+    expect(chapa).toHaveTextContent('100 kg')
+    expect(chapa).not.toHaveTextContent('Abaixo do mínimo')
   })
 
   it('desligar "Só com saldo" já tira o filtro', async () => {
@@ -151,7 +176,7 @@ describe('EstoqueResultadosPage: exportar CSV', () => {
 
   beforeEach(() => {
     vi.mocked(baixarCsv).mockReset()
-    vi.mocked(consultarResumoEstoque).mockResolvedValue({ totalMateriais: 150, materiaisVencendo: 0, materiasPrimasSemSaldo: 0 })
+    vi.mocked(consultarResumoEstoque).mockResolvedValue({ totalMateriais: 150, materiaisVencendo: 0, materiasPrimasSemSaldo: 0, materiaisAbaixoDoMinimo: 0 })
     pesquisarMock.mockReset().mockImplementation(async ({ pagina: n = 0, tamanho = 25 }) =>
       pagina(muitas.slice(n * tamanho, (n + 1) * tamanho), { total: muitas.length }))
   })
@@ -168,6 +193,18 @@ describe('EstoqueResultadosPage: exportar CSV', () => {
     expect(pesquisarMock).toHaveBeenLastCalledWith({ busca: 'aço', tipo: undefined, somenteComSaldo: true, pagina: 1, tamanho: 100 })
   })
 
+  it('CA-14: leva o filtro "Abaixo do mínimo" e traz o mínimo de cada material', async () => {
+    pesquisarMock.mockResolvedValue(pagina([posicaoEstoque({ saldoDisponivel: 80, estoqueMinimo: 100.5, abaixoDoMinimo: true })], { total: 1 }))
+    montar(`${ROTA}?abaixoDoMinimo=true`)
+
+    await userEvent.click(await botao())
+
+    await waitFor(() => expect(baixarCsv).toHaveBeenCalled())
+    expect(pesquisarMock).toHaveBeenLastCalledWith(expect.objectContaining({ abaixoDoMinimo: true, tamanho: 100 }))
+    expect(vi.mocked(baixarCsv).mock.calls[0][1]).toContain(';Disponível;Mínimo;Lotes;')
+    expect(linhasDoArquivo()[0]).toContain(';80;100,5;')
+  })
+
   it('unidade em coluna própria, número com vírgula e datas que o Excel reconhece; sem data, vazio', async () => {
     pesquisarMock.mockResolvedValue(pagina([
       posicaoEstoque({ codigo: '110000001', descricao: 'Aço', tipo: 'MATERIA_PRIMA', unidadeDeMedida: 'kg', saldoDisponivel: 750.5, lotesDisponiveis: 3, saldoIndisponivel: 2, proximoVencimento: '2027-01-15', ultimaEntrada: '2026-12-01T12:00:00Z' }),
@@ -178,7 +215,7 @@ describe('EstoqueResultadosPage: exportar CSV', () => {
     await userEvent.click(await botao())
 
     await waitFor(() => expect(baixarCsv).toHaveBeenCalled())
-    expect(linhasDoArquivo()[0]).toMatch(/^110\.000\.001;Aço;Matéria-prima;kg;750,5;3;2;15\/01\/2027;01\/12\/2026 \d{2}:\d{2}$/)
+    expect(linhasDoArquivo()[0]).toMatch(/^110\.000\.001;Aço;Matéria-prima;kg;750,5;;3;2;15\/01\/2027;01\/12\/2026 \d{2}:\d{2}$/)
     expect(linhasDoArquivo()[1]).toMatch(/;;$/)
   })
 
@@ -249,14 +286,14 @@ describe('EstoqueResultadosPage: exportar PDF', () => {
   })
 
   it('CA-01, CA-04: traz todas as páginas da pesquisa, com os filtros descritos', async () => {
-    montar(`${ROTA}?busca=tubo&tipo=MATERIA_PRIMA&somenteComSaldo=true`)
+    montar(`${ROTA}?busca=tubo&tipo=MATERIA_PRIMA&somenteComSaldo=true&abaixoDoMinimo=true`)
     await screen.findByText('Tubo 0')
     await gerar()
 
     await waitFor(() => expect(baixarArquivo).toHaveBeenCalledTimes(1))
     expect(vi.mocked(baixarArquivo).mock.calls[0][0]).toMatch(/^estoque_\d{4}-\d{2}-\d{2}\.pdf$/)
     const { filtros, linhas } = vi.mocked(montarPdf).mock.calls[0][0]
-    expect(filtros).toEqual(['Código ou descrição contém "tubo"', 'Tipo: Matéria-prima', 'Só com saldo'])
+    expect(filtros).toEqual(['Código ou descrição contém "tubo"', 'Tipo: Matéria-prima', 'Só com saldo', 'Abaixo do mínimo'])
     expect(linhas.map((l) => l[1])).toEqual(muitas.map((m) => m.descricao))
   })
 

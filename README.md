@@ -73,7 +73,8 @@ fornecedor até o lote do produto acabado. É a base de dados sobre a qual o mó
 - **Entrada de notas** — nota fiscal de compra com vários itens; cada item vira um lote de
   matéria-prima com o lote do fornecedor. A mesma nota ou o mesmo lote não entram duas vezes.
 - **Estoque** — posição por material calculada a partir dos lotes (disponível, indisponível,
-  próximo vencimento), com os lotes de cada material e alerta de vencimento.
+  próximo vencimento), com os lotes de cada material, alerta de vencimento e estoque mínimo
+  opcional por material.
 - **Lotes rastreáveis** — de compra (lote do fornecedor, ligado à nota) ou de produção
   (`AAMMDD` + sequência do dia, ex.: `2610030001`), com saldo e validade;
   a lista de lotes filtra os que vencem em até 30 dias.

@@ -25,6 +25,7 @@ export function EstoquePage() {
   const [busca, setBusca] = useState('')
   const [tipo, setTipo] = useState<TipoMaterial | 'TODOS'>('TODOS')
   const [somenteComSaldo, setSomenteComSaldo] = useState(false)
+  const [abaixoDoMinimo, setAbaixoDoMinimo] = useState(false)
 
   const recentes = useQuery({
     queryKey: ['estoque', 'recentes', 10],
@@ -36,15 +37,17 @@ export function EstoquePage() {
 
   const verResultados = (filtros: Record<string, string | undefined> = {}) =>
     navigate({ pathname: '/estoque/resultados', search: montarBusca(filtros) })
-  const aplicar = (comSaldo: boolean) => verResultados({
+  const aplicar = ({ comSaldo = somenteComSaldo, abaixo = abaixoDoMinimo } = {}) => verResultados({
     busca: busca.trim(),
     tipo: tipo === 'TODOS' ? undefined : tipo,
     somenteComSaldo: comSaldo ? 'true' : undefined,
+    abaixoDoMinimo: abaixo ? 'true' : undefined,
   })
-  const pesquisar = () => aplicar(somenteComSaldo)
-  // O interruptor aplica na hora, com o que já estiver digitado: não há o que "pesquisar" depois de ligá-lo.
-  const alternarSaldo = (comSaldo: boolean) => { setSomenteComSaldo(comSaldo); aplicar(comSaldo) }
-  const limpar = () => { setBusca(''); setTipo('TODOS'); setSomenteComSaldo(false) }
+  const pesquisar = () => aplicar()
+  // Os interruptores aplicam na hora, com o que já estiver digitado: não há o que "pesquisar" depois de ligá-los.
+  const alternarSaldo = (comSaldo: boolean) => { setSomenteComSaldo(comSaldo); aplicar({ comSaldo }) }
+  const alternarMinimo = (abaixo: boolean) => { setAbaixoDoMinimo(abaixo); aplicar({ abaixo }) }
+  const limpar = () => { setBusca(''); setTipo('TODOS'); setSomenteComSaldo(false); setAbaixoDoMinimo(false) }
 
   return (
     <Box>
@@ -59,7 +62,8 @@ export function EstoquePage() {
 
       <PainelDeConsulta onPesquisar={pesquisar} onLimpar={limpar}>
         <CamposFiltroEstoque busca={busca} onBusca={setBusca} tipo={tipo} onTipo={setTipo}
-          somenteComSaldo={somenteComSaldo} onSomenteComSaldo={alternarSaldo} />
+          somenteComSaldo={somenteComSaldo} onSomenteComSaldo={alternarSaldo}
+          abaixoDoMinimo={abaixoDoMinimo} onAbaixoDoMinimo={alternarMinimo} />
       </PainelDeConsulta>
 
       <CartaoDeRecentes titulo="10 materiais com entrada mais recente" onVerTodas={() => verResultados()}>

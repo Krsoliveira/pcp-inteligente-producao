@@ -3,7 +3,7 @@ import type { CentroDeTrabalho, ListaTecnica, Lote, Material, NotaFiscal, OrdemP
 /** Todas as permissões do catálogo: o usuário de teste padrão (administrador) pode tudo. */
 export const TODAS_AS_PERMISSOES: Permissao[] = [
   'DASHBOARD_VISUALIZAR',
-  'MATERIAL_VISUALIZAR', 'MATERIAL_CADASTRAR',
+  'MATERIAL_VISUALIZAR', 'MATERIAL_CADASTRAR', 'MATERIAL_DEFINIR_ESTOQUE_MINIMO',
   'LISTA_VISUALIZAR_ATIVAS', 'LISTA_VISUALIZAR_TODAS', 'LISTA_COMPARAR', 'LISTA_CADASTRAR', 'LISTA_ATIVAR', 'LISTA_RETIRAR_DE_USO',
   'ORDEM_VISUALIZAR', 'ORDEM_CRIAR', 'ORDEM_EDITAR', 'ORDEM_ATUALIZAR_STATUS', 'ORDEM_CONCLUIR',
   'CONSUMO_VISUALIZAR', 'CONSUMO_REGISTRAR', 'CONSUMO_ADICIONAR_ITEM', 'CONSUMO_ESTORNAR',
@@ -76,6 +76,8 @@ export function material(sobrescritas: Partial<Material> = {}): Material {
     atualizadoEm: '2026-10-01T10:00:00Z',
     criadoPor: 'teste@pcp.com',
     atualizadoPor: 'teste@pcp.com',
+    estoqueMinimo: null,
+    versao: 0,
     ...sobrescritas,
   }
 }
@@ -156,6 +158,9 @@ export function posicaoEstoque(sobrescritas: Partial<PosicaoEstoque> = {}): Posi
     saldoIndisponivel: 0,
     proximoVencimento: null,
     ultimaEntrada: '2026-10-05T10:00:00Z',
+    estoqueMinimo: null,
+    abaixoDoMinimo: false,
+    versaoDoMaterial: 0,
     ...sobrescritas,
   }
 }
