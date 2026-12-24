@@ -44,6 +44,43 @@
         ],
         "type" : "object"
       },
+      "AlterarLayoutRequest" : {
+        "properties" : {
+          "colunas" : {
+            "items" : {
+              "pattern" : "[a-zA-Z][a-zA-Z0-9]{0,39}",
+              "type" : "string"
+            },
+            "maxItems" : 30,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "nome" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "orientacao" : {
+            "enum" : [
+              "RETRATO",
+              "PAISAGEM"
+            ],
+            "type" : "string"
+          },
+          "versao" : {
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        },
+        "required" : [
+          "colunas",
+          "nome",
+          "orientacao",
+          "versao"
+        ],
+        "type" : "object"
+      },
       "AtrasoDoCentroResponse" : {
         "properties" : {
           "centroDeTrabalho" : {
@@ -421,6 +458,45 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "CriarLayoutRequest" : {
+        "properties" : {
+          "colunas" : {
+            "items" : {
+              "pattern" : "[a-zA-Z][a-zA-Z0-9]{0,39}",
+              "type" : "string"
+            },
+            "maxItems" : 30,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "nome" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "orientacao" : {
+            "enum" : [
+              "RETRATO",
+              "PAISAGEM"
+            ],
+            "type" : "string"
+          },
+          "relatorio" : {
+            "enum" : [
+              "CONSUMO_DE_ORDENS",
+              "ESTOQUE"
+            ],
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "colunas",
+          "nome",
+          "orientacao",
+          "relatorio"
+        ],
         "type" : "object"
       },
       "CriarOrdemProducaoRequest" : {
@@ -937,6 +1013,42 @@
             "maxItems" : 200,
             "minItems" : 0,
             "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "LayoutDeRelatorioResponse" : {
+        "properties" : {
+          "colunas" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "orientacao" : {
+            "enum" : [
+              "RETRATO",
+              "PAISAGEM"
+            ],
+            "type" : "string"
+          },
+          "relatorio" : {
+            "type" : "string",
+            "x-extensible-enum" : [
+              "CONSUMO_DE_ORDENS",
+              "ESTOQUE"
+            ]
+          },
+          "versao" : {
+            "format" : "int64",
+            "type" : "integer"
           }
         },
         "type" : "object"
@@ -3235,6 +3347,142 @@
         ]
       }
     },
+    "/api/v1/layouts-de-relatorio" : {
+      "get" : {
+        "description" : "Só os de quem está logado, em ordem alfabética. Não é paginada porque há no máximo 20 por relatório.",
+        "operationId" : "listarLayouts",
+        "parameters" : [
+          {
+            "in" : "query",
+            "name" : "relatorio",
+            "required" : true,
+            "schema" : {
+              "enum" : [
+                "CONSUMO_DE_ORDENS",
+                "ESTOQUE"
+              ],
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/LayoutDeRelatorioResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Listar os meus layouts de um relatório",
+        "tags" : [
+          "Layouts de relatório"
+        ]
+      },
+      "post" : {
+        "description" : "O nome não se repete no mesmo relatório, sem diferenciar maiúsculas (409). Com 20 layouts no relatório, 422.",
+        "operationId" : "criarLayout",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CriarLayoutRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LayoutDeRelatorioResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Guardar um layout",
+        "tags" : [
+          "Layouts de relatório"
+        ]
+      }
+    },
+    "/api/v1/layouts-de-relatorio/{id}" : {
+      "delete" : {
+        "description" : "É definitivo. O layout de outra pessoa responde 404.",
+        "operationId" : "excluirLayout",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Excluir um layout",
+        "tags" : [
+          "Layouts de relatório"
+        ]
+      },
+      "put" : {
+        "description" : "O layout de outra pessoa responde 404. Se a versão enviada não for a atual, 409 com o código EDICAO_CONCORRENTE.",
+        "operationId" : "alterarLayout",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AlterarLayoutRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LayoutDeRelatorioResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Alterar um layout",
+        "tags" : [
+          "Layouts de relatório"
+        ]
+      }
+    },
     "/api/v1/listas-tecnicas" : {
       "get" : {
         "description" : "Com materialId, todas as versões de lista técnica daquele material. Sem materialId, devolve todas as listas de uma vez: esse uso é obsoleto, prefira GET /api/v1/listas-tecnicas/pesquisa, que filtra e pagina no servidor. Continua disponível porque o contrato só cresce (ADR-0015).",
@@ -4886,6 +5134,10 @@
     {
       "description" : "Criação e acompanhamento de ordens de produção",
       "name" : "Ordens de Produção"
+    },
+    {
+      "description" : "Colunas e orientação que cada pessoa guarda para exportar em PDF",
+      "name" : "Layouts de relatório"
     },
     {
       "description" : "Posição de estoque por material, a partir dos saldos dos lotes",
