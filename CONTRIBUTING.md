@@ -28,8 +28,8 @@ Toda tarefa maior que trivial, todo bug e toda dívida técnica nasce numa issue
 
 | Check | O que barra |
 |---|---|
-| Backend (Java) | `mvn -B verify`: build, Checkstyle, testes (Testcontainers), ArchUnit e a **catraca de cobertura do domínio** (mínimo em `backend/pom.xml`; ele só sobe) |
-| Frontend (React) | lint (tipos e Oxlint), testes, build e `npm audit` |
+| Backend (Java) | `mvn -B verify`: build, Checkstyle, formato (Spotless), testes (Testcontainers), ArchUnit e a **catraca de cobertura do domínio** (mínimo em `backend/pom.xml`; ele só sobe) |
+| Frontend (React) | lint (tipos e Oxlint), formato (Prettier), testes, build e `npm audit` |
 | Higiene do PR | título, assinatura de IA, tamanho, **migração existente alterada** e **contrato da API quebrado** (oasdiff) |
 | SAST (Semgrep), CodeQL, Gitleaks, Trivy (dependências e imagens) | vulnerabilidade, segredo e CVE com correção |
 | IaC (Terraform) | formato, validação e testes do Terraform, e configuração insegura de risco alto ou crítico ([ADR-0039](docs/adr/0039-demonstracao-no-gcp-com-terraform.md)) |
@@ -39,8 +39,11 @@ Toda tarefa maior que trivial, todo bug e toda dívida técnica nasce numa issue
 
 ```bash
 cd backend && mvn -B verify          # precisa do Docker Desktop ligado
-cd frontend && npm run lint && npm test && npm run build && npm audit --audit-level=high
+cd frontend && npm run lint && npm run format:check && npm test && npm run build && npm audit --audit-level=high
 ```
+
+- **Fora do formato?** `cd backend && mvn spotless:apply` ou `cd frontend && npm run format` corrige ([ADR-0052](docs/adr/0052-formatador-automatico.md)). Se o Prettier ainda reclamar, rode de novo: alguns trechos só estabilizam na segunda vez.
+- **`git blame` sem os commits de formatação:** `git config blame.ignoreRevsFile .git-blame-ignore-revs`, uma vez em cada clone. O GitHub já lê o arquivo sozinho.
 
 - **Mudou a API?** Atualize o contrato versionado e revise o diff:
   `cd backend && mvn -Dtest=ContratoDaApiTest -Dcontrato.atualizar=true test`.

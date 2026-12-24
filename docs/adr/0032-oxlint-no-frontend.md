@@ -26,4 +26,4 @@ Usar Oxlint, com versão fixa, em `npm run lint` e no CI. A regra `react/set-sta
 - Hooks e erros prováveis passam a barrar o PR.
 - O Oxlint tem parser próprio e respeita os comentários `eslint-disable`, mas tem menos regras que dependem de informação de tipos, e as configurações do ecossistema ESLint não se aplicam diretamente.
 - Quando o `typescript-eslint` aceitar o TypeScript 7, a troca pode ser reavaliada.
-- O formatador segue fora: reformatar o código todo agora misturaria o histórico sem corrigir defeito.
+- O formatador segue fora: reformatar o código todo agora misturaria o histórico sem corrigir defeito. *(Substituído pelo [ADR-0052](0052-formatador-automatico.md) em 2026-12-24.)*
