@@ -13,10 +13,14 @@ public enum AcaoAuditoria {
     CONSUMO_REGISTRADO,
     /** Um item fora da lista técnica foi adicionado ao consumo da ordem e já registrado (ADR-0025). */
     CONSUMO_ADICIONADO,
+    /** Um consumo registrado foi desfeito, com motivo (ADR-0041). */
+    CONSUMO_ESTORNADO,
     ORDEM_CONCLUIDA,
     LOTE_GERADO,
     /** Parte do saldo do lote foi usada num consumo (genealogia). */
     LOTE_ALOCADO,
+    /** O lote recebeu de volta o que um consumo estornado tinha retirado (ADR-0041). */
+    LOTE_ESTORNADO,
     ENTRADA_REGISTRADA,
     USUARIO_REGISTRADO,
     /** Uma entidade foi excluída (ex.: perfil de acesso sem usuários). */

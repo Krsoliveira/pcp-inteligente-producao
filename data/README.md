@@ -11,7 +11,7 @@ forma determinística, os CSVs lidos pelo `DataLoader` do backend:
 | Arquivo (`backend/src/main/resources/dados/`) | Conteúdo |
 |---|---|
 | `dataset.properties` | `data_referencia` ("hoje" do dataset) e semente |
-| `materiais.csv` | Matérias-primas (`110…`), semiacabados (`105…`) e produtos acabados (`103…`), com código de 9 dígitos (ADR-0012) |
+| `materiais.csv` | Matérias-primas (`110…`), semiacabados (`105…`) e produtos acabados (`103…`), com código de 9 dígitos (ADR-0012) e, em alguns, estoque mínimo |
 | `tipos_ordem.csv` | Categorias de ordem (Produção Normal, Retrabalho, ...) |
 | `listas_tecnicas.csv` / `itens_lista_tecnica.csv` | BOMs versionadas e seus componentes |
 | `ordens_producao.csv` | Ordens com status, datas, quantidade produzida e data de conclusão |

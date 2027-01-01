@@ -1,20 +1,19 @@
 package com.krsoliveira.pcp.application.consumo;
 
+import static com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria.USUARIO_TESTE;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.application.lista.ListaTecnicaRepositoryEmMemoria;
 import com.krsoliveira.pcp.domain.consumo.ConsumoMaterial;
 import com.krsoliveira.pcp.domain.lista.ItemListaTecnica;
 import com.krsoliveira.pcp.domain.lista.ListaTecnica;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
-
-import static com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria.USUARIO_TESTE;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class ProjetarConsumoMaterialTest {
 
@@ -34,21 +33,29 @@ class ProjetarConsumoMaterialTest {
     }
 
     private ListaTecnica listaComBase(String base, String quantidadeDoItem) {
-        ListaTecnica lista = ListaTecnica.criar(MATERIAL_PA_ID, 1L, "v1", new BigDecimal(base),
-                List.of(ItemListaTecnica.criar(MATERIAL_MP1_ID, new BigDecimal(quantidadeDoItem), "kg")), USUARIO_TESTE);
+        ListaTecnica lista = ListaTecnica.criar(
+                MATERIAL_PA_ID,
+                1L,
+                "v1",
+                new BigDecimal(base),
+                List.of(ItemListaTecnica.criar(MATERIAL_MP1_ID, new BigDecimal(quantidadeDoItem), "kg")),
+                USUARIO_TESTE);
         listaTecnicaRepository.salvar(lista);
         return lista;
     }
 
     @Test
-    @DisplayName("com base 100, planeja quantidade do item ÷ base × quantidade da ordem (200 kg por 100 un, ordem de 50 = 100 kg)")
+    @DisplayName(
+            "com base 100, planeja quantidade do item ÷ base × quantidade da ordem (200 kg por 100 un, ordem de 50 = 100 kg)")
     void projetaComBase() {
         ListaTecnica lista = listaComBase("100", "200");
 
         List<ConsumoMaterial> consumos = casoDeUso.executar(
                 new ProjetarConsumoMaterial.Comando(UUID.randomUUID(), lista.getId(), 50, USUARIO_TESTE));
 
-        assertThat(consumos).singleElement().satisfies(c -> assertThat(c.getQuantidadePlanejada()).isEqualByComparingTo("100"));
+        assertThat(consumos)
+                .singleElement()
+                .satisfies(c -> assertThat(c.getQuantidadePlanejada()).isEqualByComparingTo("100"));
     }
 
     @Test
@@ -68,9 +75,10 @@ class ProjetarConsumoMaterialTest {
         ListaTecnica lista = listaComBase("1000000", "0.001");
 
         assertThatThrownBy(() -> casoDeUso.executar(
-                new ProjetarConsumoMaterial.Comando(UUID.randomUUID(), lista.getId(), 1, USUARIO_TESTE)))
+                        new ProjetarConsumoMaterial.Comando(UUID.randomUUID(), lista.getId(), 1, USUARIO_TESTE)))
                 .isInstanceOf(com.krsoliveira.pcp.domain.RegraDeNegocioException.class)
-                .hasMessageContaining("arredonda para zero").hasMessageContaining("aumente a quantidade da ordem");
+                .hasMessageContaining("arredonda para zero")
+                .hasMessageContaining("aumente a quantidade da ordem");
         assertThat(consumoRepository.listarPorOrdemProducao(UUID.randomUUID())).isEmpty();
     }
 
@@ -80,8 +88,8 @@ class ProjetarConsumoMaterialTest {
         UUID ordemId = UUID.randomUUID();
         ListaTecnica lista = criarListaTecnicaComDoisItens();
 
-        List<ConsumoMaterial> consumos = casoDeUso.executar(
-                new ProjetarConsumoMaterial.Comando(ordemId, lista.getId(), 10, USUARIO_TESTE));
+        List<ConsumoMaterial> consumos =
+                casoDeUso.executar(new ProjetarConsumoMaterial.Comando(ordemId, lista.getId(), 10, USUARIO_TESTE));
 
         assertThat(consumos).hasSize(2);
         assertThat(consumos.get(0).getOrdemProducaoId()).isEqualTo(ordemId);
@@ -90,16 +98,16 @@ class ProjetarConsumoMaterialTest {
         // MP1: 2.5kg por unidade × 10 = 25kg
         ConsumoMaterial consumoMp1 = consumos.stream()
                 .filter(c -> MATERIAL_MP1_ID.equals(c.getMaterialId()))
-                .findFirst().orElseThrow();
-        assertThat(consumoMp1.getQuantidadePlanejada())
-                .isEqualByComparingTo(new BigDecimal("25.0"));
+                .findFirst()
+                .orElseThrow();
+        assertThat(consumoMp1.getQuantidadePlanejada()).isEqualByComparingTo(new BigDecimal("25.0"));
 
         // MP2: 0.5kg por unidade × 10 = 5kg
         ConsumoMaterial consumoMp2 = consumos.stream()
                 .filter(c -> MATERIAL_MP2_ID.equals(c.getMaterialId()))
-                .findFirst().orElseThrow();
-        assertThat(consumoMp2.getQuantidadePlanejada())
-                .isEqualByComparingTo(new BigDecimal("5.0"));
+                .findFirst()
+                .orElseThrow();
+        assertThat(consumoMp2.getQuantidadePlanejada()).isEqualByComparingTo(new BigDecimal("5.0"));
     }
 
     @Test

@@ -1,18 +1,56 @@
-import type { ListaTecnica, Lote, Material, NotaFiscal, OrdemProducao, PaginaDe, Permissao, PosicaoEstoque, UsuarioLogado } from '../types'
+import type {
+  CentroDeTrabalho,
+  Fornecedor,
+  ListaTecnica,
+  Lote,
+  Material,
+  NotaFiscal,
+  OrdemProducao,
+  PaginaDe,
+  Permissao,
+  PosicaoEstoque,
+  UsuarioLogado,
+} from '../types'
 
 /** Todas as permissões do catálogo: o usuário de teste padrão (administrador) pode tudo. */
 export const TODAS_AS_PERMISSOES: Permissao[] = [
   'DASHBOARD_VISUALIZAR',
-  'MATERIAL_VISUALIZAR', 'MATERIAL_CADASTRAR',
-  'LISTA_VISUALIZAR_ATIVAS', 'LISTA_VISUALIZAR_TODAS', 'LISTA_COMPARAR', 'LISTA_CADASTRAR', 'LISTA_ATIVAR', 'LISTA_RETIRAR_DE_USO',
-  'ORDEM_VISUALIZAR', 'ORDEM_CRIAR', 'ORDEM_ATUALIZAR_STATUS', 'ORDEM_CONCLUIR',
-  'CONSUMO_VISUALIZAR', 'CONSUMO_REGISTRAR', 'CONSUMO_ADICIONAR_ITEM',
-  'TIPO_ORDEM_VISUALIZAR', 'TIPO_ORDEM_GERENCIAR',
-  'NOTA_FISCAL_VISUALIZAR', 'NOTA_FISCAL_REGISTRAR',
+  'MATERIAL_VISUALIZAR',
+  'MATERIAL_CADASTRAR',
+  'MATERIAL_DEFINIR_ESTOQUE_MINIMO',
+  'LISTA_VISUALIZAR_ATIVAS',
+  'LISTA_VISUALIZAR_TODAS',
+  'LISTA_COMPARAR',
+  'LISTA_CADASTRAR',
+  'LISTA_ATIVAR',
+  'LISTA_RETIRAR_DE_USO',
+  'ORDEM_VISUALIZAR',
+  'ORDEM_CRIAR',
+  'ORDEM_EDITAR',
+  'ORDEM_ATUALIZAR_STATUS',
+  'ORDEM_CONCLUIR',
+  'CONSUMO_VISUALIZAR',
+  'CONSUMO_REGISTRAR',
+  'CONSUMO_ADICIONAR_ITEM',
+  'CONSUMO_ESTORNAR',
+  'TIPO_ORDEM_VISUALIZAR',
+  'TIPO_ORDEM_GERENCIAR',
+  'CENTRO_VISUALIZAR',
+  'CENTRO_CADASTRAR',
+  'CENTRO_EDITAR',
+  'CENTRO_DESATIVAR',
+  'FORNECEDOR_VISUALIZAR',
+  'FORNECEDOR_CADASTRAR',
+  'FORNECEDOR_EDITAR',
+  'FORNECEDOR_DESATIVAR',
+  'NOTA_FISCAL_VISUALIZAR',
+  'NOTA_FISCAL_REGISTRAR',
   'ESTOQUE_VISUALIZAR',
   'AUDITORIA_VISUALIZAR',
   'RELATORIO_CONSUMO_VISUALIZAR',
-  'ACESSO_VISUALIZAR', 'PERFIL_GERENCIAR', 'USUARIO_GERENCIAR',
+  'ACESSO_VISUALIZAR',
+  'PERFIL_GERENCIAR',
+  'USUARIO_GERENCIAR',
 ]
 
 export function usuarioLogado(sobrescritas: Partial<UsuarioLogado> = {}): UsuarioLogado {
@@ -40,10 +78,41 @@ export function ordem(sobrescritas: Partial<OrdemProducao> = {}): OrdemProducao 
     fimPlanejado: '2026-10-10',
     status: 'PLANEJADA',
     atrasada: false,
+    versao: 0,
     criadaEm: '2026-10-01T10:00:00Z',
     atualizadaEm: '2026-10-01T10:00:00Z',
     criadaPor: 'teste@pcp.com',
     atualizadaPor: 'teste@pcp.com',
+    ...sobrescritas,
+  }
+}
+
+export function centroDeTrabalho(sobrescritas: Partial<CentroDeTrabalho> = {}): CentroDeTrabalho {
+  return {
+    id: 'c-1',
+    nome: 'Montagem',
+    descricao: 'Bancadas 1 a 4',
+    ativo: true,
+    criadoEm: '2026-12-01T10:00:00Z',
+    atualizadoEm: '2026-12-01T10:00:00Z',
+    criadoPor: 'teste@pcp.com',
+    atualizadoPor: 'teste@pcp.com',
+    versao: 0,
+    ...sobrescritas,
+  }
+}
+
+export function fornecedor(sobrescritas: Partial<Fornecedor> = {}): Fornecedor {
+  return {
+    id: 'f-1',
+    nome: 'Aços Brasil Ltda',
+    cnpj: '12ABC34501DE35',
+    ativo: true,
+    criadoEm: '2026-12-01T10:00:00Z',
+    atualizadoEm: '2026-12-01T10:00:00Z',
+    criadoPor: 'teste@pcp.com',
+    atualizadoPor: 'teste@pcp.com',
+    versao: 0,
     ...sobrescritas,
   }
 }
@@ -59,6 +128,8 @@ export function material(sobrescritas: Partial<Material> = {}): Material {
     atualizadoEm: '2026-10-01T10:00:00Z',
     criadoPor: 'teste@pcp.com',
     atualizadoPor: 'teste@pcp.com',
+    estoqueMinimo: null,
+    versao: 0,
     ...sobrescritas,
   }
 }
@@ -100,6 +171,7 @@ export function lote(sobrescritas: Partial<Lote> = {}): Lote {
     dataFabricacao: '2026-08-01',
     dataValidade: '2031-08-01',
     status: 'DISPONIVEL',
+    validadeExpirada: false,
     saldo: 250,
     dataEmissaoNf: '2026-09-01',
     dataRecebimento: '2026-09-02',
@@ -138,6 +210,10 @@ export function posicaoEstoque(sobrescritas: Partial<PosicaoEstoque> = {}): Posi
     saldoIndisponivel: 0,
     proximoVencimento: null,
     ultimaEntrada: '2026-10-05T10:00:00Z',
+    estoqueMinimo: null,
+    abaixoDoMinimo: false,
+    versaoDoMaterial: 0,
+    totalDeLotes: 3,
     ...sobrescritas,
   }
 }

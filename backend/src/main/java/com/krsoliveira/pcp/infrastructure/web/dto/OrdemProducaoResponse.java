@@ -2,7 +2,6 @@ package com.krsoliveira.pcp.infrastructure.web.dto;
 
 import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.StatusOrdemProducao;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -16,22 +15,24 @@ import java.util.UUID;
  *
  * Fase 5a (ADR-0007): produto (String) substituído por materialId + listaTecnicaId (UUIDs).
  */
-public record OrdemProducaoResponse(UUID id,
-                                    String codigo,
-                                    UUID materialId,
-                                    UUID listaTecnicaId,
-                                    UUID tipoOrdemId,
-                                    String centroDeTrabalho,
-                                    int quantidade,
-                                    BigDecimal quantidadeProduzida,
-                                    LocalDate inicioPlanejado,
-                                    LocalDate fimPlanejado,
-                                    StatusOrdemProducao status,
-                                    boolean atrasada,
-                                    Instant criadaEm,
-                                    Instant atualizadaEm,
-                                    String criadaPor,
-                                    String atualizadaPor) {
+public record OrdemProducaoResponse(
+        UUID id,
+        String codigo,
+        UUID materialId,
+        UUID listaTecnicaId,
+        UUID tipoOrdemId,
+        String centroDeTrabalho,
+        int quantidade,
+        BigDecimal quantidadeProduzida,
+        LocalDate inicioPlanejado,
+        LocalDate fimPlanejado,
+        StatusOrdemProducao status,
+        boolean atrasada,
+        Instant criadaEm,
+        Instant atualizadaEm,
+        String criadaPor,
+        String atualizadaPor,
+        long versao) {
 
     public static OrdemProducaoResponse de(OrdemProducao ordem, LocalDate hoje) {
         return new OrdemProducaoResponse(
@@ -50,6 +51,7 @@ public record OrdemProducaoResponse(UUID id,
                 ordem.getCriadaEm(),
                 ordem.getAtualizadaEm(),
                 ordem.getAssinatura().criadoPor(),
-                ordem.getAssinatura().alteradoPor());
+                ordem.getAssinatura().alteradoPor(),
+                ordem.getVersao());
     }
 }

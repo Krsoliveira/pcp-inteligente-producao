@@ -5,22 +5,24 @@ import { criarOrdem } from '../api/ordens'
 import { listarListasTecnicas } from '../api/listasTecnicas'
 import { listarMateriais } from '../api/materiais'
 import { listarTiposOrdem } from '../api/tiposOrdem'
-import { listaTecnica, material } from '../test/fabricas'
+import { pesquisarCentros } from '../api/centrosDeTrabalho'
+import { erroHttp } from '../test/erros'
+import { centroDeTrabalho, listaTecnica, material, ordem, pagina, TODAS_AS_PERMISSOES } from '../test/fabricas'
 import { renderizarTela } from '../test/renderizar'
-import { TODAS_AS_PERMISSOES } from '../test/fabricas'
-import type { Permissao } from '../types'
+import type { OrdemProducao, Permissao } from '../types'
 import { CriarOrdemDialog } from './CriarOrdemDialog'
 
 vi.mock('../api/ordens', () => ({ criarOrdem: vi.fn() }))
 vi.mock('../api/listasTecnicas', () => ({ listarListasTecnicas: vi.fn() }))
 vi.mock('../api/materiais', () => ({ listarMateriais: vi.fn() }))
 vi.mock('../api/tiposOrdem', () => ({ listarTiposOrdem: vi.fn() }))
+vi.mock('../api/centrosDeTrabalho', () => ({ pesquisarCentros: vi.fn() }))
 
 const listasMock = vi.mocked(listarListasTecnicas)
 const criarMock = vi.mocked(criarOrdem)
 
-function montar(permissoes?: Permissao[]) {
-  return renderizarTela(<CriarOrdemDialog aberto onFechar={() => {}} />, { permissoes })
+function montar(permissoes?: Permissao[], onCriada?: (ordem: OrdemProducao) => void) {
+  return renderizarTela(<CriarOrdemDialog aberto onFechar={() => {}} onCriada={onCriada} />, { permissoes })
 }
 
 async function escolherMaterial() {
@@ -28,9 +30,13 @@ async function escolherMaterial() {
   await userEvent.click(await screen.findByRole('option', { name: /103\.000\.001/ }))
 }
 
+async function campoCentroCarregado() {
+  await waitFor(() => expect(screen.queryByText(/Carregando centros/)).not.toBeInTheDocument())
+  return screen.getByRole('combobox', { name: /^Centro de trabalho/ })
+}
+
 async function preencherSemQuantidade() {
-  await userEvent.type(screen.getByLabelText(/^Código/), 'OP-0001')
-  await userEvent.click(screen.getByRole('combobox', { name: /^Centro de trabalho/ }))
+  await userEvent.click(await campoCentroCarregado())
   await userEvent.click(await screen.findByRole('option', { name: 'Montagem' }))
   await userEvent.type(screen.getByLabelText(/^Início planejado/), '2026-11-01')
   await userEvent.type(screen.getByLabelText(/^Fim planejado/), '2026-11-10')
@@ -41,11 +47,19 @@ async function preencherOrdem() {
   await userEvent.type(screen.getByLabelText(/^Quantidade/), '80')
 }
 
+beforeEach(() => {
+  vi.mocked(pesquisarCentros)
+    .mockReset()
+    .mockResolvedValue(pagina([centroDeTrabalho(), centroDeTrabalho({ id: 'c-2', nome: 'Robô de solda' })]))
+})
+
 describe('CriarOrdemDialog: versão da lista técnica', () => {
   beforeEach(() => {
     listasMock.mockReset()
     criarMock.mockReset()
-    vi.mocked(listarMateriais).mockResolvedValue([material({ id: 'm-1', codigo: '103000001', descricao: 'Viga metálica' })])
+    vi.mocked(listarMateriais).mockResolvedValue([
+      material({ id: 'm-1', codigo: '103000001', descricao: 'Viga metálica' }),
+    ])
     vi.mocked(listarTiposOrdem).mockResolvedValue([])
   })
 
@@ -76,7 +90,9 @@ describe('CriarOrdemDialog: versão da lista técnica', () => {
 
     await escolherMaterial()
 
-    await waitFor(() => expect(screen.getByRole('combobox', { name: /Versão da lista técnica/ })).toHaveTextContent('v1'))
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: /Versão da lista técnica/ })).toHaveTextContent('v1'),
+    )
   })
 
   it('versões em revisão ou obsoletas não aparecem para escolha', async () => {
@@ -114,6 +130,43 @@ describe('CriarOrdemDialog: versão da lista técnica', () => {
     expect(criarMock).not.toHaveBeenCalled()
   })
 
+  it('mostra o consumo previsto antes de criar e o refaz ao trocar a quantidade', async () => {
+    const itens = [
+      {
+        id: 'i-1',
+        materialComponenteId: 'm-2',
+        quantidadePlanejada: 2,
+        unidadeDeMedida: 'kg',
+        componenteCodigo: '110000001',
+        componenteDescricao: 'Chapa',
+      },
+    ]
+    listasMock.mockResolvedValue([listaTecnica({ status: 'ATIVA', quantidadeBase: 1, itens })])
+    montar()
+    await escolherMaterial()
+    expect(await screen.findByText(/O consumo previsto aparece aqui/)).toBeInTheDocument()
+
+    await userEvent.type(screen.getByLabelText(/^Quantidade/), '1')
+    const previa = screen.getByRole('table', { name: 'Consumo previsto' })
+    expect(previa).toHaveTextContent('110.000.001Chapa2 kg')
+    await userEvent.type(screen.getByLabelText(/^Quantidade/), '0')
+
+    expect(previa).toHaveTextContent('20 kg')
+    expect(criarMock).not.toHaveBeenCalled()
+  })
+
+  it('avisa antes de criar quando um componente arredonda para zero', async () => {
+    const itens = [{ id: 'i-1', materialComponenteId: 'm-2', quantidadePlanejada: 0.0001, unidadeDeMedida: 'kg' }]
+    listasMock.mockResolvedValue([listaTecnica({ status: 'ATIVA', quantidadeBase: 100, itens })])
+    montar()
+    await escolherMaterial()
+    await screen.findByText(/O consumo previsto aparece aqui/)
+
+    await userEvent.type(screen.getByLabelText(/^Quantidade/), '1')
+
+    expect(screen.getByRole('alert')).toHaveTextContent(/arredonda para zero/)
+  })
+
   it('envia a versão escolhida entre as que estão em uso', async () => {
     listasMock.mockResolvedValue([
       listaTecnica({ id: 'l-1', versao: 'v1', status: 'ATIVA' }),
@@ -146,8 +199,18 @@ describe('CriarOrdemDialog: versão da lista técnica', () => {
 
 describe('CriarOrdemDialog: tipo Conversão (ADR-0024)', () => {
   const tipo = (extras: Record<string, unknown>) => ({
-    id: 't-1', nome: 'Produção Normal', descricao: null, cor: '#1565c0', conversao: false,
-    criadoEm: '', atualizadoEm: '', criadoPor: '', atualizadoPor: '', ...extras,
+    id: 't-1',
+    nome: 'Produção Normal',
+    descricao: null,
+    cor: '#1565c0',
+    sigla: 'PRD',
+    siglaEditavel: false,
+    conversao: false,
+    criadoEm: '',
+    atualizadoEm: '',
+    criadoPor: '',
+    atualizadoPor: '',
+    ...extras,
   })
 
   beforeEach(() => {
@@ -157,7 +220,8 @@ describe('CriarOrdemDialog: tipo Conversão (ADR-0024)', () => {
       material({ id: 'm-4', codigo: '105000001', descricao: 'Viga cortada', tipo: 'SEMIACABADO' }),
     ])
     vi.mocked(listarTiposOrdem).mockResolvedValue([
-      tipo({}), tipo({ id: 't-conv', nome: 'Conversão', cor: '#6a1b9a', conversao: true }),
+      tipo({}),
+      tipo({ id: 't-conv', nome: 'Conversão', cor: '#6a1b9a', conversao: true }),
     ] as never)
   })
 
@@ -181,6 +245,13 @@ describe('CriarOrdemDialog: tipo Conversão (ADR-0024)', () => {
     expect(opcoes.join(' ')).toContain('Viga cortada')
   })
 
+  it('CA-13: avisa com que sigla o código vai começar, conforme o tipo', async () => {
+    montar()
+    await escolherTipo('Produção Normal')
+
+    expect(screen.getByText(/O código é gerado/)).toHaveTextContent('começa com PRD.')
+  })
+
   it('com o tipo Conversão, só semiacabado aparece como material (a conversão produz semiacabado)', async () => {
     montar()
     await escolherTipo('Conversão')
@@ -201,7 +272,9 @@ describe('CriarOrdemDialog: tipo Conversão (ADR-0024)', () => {
 
     await escolherTipo('Conversão')
 
-    await waitFor(() => expect(screen.getByRole('combobox', { name: /^Material/ })).not.toHaveTextContent('Viga pronta'))
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: /^Material/ })).not.toHaveTextContent('Viga pronta'),
+    )
   })
 
   it('escolher Conversão com um semiacabado já escolhido mantém o material', async () => {
@@ -264,6 +337,21 @@ describe('CriarOrdemDialog: quantidade', () => {
     expect(criarMock).not.toHaveBeenCalled()
   })
 
+  it('CA-13: não há campo de código, e a ordem criada volta com o código gerado', async () => {
+    criarMock.mockResolvedValue(ordem({ codigo: 'OP-000001' }))
+    const onCriada = vi.fn()
+    montar(undefined, onCriada)
+    await escolherMaterial()
+    expect(screen.queryByLabelText(/^Código/)).not.toBeInTheDocument()
+    expect(screen.getByText(/O código é gerado/)).toHaveTextContent('começa com OP.')
+    await preencherOrdem()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Criar ordem' }))
+
+    await waitFor(() => expect(onCriada).toHaveBeenCalledWith(expect.objectContaining({ codigo: 'OP-000001' })))
+    expect(criarMock.mock.calls[0][0]).not.toHaveProperty('codigo')
+  })
+
   it('envia a quantidade como número', async () => {
     criarMock.mockResolvedValue({} as Awaited<ReturnType<typeof criarOrdem>>)
     montar()
@@ -274,5 +362,65 @@ describe('CriarOrdemDialog: quantidade', () => {
 
     await waitFor(() => expect(criarMock).toHaveBeenCalled())
     expect(criarMock.mock.calls[0][0]).toMatchObject({ quantidade: 80 })
+  })
+})
+
+describe('CriarOrdemDialog: centro de trabalho', () => {
+  beforeEach(() => {
+    listasMock.mockReset().mockResolvedValue([listaTecnica({ id: 'l-1', versao: 'v1', status: 'ATIVA' })])
+    criarMock.mockReset()
+    vi.mocked(listarMateriais).mockResolvedValue([material()])
+    vi.mocked(listarTiposOrdem).mockResolvedValue([])
+  })
+
+  it('CA-02, CA-14: oferece os centros ativos do cadastro', async () => {
+    montar()
+    await userEvent.click(await campoCentroCarregado())
+
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Montagem', 'Robô de solda'])
+    expect(pesquisarCentros).toHaveBeenCalledWith({ ativo: true, tamanho: 100 })
+  })
+
+  it('CA-14: sem nenhum centro ativo, o campo explica o motivo', async () => {
+    vi.mocked(pesquisarCentros).mockResolvedValue(pagina([]))
+    montar()
+
+    expect(await screen.findByText(/Nenhum centro de trabalho ativo\. Cadastre ou reative/)).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: /^Centro de trabalho/ })).toHaveAttribute('aria-disabled', 'true')
+  })
+
+  it('falha ao carregar não diz que não há centros', async () => {
+    vi.mocked(pesquisarCentros).mockRejectedValue(erroHttp(500))
+    montar()
+
+    expect(await screen.findByText(/Não foi possível carregar os centros/)).toBeInTheDocument()
+    expect(screen.queryByText(/Nenhum centro/)).not.toBeInTheDocument()
+  })
+
+  it('avisa quando há mais centros do que cabem na lista', async () => {
+    vi.mocked(pesquisarCentros).mockResolvedValue(
+      pagina(
+        Array.from({ length: 100 }, (_, i) => centroDeTrabalho({ id: `c-${i}`, nome: `Centro ${i}` })),
+        { total: 130 },
+      ),
+    )
+    montar()
+
+    expect(await screen.findByText('Há 130 centros ativos, e só os 100 primeiros aparecem aqui.')).toBeInTheDocument()
+  })
+
+  it('centro desativado com a tela aberta: mostra o motivo, relê os centros e marca o escolhido', async () => {
+    criarMock.mockRejectedValue(erroHttp(422, { detail: 'O centro de trabalho "Montagem" está desativado.' }))
+    montar()
+    await escolherMaterial()
+    await preencherOrdem()
+    vi.mocked(pesquisarCentros).mockResolvedValue(pagina([centroDeTrabalho({ id: 'c-2', nome: 'Robô de solda' })]))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Criar ordem' }))
+
+    expect(await screen.findByText('O centro de trabalho "Montagem" está desativado.')).toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: /^Centro de trabalho/ })).toHaveTextContent('Montagem (inativo)'),
+    )
   })
 })

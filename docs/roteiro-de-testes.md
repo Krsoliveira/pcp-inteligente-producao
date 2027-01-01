@@ -39,7 +39,7 @@ Use sempre o mesmo conjunto de dados e confira os números em cada etapa.
 | 2.1 | Cadastrar um material acabado e dois componentes | Aparecem na lista, com código e unidade corretos | ☐ |
 | 2.2 | Código de material repetido | Recusado, mensagem clara | ☐ |
 | 2.3 | Criar a lista técnica do acabado com os dois componentes e a quantidade base | Itens e quantidades salvos como digitados | ☐ |
-| 2.4 | Criar uma segunda versão, comparar com a primeira e ativar | A comparação mostra as diferenças; só uma versão fica ativa | ☐ |
+| 2.4 | Criar uma segunda versão, comparar com a primeira e ativar | A comparação mostra as diferenças; com uma terceira, "Adicionar versão" a põe ao lado; só uma versão fica ativa | ☐ |
 | 2.5 | Registrar a entrada de uma nota fiscal dos componentes | O estoque sobe exatamente a quantidade da nota | ☐ |
 | 2.6 | Criar uma ordem de produção do acabado | A ordem nasce com o status inicial e a lista ativa | ☐ |
 | 2.7 | Liberar e iniciar a ordem | Cada mudança aparece no histórico | ☐ |
@@ -52,6 +52,8 @@ Use sempre o mesmo conjunto de dados e confira os números em cada etapa.
 | 2.14 | Conferir o painel depois de tudo | Os totais batem com as listas; cada número abre a lista que o originou | ☐ |
 | 2.15 | Conferir a Auditoria | Cada passo acima tem autor e horário | ☐ |
 | 2.16 | Imprimir a etiqueta do lote e abrir o QR no celular | Leva ao lote certo; se não estiver logado, volta à página pedida | ☐ |
+| 2.17 | Marcar 3 lotes na pesquisa (ou na nota fiscal) e imprimir as etiquetas | Sai uma etiqueta por lote, uma por página, sem página em branco | ☐ |
+| 2.18 | No celular, tocar em "Ler QR" no estoque e apontar para uma etiqueta; depois, para um QR qualquer | A etiqueta abre o lote; o outro QR mostra um aviso e não abre nada | ☐ |
 
 Valores de borda para repetir nos campos de quantidade: `0`, `-1`, `0,001`, `1.234.567,89`, `999999999999`, vazio, texto.
 

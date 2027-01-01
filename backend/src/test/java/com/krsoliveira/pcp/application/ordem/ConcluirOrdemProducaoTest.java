@@ -1,5 +1,9 @@
 package com.krsoliveira.pcp.application.ordem;
 
+import static com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria.USUARIO_TESTE;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria;
 import com.krsoliveira.pcp.application.consumo.ConsumoMaterialRepositoryEmMemoria;
 import com.krsoliveira.pcp.application.lote.LoteRepositoryEmMemoria;
@@ -14,18 +18,13 @@ import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.domain.material.TipoMaterial;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.StatusOrdemProducao;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.UUID;
-
-import static com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria.USUARIO_TESTE;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class ConcluirOrdemProducaoTest {
 
@@ -58,12 +57,10 @@ class ConcluirOrdemProducaoTest {
         projetarERegistrarConsumos(ordem.getId(), ordem.getMaterialId());
 
         ConcluirOrdemProducao.Resultado resultado = casoDeUso.executar(
-                new ConcluirOrdemProducao.Comando(
-                        ordem.getId(), new BigDecimal("100"), FABRICACAO, VALIDADE));
+                new ConcluirOrdemProducao.Comando(ordem.getId(), new BigDecimal("100"), FABRICACAO, VALIDADE));
 
         assertThat(resultado.ordem().getStatus()).isEqualTo(StatusOrdemProducao.CONCLUIDA);
-        assertThat(resultado.ordem().getQuantidadeProduzida())
-                .isEqualByComparingTo(new BigDecimal("100"));
+        assertThat(resultado.ordem().getQuantidadeProduzida()).isEqualByComparingTo(new BigDecimal("100"));
 
         Lote lote = resultado.lote();
         assertThat(lote.getStatus()).isEqualTo(StatusLote.DISPONIVEL);
@@ -80,17 +77,18 @@ class ConcluirOrdemProducaoTest {
         projetarERegistrarConsumos(ordem.getId(), ordem.getMaterialId());
 
         ConcluirOrdemProducao.Resultado resultado = casoDeUso.executar(
-                new ConcluirOrdemProducao.Comando(
-                        ordem.getId(), new BigDecimal("100"), FABRICACAO, VALIDADE));
+                new ConcluirOrdemProducao.Comando(ordem.getId(), new BigDecimal("100"), FABRICACAO, VALIDADE));
 
         assertThat(resultado.ordem().getAssinatura().alteradoPor()).isEqualTo(USUARIO_TESTE);
         assertThat(resultado.lote().getAssinatura().criadoPor()).isEqualTo(USUARIO_TESTE);
-        assertThat(trilha.eventos(AcaoAuditoria.ORDEM_CONCLUIDA)).singleElement().satisfies(evento -> {
-            assertThat(evento.getEntidadeId()).isEqualTo(ordem.getId());
-            assertThat(evento.getDetalhes())
-                    .containsEntry("status", Map.of("de", "EM_PRODUCAO", "para", "CONCLUIDA"))
-                    .containsEntry("loteGerado", resultado.lote().getNumeroLote());
-        });
+        assertThat(trilha.eventos(AcaoAuditoria.ORDEM_CONCLUIDA))
+                .singleElement()
+                .satisfies(evento -> {
+                    assertThat(evento.getEntidadeId()).isEqualTo(ordem.getId());
+                    assertThat(evento.getDetalhes())
+                            .containsEntry("status", Map.of("de", "EM_PRODUCAO", "para", "CONCLUIDA"))
+                            .containsEntry("loteGerado", resultado.lote().getNumeroLote());
+                });
         assertThat(trilha.eventos(AcaoAuditoria.LOTE_GERADO)).singleElement().satisfies(evento -> {
             assertThat(evento.getTipoEntidade()).isEqualTo(TipoEntidade.LOTE);
             assertThat(evento.getEntidadeId()).isEqualTo(resultado.lote().getId());
@@ -106,8 +104,7 @@ class ConcluirOrdemProducaoTest {
         projetarERegistrarConsumos(ordem.getId(), ordem.getMaterialId());
 
         ConcluirOrdemProducao.Resultado resultado = casoDeUso.executar(
-                new ConcluirOrdemProducao.Comando(
-                        ordem.getId(), new BigDecimal("50"), FABRICACAO, VALIDADE));
+                new ConcluirOrdemProducao.Comando(ordem.getId(), new BigDecimal("50"), FABRICACAO, VALIDADE));
 
         assertThat(resultado.lote().getNumeroLote()).isEqualTo("2609190001");
 
@@ -115,8 +112,8 @@ class ConcluirOrdemProducaoTest {
         OrdemProducao outra = criarOrdemEmProducao();
         criarMaterial(outra.getMaterialId(), "103000005");
         projetarERegistrarConsumos(outra.getId(), outra.getMaterialId());
-        var segundo = casoDeUso.executar(new ConcluirOrdemProducao.Comando(
-                outra.getId(), new BigDecimal("10"), FABRICACAO, VALIDADE));
+        var segundo = casoDeUso.executar(
+                new ConcluirOrdemProducao.Comando(outra.getId(), new BigDecimal("10"), FABRICACAO, VALIDADE));
         assertThat(segundo.lote().getNumeroLote()).isEqualTo("2609190002");
     }
 
@@ -127,13 +124,12 @@ class ConcluirOrdemProducaoTest {
         criarMaterial(ordem.getMaterialId(), "103000003");
 
         // Projeta consumo mas não registra
-        ConsumoMaterial consumo = ConsumoMaterial.projetar(
-                ordem.getId(), UUID.randomUUID(), new BigDecimal("10"), "kg", USUARIO_TESTE);
+        ConsumoMaterial consumo =
+                ConsumoMaterial.projetar(ordem.getId(), UUID.randomUUID(), new BigDecimal("10"), "kg", USUARIO_TESTE);
         consumoRepository.salvar(consumo);
 
         assertThatThrownBy(() -> casoDeUso.executar(
-                new ConcluirOrdemProducao.Comando(
-                        ordem.getId(), new BigDecimal("100"), FABRICACAO, VALIDADE)))
+                        new ConcluirOrdemProducao.Comando(ordem.getId(), new BigDecimal("100"), FABRICACAO, VALIDADE)))
                 .isInstanceOf(RegraDeNegocioException.class)
                 .hasMessageContaining("não registrado");
         assertThat(trilha.eventos()).isEmpty();
@@ -146,8 +142,8 @@ class ConcluirOrdemProducaoTest {
         criarMaterial(ordem.getMaterialId(), "103000004");
 
         // Consumo com desvio mas sem justificativa (força via reconstituir)
-        ConsumoMaterial consumoComDesvio = ConsumoMaterial.projetar(
-                ordem.getId(), UUID.randomUUID(), new BigDecimal("10"), "kg", USUARIO_TESTE);
+        ConsumoMaterial consumoComDesvio =
+                ConsumoMaterial.projetar(ordem.getId(), UUID.randomUUID(), new BigDecimal("10"), "kg", USUARIO_TESTE);
         // Registra com desvio diretamente no domínio (através do método correto com justificativa)
         consumoComDesvio.registrarConsumo(new BigDecimal("15"), "Justificativa de teste", USUARIO_TESTE);
         // Recria sem justificativa via reconstituir para simular estado inválido persistido
@@ -166,8 +162,7 @@ class ConcluirOrdemProducaoTest {
         consumoRepository.salvar(semJustificativa);
 
         assertThatThrownBy(() -> casoDeUso.executar(
-                new ConcluirOrdemProducao.Comando(
-                        ordem.getId(), new BigDecimal("100"), FABRICACAO, VALIDADE)))
+                        new ConcluirOrdemProducao.Comando(ordem.getId(), new BigDecimal("100"), FABRICACAO, VALIDADE)))
                 .isInstanceOf(RegraDeNegocioException.class)
                 .hasMessageContaining("desvio");
     }
@@ -176,13 +171,19 @@ class ConcluirOrdemProducaoTest {
     @DisplayName("rejeita conclusão de ordem que não está EM_PRODUCAO")
     void rejeitaOrdemForaDeEmProducao() {
         OrdemProducao ordem = OrdemProducao.criar(
-                "OP-X01", UUID.randomUUID(), UUID.randomUUID(), null,
-                "CNC", 10, LocalDate.now(), LocalDate.now().plusDays(5), USUARIO_TESTE);
+                "OP-X01",
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                null,
+                "CNC",
+                10,
+                LocalDate.now(),
+                LocalDate.now().plusDays(5),
+                USUARIO_TESTE);
         ordemRepository.salvar(ordem);
 
         assertThatThrownBy(() -> casoDeUso.executar(
-                new ConcluirOrdemProducao.Comando(
-                        ordem.getId(), new BigDecimal("10"), FABRICACAO, VALIDADE)))
+                        new ConcluirOrdemProducao.Comando(ordem.getId(), new BigDecimal("10"), FABRICACAO, VALIDADE)))
                 .isInstanceOf(RegraDeNegocioException.class)
                 .hasMessageContaining("EM_PRODUCAO");
     }
@@ -192,9 +193,14 @@ class ConcluirOrdemProducaoTest {
     private OrdemProducao criarOrdemEmProducao() {
         OrdemProducao ordem = OrdemProducao.criar(
                 "OP-" + UUID.randomUUID().toString().substring(0, 6),
-                UUID.randomUUID(), UUID.randomUUID(), null,
-                "Usinagem CNC", 100,
-                LocalDate.of(2026, 9, 1), LocalDate.of(2026, 9, 30), USUARIO_TESTE);
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                null,
+                "Usinagem CNC",
+                100,
+                LocalDate.of(2026, 9, 1),
+                LocalDate.of(2026, 9, 30),
+                USUARIO_TESTE);
         ordem.alterarStatusPara(StatusOrdemProducao.LIBERADA, USUARIO_TESTE);
         ordem.alterarStatusPara(StatusOrdemProducao.EM_PRODUCAO, USUARIO_TESTE);
         ordemRepository.salvar(ordem);
@@ -202,20 +208,23 @@ class ConcluirOrdemProducaoTest {
     }
 
     private Material criarMaterial(UUID id, String codigo) {
-        Material material = Material.criar(codigo, "Material de teste",
-                TipoMaterial.PRODUTO_ACABADO, "un", USUARIO_TESTE);
+        Material material =
+                Material.criar(codigo, "Material de teste", TipoMaterial.PRODUTO_ACABADO, "un", USUARIO_TESTE);
         // Reconstituir com o ID específico da ordem
-        Material materialComId = Material.reconstituir(id, material.getCodigo(),
-                material.getDescricao(), material.getTipo(),
-                material.getUnidadeDeMedida(), material.getAssinatura());
+        Material materialComId = Material.reconstituir(
+                id,
+                material.getCodigo(),
+                material.getDescricao(),
+                material.getTipo(),
+                material.getUnidadeDeMedida(),
+                material.getAssinatura());
         materialRepository.salvar(materialComId);
         return materialComId;
     }
 
     private void projetarERegistrarConsumos(UUID ordemId, UUID materialId) {
         UUID mpId = UUID.randomUUID();
-        ConsumoMaterial consumo = ConsumoMaterial.projetar(
-                ordemId, mpId, new BigDecimal("50.00"), "kg", USUARIO_TESTE);
+        ConsumoMaterial consumo = ConsumoMaterial.projetar(ordemId, mpId, new BigDecimal("50.00"), "kg", USUARIO_TESTE);
         consumo.registrarConsumo(new BigDecimal("50.00"), null, USUARIO_TESTE);
         consumoRepository.salvar(consumo);
     }

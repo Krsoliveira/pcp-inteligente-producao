@@ -7,7 +7,4 @@ import jakarta.validation.constraints.NotNull;
  * Corpo da requisição de mudança de status.
  */
 public record AtualizarStatusRequest(
-
-        @NotNull(message = "status é obrigatório")
-        StatusOrdemProducao status) {
-}
+        @NotNull(message = "status é obrigatório") StatusOrdemProducao status) {}

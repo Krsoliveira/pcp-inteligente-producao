@@ -1,7 +1,6 @@
 package com.krsoliveira.pcp.infrastructure.web.dto;
 
 import com.krsoliveira.pcp.domain.lista.ItemListaTecnica;
-
 import com.krsoliveira.pcp.domain.material.Material;
 import java.math.BigDecimal;
 import java.util.Map;
@@ -14,8 +13,7 @@ public record ItemListaTecnicaResponse(
         String unidadeDeMedida,
         // Código e descrição do componente: quem vê listas técnicas não precisa consultar o catálogo de materiais.
         String componenteCodigo,
-        String componenteDescricao
-) {
+        String componenteDescricao) {
     public static ItemListaTecnicaResponse de(ItemListaTecnica item, Map<UUID, Material> materiais) {
         Material componente = materiais.get(item.getMaterialComponenteId());
         return new ItemListaTecnicaResponse(
@@ -24,7 +22,6 @@ public record ItemListaTecnicaResponse(
                 item.getQuantidadePlanejada(),
                 item.getUnidadeDeMedida(),
                 componente == null ? null : componente.getCodigo(),
-                componente == null ? null : componente.getDescricao()
-        );
+                componente == null ? null : componente.getDescricao());
     }
 }

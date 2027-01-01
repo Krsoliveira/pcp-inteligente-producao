@@ -1,8 +1,8 @@
 package com.krsoliveira.pcp.infrastructure.persistence;
 
 import com.krsoliveira.pcp.domain.auditoria.Assinatura;
-import com.krsoliveira.pcp.domain.lote.OrigemCompra;
 import com.krsoliveira.pcp.domain.lote.Lote;
+import com.krsoliveira.pcp.domain.lote.OrigemCompra;
 import com.krsoliveira.pcp.domain.lote.StatusLote;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -10,7 +10,6 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -39,7 +38,8 @@ public class LoteJpaEntity {
     @Column(name = "nota_fiscal_entrada_id")
     private UUID notaFiscalId;
 
-    @Column(length = 150)
+    /** Só entra na criação: depois, quem o muda é a troca de nome do fornecedor, no banco (ADR-0050). */
+    @Column(length = 150, updatable = false)
     private String fornecedor;
 
     @Column(name = "nota_fiscal", length = 44)
@@ -113,11 +113,19 @@ public class LoteJpaEntity {
     }
 
     public Lote paraDominio() {
-        return Lote.reconstituir(id, numeroLote, materialId, ordemProducaoId,
-                notaFiscal == null ? null
-                        : new OrigemCompra(fornecedor, notaFiscal, dataEmissaoNf, dataRecebimento),
+        return Lote.reconstituir(
+                id,
+                numeroLote,
+                materialId,
+                ordemProducaoId,
+                notaFiscal == null ? null : new OrigemCompra(fornecedor, notaFiscal, dataEmissaoNf, dataRecebimento),
                 notaFiscalId,
-                quantidade, saldo, unidadeDeMedida, dataFabricacao, dataValidade, status,
+                quantidade,
+                saldo,
+                unidadeDeMedida,
+                dataFabricacao,
+                dataValidade,
+                status,
                 new Assinatura(criadoPor, criadoEm, atualizadoPor, atualizadoEm));
     }
 }

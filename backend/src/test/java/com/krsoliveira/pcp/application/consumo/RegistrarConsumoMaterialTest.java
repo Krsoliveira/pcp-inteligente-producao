@@ -1,5 +1,9 @@
 package com.krsoliveira.pcp.application.consumo;
 
+import static com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria.USUARIO_TESTE;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria;
 import com.krsoliveira.pcp.application.lote.AlocacaoLoteRepositoryEmMemoria;
 import com.krsoliveira.pcp.application.lote.LoteNaoEncontradoException;
@@ -17,13 +21,6 @@ import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.domain.material.TipoMaterial;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.StatusOrdemProducao;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
-
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -31,10 +28,12 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-
-import static com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria.USUARIO_TESTE;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 class RegistrarConsumoMaterialTest {
 
@@ -61,13 +60,19 @@ class RegistrarConsumoMaterialTest {
         trilha = new TrilhaDeAuditoriaEmMemoria();
         var materiais = new MaterialRepositoryEmMemoria();
         ordens = new OrdemProducaoRepositoryEmMemoria();
-        casoDeUso = new RegistrarConsumoMaterial(consumos, ordens, materiais, lotes, alocacoes,
-                trilha.execucao(), Clock.fixed(HOJE.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC));
+        casoDeUso = new RegistrarConsumoMaterial(
+                consumos,
+                ordens,
+                materiais,
+                lotes,
+                alocacoes,
+                trilha.execucao(),
+                Clock.fixed(HOJE.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC));
 
         aco = Material.criar("110000001", "Aço", TipoMaterial.MATERIA_PRIMA, "kg", USUARIO_TESTE);
         materiais.salvar(aco);
-        ordem = OrdemProducao.criar("OP-1", UUID.randomUUID(), UUID.randomUUID(), null, "CNC", 10,
-                HOJE, HOJE.plusDays(5), USUARIO_TESTE);
+        ordem = OrdemProducao.criar(
+                "OP-1", UUID.randomUUID(), UUID.randomUUID(), null, "CNC", 10, HOJE, HOJE.plusDays(5), USUARIO_TESTE);
         ordem.alterarStatusPara(StatusOrdemProducao.LIBERADA, USUARIO_TESTE);
         ordem.alterarStatusPara(StatusOrdemProducao.EM_PRODUCAO, USUARIO_TESTE);
         ordens.salvar(ordem);
@@ -78,18 +83,24 @@ class RegistrarConsumoMaterialTest {
     }
 
     private Lote loteDeCompra(Material material, String nf, String quantidade, LocalDate validade) {
-        Lote lote = Lote.receberCompra("L-" + nf, material.getId(),
-                new OrigemCompra("Fornecedor", nf, HOJE.minusDays(10), HOJE.minusDays(5)), UUID.randomUUID(),
-                new BigDecimal(quantidade), material.getUnidadeDeMedida(), HOJE.minusDays(20), validade,
+        Lote lote = Lote.receberCompra(
+                "L-" + nf,
+                material.getId(),
+                new OrigemCompra("Fornecedor", nf, HOJE.minusDays(10), HOJE.minusDays(5)),
+                UUID.randomUUID(),
+                new BigDecimal(quantidade),
+                material.getUnidadeDeMedida(),
+                HOJE.minusDays(20),
+                validade,
                 USUARIO_TESTE);
         lotes.salvar(lote);
         return lote;
     }
 
-    private RegistrarConsumoMaterial.Comando comando(String qtd, String justificativa,
-                                                     RegistrarConsumoMaterial.Alocacao... lotesUsados) {
-        return new RegistrarConsumoMaterial.Comando(consumo.getId(), new BigDecimal(qtd), justificativa,
-                List.of(lotesUsados));
+    private RegistrarConsumoMaterial.Comando comando(
+            String qtd, String justificativa, RegistrarConsumoMaterial.Alocacao... lotesUsados) {
+        return new RegistrarConsumoMaterial.Comando(
+                consumo.getId(), new BigDecimal(qtd), justificativa, List.of(lotesUsados));
     }
 
     private static RegistrarConsumoMaterial.Alocacao de(Lote lote, String qtd) {
@@ -105,12 +116,14 @@ class RegistrarConsumoMaterialTest {
         @DisplayName("recusa o registro e não baixa lote nem grava genealogia ou evento")
         void recusa(StatusOrdemProducao status) {
             OrdemProducao foraDeProducao = ordemNoStatus(status);
-            ConsumoMaterial daOrdem = ConsumoMaterial.projetar(foraDeProducao.getId(), aco.getId(),
-                    new BigDecimal("50"), "kg", USUARIO_TESTE);
+            ConsumoMaterial daOrdem = ConsumoMaterial.projetar(
+                    foraDeProducao.getId(), aco.getId(), new BigDecimal("50"), "kg", USUARIO_TESTE);
             consumos.salvar(daOrdem);
 
-            assertThatThrownBy(() -> casoDeUso.executar(foraDeProducao.getId(), new RegistrarConsumoMaterial.Comando(daOrdem.getId(),
-                    new BigDecimal("50"), null, List.of(de(loteB, "50")))))
+            assertThatThrownBy(() -> casoDeUso.executar(
+                            foraDeProducao.getId(),
+                            new RegistrarConsumoMaterial.Comando(
+                                    daOrdem.getId(), new BigDecimal("50"), null, List.of(de(loteB, "50")))))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("ordem em produção");
 
@@ -121,10 +134,18 @@ class RegistrarConsumoMaterialTest {
         }
 
         private OrdemProducao ordemNoStatus(StatusOrdemProducao status) {
-            OrdemProducao nova = OrdemProducao.criar("OP-" + status, UUID.randomUUID(), UUID.randomUUID(), null, "CNC",
-                    10, HOJE, HOJE.plusDays(5), USUARIO_TESTE);
+            OrdemProducao nova = OrdemProducao.criar(
+                    "OP-" + status,
+                    UUID.randomUUID(),
+                    UUID.randomUUID(),
+                    null,
+                    "CNC",
+                    10,
+                    HOJE,
+                    HOJE.plusDays(5),
+                    USUARIO_TESTE);
             switch (status) {
-                case PLANEJADA -> { }
+                case PLANEJADA -> {}
                 case LIBERADA -> nova.alterarStatusPara(StatusOrdemProducao.LIBERADA, USUARIO_TESTE);
                 case CANCELADA -> nova.alterarStatusPara(StatusOrdemProducao.CANCELADA, USUARIO_TESTE);
                 case CONCLUIDA -> {
@@ -169,19 +190,21 @@ class RegistrarConsumoMaterialTest {
             assertThat(loteB.getSaldo()).isEqualByComparingTo("75");
             assertThat(consumo.getJustificadoPor()).isEqualTo(USUARIO_TESTE);
 
-            assertThat(trilha.eventos(AcaoAuditoria.CONSUMO_REGISTRADO)).singleElement().satisfies(e -> {
-                assertThat(e.getTipoEntidade()).isEqualTo(TipoEntidade.ORDEM_PRODUCAO);
-                assertThat(e.getDetalhes()).containsEntry("lotes", "L-NF-A: 30; L-NF-B: 25")
-                        .containsEntry("desvio", "5");
-            });
-            assertThat(trilha.eventos(AcaoAuditoria.LOTE_ALOCADO)).hasSize(2)
-                    .anySatisfy(e -> {
-                        assertThat(e.getEntidadeId()).isEqualTo(loteA.getId());
+            assertThat(trilha.eventos(AcaoAuditoria.CONSUMO_REGISTRADO))
+                    .singleElement()
+                    .satisfies(e -> {
+                        assertThat(e.getTipoEntidade()).isEqualTo(TipoEntidade.ORDEM_PRODUCAO);
                         assertThat(e.getDetalhes())
-                                .containsEntry("saldo", Map.of("de", "30", "para", "0"))
-                                .containsEntry("status", Map.of("de", "DISPONIVEL", "para", "CONSUMIDO"))
-                                .containsEntry("ordemProducao", "OP-1");
+                                .containsEntry("lotes", "L-NF-A: 30; L-NF-B: 25")
+                                .containsEntry("desvio", "5");
                     });
+            assertThat(trilha.eventos(AcaoAuditoria.LOTE_ALOCADO)).hasSize(2).anySatisfy(e -> {
+                assertThat(e.getEntidadeId()).isEqualTo(loteA.getId());
+                assertThat(e.getDetalhes())
+                        .containsEntry("saldo", Map.of("de", "30", "para", "0"))
+                        .containsEntry("status", Map.of("de", "DISPONIVEL", "para", "CONSUMIDO"))
+                        .containsEntry("ordemProducao", "OP-1");
+            });
         }
 
         @Test
@@ -226,7 +249,8 @@ class RegistrarConsumoMaterialTest {
         @Test
         @DisplayName("mesmo lote duas vezes é recusado")
         void loteRepetido() {
-            assertThatThrownBy(() -> casoDeUso.executar(ordem.getId(), comando("50", null, de(loteB, "25"), de(loteB, "25"))))
+            assertThatThrownBy(() ->
+                            casoDeUso.executar(ordem.getId(), comando("50", null, de(loteB, "25"), de(loteB, "25"))))
                     .isInstanceOf(RegraDeNegocioException.class)
                     .hasMessageContaining("mais de uma vez");
         }
@@ -242,7 +266,8 @@ class RegistrarConsumoMaterialTest {
         @Test
         @DisplayName("lote de outro material é recusado")
         void outroMaterial() {
-            Material aluminio = Material.criar("110000002", "Alumínio", TipoMaterial.MATERIA_PRIMA, "kg", USUARIO_TESTE);
+            Material aluminio =
+                    Material.criar("110000002", "Alumínio", TipoMaterial.MATERIA_PRIMA, "kg", USUARIO_TESTE);
             Lote loteAluminio = loteDeCompra(aluminio, "NF-X", "100", HOJE.plusMonths(6));
 
             assertThatThrownBy(() -> casoDeUso.executar(ordem.getId(), comando("50", null, de(loteAluminio, "50"))))
@@ -273,9 +298,14 @@ class RegistrarConsumoMaterialTest {
         @Test
         @DisplayName("lote inexistente gera não encontrado")
         void loteInexistente() {
-            assertThatThrownBy(() -> casoDeUso.executar(ordem.getId(), new RegistrarConsumoMaterial.Comando(consumo.getId(),
-                    new BigDecimal("50"), null, List.of(new RegistrarConsumoMaterial.Alocacao(UUID.randomUUID(),
-                    new BigDecimal("50"))))))
+            assertThatThrownBy(() -> casoDeUso.executar(
+                            ordem.getId(),
+                            new RegistrarConsumoMaterial.Comando(
+                                    consumo.getId(),
+                                    new BigDecimal("50"),
+                                    null,
+                                    List.of(new RegistrarConsumoMaterial.Alocacao(
+                                            UUID.randomUUID(), new BigDecimal("50"))))))
                     .isInstanceOf(LoteNaoEncontradoException.class);
         }
 
@@ -302,8 +332,10 @@ class RegistrarConsumoMaterialTest {
         @Test
         @DisplayName("consumo inexistente gera não encontrado")
         void consumoInexistente() {
-            assertThatThrownBy(() -> casoDeUso.executar(ordem.getId(), new RegistrarConsumoMaterial.Comando(
-                    UUID.randomUUID(), new BigDecimal("10"), null, List.of())))
+            assertThatThrownBy(() -> casoDeUso.executar(
+                            ordem.getId(),
+                            new RegistrarConsumoMaterial.Comando(
+                                    UUID.randomUUID(), new BigDecimal("10"), null, List.of())))
                     .isInstanceOf(ConsumoMaterialNaoEncontradoException.class);
         }
 

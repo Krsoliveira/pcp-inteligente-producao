@@ -1,7 +1,6 @@
 package com.krsoliveira.pcp.domain.comum;
 
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
-
 import java.math.BigDecimal;
 
 /**
@@ -12,13 +11,13 @@ public final class PrecisaoDeQuantidade {
 
     public static final int CASAS_DECIMAIS = 4;
 
-    private PrecisaoDeQuantidade() {
-    }
+    private PrecisaoDeQuantidade() {}
 
     /** @param rotulo sujeito da mensagem de erro, como "A quantidade consumida" */
     public static void exigir(BigDecimal quantidade, String rotulo) {
         if (quantidade != null && quantidade.stripTrailingZeros().scale() > CASAS_DECIMAIS) {
-            throw new RegraDeNegocioException("%s aceita no máximo %d casas decimais.".formatted(rotulo, CASAS_DECIMAIS));
+            throw new RegraDeNegocioException(
+                    "%s aceita no máximo %d casas decimais.".formatted(rotulo, CASAS_DECIMAIS));
         }
     }
 }

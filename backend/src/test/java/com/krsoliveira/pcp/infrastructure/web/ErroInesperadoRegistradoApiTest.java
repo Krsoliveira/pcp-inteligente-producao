@@ -1,17 +1,20 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
+import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
+import com.krsoliveira.pcp.ComApiDeTeste;
+import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpEntity;
@@ -23,22 +26,15 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-
 /**
  * Erro inesperado (500): a causa vai para o log com o {@code requestId} da requisição, e a resposta não repete o
  * detalhe interno. Quem investiga parte do {@code X-Request-ID} que a resposta devolve.
  */
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = {
-                "pcp.seguranca.rate-limit.login=1000",
-                "pcp.seguranca.rate-limit.registrar=1000"
-        })
+        properties = {"pcp.seguranca.rate-limit.login=1000", "pcp.seguranca.rate-limit.registrar=1000"})
 @BancoDeTesteIsolado
-@AutoConfigureTestRestTemplate
+@ComApiDeTeste
 @Import(ErroInesperadoRegistradoApiTest.EndpointQueFalha.class)
 @SuppressWarnings({"unchecked", "rawtypes"})
 class ErroInesperadoRegistradoApiTest {
@@ -55,7 +51,7 @@ class ErroInesperadoRegistradoApiTest {
     }
 
     @Autowired
-    private TestRestTemplate rest;
+    private ApiDeTeste rest;
 
     private final ListAppender<ILoggingEvent> registros = new ListAppender<>();
     private Logger raiz;
@@ -76,14 +72,21 @@ class ErroInesperadoRegistradoApiTest {
     @Test
     @DisplayName("500: a causa é registrada com o requestId, e a resposta não vaza o detalhe")
     void erroInesperadoFicaNoLog() {
-        rest.postForEntity("/api/v1/auth/registrar", json(Map.of("nome", "Erro", "email", "erro@teste.local", "senha", "Senha@123")), Void.class);
-        String token = (String) rest.postForEntity("/api/v1/auth/login",
-                json(Map.of("email", "erro@teste.local", "senha", "Senha@123")), Map.class).getBody().get("token");
+        rest.postForEntity(
+                "/api/v1/auth/registrar",
+                json(Map.of("nome", "Erro", "email", "erro@teste.local", "senha", "Senha@123")),
+                Void.class);
+        String token = (String) rest.postForEntity(
+                        "/api/v1/auth/login",
+                        json(Map.of("email", "erro@teste.local", "senha", "Senha@123")),
+                        Map.class)
+                .getBody()
+                .get("token");
         HttpHeaders cabecalhos = new HttpHeaders();
         cabecalhos.setBearerAuth(token);
 
-        ResponseEntity<String> resposta = rest.exchange("/api/v1/teste-erro-inesperado", HttpMethod.GET,
-                new HttpEntity<>(cabecalhos), String.class);
+        ResponseEntity<String> resposta = rest.exchange(
+                "/api/v1/teste-erro-inesperado", HttpMethod.GET, new HttpEntity<>(cabecalhos), String.class);
 
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
         assertThat(resposta.getBody()).doesNotContain(DETALHE_INTERNO);

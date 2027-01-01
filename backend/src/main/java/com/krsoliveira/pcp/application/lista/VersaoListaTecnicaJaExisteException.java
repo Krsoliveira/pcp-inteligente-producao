@@ -5,7 +5,6 @@ import java.util.UUID;
 
 public class VersaoListaTecnicaJaExisteException extends ConflitoException {
     public VersaoListaTecnicaJaExisteException(UUID materialId, String versao) {
-        super("Já existe uma lista técnica com versão '%s' para o material %s."
-                .formatted(versao, materialId));
+        super("Já existe uma lista técnica com versão '%s' para o material %s.".formatted(versao, materialId));
     }
 }

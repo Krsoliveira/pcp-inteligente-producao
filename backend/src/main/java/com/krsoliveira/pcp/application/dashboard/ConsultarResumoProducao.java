@@ -4,7 +4,6 @@ import com.krsoliveira.pcp.domain.lote.LoteRepository;
 import com.krsoliveira.pcp.domain.lote.StatusLote;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducaoRepository;
 import com.krsoliveira.pcp.domain.ordem.StatusOrdemProducao;
-
 import java.time.LocalDate;
 import java.util.EnumMap;
 import java.util.Map;
@@ -23,7 +22,7 @@ public class ConsultarResumoProducao {
         this.lotes = lotes;
     }
 
-    /** @param hoje dia usado para decidir o que está atrasado (parâmetro para o resultado ser testável) */
+    /** @param hoje dia usado para decidir o que está atrasado ou vencido (parâmetro para o resultado ser testável) */
     public ResumoProducao executar(LocalDate hoje) {
         Map<StatusOrdemProducao, Long> contagem = new EnumMap<>(StatusOrdemProducao.class);
         for (StatusOrdemProducao status : StatusOrdemProducao.values()) {
@@ -32,7 +31,7 @@ public class ConsultarResumoProducao {
         contagem.putAll(ordens.contarPorStatus());
 
         long total = contagem.values().stream().mapToLong(Long::longValue).sum();
-        return new ResumoProducao(total, contagem, ordens.contarAtrasadas(hoje),
-                lotes.contarPorStatus(StatusLote.DISPONIVEL));
+        return new ResumoProducao(
+                total, contagem, ordens.contarAtrasadas(hoje), lotes.contarPorStatus(StatusLote.DISPONIVEL, hoje));
     }
 }

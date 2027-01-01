@@ -13,7 +13,6 @@ import com.krsoliveira.pcp.domain.usuario.CodificadorDeSenha;
 import com.krsoliveira.pcp.domain.usuario.PoliticaDeSenha;
 import com.krsoliveira.pcp.domain.usuario.Usuario;
 import com.krsoliveira.pcp.domain.usuario.UsuarioRepository;
-
 import java.util.UUID;
 
 /**
@@ -32,9 +31,12 @@ public class RedefinirSenhaDoUsuario {
     private final PermissoesDoUsuarioAtual permissoesAtuais;
     private final ExecucaoAuditada execucao;
 
-    public RedefinirSenhaDoUsuario(UsuarioRepository usuarioRepository, PerfilAcessoRepository perfilRepository,
-                                   CodificadorDeSenha codificador, PermissoesDoUsuarioAtual permissoesAtuais,
-                                   ExecucaoAuditada execucao) {
+    public RedefinirSenhaDoUsuario(
+            UsuarioRepository usuarioRepository,
+            PerfilAcessoRepository perfilRepository,
+            CodificadorDeSenha codificador,
+            PermissoesDoUsuarioAtual permissoesAtuais,
+            ExecucaoAuditada execucao) {
         this.usuarioRepository = usuarioRepository;
         this.perfilRepository = perfilRepository;
         this.codificador = codificador;
@@ -44,9 +46,10 @@ public class RedefinirSenhaDoUsuario {
 
     public void executar(UUID usuarioId, String senhaProvisoria) {
         execucao.executar(ctx -> {
-            Usuario alvo = usuarioRepository.porId(usuarioId)
-                    .orElseThrow(() -> new UsuarioNaoEncontradoException(usuarioId));
-            PerfilAcesso perfilDoAlvo = perfilRepository.buscarPorId(alvo.getPerfilId())
+            Usuario alvo =
+                    usuarioRepository.porId(usuarioId).orElseThrow(() -> new UsuarioNaoEncontradoException(usuarioId));
+            PerfilAcesso perfilDoAlvo = perfilRepository
+                    .buscarPorId(alvo.getPerfilId())
                     .orElseThrow(() -> new PerfilNaoEncontradoException(alvo.getPerfilId()));
 
             if (alvo.getEmail().equalsIgnoreCase(ctx.usuario())) {
@@ -58,7 +61,11 @@ public class RedefinirSenhaDoUsuario {
 
             alvo.redefinirSenha(codificador.codificar(senhaProvisoria));
             usuarioRepository.salvar(alvo);
-            ctx.registrar(TipoEntidade.USUARIO, alvo.getId(), alvo.getEmail(), AcaoAuditoria.SENHA_REDEFINIDA,
+            ctx.registrar(
+                    TipoEntidade.USUARIO,
+                    alvo.getId(),
+                    alvo.getEmail(),
+                    AcaoAuditoria.SENHA_REDEFINIDA,
                     Detalhes.vazio());
             return null;
         });

@@ -9,22 +9,53 @@ on:
     - cron: '0 6 * * 1'
   workflow_dispatch:
 
+# Permissões mínimas do GITHUB_TOKEN para todos os jobs; quem precisa de mais declara no próprio job.
+permissions:
+  contents: read
+
+# Coordenadas completas e versão fixa: com o prefixo (dependency:resolve) e um 429 do Maven Central, o Maven tentava
+# plugin por plugin até o job estourar o tempo (#250).
+env:
+  # O mesmo do pom.xml e das imagens do backend/Dockerfile; o job do backend reprova se ficarem diferentes (ADR-0051).
+  JAVA_VERSION: '25'
+  MAVEN_DEPENDENCY_PLUGIN: org.apache.maven.plugins:maven-dependency-plugin:3.10.0
+
 jobs:
   backend:
     name: Backend (Java)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - name: Set up JDK 21
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up JDK
         if: hashFiles('backend/pom.xml') != ''
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: '21'
-          cache: maven
+          java-version: ${{ env.JAVA_VERSION }}
+      - name: Mesmo Java no CI, no pom.xml e nas imagens
+        if: hashFiles('backend/pom.xml') != ''
+        run: bash .github/scripts/conferir-versao-do-java.sh "$JAVA_VERSION"
+      # Cache do ~/.m2 com restauração parcial: PR que muda o pom.xml parte do cache da develop e baixa só a diferença.
+      # O cache: maven do setup-java não tem restore-keys; sem chave exata baixava tudo e levava 429 do Maven Central.
+      # Só este job salva: ele baixa tudo (o verify e o passo do plugin de dependências). Os outros só restauram; se
+      # salvassem primeiro, um ~/.m2 incompleto (sem os plugins de build) ocuparia a chave.
+      - name: Cache do Maven
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-v3-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: |
+            maven-v3-
+            maven-
       - name: Dataset sintético em dia com o gerador (ADR-0009)
         run: python3 data/scripts/gerar_dataset_sintetico.py --verificar
+      # O verify não usa o maven-dependency-plugin; sem este passo, o que o Dependency scan e o build da imagem usam
+      # ficaria fora do cache e viria do Maven Central em toda execução.
+      - name: Guardar no cache o que os outros jobs usam
+        if: hashFiles('backend/pom.xml') != ''
+        working-directory: backend
+        run: mvn -B -ntp "$MAVEN_DEPENDENCY_PLUGIN:go-offline"
       - name: Build & test
         if: hashFiles('backend/pom.xml') != ''
         working-directory: backend
@@ -32,34 +63,46 @@ jobs:
 
   # A API da NVD não terminava em 30 min (~415 mil registros, recomeçando do zero a cada execução). O espelho mantido
   # pelo próprio projeto baixa tudo em minutos, então não precisa de chave nem de cache. Roda semanalmente e sob demanda,
-  # sem bloquear merge: quem bloqueia PR é o Trivy. Ele complementa o Trivy porque olha também o JavaScript dentro dos jars.
+  # fora dos PRs, porque depende do espelho: quem bloqueia PR é o Trivy. Ele complementa o Trivy porque olha também o
+  # JavaScript dentro dos jars. Reprova vulnerabilidade alta ou crítica; exceções, com validade, em .github/owasp/excecoes.xml.
   dependency-check:
     name: OWASP Dependency-Check
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    continue-on-error: true
     env:
       NVD_ESPELHO: https://dependency-check.github.io/DependencyCheck_Builder/nvd_cache/nvdcve-{0}.json.gz
       DIAS_MAXIMOS_DO_ESPELHO: 7
+      NOTA_QUE_REPROVA: 7
     steps:
-      - uses: actions/checkout@v4
-      - name: Set up JDK 21
-        uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: '21'
-          cache: maven
+          java-version: ${{ env.JAVA_VERSION }}
+      # Só restaura o ~/.m2; quem salva é o job backend (ver o comentário lá).
+      - name: Cache do Maven
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-v3-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: |
+            maven-v3-
+            maven-
       - name: OWASP Dependency-Check
         working-directory: backend
         run: |
           mvn -B -ntp org.owasp:dependency-check-maven:13.0.0:check \
             -DnvdDatafeedUrl="$NVD_ESPELHO" \
             -DossindexAnalyzerEnabled=false \
+            -DfailBuildOnCVSS="$NOTA_QUE_REPROVA" \
+            -DsuppressionFiles="$GITHUB_WORKSPACE/.github/owasp/excecoes.xml" \
             -Dformats=HTML,JSON \
             -Dodc.outputDirectory=relatorio-owasp
       # O espelho é atualizado no "melhor esforço": base velha não pode passar como se estivesse em dia.
       - name: Resumir o resultado e conferir a idade da base
+        if: always() && hashFiles('backend/relatorio-owasp/dependency-check-report.json') != ''
         working-directory: backend/relatorio-owasp
         run: |
           atualizada_em=$(jq -r '.scanInfo.dataSource[] | select(.name == "NVD Cache Last Modified") | .timestamp' dependency-check-report.json)
@@ -78,7 +121,7 @@ jobs:
           fi
       - name: Publicar o relatório
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: relatorio-owasp
           path: backend/relatorio-owasp
@@ -89,14 +132,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up Node
         if: hashFiles('frontend/package.json') != ''
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '22'
+          node-version: '26'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      # O Dependabot atualiza só a imagem: sem isto, o CI testaria com um Node e a imagem seria gerada com outro.
+      - name: Mesmo Node na imagem e no CI
+        if: hashFiles('frontend/package.json') != ''
+        run: |
+          imagem=$(sed -nE 's/^FROM node:([0-9]+).*/\1/p' frontend/Dockerfile)
+          ci=$(node -p 'process.versions.node.split(".")[0]')
+          if [ "$imagem" != "$ci" ]; then
+            echo "::error::A imagem do frontend usa o Node '$imagem' e o CI, o '$ci'. Atualize o Dockerfile e o ci.yml juntos."
+            exit 1
+          fi
       - name: Install & build
         if: hashFiles('frontend/package.json') != ''
         working-directory: frontend
@@ -107,6 +160,10 @@ jobs:
         if: hashFiles('frontend/package.json') != ''
         working-directory: frontend
         run: npm run lint
+      - name: Formato do frontend (Prettier)
+        if: hashFiles('frontend/package.json') != ''
+        working-directory: frontend
+        run: npm run format:check
       - name: Testes do frontend (Vitest)
         if: hashFiles('frontend/package.json') != ''
         working-directory: frontend
@@ -121,7 +178,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: semgrep/semgrep-action@713efdd345f3035192eaa63f56867b88e63e4e5d # v1
         with:
           config: p/default
@@ -131,40 +188,54 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
+      contents: read
+      actions: read
       security-events: write
     strategy:
       fail-fast: false
       matrix:
         language: ['java', 'javascript']
     steps:
-      - uses: actions/checkout@v4
-      - name: Set up JDK 21
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up JDK
         if: matrix.language == 'java'
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: '21'
-          cache: maven
-      - uses: github/codeql-action/init@v3
+          java-version: ${{ env.JAVA_VERSION }}
+      # Só restaura o ~/.m2; quem salva é o job backend (ver o comentário lá).
+      - name: Cache do Maven
+        if: matrix.language == 'java'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-v3-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: |
+            maven-v3-
+            maven-
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: ${{ matrix.language }}
       - name: Build Java (manual)
         if: matrix.language == 'java'
         working-directory: backend
-        run: mvn -B compile -DskipTests
-      - uses: github/codeql-action/autobuild@v3
+        run: mvn -B compile -DskipTests -Dspotless.check.skip # o formato é conferido no job backend
+      - uses: github/codeql-action/autobuild@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         if: matrix.language != 'java'
-      - uses: github/codeql-action/analyze@v3
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
 
   secret-scan:
     name: Secret scanning (Gitleaks)
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -174,17 +245,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - name: Set up JDK 21
-        uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: '21'
-          cache: maven
+          java-version: ${{ env.JAVA_VERSION }}
+      # Só restaura o ~/.m2; quem salva é o job backend (ver o comentário lá).
+      - name: Cache do Maven
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-v3-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: |
+            maven-v3-
+            maven-
       # O Trivy lê os POMs do ~/.m2; sem eles, consultaria o Maven Central e levaria 429 (bloqueio por IP).
       - name: Baixar as dependências do backend
         working-directory: backend
-        run: mvn -B -ntp dependency:resolve
+        run: mvn -B -ntp "$MAVEN_DEPENDENCY_PLUGIN:resolve"
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         env:
           TRIVY_OFFLINE_SCAN: 'true'
@@ -209,9 +288,28 @@ jobs:
       matrix:
         imagem: [backend, frontend]
     steps:
-      - uses: actions/checkout@v4
-      - name: Construir a imagem
-        run: docker build -t pcp-${{ matrix.imagem }}:ci ${{ matrix.imagem }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Só restaura o ~/.m2; quem salva é o job backend (ver o comentário lá).
+      - name: Cache do Maven
+        if: matrix.imagem == 'backend'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-v3-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: |
+            maven-v3-
+            maven-
+      # O Railway só aceita cache no formato dele, então o Dockerfile não muda: aqui a imagem do Maven é trocada por uma
+      # igual que já traz o ~/.m2. Nada disso chega à imagem final, que só copia o JAR.
+      - name: Construir a imagem do backend
+        if: matrix.imagem == 'backend'
+        run: bash .github/scripts/construir-imagem-backend.sh pcp-backend:ci "$HOME/.m2"
+      - name: Construir a imagem do frontend
+        if: matrix.imagem == 'frontend'
+        run: docker build -t pcp-frontend:ci frontend
+      - name: Testar o Nginx do frontend
+        if: matrix.imagem == 'frontend'
+        run: bash .github/scripts/testar-imagem-frontend.sh pcp-frontend:ci
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         env:
           # O JAR do Spring Boot traz os pom.properties: sem consultar o Maven Central (que devolve 429 ao CI).
@@ -221,6 +319,120 @@ jobs:
           scan-type: image
           image-ref: pcp-${{ matrix.imagem }}:ci
           scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: 'true'
+          exit-code: '1'
+      # A release anexa estas SBOMs (release.yml); aqui só se prova que a geração funciona e não sai vazia.
+      - name: SBOM da imagem
+        env:
+          TRIVY_OFFLINE_SCAN: 'true'
+          IMAGEM: ${{ matrix.imagem }}
+        run: bash .github/scripts/gerar-sbom.sh image "pcp-${IMAGEM}:ci" "sbom-${IMAGEM}-imagem.cdx.json"
+      - name: SBOM das dependências do frontend (lockfile)
+        if: matrix.imagem == 'frontend'
+        run: bash .github/scripts/gerar-sbom.sh fs frontend "sbom-frontend-dependencias.cdx.json"
+      # Enquanto não há release, é esta a SBOM publicada, e a varredura semanal parte dela.
+      - name: Guardar as SBOMs da develop
+        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-${{ matrix.imagem }}
+          path: sbom-*.cdx.json
+          if-no-files-found: error
+          retention-days: 90
+
+  # Aplicação rodando (ADR-0040): as imagens de produção em ambiente descartável, analisadas pelo ZAP sem ataque.
+  dast-passivo:
+    name: DAST passivo (ZAP)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Só restaura o ~/.m2; quem salva é o job backend (ver o comentário lá).
+      - name: Cache do Maven
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-v3-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: |
+            maven-v3-
+            maven-
+      - name: Construir as imagens
+        run: |
+          bash .github/scripts/construir-imagem-backend.sh pcp-backend:ci "$HOME/.m2"
+          docker build -t pcp-frontend:ci frontend
+      - name: Testar o filtro de alertas
+        run: python3 -B .github/dast/testar_filtro.py
+      - name: Varrer a aplicação
+        run: bash .github/scripts/dast.sh passivo relatorios-dast
+      - name: Guardar o relatório
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: relatorio-dast
+          path: |
+            relatorios-dast/frontend.*
+            relatorios-dast/api.*
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # Só confere o código: não tem credencial do GCP. O apply é manual (ADR-0039).
+  iac:
+    name: IaC (Terraform)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - name: Formato
+        run: terraform fmt -check -recursive -diff infra/terraform
+      - name: Validação e testes
+        run: |
+          for pasta in infra/terraform/base infra/terraform/demonstracao; do
+            echo "== $pasta"
+            terraform -chdir="$pasta" init -backend=false -input=false -lockfile=readonly
+            terraform -chdir="$pasta" validate
+            terraform -chdir="$pasta" test
+          done
+      - name: Varredura de configuração (Trivy)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.1
+          scan-type: config
+          scan-ref: infra/terraform
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+
+  # CVE nova aparece depois do build: toda semana a SBOM publicada é varrida de novo (a da última release ou, sem
+  # release, a da develop). Não bloqueia merge (só roda no agendamento ou sob demanda).
+  varredura-da-sbom:
+    name: Varredura da SBOM (${{ matrix.sbom }})
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        sbom: [backend-imagem, frontend-imagem, frontend-dependencias]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Baixar a SBOM
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SBOM: ${{ matrix.sbom }}
+        run: bash .github/scripts/baixar-sbom.sh "$SBOM"
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.1
+          scan-type: sbom
+          scan-ref: sbom-${{ matrix.sbom }}.cdx.json
           severity: HIGH,CRITICAL
           ignore-unfixed: 'true'
           exit-code: '1'

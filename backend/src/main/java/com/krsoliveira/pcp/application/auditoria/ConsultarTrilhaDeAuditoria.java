@@ -30,8 +30,7 @@ public class ConsultarTrilhaDeAuditoria {
             throw new RegraDeNegocioException("A página deve ser zero ou maior.");
         }
         if (tamanho < 1 || tamanho > TAMANHO_MAXIMO) {
-            throw new RegraDeNegocioException(
-                    "O tamanho da página deve estar entre 1 e %d.".formatted(TAMANHO_MAXIMO));
+            throw new RegraDeNegocioException("O tamanho da página deve estar entre 1 e %d.".formatted(TAMANHO_MAXIMO));
         }
         if (filtro.de() != null && filtro.ate() != null && filtro.ate().isBefore(filtro.de())) {
             throw new RegraDeNegocioException("O fim do período não pode ser anterior ao início.");

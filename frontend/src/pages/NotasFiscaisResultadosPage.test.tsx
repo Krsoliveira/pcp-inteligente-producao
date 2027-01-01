@@ -35,7 +35,10 @@ describe('NotasFiscaisResultadosPage', () => {
     await screen.findByText('NF-003')
 
     expect(pesquisarMock).toHaveBeenCalledWith({
-      de: '2026-09-01', ate: '2026-09-30', pagina: 1, tamanho: 10,
+      de: '2026-09-01',
+      ate: '2026-09-30',
+      pagina: 1,
+      tamanho: 10,
     })
   })
 
@@ -112,10 +115,15 @@ describe('NotasFiscaisResultadosPage', () => {
   })
 
   it('o filtro de uma coluna de data usa a data como aparece na tela', async () => {
-    pesquisarMock.mockResolvedValue(pagina([
-      notaFiscal({ id: 'a', numero: 'NF-010', dataRecebimento: '2026-10-02' }),
-      notaFiscal({ id: 'b', numero: 'NF-011', dataRecebimento: '2026-09-15' }),
-    ], { total: 2 }))
+    pesquisarMock.mockResolvedValue(
+      pagina(
+        [
+          notaFiscal({ id: 'a', numero: 'NF-010', dataRecebimento: '2026-10-02' }),
+          notaFiscal({ id: 'b', numero: 'NF-011', dataRecebimento: '2026-09-15' }),
+        ],
+        { total: 2 },
+      ),
+    )
     montar()
     await screen.findByText('NF-010')
 

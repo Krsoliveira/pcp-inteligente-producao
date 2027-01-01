@@ -15,8 +15,7 @@ public final class Detalhes {
 
     private final Map<String, Object> valores = new LinkedHashMap<>();
 
-    private Detalhes() {
-    }
+    private Detalhes() {}
 
     public static Detalhes vazio() {
         return new Detalhes();

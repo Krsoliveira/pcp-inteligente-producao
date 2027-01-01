@@ -51,4 +51,5 @@ desenvolvimento local.
 **Negativas / trade-offs:**
 - Tokens expirados demandam novo login (sem refresh token na Fase 2).
 - Se o segredo vazar, todos os tokens emitidos ficam comprometidos.
-- Revogação imediata de tokens individuais requer estado (não implementado).
+- Revogação imediata de tokens individuais requer estado (não implementado). Desde o
+  [ADR-0046](0046-sessao-unica-por-usuario.md), um login novo revoga o token anterior da conta.

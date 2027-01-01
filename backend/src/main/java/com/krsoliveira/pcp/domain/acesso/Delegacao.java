@@ -19,7 +19,8 @@ public final class Delegacao {
         acima.removeAll(doAtor);
         if (!acima.isEmpty()) {
             throw new AcessoNegadoException("Você não pode conceder permissões que não tem: %s."
-                    .formatted(acima.stream().map(Permissao::getDescricao).sorted().collect(Collectors.joining("; "))));
+                    .formatted(
+                            acima.stream().map(Permissao::getDescricao).sorted().collect(Collectors.joining("; "))));
         }
     }
 }

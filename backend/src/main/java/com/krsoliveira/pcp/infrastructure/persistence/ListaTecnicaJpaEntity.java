@@ -13,7 +13,6 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -50,8 +49,7 @@ public class ListaTecnicaJpaEntity {
     @Column(nullable = false, length = 15)
     private StatusListaTecnica status;
 
-    @OneToMany(mappedBy = "listaTecnica", cascade = CascadeType.ALL,
-               orphanRemoval = true, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "listaTecnica", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<ItemListaTecnicaJpaEntity> itens = new ArrayList<>();
 
     @Column(name = "criada_em", nullable = false)
@@ -91,15 +89,33 @@ public class ListaTecnicaJpaEntity {
     }
 
     public ListaTecnica paraDominio() {
-        List<ItemListaTecnica> itensDominio = itens.stream()
-                .map(ItemListaTecnicaJpaEntity::paraDominio)
-                .toList();
-        return ListaTecnica.reconstituir(id, listaId, numeroLista, materialId, versao, quantidadeBase, status,
-                itensDominio, new Assinatura(criadaPor, criadaEm, atualizadaPor, atualizadaEm));
+        List<ItemListaTecnica> itensDominio =
+                itens.stream().map(ItemListaTecnicaJpaEntity::paraDominio).toList();
+        return ListaTecnica.reconstituir(
+                id,
+                listaId,
+                numeroLista,
+                materialId,
+                versao,
+                quantidadeBase,
+                status,
+                itensDominio,
+                new Assinatura(criadaPor, criadaEm, atualizadaPor, atualizadaEm));
     }
 
-    public UUID getId() { return id; }
-    public StatusListaTecnica getStatus() { return status; }
-    public void setStatus(StatusListaTecnica status) { this.status = status; }
-    public void setAtualizadaEm(Instant atualizadaEm) { this.atualizadaEm = atualizadaEm; }
+    public UUID getId() {
+        return id;
+    }
+
+    public StatusListaTecnica getStatus() {
+        return status;
+    }
+
+    public void setStatus(StatusListaTecnica status) {
+        this.status = status;
+    }
+
+    public void setAtualizadaEm(Instant atualizadaEm) {
+        this.atualizadaEm = atualizadaEm;
+    }
 }

@@ -2,7 +2,6 @@ package com.krsoliveira.pcp.application.consumo;
 
 import com.krsoliveira.pcp.domain.consumo.ConsumoMaterial;
 import com.krsoliveira.pcp.domain.consumo.ConsumoMaterialRepository;
-
 import java.util.List;
 import java.util.UUID;
 
@@ -22,7 +21,6 @@ public class ConsultarConsumoMaterial {
     }
 
     public ConsumoMaterial porId(UUID id) {
-        return consumoRepository.buscarPorId(id)
-                .orElseThrow(() -> new ConsumoMaterialNaoEncontradoException(id));
+        return consumoRepository.buscarPorId(id).orElseThrow(() -> new ConsumoMaterialNaoEncontradoException(id));
     }
 }

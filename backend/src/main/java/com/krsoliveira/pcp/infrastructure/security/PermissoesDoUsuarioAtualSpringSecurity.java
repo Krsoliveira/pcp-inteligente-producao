@@ -2,14 +2,13 @@ package com.krsoliveira.pcp.infrastructure.security;
 
 import com.krsoliveira.pcp.application.comum.PermissoesDoUsuarioAtual;
 import com.krsoliveira.pcp.domain.acesso.Permissao;
+import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.Set;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
-
-import java.util.Arrays;
-import java.util.EnumSet;
-import java.util.Set;
 
 /**
  * Permissões do usuário logado, lidas das autoridades do contexto do Spring Security. Autoridades

@@ -19,15 +19,24 @@ export function PainelDeConsulta({ titulo = 'Consultar', children, onPesquisar, 
     <Card sx={{ mb: 2 }}>
       <Box
         component="form"
-        onSubmit={(e) => { e.preventDefault(); onPesquisar() }}
+        onSubmit={(e) => {
+          e.preventDefault()
+          onPesquisar()
+        }}
         sx={{ p: 2 }}
       >
-        <Typography variant="subtitle2" sx={{ mb: 1.5 }}>{titulo}</Typography>
+        <Typography variant="subtitle2" sx={{ mb: 1.5 }}>
+          {titulo}
+        </Typography>
         <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'flex-start' }}>
           {children}
           <Box sx={{ display: 'flex', gap: 1, alignSelf: 'center' }}>
-            <Button type="submit" variant="contained" startIcon={<SearchIcon />}>Pesquisar</Button>
-            <Button type="button" color="inherit" onClick={onLimpar}>Limpar</Button>
+            <Button type="submit" variant="contained" startIcon={<SearchIcon />}>
+              Pesquisar
+            </Button>
+            <Button type="button" color="inherit" onClick={onLimpar}>
+              Limpar
+            </Button>
           </Box>
         </Box>
       </Box>

@@ -39,12 +39,13 @@ public class AdministradorInicial implements ApplicationRunner {
     private final String email;
     private final String senha;
 
-    public AdministradorInicial(UsuarioRepository usuarioRepository,
-                                RegistrarUsuario registrarUsuario,
-                                PerfilAcessoRepository perfilRepository,
-                                @Value("${app.admin.nome:}") String nome,
-                                @Value("${app.admin.email:}") String email,
-                                @Value("${app.admin.senha:}") String senha) {
+    public AdministradorInicial(
+            UsuarioRepository usuarioRepository,
+            RegistrarUsuario registrarUsuario,
+            PerfilAcessoRepository perfilRepository,
+            @Value("${app.admin.nome:}") String nome,
+            @Value("${app.admin.email:}") String email,
+            @Value("${app.admin.senha:}") String senha) {
         this.usuarioRepository = usuarioRepository;
         this.registrarUsuario = registrarUsuario;
         this.perfilRepository = perfilRepository;
@@ -71,7 +72,8 @@ public class AdministradorInicial implements ApplicationRunner {
             log.info("Administrador inicial: e-mail já cadastrado — nenhuma alteração feita.");
             return;
         }
-        var administrador = perfilRepository.buscarAdministrador()
+        var administrador = perfilRepository
+                .buscarAdministrador()
                 .orElseThrow(() -> new IllegalStateException("Perfil Administrador não encontrado."));
         registrarUsuario.executar(nome, emailNormalizado, senha, administrador, RESPONSAVEL);
         // Não registra e-mail nem senha no log (dados pessoais / segredo).

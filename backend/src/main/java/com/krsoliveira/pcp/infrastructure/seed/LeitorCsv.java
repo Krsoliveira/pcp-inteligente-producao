@@ -1,7 +1,5 @@
 package com.krsoliveira.pcp.infrastructure.seed;
 
-import org.springframework.core.io.ClassPathResource;
-
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -11,6 +9,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.core.io.ClassPathResource;
 
 /**
  * Leitor mínimo de CSV (RFC 4180, um registro por linha) para os arquivos do dataset
@@ -21,13 +20,11 @@ import java.util.Map;
  */
 final class LeitorCsv {
 
-    private LeitorCsv() {
-    }
+    private LeitorCsv() {}
 
     static List<Map<String, String>> ler(String caminhoClasspath) {
         var recurso = new ClassPathResource(caminhoClasspath);
-        try (var leitor = new BufferedReader(
-                new InputStreamReader(recurso.getInputStream(), StandardCharsets.UTF_8))) {
+        try (var leitor = new BufferedReader(new InputStreamReader(recurso.getInputStream(), StandardCharsets.UTF_8))) {
             String linhaCabecalho = leitor.readLine();
             if (linhaCabecalho == null) {
                 return List.of();

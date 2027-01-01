@@ -19,29 +19,23 @@ import { criarOrdem } from '../api/ordens'
 import { listarMateriais } from '../api/materiais'
 import { listarListasTecnicas } from '../api/listasTecnicas'
 import { listarTiposOrdem } from '../api/tiposOrdem'
+import { apenasDigitosSemZeroAEsquerda } from '../utils/camposDaOrdem'
 import { formatarCodigoMaterial } from '../utils/formatacao'
-import type { CriarOrdemRequest } from '../types'
+import type { CriarOrdemRequest, OrdemProducao } from '../types'
+import { SIGLA_RESERVADA } from '../utils/siglaDoTipo'
 import { mensagemDeErroDaApi } from '../utils/mensagensDeErro'
 import { useSincronizarAoMudar } from '../hooks/useSincronizarAoMudar'
+import { CampoCentroDeTrabalho } from './ordens/CampoCentroDeTrabalho'
+import { PreviaDoConsumo } from './ordens/PreviaDoConsumo'
 
 interface CriarOrdemDialogProps {
   aberto: boolean
   onFechar: () => void
+  /** Recebe a ordem criada, já com o código gerado. */
+  onCriada?: (ordem: OrdemProducao) => void
 }
 
-const CENTROS_DE_TRABALHO = [
-  'Usinagem CNC',
-  'Montagem',
-  'Soldagem MIG/TIG',
-  'Pintura Industrial',
-  'Inspeção de Qualidade',
-  'Fundição Sob Pressão',
-  'Estamparia',
-  'Tratamento Térmico',
-]
-
 const VAZIO: CriarOrdemRequest = {
-  codigo: '',
   materialId: '',
   listaTecnicaId: '',
   tipoOrdemId: null,
@@ -51,12 +45,7 @@ const VAZIO: CriarOrdemRequest = {
   fimPlanejado: '',
 }
 
-/** Mantém só os dígitos e tira os zeros à esquerda ("080" vira "80"). */
-function apenasDigitosSemZeroAEsquerda(texto: string): string {
-  return texto.replace(/\D/g, '').replace(/^0+(?=\d)/, '')
-}
-
-export function CriarOrdemDialog({ aberto, onFechar }: CriarOrdemDialogProps) {
+export function CriarOrdemDialog({ aberto, onFechar, onCriada }: CriarOrdemDialogProps) {
   const [form, setForm] = useState<CriarOrdemRequest>(VAZIO)
   // Texto, não número: com `Number('')` o campo mostrava "0" ao ser apagado e o próximo dígito formava "080".
   const [quantidadeTexto, setQuantidadeTexto] = useState('')
@@ -94,6 +83,8 @@ export function CriarOrdemDialog({ aberto, onFechar }: CriarOrdemDialogProps) {
   // Só versões em uso (ATIVA) podem ser escolhidas; o servidor recusa as demais (ADR-0019).
   const versoesEmUso = listasTecnicas.filter((l) => l.status === 'ATIVA')
 
+  const listaEscolhida = versoesEmUso.find((l) => l.id === form.listaTecnicaId)
+
   // Com uma única versão em uso ela já vem selecionada; com mais de uma, o usuário escolhe. Compara o id
   // (texto), não o array: com a consulta desativada, `data = []` cria um array novo a cada render, e cada
   // um contaria como mudança, em loop, travando a página.
@@ -104,14 +95,17 @@ export function CriarOrdemDialog({ aberto, onFechar }: CriarOrdemDialogProps) {
 
   const { mutate, isPending } = useMutation({
     mutationFn: criarOrdem,
-    onSuccess: () => {
+    onSuccess: (ordem) => {
       queryClient.invalidateQueries({ queryKey: ['ordens'] })
+      onCriada?.(ordem)
       setForm(VAZIO)
       setQuantidadeTexto('')
       setErro(null)
       onFechar()
     },
     onError: (error: unknown) => {
+      // A recusa pode ser de um centro desativado ou renomeado com a tela aberta: a lista precisa mostrar o atual.
+      queryClient.invalidateQueries({ queryKey: ['centros-de-trabalho'] })
       setErro(mensagemDeErroDaApi(error, 'Não foi possível criar a ordem. Confira os campos e tente novamente.'))
     },
   })
@@ -136,8 +130,13 @@ export function CriarOrdemDialog({ aberto, onFechar }: CriarOrdemDialogProps) {
       setErro('Este material tem mais de uma versão da lista técnica em uso: escolha qual usar nesta ordem.')
       return
     }
-    if (!form.codigo || !form.materialId || !form.listaTecnicaId ||
-        !form.centroDeTrabalho || !form.inicioPlanejado || !form.fimPlanejado) {
+    if (
+      !form.materialId ||
+      !form.listaTecnicaId ||
+      !form.centroDeTrabalho ||
+      !form.inicioPlanejado ||
+      !form.fimPlanejado
+    ) {
       setErro('Preencha todos os campos obrigatórios.')
       return
     }
@@ -159,29 +158,49 @@ export function CriarOrdemDialog({ aberto, onFechar }: CriarOrdemDialogProps) {
     <Dialog open={aberto} onClose={handleFechar} fullWidth maxWidth="sm">
       <DialogTitle sx={{ pb: 1 }}>Nova ordem de produção</DialogTitle>
       <DialogContent dividers>
-        {erro && <Alert severity="error" sx={{ mb: 2 }}>{erro}</Alert>}
+        {erro && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {erro}
+          </Alert>
+        )}
 
         <Grid container spacing={2} sx={{ mt: 0 }}>
           {/* Identificação */}
           <Grid size={12}>
             <Typography
               variant="caption"
-              sx={{ color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              sx={{ color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}
+            >
               Identificação
             </Typography>
           </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField label="Código *" value={form.codigo} onChange={set('codigo')} fullWidth placeholder="OP-0001" slotProps={{ htmlInput: { maxLength: 30 } }} />
+          <Grid size={12}>
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+              O código é gerado ao criar a ordem e começa com{' '}
+              <Box component="strong" sx={{ color: 'text.primary' }}>
+                {tipoSelecionado?.sigla ?? SIGLA_RESERVADA}
+              </Box>
+              .
+            </Typography>
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField label="Quantidade *" value={quantidadeTexto} onChange={alterarQuantidade} fullWidth
+            <TextField
+              label="Quantidade *"
+              value={quantidadeTexto}
+              onChange={alterarQuantidade}
+              fullWidth
               helperText={materialSelecionado ? undefined : 'A unidade de medida vem do material escolhido.'}
               slotProps={{
                 htmlInput: { inputMode: 'numeric', maxLength: 9 },
                 input: materialSelecionado
-                  ? { endAdornment: <InputAdornment position="end">{materialSelecionado.unidadeDeMedida}</InputAdornment> }
+                  ? {
+                      endAdornment: (
+                        <InputAdornment position="end">{materialSelecionado.unidadeDeMedida}</InputAdornment>
+                      ),
+                    }
                   : undefined,
-              }} />
+              }}
+            />
           </Grid>
           {podeVerTipos && (
             <Grid size={12}>
@@ -195,15 +214,23 @@ export function CriarOrdemDialog({ aberto, onFechar }: CriarOrdemDialogProps) {
                     // Conversão só produz semiacabado: se o material escolhido não é, a escolha é desfeita.
                     const materialAtual = materiais.find((m) => m.id === p.materialId)
                     const desfaz = novo?.conversao === true && materialAtual?.tipo !== 'SEMIACABADO'
-                    return { ...p, tipoOrdemId: e.target.value || null, ...(desfaz ? { materialId: '', listaTecnicaId: '' } : {}) }
+                    return {
+                      ...p,
+                      tipoOrdemId: e.target.value || null,
+                      ...(desfaz ? { materialId: '', listaTecnicaId: '' } : {}),
+                    }
                   })
                 }}
                 fullWidth
-                helperText={conversao
-                  ? 'Conversão: consome produto acabado e produz semiacabado.'
-                  : 'Categorize a ordem: Produção, Manutenção, Revenda, etc. Lista que consome produto acabado exige o tipo Conversão.'}
+                helperText={
+                  conversao
+                    ? 'Conversão: consome produto acabado e produz semiacabado.'
+                    : 'Categorize a ordem: Produção, Manutenção, Revenda, etc. Lista que consome produto acabado exige o tipo Conversão.'
+                }
               >
-                <MenuItem value=""><em>Sem categoria</em></MenuItem>
+                <MenuItem value="">
+                  <em>Sem categoria</em>
+                </MenuItem>
                 {tiposOrdem.map((t) => (
                   <MenuItem key={t.id} value={t.id}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -216,13 +243,16 @@ export function CriarOrdemDialog({ aberto, onFechar }: CriarOrdemDialogProps) {
             </Grid>
           )}
 
-          <Grid size={12}><Divider /></Grid>
+          <Grid size={12}>
+            <Divider />
+          </Grid>
 
           {/* Produto */}
           <Grid size={12}>
             <Typography
               variant="caption"
-              sx={{ color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              sx={{ color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}
+            >
               Produto e Lista técnica
             </Typography>
           </Grid>
@@ -230,7 +260,9 @@ export function CriarOrdemDialog({ aberto, onFechar }: CriarOrdemDialogProps) {
             {carregandoMateriais ? (
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <CircularProgress size={18} />
-                <Typography variant="body2" sx={{ color: 'text.secondary' }}>Carregando materiais…</Typography>
+                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                  Carregando materiais…
+                </Typography>
               </Box>
             ) : (
               <TextField
@@ -239,13 +271,25 @@ export function CriarOrdemDialog({ aberto, onFechar }: CriarOrdemDialogProps) {
                 value={form.materialId}
                 onChange={set('materialId')}
                 fullWidth
-                helperText={materiaisDaOrdem.length === 0 ? (conversao ? 'Nenhum semiacabado cadastrado.' : 'Cadastre um material primeiro.') : conversao ? 'Só semiacabados: é o que a conversão produz.' : ''}
+                helperText={
+                  materiaisDaOrdem.length === 0
+                    ? conversao
+                      ? 'Nenhum semiacabado cadastrado.'
+                      : 'Cadastre um material primeiro.'
+                    : conversao
+                      ? 'Só semiacabados: é o que a conversão produz.'
+                      : ''
+                }
               >
                 {materiaisDaOrdem.map((m) => (
                   <MenuItem key={m.id} value={m.id}>
                     <Box>
-                      <Typography variant="body2" sx={{ fontWeight: 500 }}>{formatarCodigoMaterial(m.codigo)}</Typography>
-                      <Typography variant="caption" sx={{ color: 'text.secondary' }}>{m.descricao}</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                        {formatarCodigoMaterial(m.codigo)}
+                      </Typography>
+                      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                        {m.descricao}
+                      </Typography>
                     </Box>
                   </MenuItem>
                 ))}
@@ -271,50 +315,68 @@ export function CriarOrdemDialog({ aberto, onFechar }: CriarOrdemDialogProps) {
               {versoesEmUso.map((l) => (
                 <MenuItem key={l.id} value={l.id}>
                   {l.versao}
-                  <Typography
-                    component="span"
-                    variant="caption"
-                    sx={{ color: 'text.secondary', ml: 1 }}>
+                  <Typography component="span" variant="caption" sx={{ color: 'text.secondary', ml: 1 }}>
                     ({l.itens.length} {l.itens.length === 1 ? 'componente' : 'componentes'})
                   </Typography>
                 </MenuItem>
               ))}
             </TextField>
           </Grid>
+          {listaEscolhida && (
+            <Grid size={12}>
+              <PreviaDoConsumo lista={listaEscolhida} quantidadeDaOrdem={Number(quantidadeTexto)} />
+            </Grid>
+          )}
 
-          <Grid size={12}><Divider /></Grid>
+          <Grid size={12}>
+            <Divider />
+          </Grid>
 
           {/* Execução */}
           <Grid size={12}>
             <Typography
               variant="caption"
-              sx={{ color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              sx={{ color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}
+            >
               Execução
             </Typography>
           </Grid>
           <Grid size={12}>
+            <CampoCentroDeTrabalho
+              habilitado={aberto}
+              valor={form.centroDeTrabalho}
+              onChange={(centro) => {
+                setErro(null)
+                setForm((prev) => ({ ...prev, centroDeTrabalho: centro }))
+              }}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
-              select
-              label="Centro de trabalho *"
-              value={form.centroDeTrabalho}
-              onChange={set('centroDeTrabalho')}
+              label="Início planejado *"
+              type="date"
+              value={form.inicioPlanejado}
+              onChange={set('inicioPlanejado')}
               fullWidth
-            >
-              {CENTROS_DE_TRABALHO.map((centro) => (
-                <MenuItem key={centro} value={centro}>{centro}</MenuItem>
-              ))}
-            </TextField>
+              slotProps={{ inputLabel: { shrink: true } }}
+            />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField label="Início planejado *" type="date" value={form.inicioPlanejado} onChange={set('inicioPlanejado')} fullWidth slotProps={{ inputLabel: { shrink: true } }} />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField label="Fim planejado *" type="date" value={form.fimPlanejado} onChange={set('fimPlanejado')} fullWidth slotProps={{ inputLabel: { shrink: true } }} />
+            <TextField
+              label="Fim planejado *"
+              type="date"
+              value={form.fimPlanejado}
+              onChange={set('fimPlanejado')}
+              fullWidth
+              slotProps={{ inputLabel: { shrink: true } }}
+            />
           </Grid>
         </Grid>
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 2 }}>
-        <Button onClick={handleFechar} disabled={isPending}>Cancelar</Button>
+        <Button onClick={handleFechar} disabled={isPending}>
+          Cancelar
+        </Button>
         <Button variant="contained" onClick={handleSubmit} disabled={isPending}>
           {isPending ? 'Salvando…' : 'Criar ordem'}
         </Button>

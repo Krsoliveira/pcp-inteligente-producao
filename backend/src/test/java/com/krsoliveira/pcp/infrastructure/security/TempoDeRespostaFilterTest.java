@@ -1,5 +1,7 @@
 package com.krsoliveira.pcp.infrastructure.security;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
@@ -11,8 +13,6 @@ import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 class TempoDeRespostaFilterTest {
 
@@ -70,7 +70,8 @@ class TempoDeRespostaFilterTest {
 
         executar(request, 200, LIMITE_EM_MILISSEGUNDOS + 30);
 
-        assertThat(registros.list).singleElement()
+        assertThat(registros.list)
+                .singleElement()
                 .satisfies(evento -> assertThat(evento.getFormattedMessage()).doesNotContain("dado.pessoal", "busca"));
     }
 

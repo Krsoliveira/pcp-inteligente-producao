@@ -31,7 +31,10 @@ export function AtrasosPorCentroChart({ atrasos = [], onSelecionar }: AtrasosPor
         barMaxWidth: 26,
         cursor: onSelecionar ? 'pointer' : 'default',
         label: { show: true, position: 'right', fontWeight: 600 },
-        data: atrasos.map((a) => ({ value: a.ordensAtrasadas, itemStyle: { color: TOM_VIVO.erro, borderRadius: [0, 4, 4, 0] } })),
+        data: atrasos.map((a) => ({
+          value: a.ordensAtrasadas,
+          itemStyle: { color: TOM_VIVO.erro, borderRadius: [0, 4, 4, 0] },
+        })),
       },
     ],
   }
@@ -39,24 +42,30 @@ export function AtrasosPorCentroChart({ atrasos = [], onSelecionar }: AtrasosPor
   return (
     <Card sx={{ height: '100%' }}>
       <CardContent sx={{ p: 3, height: '100%' }}>
-        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>Atrasos por centro de trabalho</Typography>
-        <Typography
-          variant="caption"
-          sx={{ color: 'text.secondary', display: 'block', mb: 1 }}>
+        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+          Atrasos por centro de trabalho
+        </Typography>
+        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1 }}>
           Ordens abertas depois do fim planejado{onSelecionar ? ' · clique numa barra para ver as ordens' : ''}
         </Typography>
         {atrasos.length === 0 ? (
-          <Typography
-            sx={{ color: 'text.secondary', mt: 4, textAlign: 'center' }}>
+          <Typography sx={{ color: 'text.secondary', mt: 4, textAlign: 'center' }}>
             Nenhum centro com ordens atrasadas
           </Typography>
         ) : (
           <>
-            <Box role="img" aria-label={`Atrasos por centro de trabalho: ${atrasos.map((a) => `${a.centroDeTrabalho} ${a.ordensAtrasadas}`).join(', ')}.`}>
+            <Box
+              role="img"
+              aria-label={`Atrasos por centro de trabalho: ${atrasos.map((a) => `${a.centroDeTrabalho} ${a.ordensAtrasadas}`).join(', ')}.`}
+            >
               <ReactECharts
                 option={option}
                 style={{ height: Math.max(160, atrasos.length * 44 + 24) }}
-                onEvents={onSelecionar ? { click: (e: { dataIndex: number }) => onSelecionar(atrasos[e.dataIndex].centroDeTrabalho) } : undefined}
+                onEvents={
+                  onSelecionar
+                    ? { click: (e: { dataIndex: number }) => onSelecionar(atrasos[e.dataIndex].centroDeTrabalho) }
+                    : undefined
+                }
               />
             </Box>
             <DadosDoGrafico

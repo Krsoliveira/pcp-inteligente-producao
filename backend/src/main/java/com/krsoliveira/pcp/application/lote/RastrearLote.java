@@ -8,7 +8,6 @@ import com.krsoliveira.pcp.domain.lote.Lote;
 import com.krsoliveira.pcp.domain.lote.LoteRepository;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducaoRepository;
-
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -35,8 +34,11 @@ public class RastrearLote {
     private final ConsumoMaterialRepository consumoRepository;
     private final OrdemProducaoRepository ordemRepository;
 
-    public RastrearLote(LoteRepository loteRepository, AlocacaoLoteRepository alocacaoRepository,
-                        ConsumoMaterialRepository consumoRepository, OrdemProducaoRepository ordemRepository) {
+    public RastrearLote(
+            LoteRepository loteRepository,
+            AlocacaoLoteRepository alocacaoRepository,
+            ConsumoMaterialRepository consumoRepository,
+            OrdemProducaoRepository ordemRepository) {
         this.loteRepository = loteRepository;
         this.alocacaoRepository = alocacaoRepository;
         this.consumoRepository = consumoRepository;
@@ -50,14 +52,13 @@ public class RastrearLote {
     public record Origem(ConsumoMaterial consumo, List<LoteUsado> lotes) {}
 
     /** Um uso do lote: a alocação, o consumo, a ordem e o lote que ela gerou (se concluída). */
-    public record Destino(AlocacaoLote alocacao, ConsumoMaterial consumo, OrdemProducao ordem,
-                          Optional<Lote> loteGerado) {}
+    public record Destino(
+            AlocacaoLote alocacao, ConsumoMaterial consumo, OrdemProducao ordem, Optional<Lote> loteGerado) {}
 
     public record Resultado(Lote lote, List<Origem> origens, List<Destino> destinos) {}
 
     public Resultado executar(UUID loteId) {
-        Lote lote = loteRepository.buscarPorId(loteId)
-                .orElseThrow(() -> new LoteNaoEncontradoException(loteId));
+        Lote lote = loteRepository.buscarPorId(loteId).orElseThrow(() -> new LoteNaoEncontradoException(loteId));
         return new Resultado(lote, origens(lote), destinos(lote));
     }
 
@@ -68,16 +69,22 @@ public class RastrearLote {
         List<ConsumoMaterial> consumos = consumoRepository.listarPorOrdemProducao(lote.getOrdemProducaoId());
         List<AlocacaoLote> alocacoes = alocacaoRepository.listarPorConsumos(
                 consumos.stream().map(ConsumoMaterial::getId).toList());
-        Map<UUID, Lote> lotes = porId(loteRepository.buscarPorIds(
-                alocacoes.stream().map(AlocacaoLote::getLoteId).distinct().toList()), Lote::getId);
-        Map<UUID, List<AlocacaoLote>> porConsumo = alocacoes.stream()
-                .collect(Collectors.groupingBy(AlocacaoLote::getConsumoMaterialId));
+        Map<UUID, Lote> lotes = porId(
+                loteRepository.buscarPorIds(alocacoes.stream()
+                        .map(AlocacaoLote::getLoteId)
+                        .distinct()
+                        .toList()),
+                Lote::getId);
+        Map<UUID, List<AlocacaoLote>> porConsumo =
+                alocacoes.stream().collect(Collectors.groupingBy(AlocacaoLote::getConsumoMaterialId));
 
         return consumos.stream()
-                .map(c -> new Origem(c, porConsumo.getOrDefault(c.getId(), List.of()).stream()
-                        .filter(a -> lotes.containsKey(a.getLoteId()))
-                        .map(a -> new LoteUsado(lotes.get(a.getLoteId()), a))
-                        .toList()))
+                .map(c -> new Origem(
+                        c,
+                        porConsumo.getOrDefault(c.getId(), List.of()).stream()
+                                .filter(a -> lotes.containsKey(a.getLoteId()))
+                                .map(a -> new LoteUsado(lotes.get(a.getLoteId()), a))
+                                .toList()))
                 .toList();
     }
 
@@ -86,25 +93,29 @@ public class RastrearLote {
         if (alocacoes.isEmpty()) {
             return List.of();
         }
-        Map<UUID, ConsumoMaterial> consumos = porId(consumoRepository.buscarPorIds(
-                alocacoes.stream().map(AlocacaoLote::getConsumoMaterialId).distinct().toList()),
+        Map<UUID, ConsumoMaterial> consumos = porId(
+                consumoRepository.buscarPorIds(alocacoes.stream()
+                        .map(AlocacaoLote::getConsumoMaterialId)
+                        .distinct()
+                        .toList()),
                 ConsumoMaterial::getId);
         List<UUID> ordemIds = consumos.values().stream()
-                .map(ConsumoMaterial::getOrdemProducaoId).distinct().toList();
+                .map(ConsumoMaterial::getOrdemProducaoId)
+                .distinct()
+                .toList();
         Map<UUID, OrdemProducao> ordens = porId(ordemRepository.buscarPorIds(ordemIds), OrdemProducao::getId);
-        Map<UUID, Lote> lotesGerados = porId(loteRepository.listarPorOrdens(ordemIds),
-                Lote::getOrdemProducaoId);
+        Map<UUID, Lote> lotesGerados = porId(loteRepository.listarPorOrdens(ordemIds), Lote::getOrdemProducaoId);
 
         return alocacoes.stream()
                 .filter(a -> consumos.containsKey(a.getConsumoMaterialId()))
                 .map(a -> {
                     ConsumoMaterial consumo = consumos.get(a.getConsumoMaterialId());
                     UUID ordemId = consumo.getOrdemProducaoId();
-                    return new Destino(a, consumo, ordens.get(ordemId),
-                            Optional.ofNullable(lotesGerados.get(ordemId)));
+                    return new Destino(a, consumo, ordens.get(ordemId), Optional.ofNullable(lotesGerados.get(ordemId)));
                 })
                 .filter(d -> d.ordem() != null)
-                .sorted(Comparator.comparing((Destino d) -> d.alocacao().getCriadoEm()).reversed())
+                .sorted(Comparator.comparing((Destino d) -> d.alocacao().getCriadoEm())
+                        .reversed())
                 .toList();
     }
 

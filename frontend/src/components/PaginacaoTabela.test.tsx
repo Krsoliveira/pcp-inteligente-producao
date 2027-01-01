@@ -74,6 +74,14 @@ describe('PaginacaoTabela', () => {
     expect(onPagina).toHaveBeenNthCalledWith(2, 0)
   })
 
+  // O jsdom não calcula largura: o teste protege o estilo que mostra os botões no celular sem arrastar o rodapé.
+  it('quebra o rodapé em linhas quando não cabe em uma', () => {
+    montar()
+
+    const rodape = screen.getByText('Linhas por página').parentElement
+    expect(rodape).toHaveStyle({ flexWrap: 'wrap' })
+  })
+
   it('troca a quantidade de linhas por página', async () => {
     const { onTamanho } = montar()
 

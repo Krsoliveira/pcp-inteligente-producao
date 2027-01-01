@@ -53,7 +53,10 @@ export function NotasFiscaisPage() {
     if (periodoInvertido(de, ate)) return
     verResultados({ de, ate })
   }
-  const limpar = () => { setDe(''); setAte('') }
+  const limpar = () => {
+    setDe('')
+    setAte('')
+  }
 
   return (
     <Box>
@@ -78,7 +81,9 @@ export function NotasFiscaisPage() {
         {recentes.isLoading ? (
           <Skeleton variant="rounded" height={320} sx={{ m: 2 }} />
         ) : recentes.isError ? (
-          <Alert severity="error" sx={{ m: 2 }}>{mensagemDeErroAoCarregar(recentes.error, 'Não foi possível carregar as notas fiscais.')}</Alert>
+          <Alert severity="error" sx={{ m: 2 }}>
+            {mensagemDeErroAoCarregar(recentes.error, 'Não foi possível carregar as notas fiscais.')}
+          </Alert>
         ) : (recentes.data?.itens.length ?? 0) === 0 ? (
           <EmptyState
             Icone={ReceiptLongIcon}
@@ -89,23 +94,40 @@ export function NotasFiscaisPage() {
           />
         ) : (
           <>
-          <ResumoDaTabela exibidas={tabela.linhas.length} naPagina={itensRecentes.length} filtrando={tabela.controle.filtrando} onLimpar={tabela.controle.limparFiltros} />
-          <NotaFiscalTable notas={tabela.linhas} materialPorId={materialPorId} controle={tabela.controle} />
+            <ResumoDaTabela
+              exibidas={tabela.linhas.length}
+              naPagina={itensRecentes.length}
+              filtrando={tabela.controle.filtrando}
+              onLimpar={tabela.controle.limparFiltros}
+            />
+            <NotaFiscalTable notas={tabela.linhas} materialPorId={materialPorId} controle={tabela.controle} />
           </>
         )}
       </CartaoDeRecentes>
 
-      <EntradaNotaFiscalDialog aberto={dialogAberto} onFechar={() => setDialogAberto(false)} onRegistrada={setRegistrada} />
+      <EntradaNotaFiscalDialog
+        aberto={dialogAberto}
+        onFechar={() => setDialogAberto(false)}
+        onRegistrada={setRegistrada}
+      />
       <Snackbar
         open={!!registrada}
         autoHideDuration={6000}
         onClose={() => setRegistrada(null)}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       >
-        <Alert severity="success" variant="filled" onClose={() => setRegistrada(null)}
-          action={registrada && (
-            <Button color="inherit" size="small" onClick={() => navigate(`/notas-fiscais/${registrada.id}`)}>Ver nota</Button>
-          )}>
+        <Alert
+          severity="success"
+          variant="filled"
+          onClose={() => setRegistrada(null)}
+          action={
+            registrada && (
+              <Button color="inherit" size="small" onClick={() => navigate(`/notas-fiscais/${registrada.id}`)}>
+                Ver nota
+              </Button>
+            )
+          }
+        >
           Nota {registrada?.numero} registrada: {registrada?.quantidadeItens}{' '}
           {registrada?.quantidadeItens === 1 ? 'lote entrou' : 'lotes entraram'} no estoque.
         </Alert>

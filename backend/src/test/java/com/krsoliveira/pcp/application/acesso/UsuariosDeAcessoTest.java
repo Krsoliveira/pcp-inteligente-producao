@@ -1,5 +1,9 @@
 package com.krsoliveira.pcp.application.acesso;
 
+import static com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria.USUARIO_TESTE;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.application.auth.EmailJaUtilizadoException;
 import com.krsoliveira.pcp.application.auth.RegistrarUsuario;
 import com.krsoliveira.pcp.application.auth.UsuarioRepositoryEmMemoria;
@@ -11,26 +15,28 @@ import com.krsoliveira.pcp.domain.acesso.Permissao;
 import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
 import com.krsoliveira.pcp.domain.usuario.CodificadorDeSenha;
 import com.krsoliveira.pcp.domain.usuario.Usuario;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
-
-import static com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria.USUARIO_TESTE;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 /** Criar usuário por um gestor e trocar o perfil de alguém (ADR-0020). */
 class UsuariosDeAcessoTest {
 
     private static final CodificadorDeSenha CODIFICADOR = new CodificadorDeSenha() {
-        @Override public String codificar(String senhaPlana) { return "hash:" + senhaPlana; }
-        @Override public boolean verificar(String senhaPlana, String senhaHash) { return senhaHash.equals("hash:" + senhaPlana); }
+        @Override
+        public String codificar(String senhaPlana) {
+            return "hash:" + senhaPlana;
+        }
+
+        @Override
+        public boolean verificar(String senhaPlana, String senhaHash) {
+            return senhaHash.equals("hash:" + senhaPlana);
+        }
     };
 
     private PerfilAcessoRepositoryEmMemoria perfis;
@@ -129,7 +135,8 @@ class UsuariosDeAcessoTest {
             Usuario eu = umUsuario(USUARIO_TESTE, PerfilAcessoRepositoryEmMemoria.ID_VISUALIZADOR);
 
             assertThatThrownBy(() -> atribuir.executar(eu.getId(), novo.getId()))
-                    .isInstanceOf(AcessoNegadoException.class).hasMessageContaining("próprio perfil");
+                    .isInstanceOf(AcessoNegadoException.class)
+                    .hasMessageContaining("próprio perfil");
 
             assertThat(usuarios.porId(eu.getId()).orElseThrow().getPerfilId())
                     .isEqualTo(PerfilAcessoRepositoryEmMemoria.ID_VISUALIZADOR);
@@ -140,7 +147,8 @@ class UsuariosDeAcessoTest {
         void recusaPerfilNovoAcimaDoAlcance() {
             PerfilAcesso poderoso = umPerfil("Chefia", Permissao.LISTA_ATIVAR);
             Usuario ana = umUsuario("ana@pcp.com", PerfilAcessoRepositoryEmMemoria.ID_VISUALIZADOR);
-            doAtor = EnumSet.of(Permissao.USUARIO_GERENCIAR, Permissao.DASHBOARD_VISUALIZAR, Permissao.LISTA_VISUALIZAR_ATIVAS);
+            doAtor = EnumSet.of(
+                    Permissao.USUARIO_GERENCIAR, Permissao.DASHBOARD_VISUALIZAR, Permissao.LISTA_VISUALIZAR_ATIVAS);
 
             assertThatThrownBy(() -> atribuir.executar(ana.getId(), poderoso.getId()))
                     .isInstanceOf(AcessoNegadoException.class);
@@ -149,16 +157,19 @@ class UsuariosDeAcessoTest {
         }
 
         @Test
-        @DisplayName("recusa mexer em quem tem hoje um perfil acima do alcance de quem atribui (não se rebaixa quem está acima)")
+        @DisplayName(
+                "recusa mexer em quem tem hoje um perfil acima do alcance de quem atribui (não se rebaixa quem está acima)")
         void recusaRebaixarQuemEstaAcima() {
             PerfilAcesso poderoso = umPerfil("Chefia", Permissao.LISTA_ATIVAR);
             Usuario chefe = umUsuario("chefe@pcp.com", poderoso.getId());
-            doAtor = EnumSet.of(Permissao.USUARIO_GERENCIAR, Permissao.DASHBOARD_VISUALIZAR, Permissao.LISTA_VISUALIZAR_ATIVAS);
+            doAtor = EnumSet.of(
+                    Permissao.USUARIO_GERENCIAR, Permissao.DASHBOARD_VISUALIZAR, Permissao.LISTA_VISUALIZAR_ATIVAS);
 
             assertThatThrownBy(() -> atribuir.executar(chefe.getId(), PerfilAcessoRepositoryEmMemoria.ID_VISUALIZADOR))
                     .isInstanceOf(AcessoNegadoException.class);
 
-            assertThat(usuarios.porId(chefe.getId()).orElseThrow().getPerfilId()).isEqualTo(poderoso.getId());
+            assertThat(usuarios.porId(chefe.getId()).orElseThrow().getPerfilId())
+                    .isEqualTo(poderoso.getId());
         }
 
         @Test
@@ -167,7 +178,8 @@ class UsuariosDeAcessoTest {
             Usuario unico = umUsuario("admin@pcp.com", PerfilAcessoRepositoryEmMemoria.ID_ADMINISTRADOR);
 
             assertThatThrownBy(() -> atribuir.executar(unico.getId(), PerfilAcessoRepositoryEmMemoria.ID_VISUALIZADOR))
-                    .isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("último");
+                    .isInstanceOf(RegraDeNegocioException.class)
+                    .hasMessageContaining("último");
 
             assertThat(usuarios.porId(unico.getId()).orElseThrow().getPerfilId())
                     .isEqualTo(PerfilAcessoRepositoryEmMemoria.ID_ADMINISTRADOR);
@@ -199,7 +211,8 @@ class UsuariosDeAcessoTest {
         void inexistentes() {
             Usuario ana = umUsuario("ana@pcp.com", PerfilAcessoRepositoryEmMemoria.ID_VISUALIZADOR);
 
-            assertThatThrownBy(() -> atribuir.executar(UUID.randomUUID(), PerfilAcessoRepositoryEmMemoria.ID_VISUALIZADOR))
+            assertThatThrownBy(
+                            () -> atribuir.executar(UUID.randomUUID(), PerfilAcessoRepositoryEmMemoria.ID_VISUALIZADOR))
                     .isInstanceOf(UsuarioNaoEncontradoException.class);
             assertThatThrownBy(() -> atribuir.executar(ana.getId(), UUID.randomUUID()))
                     .isInstanceOf(PerfilNaoEncontradoException.class);

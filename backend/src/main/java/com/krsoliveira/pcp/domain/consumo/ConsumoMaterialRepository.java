@@ -23,4 +23,10 @@ public interface ConsumoMaterialRepository {
 
     /** Os consumos de várias ordens de uma vez (evita uma consulta por ordem nos relatórios). */
     List<ConsumoMaterial> listarPorOrdensProducao(Collection<UUID> ordemProducaoIds);
+
+    /** Remove a linha de um item não planejado que foi estornado (ADR-0041). */
+    void excluir(UUID id);
+
+    /** Remove o consumo planejado da ordem, para refazê-lo quando a quantidade ou a lista técnica muda. */
+    void excluirDaOrdem(UUID ordemProducaoId);
 }

@@ -8,7 +8,10 @@ describe('useContagemRegressiva', () => {
 
   // Um segundo por vez: o hook reagenda o próximo tick depois de cada atualização, como no uso real.
   const passar = (segundos: number) => {
-    for (let i = 0; i < segundos; i++) act(() => { vi.advanceTimersByTime(1000) })
+    for (let i = 0; i < segundos; i++)
+      act(() => {
+        vi.advanceTimersByTime(1000)
+      })
   }
 
   it('começa parada em zero', () => {

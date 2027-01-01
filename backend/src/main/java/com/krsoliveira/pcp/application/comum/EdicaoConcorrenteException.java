@@ -7,8 +7,9 @@ package com.krsoliveira.pcp.application.comum;
 public class EdicaoConcorrenteException extends ConflitoException {
 
     public EdicaoConcorrenteException(String registro) {
-        super("%s foi alterado por outra pessoa enquanto você editava. Recarregue para ver a versão atual e refaça a alteração."
-                .formatted(registro));
+        super(
+                "%s foi alterado por outra pessoa enquanto você editava. Recarregue para ver a versão atual e refaça a alteração."
+                        .formatted(registro));
     }
 
     /**

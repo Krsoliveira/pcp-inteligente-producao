@@ -1,18 +1,17 @@
 package com.krsoliveira.pcp.infrastructure.persistence;
 
-import jakarta.persistence.LockModeType;
-import org.springframework.data.jpa.repository.Lock;
-import java.util.Optional;
 import com.krsoliveira.pcp.domain.ordem.StatusOrdemProducao;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
-
+import jakarta.persistence.LockModeType;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 /**
  * Repositório Spring Data: as consultas são geradas a partir do nome dos métodos.
@@ -42,6 +41,6 @@ public interface OrdemProducaoSpringDataRepository
             GROUP BY o.centroDeTrabalho
             ORDER BY COUNT(o) DESC, o.centroDeTrabalho
             """)
-    List<Object[]> atrasadasAgrupadasPorCentro(@Param("abertos") Collection<StatusOrdemProducao> abertos,
-                                               @Param("hoje") LocalDate hoje);
+    List<Object[]> atrasadasAgrupadasPorCentro(
+            @Param("abertos") Collection<StatusOrdemProducao> abertos, @Param("hoje") LocalDate hoje);
 }

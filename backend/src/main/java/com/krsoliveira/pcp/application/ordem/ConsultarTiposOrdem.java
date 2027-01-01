@@ -2,8 +2,8 @@ package com.krsoliveira.pcp.application.ordem;
 
 import com.krsoliveira.pcp.domain.ordem.TipoOrdem;
 import com.krsoliveira.pcp.domain.ordem.TipoOrdemRepository;
-
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -21,8 +21,16 @@ public class ConsultarTiposOrdem {
         return tipoOrdemRepository.listarTodos();
     }
 
+    /** Tipos que já têm ordens: neles, a sigla definida não muda mais (ADR-0042). */
+    public Set<UUID> idsComOrdens() {
+        return tipoOrdemRepository.idsComOrdens();
+    }
+
+    public boolean temOrdens(UUID id) {
+        return tipoOrdemRepository.temOrdens(id);
+    }
+
     public TipoOrdem porId(UUID id) {
-        return tipoOrdemRepository.buscarPorId(id)
-                .orElseThrow(() -> new TipoOrdemNaoEncontradoException(id));
+        return tipoOrdemRepository.buscarPorId(id).orElseThrow(() -> new TipoOrdemNaoEncontradoException(id));
     }
 }

@@ -7,7 +7,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -62,7 +61,8 @@ public class NotaFiscalEntradaJpaEntity {
     }
 
     public NotaFiscalEntrada paraDominio() {
-        return NotaFiscalEntrada.reconstituir(id,
+        return NotaFiscalEntrada.reconstituir(
+                id,
                 new OrigemCompra(fornecedor, numero, dataEmissao, dataRecebimento),
                 new Assinatura(criadoPor, criadoEm, atualizadoPor, atualizadoEm));
     }

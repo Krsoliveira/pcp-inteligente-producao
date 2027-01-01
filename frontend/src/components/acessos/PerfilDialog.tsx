@@ -39,8 +39,13 @@ interface PerfilDialogProps {
  * `MATERIAL_VISUALIZAR` elas continuam funcionando, mas só com códigos internos no lugar dos nomes.
  */
 const PRECISAM_DOS_NOMES_DOS_MATERIAIS: Permissao[] = [
-  'LISTA_COMPARAR', 'LISTA_CADASTRAR',
-  'ORDEM_VISUALIZAR', 'ORDEM_CRIAR', 'CONSUMO_VISUALIZAR', 'NOTA_FISCAL_VISUALIZAR', 'NOTA_FISCAL_REGISTRAR',
+  'LISTA_COMPARAR',
+  'LISTA_CADASTRAR',
+  'ORDEM_VISUALIZAR',
+  'ORDEM_CRIAR',
+  'CONSUMO_VISUALIZAR',
+  'NOTA_FISCAL_VISUALIZAR',
+  'NOTA_FISCAL_REGISTRAR',
 ]
 
 /** Agrupa o catálogo por área, mantendo a ordem em que o servidor o devolve. */
@@ -51,7 +56,15 @@ function porArea(catalogo: PermissaoDoCatalogo[]): Array<[string, PermissaoDoCat
 }
 
 /** Cria ou edita um perfil de acesso: nome, descrição e as caixinhas de permissões por área. */
-export function PerfilDialog({ aberto, onFechar, perfil, catalogo, permissoesDoUsuario, podeGerenciar, podeVerHistorico }: PerfilDialogProps) {
+export function PerfilDialog({
+  aberto,
+  onFechar,
+  perfil,
+  catalogo,
+  permissoesDoUsuario,
+  podeGerenciar,
+  podeVerHistorico,
+}: PerfilDialogProps) {
   const queryClient = useQueryClient()
   const [nome, setNome] = useState('')
   const [descricao, setDescricao] = useState('')
@@ -124,38 +137,58 @@ export function PerfilDialog({ aberto, onFechar, perfil, catalogo, permissoesDoU
   const alternarArea = (itens: PermissaoDoCatalogo[], marcar: boolean) =>
     setMarcadas((atual) => {
       const novo = new Set(atual)
-      itens.filter((i) => permissoesDoUsuario.has(i.permissao)).forEach((i) => (marcar ? novo.add(i.permissao) : novo.delete(i.permissao)))
+      itens
+        .filter((i) => permissoesDoUsuario.has(i.permissao))
+        .forEach((i) => (marcar ? novo.add(i.permissao) : novo.delete(i.permissao)))
       return novo
     })
 
   const salvar = () => {
-    if (!nome.trim()) { setErro('Informe o nome do perfil.'); return }
-    if (marcadas.size === 0) { setErro('Marque ao menos uma permissão.'); return }
+    if (!nome.trim()) {
+      setErro('Informe o nome do perfil.')
+      return
+    }
+    if (marcadas.size === 0) {
+      setErro('Marque ao menos uma permissão.')
+      return
+    }
     mutate()
   }
 
-  const faltaConsultarMateriais = !somenteLeitura && !marcadas.has('MATERIAL_VISUALIZAR')
-    && PRECISAM_DOS_NOMES_DOS_MATERIAIS.some((p) => marcadas.has(p))
+  const faltaConsultarMateriais =
+    !somenteLeitura &&
+    !marcadas.has('MATERIAL_VISUALIZAR') &&
+    PRECISAM_DOS_NOMES_DOS_MATERIAIS.some((p) => marcadas.has(p))
 
-  const titulo = !perfil ? 'Novo perfil de acesso' : somenteLeitura ? `Perfil ${perfil.nome}` : `Editar perfil ${perfil.nome}`
+  const titulo = !perfil
+    ? 'Novo perfil de acesso'
+    : somenteLeitura
+      ? `Perfil ${perfil.nome}`
+      : `Editar perfil ${perfil.nome}`
 
   return (
     <Dialog open={aberto} onClose={isPending ? undefined : onFechar} fullWidth maxWidth="md">
       <DialogTitle>{titulo}</DialogTitle>
       <DialogContent dividers>
         {erro && (
-          <Alert severity={conflito ? 'warning' : 'error'} sx={{ mb: 2 }}
-            action={conflito ? (
-              <Button color="inherit" size="small" onClick={carregarVersaoAtual} disabled={recarregando}>
-                {recarregando ? 'Carregando…' : 'Carregar versão atual'}
-              </Button>
-            ) : undefined}>
+          <Alert
+            severity={conflito ? 'warning' : 'error'}
+            sx={{ mb: 2 }}
+            action={
+              conflito ? (
+                <Button color="inherit" size="small" onClick={carregarVersaoAtual} disabled={recarregando}>
+                  {recarregando ? 'Carregando…' : 'Carregar versão atual'}
+                </Button>
+              ) : undefined
+            }
+          >
             {erro}
           </Alert>
         )}
         {deSistemaAdministrador && (
           <Alert severity="info" sx={{ mb: 2 }}>
-            O Administrador é um perfil de sistema: tem todas as permissões, sempre, e não pode ser alterado nem excluído.
+            O Administrador é um perfil de sistema: tem todas as permissões, sempre, e não pode ser alterado nem
+            excluído.
           </Alert>
         )}
         {acimaDoAlcance && (
@@ -177,17 +210,27 @@ export function PerfilDialog({ aberto, onFechar, perfil, catalogo, permissoesDoU
         )}
 
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 2fr' }, gap: 2 }}>
-          <TextField label="Nome *" value={nome} onChange={(e) => setNome(e.target.value)} disabled={somenteLeitura}
-            slotProps={{ htmlInput: { maxLength: 60 } }} />
-          <TextField label="Descrição" value={descricao} onChange={(e) => setDescricao(e.target.value)} disabled={somenteLeitura}
-            slotProps={{ htmlInput: { maxLength: 200 } }} />
+          <TextField
+            label="Nome *"
+            value={nome}
+            onChange={(e) => setNome(e.target.value)}
+            disabled={somenteLeitura}
+            slotProps={{ htmlInput: { maxLength: 60 } }}
+          />
+          <TextField
+            label="Descrição"
+            value={descricao}
+            onChange={(e) => setDescricao(e.target.value)}
+            disabled={somenteLeitura}
+            slotProps={{ htmlInput: { maxLength: 200 } }}
+          />
         </Box>
 
         <Divider sx={{ my: 2.5 }} />
-        <Typography variant="subtitle2" sx={{ mb: 0.5 }}>Permissões</Typography>
-        <Typography
-          variant="caption"
-          sx={{ color: 'text.secondary', display: 'block', mb: 1.5 }}>
+        <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
+          Permissões
+        </Typography>
+        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1.5 }}>
           Marque o que quem tiver este perfil poderá fazer. Você só pode marcar o que você mesmo possui.
         </Typography>
 
@@ -199,7 +242,11 @@ export function PerfilDialog({ aberto, onFechar, perfil, catalogo, permissoesDoU
             return (
               <Box key={area} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, p: 1.5 }}>
                 <FormControlLabel
-                  label={<Typography variant="body2" sx={{ fontWeight: 600 }}>{area}</Typography>}
+                  label={
+                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                      {area}
+                    </Typography>
+                  }
                   control={
                     <Checkbox
                       size="small"
@@ -229,9 +276,13 @@ export function PerfilDialog({ aberto, onFechar, perfil, catalogo, permissoesDoU
                         }
                       />
                     )
-                    return !possui && !somenteLeitura
-                      ? <Tooltip key={item.permissao} title="Você não tem esta permissão, então não pode concedê-la."><span>{caixa}</span></Tooltip>
-                      : caixa
+                    return !possui && !somenteLeitura ? (
+                      <Tooltip key={item.permissao} title="Você não tem esta permissão, então não pode concedê-la.">
+                        <span>{caixa}</span>
+                      </Tooltip>
+                    ) : (
+                      caixa
+                    )
                   })}
                 </Box>
               </Box>
@@ -241,12 +292,18 @@ export function PerfilDialog({ aberto, onFechar, perfil, catalogo, permissoesDoU
 
         {perfil && podeVerHistorico && (
           <Box sx={{ mt: 3 }}>
-            <HistoricoAuditoria tipoEntidade="PERFIL_ACESSO" entidadeId={perfil.id} titulo="Histórico de alterações do perfil" />
+            <HistoricoAuditoria
+              tipoEntidade="PERFIL_ACESSO"
+              entidadeId={perfil.id}
+              titulo="Histórico de alterações do perfil"
+            />
           </Box>
         )}
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 2 }}>
-        <Button onClick={onFechar} disabled={isPending}>{somenteLeitura ? 'Fechar' : 'Cancelar'}</Button>
+        <Button onClick={onFechar} disabled={isPending}>
+          {somenteLeitura ? 'Fechar' : 'Cancelar'}
+        </Button>
         {!somenteLeitura && (
           <Button variant="contained" onClick={salvar} disabled={isPending || recarregando}>
             {isPending ? 'Salvando…' : perfil ? 'Salvar perfil' : 'Criar perfil'}

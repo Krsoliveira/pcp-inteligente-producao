@@ -1,9 +1,8 @@
 package com.krsoliveira.pcp.domain.lista;
 
-import com.krsoliveira.pcp.domain.comum.PrecisaoDeQuantidade;
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import com.krsoliveira.pcp.domain.auditoria.Assinatura;
-
+import com.krsoliveira.pcp.domain.comum.PrecisaoDeQuantidade;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
@@ -39,8 +38,16 @@ public class ListaTecnica {
     private final List<ItemListaTecnica> itens;
     private Assinatura assinatura;
 
-    private ListaTecnica(UUID id, UUID listaId, long numeroLista, UUID materialId, String versao,
-                         BigDecimal quantidadeBase, StatusListaTecnica status, List<ItemListaTecnica> itens, Assinatura assinatura) {
+    private ListaTecnica(
+            UUID id,
+            UUID listaId,
+            long numeroLista,
+            UUID materialId,
+            String versao,
+            BigDecimal quantidadeBase,
+            StatusListaTecnica status,
+            List<ItemListaTecnica> itens,
+            Assinatura assinatura) {
         this.id = id;
         this.listaId = listaId;
         this.numeroLista = numeroLista;
@@ -58,14 +65,19 @@ public class ListaTecnica {
      * Nasce sempre com status EM_REVISAO. A validação de que o material não é MATERIA_PRIMA
      * é responsabilidade do use case, que tem acesso ao repositório de materiais.
      */
-    public static ListaTecnica criar(UUID materialId, long numeroLista, String versao,
-                                     List<ItemListaTecnica> itens, String usuario) {
+    public static ListaTecnica criar(
+            UUID materialId, long numeroLista, String versao, List<ItemListaTecnica> itens, String usuario) {
         return criar(materialId, numeroLista, versao, BigDecimal.ONE, itens, usuario);
     }
 
     /** Primeira versão de um material, dizendo para quantas unidades (ou kg) do material valem os componentes. */
-    public static ListaTecnica criar(UUID materialId, long numeroLista, String versao, BigDecimal quantidadeBase,
-                                     List<ItemListaTecnica> itens, String usuario) {
+    public static ListaTecnica criar(
+            UUID materialId,
+            long numeroLista,
+            String versao,
+            BigDecimal quantidadeBase,
+            List<ItemListaTecnica> itens,
+            String usuario) {
         return criarVersao(materialId, UUID.randomUUID(), numeroLista, versao, quantidadeBase, itens, usuario);
     }
 
@@ -73,14 +85,25 @@ public class ListaTecnica {
      * Fábrica de uma versão (EM_REVISAO) de uma lista que já existe: reaproveita o
      * {@code listaId} e o {@code numeroLista} das demais versões do mesmo material.
      */
-    public static ListaTecnica criarVersao(UUID materialId, UUID listaId, long numeroLista, String versao,
-                                           List<ItemListaTecnica> itens, String usuario) {
+    public static ListaTecnica criarVersao(
+            UUID materialId,
+            UUID listaId,
+            long numeroLista,
+            String versao,
+            List<ItemListaTecnica> itens,
+            String usuario) {
         return criarVersao(materialId, listaId, numeroLista, versao, BigDecimal.ONE, itens, usuario);
     }
 
     /** Versão de uma lista que já existe, com a quantidade base (ADR-0027). */
-    public static ListaTecnica criarVersao(UUID materialId, UUID listaId, long numeroLista, String versao,
-                                           BigDecimal quantidadeBase, List<ItemListaTecnica> itens, String usuario) {
+    public static ListaTecnica criarVersao(
+            UUID materialId,
+            UUID listaId,
+            long numeroLista,
+            String versao,
+            BigDecimal quantidadeBase,
+            List<ItemListaTecnica> itens,
+            String usuario) {
         validarQuantidadeBase(quantidadeBase);
         if (numeroLista <= 0) {
             throw new RegraDeNegocioException("O número da lista técnica deve ser maior que zero.");
@@ -95,28 +118,48 @@ public class ListaTecnica {
             throw new RegraDeNegocioException("A versão da lista técnica é obrigatória.");
         }
         if (itens == null || itens.isEmpty()) {
-            throw new RegraDeNegocioException(
-                    "A lista técnica deve ter ao menos um componente.");
+            throw new RegraDeNegocioException("A lista técnica deve ter ao menos um componente.");
         }
-        return new ListaTecnica(UUID.randomUUID(), listaId, numeroLista, materialId, versao.trim(), quantidadeBase,
-                StatusListaTecnica.EM_REVISAO, itens, Assinatura.nova(usuario));
+        return new ListaTecnica(
+                UUID.randomUUID(),
+                listaId,
+                numeroLista,
+                materialId,
+                versao.trim(),
+                quantidadeBase,
+                StatusListaTecnica.EM_REVISAO,
+                itens,
+                Assinatura.nova(usuario));
     }
 
     /**
      * Reconstrói uma lista EXISTENTE a partir do banco de dados.
      */
-    public static ListaTecnica reconstituir(UUID id, UUID listaId, long numeroLista, UUID materialId, String versao,
-                                            StatusListaTecnica status,
-                                            List<ItemListaTecnica> itens,
-                                            Assinatura assinatura) {
+    public static ListaTecnica reconstituir(
+            UUID id,
+            UUID listaId,
+            long numeroLista,
+            UUID materialId,
+            String versao,
+            StatusListaTecnica status,
+            List<ItemListaTecnica> itens,
+            Assinatura assinatura) {
         return reconstituir(id, listaId, numeroLista, materialId, versao, BigDecimal.ONE, status, itens, assinatura);
     }
 
     /** Reconstrói uma lista existente com a quantidade base gravada. */
-    public static ListaTecnica reconstituir(UUID id, UUID listaId, long numeroLista, UUID materialId, String versao,
-                                            BigDecimal quantidadeBase, StatusListaTecnica status,
-                                            List<ItemListaTecnica> itens, Assinatura assinatura) {
-        return new ListaTecnica(id, listaId, numeroLista, materialId, versao, quantidadeBase, status, itens, assinatura);
+    public static ListaTecnica reconstituir(
+            UUID id,
+            UUID listaId,
+            long numeroLista,
+            UUID materialId,
+            String versao,
+            BigDecimal quantidadeBase,
+            StatusListaTecnica status,
+            List<ItemListaTecnica> itens,
+            Assinatura assinatura) {
+        return new ListaTecnica(
+                id, listaId, numeroLista, materialId, versao, quantidadeBase, status, itens, assinatura);
     }
 
     private static void validarQuantidadeBase(BigDecimal quantidadeBase) {
@@ -171,19 +214,51 @@ public class ListaTecnica {
         return getNumeroFormatado() + " · " + codigoMaterial + " " + versao;
     }
 
-    public UUID getId() { return id; }
-    public UUID getListaId() { return listaId; }
+    public UUID getId() {
+        return id;
+    }
+
+    public UUID getListaId() {
+        return listaId;
+    }
     /** Número legível da lista, igual em todas as versões. */
-    public long getNumeroLista() { return numeroLista; }
+    public long getNumeroLista() {
+        return numeroLista;
+    }
     /** O número no formato de exibição, ex.: {@code LT-0007}. */
-    public String getNumeroFormatado() { return NumeroDaLista.formatar(numeroLista); }
-    public UUID getMaterialId() { return materialId; }
-    public String getVersao() { return versao; }
+    public String getNumeroFormatado() {
+        return NumeroDaLista.formatar(numeroLista);
+    }
+
+    public UUID getMaterialId() {
+        return materialId;
+    }
+
+    public String getVersao() {
+        return versao;
+    }
     /** Para quantas unidades (ou kg) do material produzido valem as quantidades dos componentes. */
-    public BigDecimal getQuantidadeBase() { return quantidadeBase; }
-    public StatusListaTecnica getStatus() { return status; }
-    public List<ItemListaTecnica> getItens() { return Collections.unmodifiableList(itens); }
-    public Assinatura getAssinatura() { return assinatura; }
-    public Instant getCriadaEm() { return assinatura.criadoEm(); }
-    public Instant getAtualizadaEm() { return assinatura.alteradoEm(); }
+    public BigDecimal getQuantidadeBase() {
+        return quantidadeBase;
+    }
+
+    public StatusListaTecnica getStatus() {
+        return status;
+    }
+
+    public List<ItemListaTecnica> getItens() {
+        return Collections.unmodifiableList(itens);
+    }
+
+    public Assinatura getAssinatura() {
+        return assinatura;
+    }
+
+    public Instant getCriadaEm() {
+        return assinatura.criadoEm();
+    }
+
+    public Instant getAtualizadaEm() {
+        return assinatura.alteradoEm();
+    }
 }

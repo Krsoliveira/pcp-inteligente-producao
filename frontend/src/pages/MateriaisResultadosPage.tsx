@@ -28,24 +28,51 @@ export function MateriaisResultadosPage() {
 
   const [busca, setBusca] = useState(buscaAplicada)
   const [tipo, setTipo] = useState<TipoMaterial | 'TODOS'>(tipoAplicado ?? 'TODOS')
-  useSincronizarAoMudar([buscaAplicada, tipoAplicado], () => { setBusca(buscaAplicada); setTipo(tipoAplicado ?? 'TODOS') })
+  useSincronizarAoMudar([buscaAplicada, tipoAplicado], () => {
+    setBusca(buscaAplicada)
+    setTipo(tipoAplicado ?? 'TODOS')
+  })
 
-  const { itens: materiais, total, pagina, tamanho, isLoading, isError, error, isPlaceholderData, falhouSemDados } = usePesquisaPaginada({
+  const {
+    itens: materiais,
+    total,
+    pagina,
+    tamanho,
+    isLoading,
+    isError,
+    error,
+    isPlaceholderData,
+    falhouSemDados,
+  } = usePesquisaPaginada({
     url,
     chave: ['materiais', 'pesquisa', buscaAplicada, tipoAplicado],
-    consultar: ({ pagina, tamanho }) => pesquisarMateriais({ busca: buscaAplicada || undefined, tipo: tipoAplicado, pagina, tamanho }),
+    consultar: ({ pagina, tamanho }) =>
+      pesquisarMateriais({ busca: buscaAplicada || undefined, tipo: tipoAplicado, pagina, tamanho }),
   })
   const tabela = useTabelaInterativa(materiais, colunasDeMateriais)
   const filtrando = buscaAplicada !== '' || tipoAplicado !== undefined
 
-  const pesquisar = () => url.atualizar({ busca: busca.trim(), tipo: tipo === 'TODOS' ? undefined : tipo, pagina: undefined })
-  const limpar = () => { setBusca(''); setTipo('TODOS'); url.atualizar({ busca: undefined, tipo: undefined, pagina: undefined }) }
+  const pesquisar = () =>
+    url.atualizar({ busca: busca.trim(), tipo: tipo === 'TODOS' ? undefined : tipo, pagina: undefined })
+  const limpar = () => {
+    setBusca('')
+    setTipo('TODOS')
+    url.atualizar({ busca: undefined, tipo: undefined, pagina: undefined })
+  }
 
   return (
     <Box>
       <PageHeader
         titulo="Materiais"
-        subtitulo={isLoading ? '…' : falhouSemDados ? undefined : filtrando ? contagem(total, 'material encontrado', 'materiais encontrados') : contagem(total, 'material cadastrado', 'materiais cadastrados')}
+        subtitulo={
+          isLoading
+            ? '…'
+            : falhouSemDados
+              ? undefined
+              : filtrando
+                ? contagem(total, 'material encontrado', 'materiais encontrados')
+                : contagem(total, 'material cadastrado', 'materiais cadastrados')
+        }
         breadcrumbs={[{ label: 'Cadastros' }, { label: 'Materiais', href: '/materiais' }, { label: 'Resultados' }]}
       />
 
@@ -53,7 +80,11 @@ export function MateriaisResultadosPage() {
         <CamposFiltroMateriais busca={busca} onBusca={setBusca} tipo={tipo} onTipo={setTipo} />
       </PainelDeConsulta>
 
-      {isError && <Alert severity="error" sx={{ mb: 2 }}>{mensagemDeErroAoCarregar(error, 'Não foi possível carregar os materiais.')}</Alert>}
+      {isError && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {mensagemDeErroAoCarregar(error, 'Não foi possível carregar os materiais.')}
+        </Alert>
+      )}
 
       {!falhouSemDados && (
         <Card>
@@ -67,7 +98,12 @@ export function MateriaisResultadosPage() {
             />
           ) : (
             <Box sx={{ opacity: isPlaceholderData ? 0.6 : 1, transition: 'opacity 150ms' }}>
-              <ResumoDaTabela exibidas={tabela.linhas.length} naPagina={materiais.length} filtrando={tabela.controle.filtrando} onLimpar={tabela.controle.limparFiltros} />
+              <ResumoDaTabela
+                exibidas={tabela.linhas.length}
+                naPagina={materiais.length}
+                filtrando={tabela.controle.filtrando}
+                onLimpar={tabela.controle.limparFiltros}
+              />
               <MaterialTable materiais={tabela.linhas} controle={tabela.controle} />
               <PaginacaoTabela
                 total={total}

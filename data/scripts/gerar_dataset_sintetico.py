@@ -128,6 +128,16 @@ for _tipo, _prefixo in PREFIXO_CODIGO.items():
     for _seq, _m in enumerate((m for m in MATERIAIS if m.tipo == _tipo), start=1):
         CODIGO[_m.codigo] = f"{_prefixo}{_seq:06d}"
 
+# Estoque mínimo, na unidade do material. Só alguns têm: o campo é opcional. O arame e a gaxeta terminam a simulação com
+# menos que isso de propósito, para o aviso de "abaixo do mínimo" aparecer na demonstração.
+ESTOQUE_MINIMO: dict[str, str] = {
+    "MP-ACO-1045": "300",
+    "MP-CHAPA-3MM": "500",
+    "MP-ARAME-MIG": "50",
+    "MP-TINTA-EPOXI": "80",
+    "MP-GAXETA-NBR": "100",
+}
+
 # BOM: (material, versão, status, [(componente, quantidade por unidade)])
 # A unidade de medida do item é sempre a unidade do componente.
 # Mudança de versão: a v2 entra em vigor em DATA_TROCA_BOM (v1 fica OBSOLETA).
@@ -157,11 +167,11 @@ LISTAS_TECNICAS: list[tuple[str, str, str, list[tuple[str, str]]]] = [
 ]
 DATA_TROCA_BOM = DATA_REFERENCIA - timedelta(days=150)
 
-TIPOS_ORDEM: list[tuple[str, str, str]] = [
-    ("Produção Normal", "Ordem planejada pelo MRP para atender a demanda prevista.", "#1565c0"),
-    ("Reposição de Estoque", "Reposição de semiacabados para o estoque intermediário.", "#2e7d32"),
-    ("Pedido Urgente", "Ordem encaixada fora do plano para atender cliente prioritário.", "#ef6c00"),
-    ("Retrabalho", "Correção de peças reprovadas pela inspeção de qualidade.", "#c62828"),
+TIPOS_ORDEM: list[tuple[str, str, str, str]] = [
+    ("Produção Normal", "Ordem planejada pelo MRP para atender a demanda prevista.", "#1565c0", "PRD"),
+    ("Reposição de Estoque", "Reposição de semiacabados para o estoque intermediário.", "#2e7d32", "REP"),
+    ("Pedido Urgente", "Ordem encaixada fora do plano para atender cliente prioritário.", "#ef6c00", "URG"),
+    ("Retrabalho", "Correção de peças reprovadas pela inspeção de qualidade.", "#c62828", "RET"),
 ]
 
 
@@ -703,9 +713,9 @@ def export_csvs(ordens: list[Ordem], lotes: list[LoteSim], alocacoes: list[dict]
             f"semente={SEMENTE}\n"
         ),
         "materiais.csv": _csv(
-            ["codigo", "descricao", "tipo", "unidade_de_medida"],
-            [[CODIGO[m.codigo], m.descricao, m.tipo, m.unidade] for m in MATERIAIS]),
-        "tipos_ordem.csv": _csv(["nome", "descricao", "cor"], [list(t) for t in TIPOS_ORDEM]),
+            ["codigo", "descricao", "tipo", "unidade_de_medida", "estoque_minimo"],
+            [[CODIGO[m.codigo], m.descricao, m.tipo, m.unidade, ESTOQUE_MINIMO.get(m.codigo, "")] for m in MATERIAIS]),
+        "tipos_ordem.csv": _csv(["nome", "descricao", "cor", "sigla"], [list(t) for t in TIPOS_ORDEM]),
         "listas_tecnicas.csv": _csv(
             ["material_codigo", "versao", "status"],
             [[CODIGO[m], v, s] for m, v, s, _i in LISTAS_TECNICAS]),

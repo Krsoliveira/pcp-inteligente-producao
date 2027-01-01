@@ -1,5 +1,8 @@
 package com.krsoliveira.pcp.application.acesso;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.application.auth.UsuarioRepositoryEmMemoria;
 import com.krsoliveira.pcp.application.comum.EdicaoConcorrenteException;
 import com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria;
@@ -10,18 +13,14 @@ import com.krsoliveira.pcp.domain.acesso.Permissao;
 import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
 import com.krsoliveira.pcp.domain.auditoria.EventoAuditoria;
 import com.krsoliveira.pcp.domain.usuario.Usuario;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
-
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
 
 /**
  * Criar, alterar e excluir perfis de acesso (ADR-0020): a regra "só se concede o que se tem", os
@@ -68,14 +67,15 @@ class PerfisDeAcessoTest {
         void criaDentroDoAlcance() {
             doAtor = EnumSet.of(Permissao.LISTA_COMPARAR, Permissao.LISTA_VISUALIZAR_TODAS, Permissao.PERFIL_GERENCIAR);
 
-            PerfilAcesso criado = criar.executar("Qualidade", "Confere listas",
-                    List.of(Permissao.LISTA_COMPARAR, Permissao.LISTA_VISUALIZAR_TODAS));
+            PerfilAcesso criado = criar.executar(
+                    "Qualidade", "Confere listas", List.of(Permissao.LISTA_COMPARAR, Permissao.LISTA_VISUALIZAR_TODAS));
 
             assertThat(perfis.buscarPorId(criado.getId())).isPresent();
             EventoAuditoria evento = unicoEvento(AcaoAuditoria.CRIADO);
             assertThat(evento.getReferencia()).isEqualTo("Qualidade");
             assertThat(evento.getDetalhes().get("permissoes").toString())
-                    .contains("LISTA_COMPARAR").contains("LISTA_VISUALIZAR_TODAS");
+                    .contains("LISTA_COMPARAR")
+                    .contains("LISTA_VISUALIZAR_TODAS");
         }
 
         @Test
@@ -83,7 +83,8 @@ class PerfisDeAcessoTest {
         void recusaAcimaDoAlcance() {
             doAtor = EnumSet.of(Permissao.ORDEM_VISUALIZAR, Permissao.PERFIL_GERENCIAR);
 
-            assertThatThrownBy(() -> criar.executar("Operação", "", List.of(Permissao.ORDEM_VISUALIZAR, Permissao.LISTA_ATIVAR)))
+            assertThatThrownBy(() ->
+                            criar.executar("Operação", "", List.of(Permissao.ORDEM_VISUALIZAR, Permissao.LISTA_ATIVAR)))
                     .isInstanceOf(AcessoNegadoException.class);
 
             assertThat(perfis.buscarPorNome("Operação")).isEmpty();
@@ -118,11 +119,17 @@ class PerfisDeAcessoTest {
         void alteraERegistra() {
             PerfilAcesso perfil = umPerfil("Operação", Permissao.ORDEM_VISUALIZAR, Permissao.ORDEM_CRIAR);
 
-            atualizar.executar(perfil.getId(), "Operação de chão", "", List.of(Permissao.ORDEM_VISUALIZAR, Permissao.ESTOQUE_VISUALIZAR), null);
+            atualizar.executar(
+                    perfil.getId(),
+                    "Operação de chão",
+                    "",
+                    List.of(Permissao.ORDEM_VISUALIZAR, Permissao.ESTOQUE_VISUALIZAR),
+                    null);
 
             PerfilAcesso salvo = perfis.buscarPorId(perfil.getId()).orElseThrow();
             assertThat(salvo.getNome()).isEqualTo("Operação de chão");
-            assertThat(salvo.permissoesEfetivas()).containsExactlyInAnyOrder(Permissao.ORDEM_VISUALIZAR, Permissao.ESTOQUE_VISUALIZAR);
+            assertThat(salvo.permissoesEfetivas())
+                    .containsExactlyInAnyOrder(Permissao.ORDEM_VISUALIZAR, Permissao.ESTOQUE_VISUALIZAR);
             EventoAuditoria evento = unicoEvento(AcaoAuditoria.ALTERADO);
             assertThat(evento.getDetalhes().get("permissoesAdicionadas")).isEqualTo("ESTOQUE_VISUALIZAR");
             assertThat(evento.getDetalhes().get("permissoesRemovidas")).isEqualTo("ORDEM_CRIAR");
@@ -143,9 +150,14 @@ class PerfisDeAcessoTest {
         @Test
         @DisplayName("o Administrador não pode ser alterado")
         void administradorNaoAltera() {
-            assertThatThrownBy(() -> atualizar.executar(PerfilAcessoRepositoryEmMemoria.ID_ADMINISTRADOR, "Outro", "",
-                    List.of(Permissao.ORDEM_VISUALIZAR), null))
-                    .isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("Administrador");
+            assertThatThrownBy(() -> atualizar.executar(
+                            PerfilAcessoRepositoryEmMemoria.ID_ADMINISTRADOR,
+                            "Outro",
+                            "",
+                            List.of(Permissao.ORDEM_VISUALIZAR),
+                            null))
+                    .isInstanceOf(RegraDeNegocioException.class)
+                    .hasMessageContaining("Administrador");
         }
 
         @Test
@@ -154,10 +166,12 @@ class PerfisDeAcessoTest {
             PerfilAcesso poderoso = umPerfil("Chefia", Permissao.ORDEM_VISUALIZAR, Permissao.LISTA_ATIVAR);
             doAtor = EnumSet.of(Permissao.ORDEM_VISUALIZAR, Permissao.PERFIL_GERENCIAR);
 
-            assertThatThrownBy(() -> atualizar.executar(poderoso.getId(), "Chefia 2", "", List.of(Permissao.ORDEM_VISUALIZAR), null))
+            assertThatThrownBy(() -> atualizar.executar(
+                            poderoso.getId(), "Chefia 2", "", List.of(Permissao.ORDEM_VISUALIZAR), null))
                     .isInstanceOf(AcessoNegadoException.class);
 
-            assertThat(perfis.buscarPorId(poderoso.getId()).orElseThrow().getNome()).isEqualTo("Chefia");
+            assertThat(perfis.buscarPorId(poderoso.getId()).orElseThrow().getNome())
+                    .isEqualTo("Chefia");
         }
 
         @Test
@@ -166,8 +180,12 @@ class PerfisDeAcessoTest {
             PerfilAcesso perfil = umPerfil("Operação", Permissao.ORDEM_VISUALIZAR);
             doAtor = EnumSet.of(Permissao.ORDEM_VISUALIZAR, Permissao.PERFIL_GERENCIAR);
 
-            assertThatThrownBy(() -> atualizar.executar(perfil.getId(), "Operação", "",
-                    List.of(Permissao.ORDEM_VISUALIZAR, Permissao.USUARIO_GERENCIAR), null))
+            assertThatThrownBy(() -> atualizar.executar(
+                            perfil.getId(),
+                            "Operação",
+                            "",
+                            List.of(Permissao.ORDEM_VISUALIZAR, Permissao.USUARIO_GERENCIAR),
+                            null))
                     .isInstanceOf(AcessoNegadoException.class);
 
             assertThat(perfis.buscarPorId(perfil.getId()).orElseThrow().permissoesEfetivas())
@@ -181,7 +199,8 @@ class PerfisDeAcessoTest {
             PerfilAcesso a = umPerfil("Operação", Permissao.ORDEM_VISUALIZAR);
             umPerfil("Qualidade", Permissao.ORDEM_VISUALIZAR);
 
-            assertThatThrownBy(() -> atualizar.executar(a.getId(), "qualidade", "", List.of(Permissao.ORDEM_VISUALIZAR), null))
+            assertThatThrownBy(() ->
+                            atualizar.executar(a.getId(), "qualidade", "", List.of(Permissao.ORDEM_VISUALIZAR), null))
                     .isInstanceOf(PerfilNomeJaUtilizadoException.class);
             atualizar.executar(a.getId(), "OPERAÇÃO", "nova descrição", List.of(Permissao.ORDEM_VISUALIZAR), null);
 
@@ -191,7 +210,8 @@ class PerfisDeAcessoTest {
         @Test
         @DisplayName("perfil inexistente devolve não encontrado")
         void inexistente() {
-            assertThatThrownBy(() -> atualizar.executar(UUID.randomUUID(), "X", "", List.of(Permissao.ORDEM_VISUALIZAR), null))
+            assertThatThrownBy(() ->
+                            atualizar.executar(UUID.randomUUID(), "X", "", List.of(Permissao.ORDEM_VISUALIZAR), null))
                     .isInstanceOf(PerfilNaoEncontradoException.class);
         }
     }
@@ -215,9 +235,11 @@ class PerfisDeAcessoTest {
         @DisplayName("perfis de sistema (Administrador e o padrão do autocadastro) não podem ser excluídos")
         void perfisDeSistema() {
             assertThatThrownBy(() -> excluir.executar(PerfilAcessoRepositoryEmMemoria.ID_ADMINISTRADOR))
-                    .isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("sistema");
+                    .isInstanceOf(RegraDeNegocioException.class)
+                    .hasMessageContaining("sistema");
             assertThatThrownBy(() -> excluir.executar(PerfilAcessoRepositoryEmMemoria.ID_VISUALIZADOR))
-                    .isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("sistema");
+                    .isInstanceOf(RegraDeNegocioException.class)
+                    .hasMessageContaining("sistema");
         }
 
         @Test
@@ -228,7 +250,8 @@ class PerfisDeAcessoTest {
             usuarios.salvar(Usuario.criar("Beto", "beto@pcp", "hash", perfil.getId()));
 
             assertThatThrownBy(() -> excluir.executar(perfil.getId()))
-                    .isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("2 usuários");
+                    .isInstanceOf(RegraDeNegocioException.class)
+                    .hasMessageContaining("2 usuários");
 
             assertThat(perfis.buscarPorId(perfil.getId())).isPresent();
             assertThat(trilha.eventos()).isEmpty();
@@ -248,7 +271,8 @@ class PerfisDeAcessoTest {
         @Test
         @DisplayName("perfil inexistente devolve não encontrado")
         void inexistente() {
-            assertThatThrownBy(() -> excluir.executar(UUID.randomUUID())).isInstanceOf(PerfilNaoEncontradoException.class);
+            assertThatThrownBy(() -> excluir.executar(UUID.randomUUID()))
+                    .isInstanceOf(PerfilNaoEncontradoException.class);
         }
     }
 
@@ -261,7 +285,8 @@ class PerfisDeAcessoTest {
         void versaoAtualAltera() {
             PerfilAcesso perfil = umPerfil("Operação", Permissao.ORDEM_VISUALIZAR);
 
-            PerfilAcesso salvo = atualizar.executar(perfil.getId(), "Operação", "nova", List.of(Permissao.ORDEM_VISUALIZAR), 0L);
+            PerfilAcesso salvo =
+                    atualizar.executar(perfil.getId(), "Operação", "nova", List.of(Permissao.ORDEM_VISUALIZAR), 0L);
 
             assertThat(salvo.getVersao()).isEqualTo(1);
             assertThat(salvo.getDescricao()).isEqualTo("nova");
@@ -274,8 +299,12 @@ class PerfisDeAcessoTest {
             // Ana e Bruno abriram o perfil na versão 0; Ana tirou ORDEM_CRIAR e salvou primeiro.
             atualizar.executar(perfil.getId(), "Operação", "", List.of(Permissao.ORDEM_VISUALIZAR), 0L);
 
-            assertThatThrownBy(() -> atualizar.executar(perfil.getId(), "Operação", "do Bruno",
-                    List.of(Permissao.ORDEM_VISUALIZAR, Permissao.ORDEM_CRIAR), 0L))
+            assertThatThrownBy(() -> atualizar.executar(
+                            perfil.getId(),
+                            "Operação",
+                            "do Bruno",
+                            List.of(Permissao.ORDEM_VISUALIZAR, Permissao.ORDEM_CRIAR),
+                            0L))
                     .isInstanceOf(EdicaoConcorrenteException.class)
                     .hasMessageContaining("\"Operação\" foi alterado por outra pessoa");
 
@@ -292,7 +321,8 @@ class PerfisDeAcessoTest {
             PerfilAcesso perfil = umPerfil("Operação", Permissao.ORDEM_VISUALIZAR);
             atualizar.executar(perfil.getId(), "Operação", "a", List.of(Permissao.ORDEM_VISUALIZAR), null);
 
-            PerfilAcesso salvo = atualizar.executar(perfil.getId(), "Operação", "b", List.of(Permissao.ORDEM_VISUALIZAR), null);
+            PerfilAcesso salvo =
+                    atualizar.executar(perfil.getId(), "Operação", "b", List.of(Permissao.ORDEM_VISUALIZAR), null);
 
             assertThat(salvo.getDescricao()).isEqualTo("b");
             assertThat(salvo.getVersao()).isEqualTo(2);
@@ -302,11 +332,12 @@ class PerfisDeAcessoTest {
         @DisplayName("quem não alcança o perfil recebe 403, não 409, mesmo com versão antiga")
         void autorizacaoAntesDaVersao() {
             PerfilAcesso perfil = umPerfil("Chefia", Permissao.ORDEM_VISUALIZAR, Permissao.LISTA_ATIVAR);
-            atualizar.executar(perfil.getId(), "Chefia", "x", List.of(Permissao.ORDEM_VISUALIZAR, Permissao.LISTA_ATIVAR), 0L);
+            atualizar.executar(
+                    perfil.getId(), "Chefia", "x", List.of(Permissao.ORDEM_VISUALIZAR, Permissao.LISTA_ATIVAR), 0L);
             doAtor = EnumSet.of(Permissao.ORDEM_VISUALIZAR, Permissao.PERFIL_GERENCIAR);
 
-            assertThatThrownBy(() -> atualizar.executar(perfil.getId(), "Chefia", "",
-                    List.of(Permissao.ORDEM_VISUALIZAR), 0L))
+            assertThatThrownBy(() ->
+                            atualizar.executar(perfil.getId(), "Chefia", "", List.of(Permissao.ORDEM_VISUALIZAR), 0L))
                     .isInstanceOf(AcessoNegadoException.class);
         }
     }

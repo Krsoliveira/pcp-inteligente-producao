@@ -1,6 +1,5 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
-import org.springframework.security.access.prepost.PreAuthorize;
 import com.krsoliveira.pcp.application.dashboard.ConsultarAtrasosPorCentro;
 import com.krsoliveira.pcp.application.dashboard.ConsultarEntregasPorMes;
 import com.krsoliveira.pcp.application.dashboard.ConsultarResumoProducao;
@@ -9,14 +8,14 @@ import com.krsoliveira.pcp.infrastructure.web.dto.EntregasDoMesResponse;
 import com.krsoliveira.pcp.infrastructure.web.dto.ResumoProducaoResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.List;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.time.LocalDate;
-import java.util.List;
-import java.time.Clock;
 
 /** Totais do painel principal, calculados no banco. */
 @RestController
@@ -30,10 +29,11 @@ public class DashboardController {
     private final ConsultarAtrasosPorCentro consultarAtrasosPorCentro;
     private final Clock relogio;
 
-    public DashboardController(ConsultarResumoProducao consultarResumoProducao,
-                               ConsultarEntregasPorMes consultarEntregasPorMes,
-                               ConsultarAtrasosPorCentro consultarAtrasosPorCentro,
-                               Clock relogio) {
+    public DashboardController(
+            ConsultarResumoProducao consultarResumoProducao,
+            ConsultarEntregasPorMes consultarEntregasPorMes,
+            ConsultarAtrasosPorCentro consultarAtrasosPorCentro,
+            Clock relogio) {
         this.consultarResumoProducao = consultarResumoProducao;
         this.consultarEntregasPorMes = consultarEntregasPorMes;
         this.consultarAtrasosPorCentro = consultarAtrasosPorCentro;
@@ -41,7 +41,8 @@ public class DashboardController {
     }
 
     @GetMapping("/resumo")
-    @Operation(summary = "Resumo da produção",
+    @Operation(
+            summary = "Resumo da produção",
             description = "Total de ordens, ordens por status, ordens atrasadas e lotes disponíveis. "
                     + "Substitui baixar todas as ordens e lotes só para contá-los.")
     public ResumoProducaoResponse resumo() {
@@ -49,7 +50,8 @@ public class DashboardController {
     }
 
     @GetMapping("/entregas-por-mes")
-    @Operation(summary = "Entregas por mês do fim planejado",
+    @Operation(
+            summary = "Entregas por mês do fim planejado",
             description = "Para cada mês (do mais antigo ao atual, inclusive os sem ordens): concluídas no prazo, "
                     + "concluídas com atraso, abertas atrasadas e abertas no prazo. Canceladas ficam de fora. "
                     + "\"No prazo\" usa o instante em que o sistema registrou a conclusão, não a data de fabricação do lote. "
@@ -61,7 +63,8 @@ public class DashboardController {
     }
 
     @GetMapping("/atrasos-por-centro")
-    @Operation(summary = "Ordens atrasadas por centro de trabalho",
+    @Operation(
+            summary = "Ordens atrasadas por centro de trabalho",
             description = "Só centros com ordens abertas depois do fim planejado, do que tem mais atrasadas para o que "
                     + "tem menos, com há quantos dias a mais antiga está atrasada.")
     public List<AtrasoDoCentroResponse> atrasosPorCentro() {

@@ -1,0 +1,7 @@
+# Commits só de formatação: o git blame os ignora e mostra quem escreveu a linha de verdade (ADR-0052).
+# O GitHub lê este arquivo sozinho. No clone: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Prettier no frontend (PR 374)
+6431bf7f6224f6bc84360b02e926996b4050d355
+# Palantir no backend (PR 375)
+4227db912cd11bd1a3233a136aec3068d4d1dc4b

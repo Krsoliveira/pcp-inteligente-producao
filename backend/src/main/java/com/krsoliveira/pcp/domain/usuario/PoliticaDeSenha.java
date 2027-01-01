@@ -1,7 +1,6 @@
 package com.krsoliveira.pcp.domain.usuario;
 
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
-
 import java.nio.charset.StandardCharsets;
 
 /**

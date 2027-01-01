@@ -2,8 +2,8 @@
 # no mesmo endereço público (sem CORS entre domínios).
 # Gerar localmente: docker build -t pcp-frontend ./frontend
 
-# Mesma versão do Node do CI.
-FROM node:22-alpine AS build
+# Mesma versão do Node do CI (ci.yml), que reprova se as duas ficarem diferentes.
+FROM node:26-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -13,9 +13,12 @@ RUN npm run build
 # Nginx sem root (usuário nginx, porta acima de 1024), na variante slim: 21 pacotes do sistema em vez de 71, com o
 # que este frontend usa (modelos com envsubst, resolvedor local e realip). Os pacotes são atualizados na geração da
 # imagem para não esperar a base ser republicada com as correções de segurança.
-FROM nginxinc/nginx-unprivileged:1.29-alpine-slim
+FROM nginxinc/nginx-unprivileged:1.31-alpine-slim
 USER root
 RUN apk upgrade --no-cache
+# O padrão (auto) abre um processo por núcleo do servidor, e não do contêiner: eram 32 numa máquina de 1 vCPU.
+RUN sed -i 's/^worker_processes .*/worker_processes 2;/' /etc/nginx/nginx.conf \
+    && grep -qx 'worker_processes 2;' /etc/nginx/nginx.conf
 USER 101
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY nginx/cabecalhos-de-seguranca.conf /etc/nginx/snippets/cabecalhos-de-seguranca.conf

@@ -1,0 +1,48 @@
+# DAST ativo (ADR-0040): o ZAP ataca a API em ambiente descartável dentro do runner. Nunca aponta para staging ou produção.
+# Rodar à mão antes de cada release (docs/runbook.md).
+name: DAST ativo
+
+on:
+  schedule:
+    - cron: '0 7 * * 3'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dast-ativo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dast-ativo:
+    name: DAST ativo (ZAP)
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: read
+      security-events: write # enviar o SARIF ao Code Scanning
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Só restaura o ~/.m2; quem salva é o job backend do ci.yml.
+      - name: Cache do Maven
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-v3-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: |
+            maven-v3-
+            maven-
+      - name: Construir as imagens
+        run: |
+          bash .github/scripts/construir-imagem-backend.sh pcp-backend:ci "$HOME/.m2"
+          docker build -t pcp-frontend:ci frontend
+      - name: Atacar a API
+        run: bash .github/scripts/dast.sh ativo relatorios-dast
+      # Repositório público: o detalhe vai só para o Code Scanning, que exige escrita no repositório. Sem artefato.
+      - name: Enviar os alertas ao Code Scanning
+        if: always() && hashFiles('relatorios-dast/dast.sarif') != ''
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: relatorios-dast/dast.sarif
+          category: dast-ativo

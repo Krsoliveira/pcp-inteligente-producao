@@ -6,7 +6,7 @@ import com.krsoliveira.pcp.application.dashboard.AtrasoDoCentro;
 public record AtrasoDoCentroResponse(String centroDeTrabalho, long ordensAtrasadas, long diasDeAtrasoDaMaisAntiga) {
 
     public static AtrasoDoCentroResponse de(AtrasoDoCentro atraso) {
-        return new AtrasoDoCentroResponse(atraso.centroDeTrabalho(), atraso.ordensAtrasadas(),
-                atraso.diasDeAtrasoDaMaisAntiga());
+        return new AtrasoDoCentroResponse(
+                atraso.centroDeTrabalho(), atraso.ordensAtrasadas(), atraso.diasDeAtrasoDaMaisAntiga());
     }
 }

@@ -1,14 +1,12 @@
 package com.krsoliveira.pcp.application.lista;
 
-import com.krsoliveira.pcp.domain.lista.ListaTecnica;
-import com.krsoliveira.pcp.domain.lista.ListaTecnicaRepository;
-
-import java.util.HashMap;
 import com.krsoliveira.pcp.domain.auditoria.Pagina;
 import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
 import com.krsoliveira.pcp.domain.lista.FiltroListasTecnicas;
-
+import com.krsoliveira.pcp.domain.lista.ListaTecnica;
+import com.krsoliveira.pcp.domain.lista.ListaTecnicaRepository;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -60,8 +58,8 @@ public class ListaTecnicaRepositoryEmMemoria implements ListaTecnicaRepository {
     @Override
     public boolean existeVersaoParaMaterial(UUID materialId, String versao) {
         return dados.values().stream()
-                .anyMatch(l -> materialId.equals(l.getMaterialId())
-                        && l.getVersao().equals(versao));
+                .anyMatch(l ->
+                        materialId.equals(l.getMaterialId()) && l.getVersao().equals(versao));
     }
 
     @Override
@@ -69,7 +67,9 @@ public class ListaTecnicaRepositoryEmMemoria implements ListaTecnicaRepository {
         List<ListaTecnica> filtradas = listarTodas().stream()
                 .filter(l -> filtro.materialId() == null || l.getMaterialId().equals(filtro.materialId()))
                 .filter(l -> filtro.status() == null || l.getStatus() == filtro.status())
-                .sorted(Comparator.comparing(ListaTecnica::getCriadaEm).thenComparing(ListaTecnica::getVersao).reversed())
+                .sorted(Comparator.comparing(ListaTecnica::getCriadaEm)
+                        .thenComparing(ListaTecnica::getVersao)
+                        .reversed())
                 .toList();
         int de = (int) Math.min(pedido.deslocamento(), filtradas.size());
         int ate = Math.min(de + pedido.tamanho(), filtradas.size());

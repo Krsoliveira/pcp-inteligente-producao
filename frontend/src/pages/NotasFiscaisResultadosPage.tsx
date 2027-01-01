@@ -30,17 +30,34 @@ export function NotasFiscaisResultadosPage() {
 
   const [de, setDe] = useState(deAplicado)
   const [ate, setAte] = useState(ateAplicado)
-  useSincronizarAoMudar([deAplicado, ateAplicado], () => { setDe(deAplicado); setAte(ateAplicado) })
+  useSincronizarAoMudar([deAplicado, ateAplicado], () => {
+    setDe(deAplicado)
+    setAte(ateAplicado)
+  })
 
   const { data: materiais = [] } = useQuery({ queryKey: ['materiais'], queryFn: listarMateriais })
   const materialPorId = new Map(materiais.map((m) => [m.id, m]))
 
-  const { itens: notas, total, pagina, tamanho, isLoading, isError, error, isPlaceholderData, falhouSemDados } = usePesquisaPaginada({
+  const {
+    itens: notas,
+    total,
+    pagina,
+    tamanho,
+    isLoading,
+    isError,
+    error,
+    isPlaceholderData,
+    falhouSemDados,
+  } = usePesquisaPaginada({
     url,
     chave: ['notas-fiscais', 'pesquisa', deAplicado, ateAplicado],
-    consultar: ({ pagina, tamanho }) => pesquisarNotasFiscais({
-      de: deAplicado || undefined, ate: ateAplicado || undefined, pagina, tamanho,
-    }),
+    consultar: ({ pagina, tamanho }) =>
+      pesquisarNotasFiscais({
+        de: deAplicado || undefined,
+        ate: ateAplicado || undefined,
+        pagina,
+        tamanho,
+      }),
     habilitada: periodoValido,
   })
   const tabela = useTabelaInterativa(notas, colunasDeNotas(materialPorId))
@@ -51,7 +68,8 @@ export function NotasFiscaisResultadosPage() {
     url.atualizar({ de, ate, pagina: undefined })
   }
   const limpar = () => {
-    setDe(''); setAte('')
+    setDe('')
+    setAte('')
     url.atualizar({ de: undefined, ate: undefined, pagina: undefined })
   }
 
@@ -59,16 +77,36 @@ export function NotasFiscaisResultadosPage() {
     <Box>
       <PageHeader
         titulo="Entrada de notas"
-        subtitulo={isLoading ? '…' : falhouSemDados ? undefined : filtrando ? contagem(total, 'nota fiscal encontrada', 'notas fiscais encontradas') : contagem(total, 'nota fiscal registrada', 'notas fiscais registradas')}
-        breadcrumbs={[{ label: 'Suprimentos' }, { label: 'Entrada de notas', href: '/notas-fiscais' }, { label: 'Resultados' }]}
+        subtitulo={
+          isLoading
+            ? '…'
+            : falhouSemDados
+              ? undefined
+              : filtrando
+                ? contagem(total, 'nota fiscal encontrada', 'notas fiscais encontradas')
+                : contagem(total, 'nota fiscal registrada', 'notas fiscais registradas')
+        }
+        breadcrumbs={[
+          { label: 'Suprimentos' },
+          { label: 'Entrada de notas', href: '/notas-fiscais' },
+          { label: 'Resultados' },
+        ]}
       />
 
       <PainelDeConsulta onPesquisar={pesquisar} onLimpar={limpar}>
         <CamposFiltroNotas de={de} onDe={setDe} ate={ate} onAte={setAte} />
       </PainelDeConsulta>
 
-      {!periodoValido && <Alert severity="warning" sx={{ mb: 2 }}>O fim do período não pode ser anterior ao início.</Alert>}
-      {isError && <Alert severity="error" sx={{ mb: 2 }}>{mensagemDeErroAoCarregar(error, 'Não foi possível carregar as notas fiscais.')}</Alert>}
+      {!periodoValido && (
+        <Alert severity="warning" sx={{ mb: 2 }}>
+          O fim do período não pode ser anterior ao início.
+        </Alert>
+      )}
+      {isError && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {mensagemDeErroAoCarregar(error, 'Não foi possível carregar as notas fiscais.')}
+        </Alert>
+      )}
 
       {!falhouSemDados && (
         <Card>
@@ -82,7 +120,12 @@ export function NotasFiscaisResultadosPage() {
             />
           ) : (
             <Box sx={{ opacity: isPlaceholderData ? 0.6 : 1, transition: 'opacity 150ms' }}>
-              <ResumoDaTabela exibidas={tabela.linhas.length} naPagina={notas.length} filtrando={tabela.controle.filtrando} onLimpar={tabela.controle.limparFiltros} />
+              <ResumoDaTabela
+                exibidas={tabela.linhas.length}
+                naPagina={notas.length}
+                filtrando={tabela.controle.filtrando}
+                onLimpar={tabela.controle.limparFiltros}
+              />
               <NotaFiscalTable notas={tabela.linhas} materialPorId={materialPorId} controle={tabela.controle} />
               <PaginacaoTabela
                 total={total}

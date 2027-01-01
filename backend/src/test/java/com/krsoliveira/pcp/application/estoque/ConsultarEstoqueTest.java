@@ -1,25 +1,61 @@
 package com.krsoliveira.pcp.application.estoque;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.krsoliveira.pcp.application.material.MaterialNaoEncontradoException;
 import com.krsoliveira.pcp.application.material.MaterialRepositoryEmMemoria;
+import com.krsoliveira.pcp.domain.auditoria.Pagina;
 import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
+import com.krsoliveira.pcp.domain.estoque.ConsultaEstoque;
 import com.krsoliveira.pcp.domain.estoque.FiltroEstoque;
 import com.krsoliveira.pcp.domain.estoque.PosicaoEstoque;
+import com.krsoliveira.pcp.domain.estoque.ResumoEstoque;
 import com.krsoliveira.pcp.domain.material.FiltroMateriais;
 import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.domain.material.TipoMaterial;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class ConsultarEstoqueTest {
 
     private static final LocalDate HOJE = LocalDate.of(2026, 10, 3);
+    private static final FiltroEstoque FILTRO = new FiltroEstoque(new FiltroMateriais("aço", null), true, false);
+
+    /** Posições já calculadas: a conta, o filtro e a ordem são do banco e estão em EstoqueEmSqlTest. */
+    private record PosicoesProntas(List<PosicaoEstoque> todas) implements ConsultaEstoque {
+
+        @Override
+        public List<PosicaoEstoque> posicoes(LocalDate hoje) {
+            assertThat(hoje).isEqualTo(HOJE);
+            return todas;
+        }
+
+        @Override
+        public PosicaoEstoque posicaoDe(UUID materialId, LocalDate hoje) {
+            return posicoes(hoje).stream()
+                    .filter(p -> p.materialId().equals(materialId))
+                    .findFirst()
+                    .orElseGet(() -> PosicaoEstoque.vazia(materialId));
+        }
+
+        @Override
+        public Pagina<PosicaoEstoque> pesquisar(FiltroEstoque filtro, PedidoDePagina pedido, LocalDate hoje) {
+            assertThat(filtro).isEqualTo(FILTRO);
+            return new Pagina<>(posicoes(hoje), pedido.pagina(), pedido.tamanho(), 42);
+        }
+
+        @Override
+        public ResumoEstoque resumo(LocalDate hoje, LocalDate limiteDeVencimento) {
+            assertThat(limiteDeVencimento).isEqualTo(hoje.plusDays(30));
+            return new ResumoEstoque(posicoes(hoje).size(), 1, 2, 3);
+        }
+    }
 
     @Test
     @DisplayName("lista todos os materiais por código; sem lote, a posição vem zerada")
@@ -29,13 +65,10 @@ class ConsultarEstoqueTest {
         Material viga = Material.criar("103000001", "Viga", TipoMaterial.PRODUTO_ACABADO, "un", "t");
         materiais.salvar(aco);
         materiais.salvar(viga);
-        var posicaoAco = new PosicaoEstoque(aco.getId(), new BigDecimal("120"), 2, BigDecimal.ONE,
-                HOJE.plusDays(30), null);
+        var posicaoAco =
+                new PosicaoEstoque(aco.getId(), new BigDecimal("120"), 2, BigDecimal.ONE, HOJE.plusDays(30), null, 2);
 
-        var estoque = new ConsultarEstoque(hoje -> {
-            assertThat(hoje).isEqualTo(HOJE);
-            return List.of(posicaoAco);
-        }, materiais).executar(HOJE);
+        var estoque = new ConsultarEstoque(new PosicoesProntas(List.of(posicaoAco)), materiais).executar(HOJE);
 
         assertThat(estoque).extracting(i -> i.material().getCodigo()).containsExactly("103000001", "110000001");
         assertThat(estoque.get(0).posicao()).isEqualTo(PosicaoEstoque.vazia(viga.getId()));
@@ -58,76 +91,57 @@ class ConsultarEstoqueTest {
         viga = Material.criar("103000001", "Viga", TipoMaterial.PRODUTO_ACABADO, "un", "t");
         List.of(aco, cobre, zinco, viga).forEach(materiais::salvar);
         var posicoes = List.of(
-                new PosicaoEstoque(aco.getId(), new BigDecimal("50"), 1, BigDecimal.ZERO, HOJE.plusDays(10),
-                        Instant.parse("2026-10-02T10:00:00Z")),
-                new PosicaoEstoque(cobre.getId(), BigDecimal.ZERO, 0, new BigDecimal("5"), null,
-                        Instant.parse("2026-09-01T10:00:00Z")));
-        return new ConsultarEstoque(hoje -> posicoes, materiais);
+                new PosicaoEstoque(
+                        aco.getId(),
+                        new BigDecimal("50"),
+                        1,
+                        BigDecimal.ZERO,
+                        HOJE.plusDays(10),
+                        Instant.parse("2026-10-02T10:00:00Z"),
+                        1),
+                new PosicaoEstoque(
+                        cobre.getId(),
+                        BigDecimal.ZERO,
+                        0,
+                        new BigDecimal("5"),
+                        null,
+                        Instant.parse("2026-09-01T10:00:00Z"),
+                        1));
+        return new ConsultarEstoque(new PosicoesProntas(posicoes), materiais);
     }
 
     @Test
-    @DisplayName("pesquisa: entrada mais recente primeiro; quem nunca teve entrada vem por último, por código")
-    void pesquisaOrdenaPelaUltimaEntrada() {
-        var pagina = estoqueDeExemplo().pesquisar(FiltroEstoque.semFiltro(), PedidoDePagina.de(0, 25), HOJE);
-
-        assertThat(pagina.itens()).extracting(i -> i.material().getCodigo())
-                .containsExactly("110000001", "110000002", "103000001", "110000003");
-        assertThat(pagina.total()).isEqualTo(4);
-    }
-
-    @Test
-    @DisplayName("pesquisa: pagina o resultado já filtrado")
-    void pesquisaPagina() {
+    @DisplayName("um material só: a mesma posição da lista; sem lote vem zerada; inexistente é recusado")
+    void umMaterial() {
         var consulta = estoqueDeExemplo();
 
-        var segunda = consulta.pesquisar(FiltroEstoque.semFiltro(), PedidoDePagina.de(1, 3), HOJE);
-
-        assertThat(segunda.itens()).extracting(i -> i.material().getCodigo()).containsExactly("110000003");
-        assertThat(segunda.total()).isEqualTo(4);
-        assertThat(segunda.totalPaginas()).isEqualTo(2);
+        assertThat(consulta.porMaterial(aco.getId(), HOJE))
+                .isEqualTo(consulta.executar(HOJE).stream()
+                        .filter(i -> i.material().equals(aco))
+                        .findFirst()
+                        .orElseThrow());
+        assertThat(consulta.porMaterial(viga.getId(), HOJE).posicao()).isEqualTo(PosicaoEstoque.vazia(viga.getId()));
+        assertThatThrownBy(() -> consulta.porMaterial(UUID.randomUUID(), HOJE))
+                .isInstanceOf(MaterialNaoEncontradoException.class);
     }
 
     @Test
-    @DisplayName("pesquisa: filtra por busca, tipo e só com saldo")
-    void pesquisaFiltra() {
-        var consulta = estoqueDeExemplo();
+    @DisplayName("pesquisa: junta o material a cada posição, na ordem e com o total que o banco devolveu")
+    void pesquisaJuntaOMaterial() {
+        var pagina = estoqueDeExemplo().pesquisar(FILTRO, PedidoDePagina.de(2, 25), HOJE);
 
-        var porTipo = consulta.pesquisar(new FiltroEstoque(new FiltroMateriais(null, TipoMaterial.PRODUTO_ACABADO), false),
-                PedidoDePagina.de(0, 25), HOJE);
-        var porBusca = consulta.pesquisar(new FiltroEstoque(new FiltroMateriais("110.000.002", null), false),
-                PedidoDePagina.de(0, 25), HOJE);
-        var comSaldo = consulta.pesquisar(new FiltroEstoque(FiltroMateriais.semFiltro(), true),
-                PedidoDePagina.de(0, 25), HOJE);
-
-        assertThat(porTipo.itens()).extracting(i -> i.material().getDescricao()).containsExactly("Viga");
-        assertThat(porBusca.itens()).extracting(i -> i.material().getDescricao()).containsExactly("Cobre");
-        assertThat(comSaldo.itens()).extracting(i -> i.material().getDescricao()).containsExactly("Aço inox");
+        assertThat(pagina.itens()).extracting(i -> i.material().getCodigo()).containsExactly("110000001", "110000002");
+        assertThat(pagina.itens())
+                .allSatisfy(i -> assertThat(i.posicao().materialId())
+                        .isEqualTo(i.material().getId()));
+        assertThat(pagina)
+                .extracting(Pagina::pagina, Pagina::tamanho, Pagina::total)
+                .containsExactly(2, 25, 42L);
     }
 
     @Test
-    @DisplayName("resumo: conta materiais, os que vencem em até 30 dias e as matérias-primas sem saldo")
+    @DisplayName("resumo: o alerta de vencimento vai até o 30º dia")
     void resumoDosAlertas() {
-        var resumo = estoqueDeExemplo().resumo(HOJE);
-
-        assertThat(resumo.totalMateriais()).isEqualTo(4);
-        assertThat(resumo.materiaisVencendo()).isEqualTo(1);
-        assertThat(resumo.materiasPrimasSemSaldo()).isEqualTo(2);
-    }
-
-    @Test
-    @DisplayName("resumo: vencimento exatamente em 30 dias ainda entra no alerta; em 31 não")
-    void resumoLimiteDeVencimento() {
-        var materiaisLimite = new MaterialRepositoryEmMemoria();
-        Material a = Material.criar("110000001", "A", TipoMaterial.MATERIA_PRIMA, "kg", "t");
-        Material b = Material.criar("110000002", "B", TipoMaterial.MATERIA_PRIMA, "kg", "t");
-        materiaisLimite.salvar(a);
-        materiaisLimite.salvar(b);
-        var posicoes = List.of(
-                new PosicaoEstoque(a.getId(), BigDecimal.ONE, 1, BigDecimal.ZERO, HOJE.plusDays(30), null),
-                new PosicaoEstoque(b.getId(), BigDecimal.ONE, 1, BigDecimal.ZERO, HOJE.plusDays(31), null));
-
-        var resumo = new ConsultarEstoque(hoje -> posicoes, materiaisLimite).resumo(HOJE);
-
-        assertThat(resumo.materiaisVencendo()).isEqualTo(1);
+        assertThat(estoqueDeExemplo().resumo(HOJE)).isEqualTo(new ResumoEstoque(2, 1, 2, 3));
     }
 }

@@ -60,9 +60,7 @@ export function AuthLayout({ titulo, children, rodape }: AuthLayoutProps) {
         </Card>
 
         {rodape && (
-          <Typography
-            variant="body2"
-            sx={{ color: 'text.secondary', display: 'block', textAlign: 'center', mt: 3 }}>
+          <Typography variant="body2" sx={{ color: 'text.secondary', display: 'block', textAlign: 'center', mt: 3 }}>
             {rodape}
           </Typography>
         )}

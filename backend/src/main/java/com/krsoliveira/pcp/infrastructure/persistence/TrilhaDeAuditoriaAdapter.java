@@ -6,14 +6,13 @@ import com.krsoliveira.pcp.domain.auditoria.OrdemDosEventos;
 import com.krsoliveira.pcp.domain.auditoria.Pagina;
 import com.krsoliveira.pcp.domain.auditoria.TrilhaDeAuditoria;
 import jakarta.persistence.criteria.Predicate;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Component;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /** Adaptador JPA da trilha de auditoria: só inserção e consulta. */
 @Component
@@ -27,7 +26,8 @@ public class TrilhaDeAuditoriaAdapter implements TrilhaDeAuditoria {
 
     @Override
     public void registrar(List<EventoAuditoria> eventos) {
-        springData.saveAll(eventos.stream().map(EventoAuditoriaJpaEntity::deDominio).toList());
+        springData.saveAll(
+                eventos.stream().map(EventoAuditoriaJpaEntity::deDominio).toList());
     }
 
     @Override
@@ -38,8 +38,11 @@ public class TrilhaDeAuditoriaAdapter implements TrilhaDeAuditoria {
                 : Sort.by(Sort.Order.desc("ocorridoEm"), Sort.Order.desc("id"));
         PageRequest paginacao = PesquisaJpa.pagina(pagina, tamanho, ordenacao);
         Page<EventoAuditoriaJpaEntity> resultado = springData.findAll(especificacao(filtro), paginacao);
-        return new Pagina<>(resultado.map(EventoAuditoriaJpaEntity::paraDominio).getContent(),
-                pagina, tamanho, resultado.getTotalElements());
+        return new Pagina<>(
+                resultado.map(EventoAuditoriaJpaEntity::paraDominio).getContent(),
+                pagina,
+                tamanho,
+                resultado.getTotalElements());
     }
 
     /** Monta apenas as condições informadas — filtros nulos são ignorados. */
@@ -49,7 +52,8 @@ public class TrilhaDeAuditoriaAdapter implements TrilhaDeAuditoria {
             if (f.tipoEntidade() != null) condicoes.add(cb.equal(raiz.get("tipoEntidade"), f.tipoEntidade()));
             if (f.entidadeId() != null) condicoes.add(cb.equal(raiz.get("entidadeId"), f.entidadeId()));
             if (f.usuario() != null && !f.usuario().isBlank()) {
-                condicoes.add(cb.equal(cb.lower(raiz.get("usuario")), f.usuario().trim().toLowerCase()));
+                condicoes.add(cb.equal(
+                        cb.lower(raiz.get("usuario")), f.usuario().trim().toLowerCase()));
             }
             if (f.acao() != null) condicoes.add(cb.equal(raiz.get("acao"), f.acao()));
             if (f.de() != null) condicoes.add(cb.greaterThanOrEqualTo(raiz.get("ocorridoEm"), f.de()));

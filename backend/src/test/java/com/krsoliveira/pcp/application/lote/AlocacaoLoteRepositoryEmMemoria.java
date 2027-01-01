@@ -2,7 +2,6 @@ package com.krsoliveira.pcp.application.lote;
 
 import com.krsoliveira.pcp.domain.lote.AlocacaoLote;
 import com.krsoliveira.pcp.domain.lote.AlocacaoLoteRepository;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -20,16 +19,25 @@ public class AlocacaoLoteRepositoryEmMemoria implements AlocacaoLoteRepository {
 
     @Override
     public List<AlocacaoLote> listarPorConsumos(Collection<UUID> consumoMaterialIds) {
-        return dados.stream().filter(a -> consumoMaterialIds.contains(a.getConsumoMaterialId())).toList();
+        return dados.stream()
+                .filter(a -> consumoMaterialIds.contains(a.getConsumoMaterialId()))
+                .toList();
     }
 
     @Override
     public List<AlocacaoLote> listarPorLote(UUID loteId) {
-        return dados.stream().filter(a -> a.getLoteId().equals(loteId))
-                .sorted(Comparator.comparing(AlocacaoLote::getCriadoEm).reversed()).toList();
+        return dados.stream()
+                .filter(a -> a.getLoteId().equals(loteId))
+                .sorted(Comparator.comparing(AlocacaoLote::getCriadoEm).reversed())
+                .toList();
     }
 
     public List<AlocacaoLote> todas() {
         return List.copyOf(dados);
+    }
+
+    @Override
+    public void excluirPorConsumo(UUID consumoMaterialId) {
+        dados.removeIf(a -> a.getConsumoMaterialId().equals(consumoMaterialId));
     }
 }

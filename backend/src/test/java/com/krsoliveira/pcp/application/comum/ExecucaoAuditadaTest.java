@@ -1,17 +1,16 @@
 package com.krsoliveira.pcp.application.comum;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
 import com.krsoliveira.pcp.domain.auditoria.TipoEntidade;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class ExecucaoAuditadaTest {
 
@@ -23,7 +22,11 @@ class ExecucaoAuditadaTest {
         UUID id = UUID.randomUUID();
 
         String resultado = trilha.execucao().executar(ctx -> {
-            ctx.registrar(TipoEntidade.MATERIAL, id, "MAT-1", AcaoAuditoria.CRIADO,
+            ctx.registrar(
+                    TipoEntidade.MATERIAL,
+                    id,
+                    "MAT-1",
+                    AcaoAuditoria.CRIADO,
                     Detalhes.com("codigo", "MAT-1").e("ignorado", null));
             return "ok";
         });
@@ -40,10 +43,11 @@ class ExecucaoAuditadaTest {
     @DisplayName("falha na operação: nenhum evento é gravado")
     void falhaNaoGravaEventos() {
         assertThatThrownBy(() -> trilha.execucao().executar(ctx -> {
-            ctx.registrar(TipoEntidade.MATERIAL, UUID.randomUUID(), "MAT-1", AcaoAuditoria.CRIADO,
-                    Detalhes.vazio());
-            throw new IllegalStateException("falhou");
-        })).hasMessage("falhou");
+                    ctx.registrar(
+                            TipoEntidade.MATERIAL, UUID.randomUUID(), "MAT-1", AcaoAuditoria.CRIADO, Detalhes.vazio());
+                    throw new IllegalStateException("falhou");
+                }))
+                .hasMessage("falhou");
 
         assertThat(trilha.eventos()).isEmpty();
     }
@@ -83,12 +87,17 @@ class ExecucaoAuditadaTest {
     @DisplayName("executarComo usa o responsável explícito em vez do usuário logado")
     void responsavelExplicito() {
         trilha.execucao().executarComo("sistema:teste", ctx -> {
-            ctx.registrar(TipoEntidade.USUARIO, UUID.randomUUID(), "x@pcp", AcaoAuditoria.USUARIO_REGISTRADO,
+            ctx.registrar(
+                    TipoEntidade.USUARIO,
+                    UUID.randomUUID(),
+                    "x@pcp",
+                    AcaoAuditoria.USUARIO_REGISTRADO,
                     Detalhes.vazio());
             return null;
         });
 
-        assertThat(trilha.eventos()).singleElement()
+        assertThat(trilha.eventos())
+                .singleElement()
                 .satisfies(e -> assertThat(e.getUsuario()).isEqualTo("sistema:teste"));
     }
 
@@ -100,7 +109,8 @@ class ExecucaoAuditadaTest {
                 .e("quantidade", new java.math.BigDecimal("10.5000"))
                 .mapa();
 
-        assertThat(mapa).containsEntry("status", java.util.Map.of("de", "CRIADO", "para", "ALTERADO"))
+        assertThat(mapa)
+                .containsEntry("status", java.util.Map.of("de", "CRIADO", "para", "ALTERADO"))
                 .containsEntry("quantidade", "10.5");
     }
 }

@@ -8,7 +8,6 @@ import com.krsoliveira.pcp.domain.lista.FiltroListasTecnicas;
 import com.krsoliveira.pcp.domain.lista.ListaTecnica;
 import com.krsoliveira.pcp.domain.lista.ListaTecnicaRepository;
 import com.krsoliveira.pcp.domain.lista.StatusListaTecnica;
-
 import java.util.List;
 import java.util.UUID;
 
@@ -23,19 +22,23 @@ public class ConsultarListaTecnica {
     private final ListaTecnicaRepository listaTecnicaRepository;
     private final PermissoesDoUsuarioAtual permissoesAtuais;
 
-    public ConsultarListaTecnica(ListaTecnicaRepository listaTecnicaRepository, PermissoesDoUsuarioAtual permissoesAtuais) {
+    public ConsultarListaTecnica(
+            ListaTecnicaRepository listaTecnicaRepository, PermissoesDoUsuarioAtual permissoesAtuais) {
         this.listaTecnicaRepository = listaTecnicaRepository;
         this.permissoesAtuais = permissoesAtuais;
     }
 
     public ListaTecnica buscarPorId(UUID id) {
-        return listaTecnicaRepository.buscarPorId(id)
+        return listaTecnicaRepository
+                .buscarPorId(id)
                 .filter(this::visivel)
                 .orElseThrow(() -> new ListaTecnicaNaoEncontradaException(id));
     }
 
     public List<ListaTecnica> listarTodas() {
-        return listaTecnicaRepository.listarTodas().stream().filter(this::visivel).toList();
+        return listaTecnicaRepository.listarTodas().stream()
+                .filter(this::visivel)
+                .toList();
     }
 
     public Pagina<ListaTecnica> pesquisar(FiltroListasTecnicas filtro, PedidoDePagina pedido) {
@@ -50,7 +53,9 @@ public class ConsultarListaTecnica {
     }
 
     public List<ListaTecnica> listarPorMaterial(UUID materialId) {
-        return listaTecnicaRepository.listarPorMaterial(materialId).stream().filter(this::visivel).toList();
+        return listaTecnicaRepository.listarPorMaterial(materialId).stream()
+                .filter(this::visivel)
+                .toList();
     }
 
     private boolean veTodas() {

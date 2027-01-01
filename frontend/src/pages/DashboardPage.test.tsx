@@ -3,7 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { consultarAtrasosPorCentro, consultarEntregasPorMes, consultarResumoProducao } from '../api/dashboard'
 import { pesquisarOrdens } from '../api/ordens'
-import { ordem, pagina } from '../test/fabricas'
+import { pesquisarLotes } from '../api/lotes'
+import { consultarConsumoDeOrdens } from '../api/relatorios'
+import { pagina } from '../test/fabricas'
 import { renderizarTela } from '../test/renderizar'
 import type { AtrasoDoCentro, EntregasDoMes, Permissao, ResumoProducao } from '../types'
 import { DashboardPage, aderenciaAoPrazo } from './DashboardPage'
@@ -17,11 +19,19 @@ vi.mock('../api/ordens', async (importarOriginal) => ({
   ...(await importarOriginal<typeof import('../api/ordens')>()),
   pesquisarOrdens: vi.fn(),
 }))
+vi.mock('../api/lotes', () => ({ pesquisarLotes: vi.fn() }))
+vi.mock('../api/relatorios', () => ({ consultarConsumoDeOrdens: vi.fn() }))
 
 type OpcaoDoGrafico = { legend?: unknown; xAxis: { data?: string[] }; yAxis: { data?: string[] } }
 // O ECharts desenha em canvas, que o jsdom não tem: um botão por barra (ou por mês) faz o papel do clique no gráfico.
 vi.mock('echarts-for-react', () => ({
-  default: ({ option, onEvents }: { option: OpcaoDoGrafico; onEvents?: { click: (e: { dataIndex: number }) => void } }) => {
+  default: ({
+    option,
+    onEvents,
+  }: {
+    option: OpcaoDoGrafico
+    onEvents?: { click: (e: { dataIndex: number }) => void }
+  }) => {
     const rotulos = option.yAxis.data ?? option.xAxis.data ?? []
     const id = option.legend ? 'entregas' : rotulos.includes('Planejada') ? 'fila' : 'atrasos'
     return (
@@ -41,8 +51,14 @@ const RESUMO: ResumoProducao = {
   lotesDisponiveis: 180,
 }
 
-const mes = (anoMes: string, extras: Partial<EntregasDoMes> = {}): EntregasDoMes =>
-  ({ mes: anoMes, noPrazo: 0, comAtraso: 0, abertasAtrasadas: 0, abertasNoPrazo: 0, ...extras })
+const mes = (anoMes: string, extras: Partial<EntregasDoMes> = {}): EntregasDoMes => ({
+  mes: anoMes,
+  noPrazo: 0,
+  comAtraso: 0,
+  abertasAtrasadas: 0,
+  abertasNoPrazo: 0,
+  ...extras,
+})
 
 const ENTREGAS: EntregasDoMes[] = [
   mes('2026-08', { noPrazo: 6, comAtraso: 2 }),
@@ -82,7 +98,9 @@ describe('DashboardPage', () => {
     vi.mocked(consultarResumoProducao).mockReset().mockResolvedValue(RESUMO)
     vi.mocked(consultarEntregasPorMes).mockReset().mockResolvedValue(ENTREGAS)
     vi.mocked(consultarAtrasosPorCentro).mockReset().mockResolvedValue(ATRASOS)
-    vi.mocked(pesquisarOrdens).mockReset().mockResolvedValue(pagina([ordem({ id: '1', codigo: 'OP-2026-0001' })]))
+    vi.mocked(pesquisarOrdens).mockReset().mockResolvedValue(pagina([]))
+    vi.mocked(pesquisarLotes).mockReset().mockResolvedValue(pagina([]))
+    vi.mocked(consultarConsumoDeOrdens).mockReset().mockResolvedValue({ de: '', ate: '', totalDeOrdens: 0, linhas: [] })
   })
 
   it('mostra os totais do servidor', async () => {
@@ -106,6 +124,13 @@ describe('DashboardPage', () => {
     expect(cartao('Lotes disponíveis')).toHaveAttribute('href', '/estoque')
   })
 
+  it('mostra o painel de atenção no lugar das ordens recentes', async () => {
+    montar()
+
+    expect(await screen.findByRole('heading', { name: 'Precisa de atenção' })).toBeInTheDocument()
+    expect(screen.queryByText('Ordens recentes')).not.toBeInTheDocument()
+  })
+
   it('clicar em Atrasadas abre a tela de ordens com o filtro na URL', async () => {
     montar()
 
@@ -118,9 +143,15 @@ describe('DashboardPage', () => {
     it('cada gráfico diz em texto o que mostra', async () => {
       montar()
 
-      expect(await screen.findByRole('img', { name: 'Fila de produção: Planejada 52, Liberada 3, Em produção 18.' })).toBeInTheDocument()
+      expect(
+        await screen.findByRole('img', { name: 'Fila de produção: Planejada 52, Liberada 3, Em produção 18.' }),
+      ).toBeInTheDocument()
       expect(await screen.findByRole('img', { name: /^Entregas por mês: ago\/26:/ })).toBeInTheDocument()
-      expect(await screen.findByRole('img', { name: /^Atrasos por centro de trabalho: Usinagem CNC 12, Soldagem MIG\/TIG 3\.$/ })).toBeInTheDocument()
+      expect(
+        await screen.findByRole('img', {
+          name: /^Atrasos por centro de trabalho: Usinagem CNC 12, Soldagem MIG\/TIG 3\.$/,
+        }),
+      ).toBeInTheDocument()
     })
 
     it('os números do gráfico abrem numa tabela, e cada linha leva à mesma lista que a barra', async () => {
@@ -130,7 +161,10 @@ describe('DashboardPage', () => {
       const botao = screen.getByRole('button', { name: 'Ver os números de Fila de produção' })
       expect(botao).toHaveAttribute('aria-expanded', 'false')
       await userEvent.click(botao)
-      expect(screen.getByRole('button', { name: 'Ocultar os números de Fila de produção' })).toHaveAttribute('aria-expanded', 'true')
+      expect(screen.getByRole('button', { name: 'Ocultar os números de Fila de produção' })).toHaveAttribute(
+        'aria-expanded',
+        'true',
+      )
 
       const tabela = screen.getByRole('table', { name: 'Fila de produção' })
       expect(within(tabela).getByRole('row', { name: /Planejada 52/ })).toBeInTheDocument()
@@ -155,8 +189,11 @@ describe('DashboardPage', () => {
     montar()
     const grafico = await screen.findByTestId('grafico-fila')
 
-    expect(within(grafico).getAllByRole('button').map((b) => b.textContent))
-      .toEqual(['barra Planejada', 'barra Liberada', 'barra Em produção']) // sem concluídas nem canceladas
+    expect(
+      within(grafico)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['barra Planejada', 'barra Liberada', 'barra Em produção']) // sem concluídas nem canceladas
     expect(screen.getByText(/^73 ordens abertas/)).toBeInTheDocument()
     expect(screen.getByText(/772 ordens encerradas/)).toBeInTheDocument()
 
@@ -171,8 +208,11 @@ describe('DashboardPage', () => {
       const grafico = await screen.findByTestId('grafico-entregas')
 
       expect(consultarEntregasPorMes).toHaveBeenCalledWith(12)
-      expect(within(grafico).getAllByRole('button').map((b) => b.textContent))
-        .toEqual(['barra ago/26', 'barra set/26', 'barra out/26'])
+      expect(
+        within(grafico)
+          .getAllByRole('button')
+          .map((b) => b.textContent),
+      ).toEqual(['barra ago/26', 'barra set/26', 'barra out/26'])
     })
 
     it('a aderência ao prazo usa as concluídas do período e diz de quantas', async () => {
@@ -222,8 +262,11 @@ describe('DashboardPage', () => {
       montar()
       const grafico = await screen.findByTestId('grafico-atrasos')
 
-      expect(within(grafico).getAllByRole('button').map((b) => b.textContent))
-        .toEqual(['barra Usinagem CNC', 'barra Soldagem MIG/TIG'])
+      expect(
+        within(grafico)
+          .getAllByRole('button')
+          .map((b) => b.textContent),
+      ).toEqual(['barra Usinagem CNC', 'barra Soldagem MIG/TIG'])
 
       await userEvent.click(within(grafico).getByRole('button', { name: 'barra Usinagem CNC' }))
 
@@ -246,7 +289,9 @@ describe('DashboardPage', () => {
     expect(screen.queryByRole('link', { name: /^Atrasadas/ })).not.toBeInTheDocument()
     expect(screen.getByText('34')).toBeInTheDocument()
     expect(cartao('Lotes disponíveis')).toHaveAttribute('href', '/estoque') // esse o perfil pode abrir
-    await userEvent.click(within(await screen.findByTestId('grafico-fila')).getByRole('button', { name: 'barra Liberada' }))
+    await userEvent.click(
+      within(await screen.findByTestId('grafico-fila')).getByRole('button', { name: 'barra Liberada' }),
+    )
     await userEvent.click(screen.getByRole('button', { name: 'barra set/26' }))
     await userEvent.click(screen.getByRole('button', { name: 'barra Usinagem CNC' }))
     expect(screen.getByTestId('rota')).toHaveTextContent('/dashboard')
@@ -268,7 +313,8 @@ describe('DashboardPage', () => {
 
   it('sem ordens abertas o gráfico da fila explica em vez de desenhar barras vazias', async () => {
     vi.mocked(consultarResumoProducao).mockResolvedValue({
-      ...RESUMO, ordensPorStatus: { PLANEJADA: 0, LIBERADA: 0, EM_PRODUCAO: 0, CONCLUIDA: 10, CANCELADA: 0 },
+      ...RESUMO,
+      ordensPorStatus: { PLANEJADA: 0, LIBERADA: 0, EM_PRODUCAO: 0, CONCLUIDA: 10, CANCELADA: 0 },
     })
     montar()
 

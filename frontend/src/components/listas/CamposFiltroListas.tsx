@@ -12,7 +12,9 @@ const STATUS_OPCOES: Array<{ label: string; value: StatusListaTecnica | 'TODOS' 
 ]
 
 /** Status aceitos na URL; qualquer outro valor é ignorado. */
-export const STATUS_LISTA_VALIDOS = STATUS_OPCOES.map((o) => o.value).filter((v): v is StatusListaTecnica => v !== 'TODOS')
+export const STATUS_LISTA_VALIDOS = STATUS_OPCOES.map((o) => o.value).filter(
+  (v): v is StatusListaTecnica => v !== 'TODOS',
+)
 
 export const nomeDoMaterial = (m: Material) => `${formatarCodigoMaterial(m.codigo)} — ${m.descricao}`
 
@@ -36,11 +38,21 @@ export function CamposFiltroListas({ materiais, materialId, onMaterial, status, 
         isOptionEqualToValue={(a, b) => a.id === b.id}
         noOptionsText="Nenhum material encontrado"
         sx={{ flex: 1, minWidth: 300 }}
-        renderInput={(parametros) => <TextField {...parametros} label="Material" placeholder="Digite o código ou a descrição" />}
+        renderInput={(parametros) => (
+          <TextField {...parametros} label="Material" placeholder="Digite o código ou a descrição" />
+        )}
       />
-      <TextField select label="Status" value={status} onChange={(e) => onStatus(e.target.value as StatusListaTecnica | 'TODOS')} sx={{ minWidth: 200 }}>
+      <TextField
+        select
+        label="Status"
+        value={status}
+        onChange={(e) => onStatus(e.target.value as StatusListaTecnica | 'TODOS')}
+        sx={{ minWidth: 200 }}
+      >
         {STATUS_OPCOES.map((op) => (
-          <MenuItem key={op.value} value={op.value}>{op.label}</MenuItem>
+          <MenuItem key={op.value} value={op.value}>
+            {op.label}
+          </MenuItem>
         ))}
       </TextField>
     </>

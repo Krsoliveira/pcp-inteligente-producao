@@ -1,5 +1,11 @@
 package com.krsoliveira.pcp;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.krsoliveira.pcp.infrastructure.security.JwtService;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.MethodOrderer;
@@ -9,21 +15,12 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-
-import java.util.List;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import org.springframework.security.core.userdetails.User;
-import com.krsoliveira.pcp.infrastructure.security.JwtService;
 
 /**
  * Teste de integração de ponta a ponta: sobe a aplicação inteira e um
@@ -41,26 +38,27 @@ import com.krsoliveira.pcp.infrastructure.security.JwtService;
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
-                "app.admin.nome=Administrador de Teste",
-                "app.admin.email=admin@pcp.com",
-                "app.admin.senha=Senha@123"
+            "app.admin.nome=Administrador de Teste",
+            "app.admin.email=admin@pcp.com",
+            "app.admin.senha=Senha@123"
         })
 @BancoDeTesteIsolado
+@ComFornecedoresDeTeste
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@AutoConfigureTestRestTemplate
+@ComApiDeTeste
 class OrdemProducaoApiTest {
 
     @Autowired
-    private TestRestTemplate rest;
+    private ApiDeTeste rest;
 
     @Autowired
     private JwtService jwtService;
 
-    private static final String BASE_ORDENS     = "/api/v1/ordens-producao";
-    private static final String BASE_MATERIAIS   = "/api/v1/materiais";
-    private static final String BASE_LISTAS      = "/api/v1/listas-tecnicas";
-    private static final String BASE_NOTAS       = "/api/v1/notas-fiscais";
+    private static final String BASE_ORDENS = "/api/v1/ordens-producao";
+    private static final String BASE_MATERIAIS = "/api/v1/materiais";
+    private static final String BASE_LISTAS = "/api/v1/listas-tecnicas";
+    private static final String BASE_NOTAS = "/api/v1/notas-fiscais";
 
     private String jwtToken;
     private String idCriado;
@@ -74,45 +72,52 @@ class OrdemProducaoApiTest {
         // 1. Registrar e autenticar usuário
 
         ResponseEntity<Map> login = rest.postForEntity(
-                "/api/v1/auth/login",
-                jsonSemAuth(Map.of("email", "admin@pcp.com", "senha", "Senha@123")),
-                Map.class);
+                "/api/v1/auth/login", jsonSemAuth(Map.of("email", "admin@pcp.com", "senha", "Senha@123")), Map.class);
         assertThat(login.getStatusCode()).isEqualTo(HttpStatus.OK);
         jwtToken = (String) login.getBody().get("token");
         assertThat(jwtToken).isNotBlank();
 
         // 2. Criar matéria-prima (componente da BOM)
-        ResponseEntity<Void> respMp = rest.postForEntity(BASE_MATERIAIS, json(Map.of(
-                "descricao", "Aço estrutural",
-                "tipo", "MATERIA_PRIMA",
-                "unidadeDeMedida", "kg")), Void.class);
+        ResponseEntity<Void> respMp = rest.postForEntity(
+                BASE_MATERIAIS,
+                json(Map.of(
+                        "descricao", "Aço estrutural",
+                        "tipo", "MATERIA_PRIMA",
+                        "unidadeDeMedida", "kg")),
+                Void.class);
         assertThat(respMp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         String mpId = extrairIdDaLocation(respMp);
         materiaPrimaId = mpId;
 
         // 3. Criar produto acabado (o que será produzido)
-        ResponseEntity<Void> respPa = rest.postForEntity(BASE_MATERIAIS, json(Map.of(
-                "descricao", "Viga metálica 6m",
-                "tipo", "PRODUTO_ACABADO",
-                "unidadeDeMedida", "un")), Void.class);
+        ResponseEntity<Void> respPa = rest.postForEntity(
+                BASE_MATERIAIS,
+                json(Map.of(
+                        "descricao", "Viga metálica 6m",
+                        "tipo", "PRODUTO_ACABADO",
+                        "unidadeDeMedida", "un")),
+                Void.class);
         assertThat(respPa.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         materialId = extrairIdDaLocation(respPa);
 
         // 4. Criar lista técnica para o produto acabado
-        ResponseEntity<Void> respLista = rest.postForEntity(BASE_LISTAS, json(Map.of(
-                "materialId", materialId,
-                "versao", "v1",
-                "itens", List.of(Map.of(
-                        "materialComponenteId", mpId,
-                        "quantidadePlanejada", 50.0,
-                        "unidadeDeMedida", "kg")))), Void.class);
+        ResponseEntity<Void> respLista = rest.postForEntity(
+                BASE_LISTAS,
+                json(Map.of(
+                        "materialId",
+                        materialId,
+                        "versao",
+                        "v1",
+                        "itens",
+                        List.of(Map.of(
+                                "materialComponenteId", mpId, "quantidadePlanejada", 50.0, "unidadeDeMedida", "kg")))),
+                Void.class);
         assertThat(respLista.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         listaTecnicaId = extrairIdDaLocation(respLista);
 
         // 5. Ativar a lista técnica
-        ResponseEntity<Void> respAtivar = rest.exchange(
-                BASE_LISTAS + "/" + listaTecnicaId + "/ativar",
-                HttpMethod.PATCH, json(null), Void.class);
+        ResponseEntity<Void> respAtivar =
+                rest.exchange(BASE_LISTAS + "/" + listaTecnicaId + "/ativar", HttpMethod.PATCH, json(null), Void.class);
         assertThat(respAtivar.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
     }
 
@@ -138,13 +143,20 @@ class OrdemProducaoApiTest {
 
     private Map<String, Object> ordemValida(String codigo) {
         return Map.of(
-                "codigo", codigo,
-                "materialId", materialId,
-                "listaTecnicaId", listaTecnicaId,
-                "centroDeTrabalho", "Usinagem CNC",
-                "quantidade", 100,
-                "inicioPlanejado", "2026-08-10",
-                "fimPlanejado", "2026-08-20");
+                "codigo",
+                codigo,
+                "materialId",
+                materialId,
+                "listaTecnicaId",
+                listaTecnicaId,
+                "centroDeTrabalho",
+                "Usinagem CNC",
+                "quantidade",
+                100,
+                "inicioPlanejado",
+                "2026-08-10",
+                "fimPlanejado",
+                "2026-08-20");
     }
 
     @Test
@@ -152,8 +164,7 @@ class OrdemProducaoApiTest {
     @DisplayName("POST cria ordem e devolve 201 com Location")
     @SuppressWarnings("unchecked")
     void criaOrdem() {
-        ResponseEntity<Map> resposta = rest.postForEntity(
-                BASE_ORDENS, json(ordemValida("OP-0001")), Map.class);
+        ResponseEntity<Map> resposta = rest.postForEntity(BASE_ORDENS, json(ordemValida("OP-0001")), Map.class);
 
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(resposta.getHeaders().getLocation()).isNotNull();
@@ -169,8 +180,8 @@ class OrdemProducaoApiTest {
     @DisplayName("GET por id devolve a ordem criada")
     @SuppressWarnings("unchecked")
     void buscaPorId() {
-        ResponseEntity<Map> resposta = rest.exchange(
-                BASE_ORDENS + "/" + idCriado, HttpMethod.GET, json(null), Map.class);
+        ResponseEntity<Map> resposta =
+                rest.exchange(BASE_ORDENS + "/" + idCriado, HttpMethod.GET, json(null), Map.class);
 
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(resposta.getBody().get("codigo")).isEqualTo("OP-0001");
@@ -180,8 +191,7 @@ class OrdemProducaoApiTest {
     @Order(3)
     @DisplayName("POST com código duplicado devolve 409")
     void rejeitaCodigoDuplicado() {
-        ResponseEntity<Map> resposta = rest.postForEntity(
-                BASE_ORDENS, json(ordemValida("OP-0001")), Map.class);
+        ResponseEntity<Map> resposta = rest.postForEntity(BASE_ORDENS, json(ordemValida("OP-0001")), Map.class);
 
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
     }
@@ -193,7 +203,9 @@ class OrdemProducaoApiTest {
     void avancaStatus() {
         ResponseEntity<Map> resposta = rest.exchange(
                 BASE_ORDENS + "/" + idCriado + "/status",
-                HttpMethod.PATCH, json(Map.of("status", "LIBERADA")), Map.class);
+                HttpMethod.PATCH,
+                json(Map.of("status", "LIBERADA")),
+                Map.class);
 
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(resposta.getBody().get("status")).isEqualTo("LIBERADA");
@@ -206,7 +218,9 @@ class OrdemProducaoApiTest {
         // Ordem está LIBERADA; concluir sem passar por EM_PRODUCAO é proibido.
         ResponseEntity<Map> resposta = rest.exchange(
                 BASE_ORDENS + "/" + idCriado + "/status",
-                HttpMethod.PATCH, json(Map.of("status", "CONCLUIDA")), Map.class);
+                HttpMethod.PATCH,
+                json(Map.of("status", "CONCLUIDA")),
+                Map.class);
 
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
     }
@@ -218,12 +232,14 @@ class OrdemProducaoApiTest {
     void rejeitaCorpoInvalido() {
         Map<String, Object> corpoInvalido = Map.of("centroDeTrabalho", "CNC", "quantidade", -5);
 
-        ResponseEntity<Map> resposta = rest.postForEntity(
-                BASE_ORDENS, json(corpoInvalido), Map.class);
+        ResponseEntity<Map> resposta = rest.postForEntity(BASE_ORDENS, json(corpoInvalido), Map.class);
 
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         Map<String, Object> erros = (Map<String, Object>) resposta.getBody().get("erros");
-        assertThat(erros).containsKeys("codigo", "quantidade");
+        assertThat(erros)
+                .containsKeys("materialId", "quantidade")
+                .as("código é opcional: sem ele, é gerado (ADR-0042)")
+                .doesNotContainKey("codigo");
     }
 
     @Test
@@ -240,9 +256,7 @@ class OrdemProducaoApiTest {
     @DisplayName("Login com credenciais erradas devolve 401")
     void loginComSenhaErradaDevolve401() {
         ResponseEntity<Map> resposta = rest.postForEntity(
-                "/api/v1/auth/login",
-                jsonSemAuth(Map.of("email", "admin@pcp.com", "senha", "senhaErrada")),
-                Map.class);
+                "/api/v1/auth/login", jsonSemAuth(Map.of("email", "admin@pcp.com", "senha", "senhaErrada")), Map.class);
 
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
@@ -270,7 +284,8 @@ class OrdemProducaoApiTest {
         assertThat(nota.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(nota.getHeaders().getLocation()).isNotNull();
         assertThat(nota.getBody().get("quantidadeItens")).isEqualTo(1);
-        List<Map<String, Object>> itens = (List<Map<String, Object>>) nota.getBody().get("itens");
+        List<Map<String, Object>> itens =
+                (List<Map<String, Object>>) nota.getBody().get("itens");
         assertThat(itens).singleElement().satisfies(item -> {
             assertThat(item.get("numeroLote")).isEqualTo("LOTE-A1");
             assertThat(item.get("notaFiscalId")).isEqualTo(nota.getBody().get("id"));
@@ -278,13 +293,16 @@ class OrdemProducaoApiTest {
 
         ResponseEntity<List> estoque = rest.exchange("/api/v1/estoque", HttpMethod.GET, json(null), List.class);
         assertThat(estoque.getStatusCode()).isEqualTo(HttpStatus.OK);
-        Map<String, Object> posicao = ((List<Map<String, Object>>) estoque.getBody()).stream()
-                .filter(p -> materiaPrimaId.equals(p.get("materialId"))).findFirst().orElseThrow();
+        Map<String, Object> posicao = ((List<Map<String, Object>>) estoque.getBody())
+                .stream()
+                        .filter(p -> materiaPrimaId.equals(p.get("materialId")))
+                        .findFirst()
+                        .orElseThrow();
         assertThat(((Number) posicao.get("saldoDisponivel")).doubleValue()).isEqualTo(250.0);
         assertThat(posicao.get("lotesDisponiveis")).isEqualTo(1);
 
-        ResponseEntity<List> lotes = rest.exchange("/api/v1/lotes?materialId=" + materiaPrimaId, HttpMethod.GET,
-                json(null), List.class);
+        ResponseEntity<List> lotes =
+                rest.exchange("/api/v1/lotes?materialId=" + materiaPrimaId, HttpMethod.GET, json(null), List.class);
         assertThat(lotes.getBody()).hasSize(1);
 
         ResponseEntity<List> notas = rest.exchange(BASE_NOTAS, HttpMethod.GET, json(null), List.class);
@@ -296,8 +314,15 @@ class OrdemProducaoApiTest {
     @DisplayName("a mesma nota pode trazer o mesmo material em lotes diferentes")
     @SuppressWarnings("unchecked")
     void mesmoMaterialEmLotesDiferentesNaNota() {
-        Map<String, Object> item = Map.of("materialId", materiaPrimaId, "quantidade", 10,
-                "dataFabricacao", "2026-08-15", "dataValidade", "2031-08-15");
+        Map<String, Object> item = Map.of(
+                "materialId",
+                materiaPrimaId,
+                "quantidade",
+                10,
+                "dataFabricacao",
+                "2026-08-15",
+                "dataValidade",
+                "2031-08-15");
         Map<String, Object> corpo = new java.util.HashMap<>(notaFiscal("NF-910", "X"));
         Map<String, Object> lote1 = new java.util.HashMap<>(item);
         lote1.put("numeroLote", "C-1");
@@ -315,8 +340,7 @@ class OrdemProducaoApiTest {
     @Order(22)
     @DisplayName("nota fiscal repetida do mesmo fornecedor devolve 409")
     void notaFiscalRepetidaDevolve409() {
-        ResponseEntity<Map> resposta = rest.postForEntity(BASE_NOTAS, json(notaFiscal("NF-900", "LOTE-B1")),
-                Map.class);
+        ResponseEntity<Map> resposta = rest.postForEntity(BASE_NOTAS, json(notaFiscal("NF-900", "LOTE-B1")), Map.class);
 
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
     }
@@ -325,8 +349,7 @@ class OrdemProducaoApiTest {
     @Order(23)
     @DisplayName("lote do fornecedor já recebido devolve 409")
     void loteRepetidoDevolve409() {
-        ResponseEntity<Map> resposta = rest.postForEntity(BASE_NOTAS, json(notaFiscal("NF-901", "LOTE-A1")),
-                Map.class);
+        ResponseEntity<Map> resposta = rest.postForEntity(BASE_NOTAS, json(notaFiscal("NF-901", "LOTE-A1")), Map.class);
 
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
     }
@@ -349,12 +372,18 @@ class OrdemProducaoApiTest {
                 "numero", numero,
                 "dataEmissao", "2026-09-01",
                 "dataRecebimento", "2026-09-02",
-                "itens", List.of(Map.of(
-                        "materialId", materiaPrimaId,
-                        "quantidade", 250,
-                        "numeroLote", numeroLote,
-                        "dataFabricacao", "2026-08-15",
-                        "dataValidade", "2031-08-15")));
+                "itens",
+                        List.of(Map.of(
+                                "materialId",
+                                materiaPrimaId,
+                                "quantidade",
+                                250,
+                                "numeroLote",
+                                numeroLote,
+                                "dataFabricacao",
+                                "2026-08-15",
+                                "dataValidade",
+                                "2031-08-15")));
     }
 
     @Test
@@ -362,13 +391,12 @@ class OrdemProducaoApiTest {
     @DisplayName("token válido de usuário que não existe mais retorna 401, não 500")
     void tokenDeUsuarioInexistenteRetorna401() {
         // Situação real: o banco foi recriado e o navegador ainda guarda o token antigo.
-        String tokenOrfao = jwtService.gerarToken(
-                User.withUsername("removido@pcp.com").password("x").build());
+        String tokenOrfao = jwtService.gerarToken("removido@pcp.com", UUID.randomUUID());
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth(tokenOrfao);
 
-        ResponseEntity<String> resposta = rest.exchange(BASE_ORDENS, HttpMethod.GET,
-                new HttpEntity<>(headers), String.class);
+        ResponseEntity<String> resposta =
+                rest.exchange(BASE_ORDENS, HttpMethod.GET, new HttpEntity<>(headers), String.class);
 
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }

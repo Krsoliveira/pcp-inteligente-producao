@@ -52,20 +52,22 @@ export function EntregasPorMesChart({ entregas = [], acaoDoCabecalho, onSelecion
   return (
     <Card sx={{ height: '100%' }}>
       <CardContent sx={{ p: 3, height: '100%' }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 2, flexWrap: 'wrap' }}>
+        <Box
+          sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 2, flexWrap: 'wrap' }}
+        >
           <Box>
-            <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>Entregas por mês</Typography>
-            <Typography
-              variant="caption"
-              sx={{ color: 'text.secondary', display: 'block', mb: 1 }}>
-              Ordens pelo mês do fim planejado, sem as canceladas{onSelecionarMes ? ' · clique num mês para ver as ordens' : ''}
+            <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+              Entregas por mês
+            </Typography>
+            <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1 }}>
+              Ordens pelo mês do fim planejado, sem as canceladas
+              {onSelecionarMes ? ' · clique num mês para ver as ordens' : ''}
             </Typography>
           </Box>
           {acaoDoCabecalho}
         </Box>
         {total === 0 ? (
-          <Typography
-            sx={{ color: 'text.secondary', mt: 4, textAlign: 'center' }}>
+          <Typography sx={{ color: 'text.secondary', mt: 4, textAlign: 'center' }}>
             Nenhuma ordem com fim planejado neste período
           </Typography>
         ) : (
@@ -74,9 +76,11 @@ export function EntregasPorMesChart({ entregas = [], acaoDoCabecalho, onSelecion
               <ReactECharts
                 option={option}
                 style={{ height: 280 }}
-                onEvents={onSelecionarMes && entregas.length > 0
-                  ? { click: (e: { dataIndex: number }) => onSelecionarMes(entregas[e.dataIndex].mes) }
-                  : undefined}
+                onEvents={
+                  onSelecionarMes && entregas.length > 0
+                    ? { click: (e: { dataIndex: number }) => onSelecionarMes(entregas[e.dataIndex].mes) }
+                    : undefined
+                }
               />
             </Box>
             <DadosDoGrafico

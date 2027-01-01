@@ -1,16 +1,15 @@
 package com.krsoliveira.pcp.domain.auditoria;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.StatusOrdemProducao;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.time.LocalDate;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class AssinaturaTest {
 
@@ -40,17 +39,23 @@ class AssinaturaTest {
     @Test
     @DisplayName("não existe assinatura sem usuário")
     void exigeUsuario() {
-        assertThatThrownBy(() -> Assinatura.nova(" "))
-                .isInstanceOf(RegraDeNegocioException.class);
-        assertThatThrownBy(() -> Assinatura.nova("ana@pcp").alterada(null))
-                .isInstanceOf(RegraDeNegocioException.class);
+        assertThatThrownBy(() -> Assinatura.nova(" ")).isInstanceOf(RegraDeNegocioException.class);
+        assertThatThrownBy(() -> Assinatura.nova("ana@pcp").alterada(null)).isInstanceOf(RegraDeNegocioException.class);
     }
 
     @Test
     @DisplayName("mudança de status da ordem fica assinada por quem a fez")
     void mudancaDeStatusAssinada() {
-        OrdemProducao ordem = OrdemProducao.criar("OP-1", UUID.randomUUID(), UUID.randomUUID(), null,
-                "CNC", 10, LocalDate.now(), LocalDate.now().plusDays(3), "ana@pcp");
+        OrdemProducao ordem = OrdemProducao.criar(
+                "OP-1",
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                null,
+                "CNC",
+                10,
+                LocalDate.now(),
+                LocalDate.now().plusDays(3),
+                "ana@pcp");
 
         ordem.alterarStatusPara(StatusOrdemProducao.LIBERADA, "bruno@pcp");
 

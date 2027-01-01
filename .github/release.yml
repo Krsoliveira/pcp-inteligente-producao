@@ -1,0 +1,29 @@
+# Categorias das notas de release (gh release create --generate-notes, em workflows/release.yml).
+# O GitHub agrupa pela label do PR, não pela da issue. O PR develop → main leva ignore-for-release (docs/runbook.md).
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release
+  categories:
+    - title: Funcionalidades
+      labels:
+        - tipo:feature
+    - title: Correções
+      labels:
+        - tipo:bug
+    - title: Segurança
+      labels:
+        - tipo:seguranca
+    - title: Dívida e melhorias técnicas
+      labels:
+        - tipo:divida
+        - tipo:tecnica
+    - title: Documentação
+      labels:
+        - tipo:docs
+    - title: Dependências
+      labels:
+        - dependencies
+    - title: Outras mudanças
+      labels:
+        - "*"

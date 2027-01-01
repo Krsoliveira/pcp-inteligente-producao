@@ -6,7 +6,6 @@ import com.krsoliveira.pcp.domain.lista.ComparacaoDeVersoes;
 import com.krsoliveira.pcp.domain.lista.ListaTecnica;
 import com.krsoliveira.pcp.domain.lista.ListaTecnicaRepository;
 import com.krsoliveira.pcp.domain.lista.StatusListaTecnica;
-
 import java.util.UUID;
 
 /**
@@ -21,7 +20,8 @@ public class CompararListasTecnicas {
     private final ListaTecnicaRepository listaTecnicaRepository;
     private final PermissoesDoUsuarioAtual permissoesAtuais;
 
-    public CompararListasTecnicas(ListaTecnicaRepository listaTecnicaRepository, PermissoesDoUsuarioAtual permissoesAtuais) {
+    public CompararListasTecnicas(
+            ListaTecnicaRepository listaTecnicaRepository, PermissoesDoUsuarioAtual permissoesAtuais) {
         this.listaTecnicaRepository = listaTecnicaRepository;
         this.permissoesAtuais = permissoesAtuais;
     }
@@ -32,7 +32,8 @@ public class CompararListasTecnicas {
 
     private ListaTecnica buscar(UUID id) {
         boolean veTodas = permissoesAtuais.permissoes().contains(Permissao.LISTA_VISUALIZAR_TODAS);
-        return listaTecnicaRepository.buscarPorId(id)
+        return listaTecnicaRepository
+                .buscarPorId(id)
                 .filter(lista -> veTodas || lista.getStatus() == StatusListaTecnica.ATIVA)
                 .orElseThrow(() -> new ListaTecnicaNaoEncontradaException(id));
     }

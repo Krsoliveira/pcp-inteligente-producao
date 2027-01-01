@@ -19,6 +19,12 @@ public interface UsuarioRepository {
     /** Busca travando o usuário até o fim da transação (SELECT ... FOR UPDATE). */
     Optional<Usuario> porIdParaAtualizar(UUID id);
 
+    /**
+     * Grava só a sessão atual da conta, sem tocar no resto; {@link #salvar} nunca a altera. Assim um login e uma mudança
+     * de perfil simultâneos não desfazem um ao outro. Falso se a conta não existe.
+     */
+    boolean registrarSessao(String email, UUID sessao);
+
     /** Por nome, em ordem alfabética. */
     List<Usuario> listarTodos();
 

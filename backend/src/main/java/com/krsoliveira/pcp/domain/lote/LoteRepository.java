@@ -1,7 +1,7 @@
 package com.krsoliveira.pcp.domain.lote;
 
-import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
 import com.krsoliveira.pcp.domain.auditoria.Pagina;
+import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
@@ -33,13 +33,13 @@ public interface LoteRepository {
 
     List<Lote> listarTodos();
 
-    /** Uma página de lotes que atendem ao filtro, dos mais recentes para os mais antigos. */
+    /** Uma página de lotes que atendem ao filtro, dos mais recentes para os mais antigos; os vencendo, pela validade. */
     Pagina<Lote> pesquisar(FiltroLotes filtro, PedidoDePagina pedido);
 
-    long contarPorStatus(StatusLote status);
+    /** Quantos lotes têm este status no dia {@code hoje} (ver {@link Lote#statusEm}). */
+    long contarPorStatus(StatusLote status, LocalDate hoje);
 
     List<Lote> listarPorOrdemProducao(UUID ordemProducaoId);
-
 
     /** Todos os lotes do material, de qualquer status. */
     List<Lote> listarPorMaterial(UUID materialId);

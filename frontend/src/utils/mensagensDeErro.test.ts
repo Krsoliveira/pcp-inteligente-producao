@@ -63,8 +63,9 @@ describe('mensagemDeErroDaApi', () => {
   })
 
   it('mostra o motivo de negócio enviado pelo sistema (detail)', () => {
-    expect(mensagemDeErroDaApi(erroHttp(422, { detail: 'Lista técnica já está ativa.' }), 'padrão'))
-      .toBe('Lista técnica já está ativa.')
+    expect(mensagemDeErroDaApi(erroHttp(422, { detail: 'Lista técnica já está ativa.' }), 'padrão')).toBe(
+      'Lista técnica já está ativa.',
+    )
   })
 
   it('usa a frase padrão quando não há detail útil', () => {
@@ -74,8 +75,9 @@ describe('mensagemDeErroDaApi', () => {
   })
 
   it('não ignora o 5xx por haver um detail (a mensagem técnica não vai para a tela)', () => {
-    expect(mensagemDeErroDaApi(erroHttp(500, { detail: 'NullPointerException em X' }), 'padrão'))
-      .toMatch(/temporariamente indisponível/i)
+    expect(mensagemDeErroDaApi(erroHttp(500, { detail: 'NullPointerException em X' }), 'padrão')).toMatch(
+      /temporariamente indisponível/i,
+    )
   })
 
   it('nunca usa termos técnicos nas frases fixas', () => {

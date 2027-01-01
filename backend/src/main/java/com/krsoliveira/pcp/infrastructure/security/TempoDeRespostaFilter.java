@@ -4,16 +4,15 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-
-import java.io.IOException;
-import java.util.concurrent.TimeUnit;
-import java.util.regex.Pattern;
 
 /**
  * Mede quanto cada requisição levou e registra, em WARN, as que passam do limite ({@code pcp.observabilidade.
@@ -51,8 +50,12 @@ public class TempoDeRespostaFilter extends OncePerRequestFilter {
         } finally {
             long duracao = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - inicio);
             if (duracao >= limiteEmMilissegundos) {
-                LOG.warn("requisicao_lenta requisicao={} {} status={} duracaoMs={}", request.getMethod(),
-                        CONTROLE.matcher(request.getRequestURI()).replaceAll("?"), response.getStatus(), duracao);
+                LOG.warn(
+                        "requisicao_lenta requisicao={} {} status={} duracaoMs={}",
+                        request.getMethod(),
+                        CONTROLE.matcher(request.getRequestURI()).replaceAll("?"),
+                        response.getStatus(),
+                        duracao);
             }
         }
     }

@@ -5,7 +5,6 @@ import com.krsoliveira.pcp.domain.acesso.PerfilAcessoRepository;
 import com.krsoliveira.pcp.domain.acesso.Permissao;
 import com.krsoliveira.pcp.domain.usuario.Usuario;
 import com.krsoliveira.pcp.domain.usuario.UsuarioRepository;
-
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;

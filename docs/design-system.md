@@ -79,7 +79,7 @@ Família: `"Inter Variable", "Inter", "Roboto", "Helvetica", "Arial", sans-serif
 |---|---|
 | `PageHeader` (`titulo`, `subtitulo`, `breadcrumbs`, `action`) | Título de toda página, com navegação e ação principal |
 | `EmptyState` (`titulo`, `descricao`, ícone) | Lista ou busca sem resultado |
-| `StatusOrdemBadge`, `StatusListaBadge`, `StatusLoteBadge`, `TipoOrdemBadge` | Status: ponto colorido + rótulo |
+| `StatusOrdemBadge`, `StatusListaBadge`, `StatusLoteBadge`, `SituacaoUsuarioBadge`, `SituacaoCentroBadge`, `TipoOrdemBadge` | Status: ponto colorido + rótulo |
 | `KpiCard`, `InfoRow`, `PaginacaoTabela`, `HistoricoAuditoria` | KPI, par rótulo/valor, paginação, trilha de auditoria |
 | `LinkDaLinha` | Identificador de linha clicável: abre o registro por teclado e em outra aba |
 | `DadosDoGrafico` | Números de um gráfico em tabela, com link para a lista de cada barra |

@@ -1,5 +1,11 @@
 package com.krsoliveira.pcp;
 
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.springframework.boot.test.util.TestPropertyValues;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.test.context.ContextConfigurationAttributes;
@@ -7,13 +13,6 @@ import org.springframework.test.context.ContextCustomizer;
 import org.springframework.test.context.ContextCustomizerFactory;
 import org.springframework.test.context.MergedContextConfiguration;
 import org.testcontainers.postgresql.PostgreSQLContainer;
-
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
-import java.sql.Statement;
-import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Um único PostgreSQL para a suíte inteira, com um banco próprio para cada classe de teste ({@link BancoDeTesteIsolado}).
@@ -32,6 +31,7 @@ public final class BancoDeTeste {
 
     /** Cada contexto guardado em cache mantém o pool aberto; dimensionado para a suíte toda caber no contêiner. */
     private static final int MAXIMO_DE_CONEXOES_DO_CONTEINER = 600;
+
     private static final int MAXIMO_DE_CONEXOES_POR_CONTEXTO = 5;
 
     private static final AtomicInteger SEQUENCIA = new AtomicInteger();
@@ -39,8 +39,7 @@ public final class BancoDeTeste {
     /** Sobe no primeiro uso e vive até o fim da JVM; quem o derruba é o Ryuk do Testcontainers. */
     private static PostgreSQLContainer conteiner;
 
-    private BancoDeTeste() {
-    }
+    private BancoDeTeste() {}
 
     @SuppressWarnings("resource") // fica aberto de propósito até o fim da JVM
     private static synchronized PostgreSQLContainer conteiner() {
@@ -56,8 +55,9 @@ public final class BancoDeTeste {
     static String novoBanco(Class<?> classeDeTeste) {
         PostgreSQLContainer postgres = conteiner();
         String nome = "teste_" + SEQUENCIA.incrementAndGet();
-        try (Connection conexao = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
-             Statement comando = conexao.createStatement()) {
+        try (Connection conexao = DriverManager.getConnection(
+                        postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
+                Statement comando = conexao.createStatement()) {
             comando.execute("CREATE DATABASE " + nome);
         } catch (SQLException e) {
             throw new IllegalStateException("Não foi possível criar o banco de teste de " + classeDeTeste.getName(), e);
@@ -71,15 +71,14 @@ public final class BancoDeTeste {
         return new ConexaoDeTeste(novoBanco(classeDeTeste), postgres.getUsername(), postgres.getPassword());
     }
 
-    record ConexaoDeTeste(String url, String usuario, String senha) {
-    }
+    record ConexaoDeTeste(String url, String usuario, String senha) {}
 
     /** Liga o banco próprio ao contexto da classe marcada com {@link BancoDeTesteIsolado}. */
     public static final class Fabrica implements ContextCustomizerFactory {
 
         @Override
-        public ContextCustomizer createContextCustomizer(Class<?> classeDeTeste,
-                                                         List<ContextConfigurationAttributes> atributos) {
+        public ContextCustomizer createContextCustomizer(
+                Class<?> classeDeTeste, List<ContextConfigurationAttributes> atributos) {
             return new Personalizacao(classeDeTeste);
         }
     }
@@ -94,12 +93,12 @@ public final class BancoDeTeste {
         public void customizeContext(ConfigurableApplicationContext contexto, MergedContextConfiguration configuracao) {
             PostgreSQLContainer postgres = conteiner();
             TestPropertyValues.of(
-                    "spring.datasource.url=" + novoBanco(classeDeTeste),
-                    "spring.datasource.username=" + postgres.getUsername(),
-                    "spring.datasource.password=" + postgres.getPassword(),
-                    "spring.datasource.hikari.maximum-pool-size=" + MAXIMO_DE_CONEXOES_POR_CONTEXTO,
-                    "spring.datasource.hikari.minimum-idle=1"
-            ).applyTo(contexto);
+                            "spring.datasource.url=" + novoBanco(classeDeTeste),
+                            "spring.datasource.username=" + postgres.getUsername(),
+                            "spring.datasource.password=" + postgres.getPassword(),
+                            "spring.datasource.hikari.maximum-pool-size=" + MAXIMO_DE_CONEXOES_POR_CONTEXTO,
+                            "spring.datasource.hikari.minimum-idle=1")
+                    .applyTo(contexto);
         }
     }
 }

@@ -49,7 +49,10 @@ describe('Layout: navegação por teclado e leitor de tela', () => {
 
 describe('Layout: menu e senha provisória', () => {
   it('mostra no menu só o que o perfil permite, e quem está logado com o perfil', () => {
-    montar('/dashboard', ['DASHBOARD_VISUALIZAR', 'ORDEM_VISUALIZAR'], { nome: 'Ana Teste', perfil: { id: 'p', nome: 'Operador' } })
+    montar('/dashboard', ['DASHBOARD_VISUALIZAR', 'ORDEM_VISUALIZAR'], {
+      nome: 'Ana Teste',
+      perfil: { id: 'p', nome: 'Operador' },
+    })
 
     expect(screen.getByText('conteúdo do painel')).toBeInTheDocument()
     expect(screen.getAllByText('Dashboard').length).toBeGreaterThan(0)

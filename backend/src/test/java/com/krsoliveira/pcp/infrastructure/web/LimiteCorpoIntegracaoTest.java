@@ -1,26 +1,25 @@
 package com.krsoliveira.pcp.infrastructure.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.krsoliveira.pcp.ApiDeTeste;
 import com.krsoliveira.pcp.BancoDeTesteIsolado;
+import com.krsoliveira.pcp.ComApiDeTeste;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Limite de corpo de ponta a ponta. O cliente do teste envia JSON sem
@@ -30,16 +29,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
-                "pcp.seguranca.corpo-maximo-bytes=300",
-                "pcp.seguranca.rate-limit.login=1000",
-                "pcp.seguranca.rate-limit.registrar=1000"
+            "pcp.seguranca.corpo-maximo-bytes=300",
+            "pcp.seguranca.rate-limit.login=1000",
+            "pcp.seguranca.rate-limit.registrar=1000"
         })
 @BancoDeTesteIsolado
-@AutoConfigureTestRestTemplate
+@ComApiDeTeste
 class LimiteCorpoIntegracaoTest {
 
     @Autowired
-    private TestRestTemplate rest;
+    private ApiDeTeste rest;
 
     @LocalServerPort
     private int porta;
@@ -70,7 +69,8 @@ class LimiteCorpoIntegracaoTest {
                 .POST(HttpRequest.BodyPublishers.ofString("{\"senha\":\"" + "x".repeat(1_000) + "\"}"))
                 .build();
 
-        HttpResponse<String> resposta = HttpClient.newHttpClient().send(requisicao, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> resposta =
+                HttpClient.newHttpClient().send(requisicao, HttpResponse.BodyHandlers.ofString());
 
         assertThat(resposta.statusCode()).isEqualTo(413);
         assertThat(resposta.headers().firstValue("Access-Control-Allow-Origin")).contains("http://localhost:3000");

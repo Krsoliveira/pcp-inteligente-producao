@@ -2,7 +2,6 @@ package com.krsoliveira.pcp.domain.notafiscal;
 
 import com.krsoliveira.pcp.domain.auditoria.Assinatura;
 import com.krsoliveira.pcp.domain.lote.OrigemCompra;
-
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -28,23 +27,47 @@ public final class NotaFiscalEntrada {
     }
 
     /** Nova nota. {@link OrigemCompra} valida fornecedor, número e as datas. */
-    public static NotaFiscalEntrada registrar(String fornecedor, String numero, LocalDate dataEmissao,
-                                              LocalDate dataRecebimento, String usuario) {
-        return new NotaFiscalEntrada(UUID.randomUUID(),
-                new OrigemCompra(fornecedor, numero, dataEmissao, dataRecebimento), Assinatura.nova(usuario));
+    public static NotaFiscalEntrada registrar(
+            String fornecedor, String numero, LocalDate dataEmissao, LocalDate dataRecebimento, String usuario) {
+        return new NotaFiscalEntrada(
+                UUID.randomUUID(),
+                new OrigemCompra(fornecedor, numero, dataEmissao, dataRecebimento),
+                Assinatura.nova(usuario));
     }
 
     public static NotaFiscalEntrada reconstituir(UUID id, OrigemCompra dados, Assinatura assinatura) {
         return new NotaFiscalEntrada(id, dados, assinatura);
     }
 
-    public UUID getId() { return id; }
+    public UUID getId() {
+        return id;
+    }
     /** Fornecedor, número e datas — o mesmo valor que vai para cada lote da nota. */
-    public OrigemCompra getDados() { return dados; }
-    public String getFornecedor() { return dados.fornecedor(); }
-    public String getNumero() { return dados.notaFiscal(); }
-    public LocalDate getDataEmissao() { return dados.dataEmissaoNf(); }
-    public LocalDate getDataRecebimento() { return dados.dataRecebimento(); }
-    public Assinatura getAssinatura() { return assinatura; }
-    public Instant getRegistradaEm() { return assinatura.criadoEm(); }
+    public OrigemCompra getDados() {
+        return dados;
+    }
+
+    public String getFornecedor() {
+        return dados.fornecedor();
+    }
+
+    public String getNumero() {
+        return dados.notaFiscal();
+    }
+
+    public LocalDate getDataEmissao() {
+        return dados.dataEmissaoNf();
+    }
+
+    public LocalDate getDataRecebimento() {
+        return dados.dataRecebimento();
+    }
+
+    public Assinatura getAssinatura() {
+        return assinatura;
+    }
+
+    public Instant getRegistradaEm() {
+        return assinatura.criadoEm();
+    }
 }

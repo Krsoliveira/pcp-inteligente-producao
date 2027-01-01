@@ -1,7 +1,6 @@
 package com.krsoliveira.pcp.application.comum;
 
 import com.krsoliveira.pcp.domain.acesso.Permissao;
-
 import java.util.Set;
 
 /**

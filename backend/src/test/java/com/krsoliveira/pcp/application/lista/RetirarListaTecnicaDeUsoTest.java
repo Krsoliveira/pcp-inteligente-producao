@@ -1,5 +1,8 @@
 package com.krsoliveira.pcp.application.lista;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria;
 import com.krsoliveira.pcp.application.material.MaterialRepositoryEmMemoria;
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
@@ -10,16 +13,12 @@ import com.krsoliveira.pcp.domain.lista.ListaTecnica;
 import com.krsoliveira.pcp.domain.lista.StatusListaTecnica;
 import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.domain.material.TipoMaterial;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class RetirarListaTecnicaDeUsoTest {
 
@@ -41,14 +40,19 @@ class RetirarListaTecnicaDeUsoTest {
 
         materialId = UUID.randomUUID();
         listaId = UUID.randomUUID();
-        materialRepository.salvar(Material.reconstituir(materialId, "PA-000001", "Produto Teste",
-                TipoMaterial.PRODUTO_ACABADO, "UN", Assinatura.nova(USUARIO)));
+        materialRepository.salvar(Material.reconstituir(
+                materialId,
+                "PA-000001",
+                "Produto Teste",
+                TipoMaterial.PRODUTO_ACABADO,
+                "UN",
+                Assinatura.nova(USUARIO)));
     }
 
     private ListaTecnica salvar(String versao, StatusListaTecnica status) {
         var item = ItemListaTecnica.criar(UUID.randomUUID(), BigDecimal.ONE, "UN");
-        var lista = ListaTecnica.reconstituir(UUID.randomUUID(), listaId, 1L, materialId, versao, status,
-                List.of(item), Assinatura.nova(USUARIO));
+        var lista = ListaTecnica.reconstituir(
+                UUID.randomUUID(), listaId, 1L, materialId, versao, status, List.of(item), Assinatura.nova(USUARIO));
         listaTecnicaRepository.salvar(lista);
         return lista;
     }
@@ -63,7 +67,8 @@ class RetirarListaTecnicaDeUsoTest {
         assertThat(listaTecnicaRepository.buscarPorId(v1.getId()).orElseThrow().getStatus())
                 .isEqualTo(StatusListaTecnica.OBSOLETA);
         assertThat(trilha.eventos(AcaoAuditoria.OBSOLETADA)).hasSize(1);
-        assertThat(trilha.eventos(AcaoAuditoria.OBSOLETADA).getFirst().getReferencia()).contains("v1");
+        assertThat(trilha.eventos(AcaoAuditoria.OBSOLETADA).getFirst().getReferencia())
+                .contains("v1");
     }
 
     @Test
@@ -85,9 +90,9 @@ class RetirarListaTecnicaDeUsoTest {
         ListaTecnica obsoleta = salvar("v0", StatusListaTecnica.OBSOLETA);
 
         assertThatThrownBy(() -> useCase.executar(emRevisao.getId()))
-                .isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("ativas");
-        assertThatThrownBy(() -> useCase.executar(obsoleta.getId()))
-                .isInstanceOf(RegraDeNegocioException.class);
+                .isInstanceOf(RegraDeNegocioException.class)
+                .hasMessageContaining("ativas");
+        assertThatThrownBy(() -> useCase.executar(obsoleta.getId())).isInstanceOf(RegraDeNegocioException.class);
         assertThat(trilha.eventos(AcaoAuditoria.OBSOLETADA)).isEmpty();
     }
 

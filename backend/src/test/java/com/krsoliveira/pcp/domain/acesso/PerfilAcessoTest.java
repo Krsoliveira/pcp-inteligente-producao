@@ -1,36 +1,39 @@
 package com.krsoliveira.pcp.domain.acesso;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import com.krsoliveira.pcp.domain.auditoria.Assinatura;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class PerfilAcessoTest {
 
     private static final String USUARIO = "gerente@pcp";
 
     private static PerfilAcesso umAdministrador() {
-        return PerfilAcesso.reconstituir(UUID.randomUUID(), "Administrador", "", true, false, Set.of(),
-                Assinatura.nova("sistema"), 0);
+        return PerfilAcesso.reconstituir(
+                UUID.randomUUID(), "Administrador", "", true, false, Set.of(), Assinatura.nova("sistema"), 0);
     }
 
     @Test
     @DisplayName("cria perfil com nome aparado, descrição e permissões; nunca é de sistema")
     void criaPerfil() {
-        PerfilAcesso perfil = PerfilAcesso.criar("  Qualidade  ", " Confere as listas ",
-                List.of(Permissao.LISTA_COMPARAR, Permissao.LISTA_VISUALIZAR_TODAS), USUARIO);
+        PerfilAcesso perfil = PerfilAcesso.criar(
+                "  Qualidade  ",
+                " Confere as listas ",
+                List.of(Permissao.LISTA_COMPARAR, Permissao.LISTA_VISUALIZAR_TODAS),
+                USUARIO);
 
         assertThat(perfil.getId()).isNotNull();
         assertThat(perfil.getNome()).isEqualTo("Qualidade");
         assertThat(perfil.getDescricao()).isEqualTo("Confere as listas");
-        assertThat(perfil.permissoesEfetivas()).containsExactlyInAnyOrder(Permissao.LISTA_COMPARAR, Permissao.LISTA_VISUALIZAR_TODAS);
+        assertThat(perfil.permissoesEfetivas())
+                .containsExactlyInAnyOrder(Permissao.LISTA_COMPARAR, Permissao.LISTA_VISUALIZAR_TODAS);
         assertThat(perfil.isAdministrador()).isFalse();
         assertThat(perfil.isPadraoDoAutocadastro()).isFalse();
         assertThat(perfil.podeSerExcluido()).isTrue();
@@ -40,8 +43,8 @@ class PerfilAcessoTest {
     @Test
     @DisplayName("permissões repetidas contam uma vez")
     void permissoesRepetidas() {
-        PerfilAcesso perfil = PerfilAcesso.criar("Operação", null,
-                List.of(Permissao.ORDEM_VISUALIZAR, Permissao.ORDEM_VISUALIZAR), USUARIO);
+        PerfilAcesso perfil = PerfilAcesso.criar(
+                "Operação", null, List.of(Permissao.ORDEM_VISUALIZAR, Permissao.ORDEM_VISUALIZAR), USUARIO);
 
         assertThat(perfil.permissoesEfetivas()).containsExactly(Permissao.ORDEM_VISUALIZAR);
         assertThat(perfil.getDescricao()).isEmpty();
@@ -51,13 +54,18 @@ class PerfilAcessoTest {
     @DisplayName("rejeita nome vazio, nome longo demais, descrição longa demais e perfil sem permissões")
     void validacoes() {
         assertThatThrownBy(() -> PerfilAcesso.criar("  ", "", List.of(Permissao.ORDEM_VISUALIZAR), USUARIO))
-                .isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("nome");
+                .isInstanceOf(RegraDeNegocioException.class)
+                .hasMessageContaining("nome");
         assertThatThrownBy(() -> PerfilAcesso.criar("x".repeat(61), "", List.of(Permissao.ORDEM_VISUALIZAR), USUARIO))
-                .isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("60");
-        assertThatThrownBy(() -> PerfilAcesso.criar("Ok", "d".repeat(201), List.of(Permissao.ORDEM_VISUALIZAR), USUARIO))
-                .isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("200");
+                .isInstanceOf(RegraDeNegocioException.class)
+                .hasMessageContaining("60");
+        assertThatThrownBy(
+                        () -> PerfilAcesso.criar("Ok", "d".repeat(201), List.of(Permissao.ORDEM_VISUALIZAR), USUARIO))
+                .isInstanceOf(RegraDeNegocioException.class)
+                .hasMessageContaining("200");
         assertThatThrownBy(() -> PerfilAcesso.criar("Ok", "", List.of(), USUARIO))
-                .isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("ao menos uma permissão");
+                .isInstanceOf(RegraDeNegocioException.class)
+                .hasMessageContaining("ao menos uma permissão");
         assertThatThrownBy(() -> PerfilAcesso.criar("Ok", "", null, USUARIO))
                 .isInstanceOf(RegraDeNegocioException.class);
     }
@@ -67,10 +75,15 @@ class PerfilAcessoTest {
     void redefine() {
         PerfilAcesso perfil = PerfilAcesso.criar("Operação", "", List.of(Permissao.ORDEM_VISUALIZAR), USUARIO);
 
-        perfil.redefinir("Operação de chão", "Chão de fábrica", List.of(Permissao.ORDEM_VISUALIZAR, Permissao.ORDEM_CRIAR), "outro@pcp");
+        perfil.redefinir(
+                "Operação de chão",
+                "Chão de fábrica",
+                List.of(Permissao.ORDEM_VISUALIZAR, Permissao.ORDEM_CRIAR),
+                "outro@pcp");
 
         assertThat(perfil.getNome()).isEqualTo("Operação de chão");
-        assertThat(perfil.permissoesEfetivas()).containsExactlyInAnyOrder(Permissao.ORDEM_VISUALIZAR, Permissao.ORDEM_CRIAR);
+        assertThat(perfil.permissoesEfetivas())
+                .containsExactlyInAnyOrder(Permissao.ORDEM_VISUALIZAR, Permissao.ORDEM_CRIAR);
         assertThat(perfil.getAssinatura().alteradoPor()).isEqualTo("outro@pcp");
         assertThat(perfil.getAssinatura().criadoPor()).isEqualTo(USUARIO);
     }
@@ -95,14 +108,22 @@ class PerfilAcessoTest {
         assertThat(admin.permissoesEfetivas()).containsExactlyInAnyOrder(Permissao.values());
         assertThat(admin.podeSerExcluido()).isFalse();
         assertThatThrownBy(() -> admin.redefinir("Outro", "", List.of(Permissao.ORDEM_VISUALIZAR), "x"))
-                .isInstanceOf(RegraDeNegocioException.class).hasMessageContaining("Administrador");
+                .isInstanceOf(RegraDeNegocioException.class)
+                .hasMessageContaining("Administrador");
     }
 
     @Test
     @DisplayName("o perfil padrão do autocadastro pode ter as permissões editadas, mas não pode ser excluído")
     void perfilPadrao() {
-        PerfilAcesso padrao = PerfilAcesso.reconstituir(UUID.randomUUID(), "Visualizador", "", false, true,
-                Set.of(Permissao.DASHBOARD_VISUALIZAR), Assinatura.nova("sistema"), 0);
+        PerfilAcesso padrao = PerfilAcesso.reconstituir(
+                UUID.randomUUID(),
+                "Visualizador",
+                "",
+                false,
+                true,
+                Set.of(Permissao.DASHBOARD_VISUALIZAR),
+                Assinatura.nova("sistema"),
+                0);
 
         padrao.redefinir("Visualizador", "", List.of(Permissao.DASHBOARD_VISUALIZAR, Permissao.ORDEM_VISUALIZAR), "g");
 

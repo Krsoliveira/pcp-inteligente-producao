@@ -34,7 +34,12 @@ export function DadosDoGrafico({ titulo, rotuloDaColuna, colunas, linhas }: Dado
 
   return (
     <Box sx={{ mt: 1 }}>
-      <Button size="small" aria-expanded={aberto} aria-label={`${acao} os números de ${titulo}`} onClick={() => setAberto(!aberto)}>
+      <Button
+        size="small"
+        aria-expanded={aberto}
+        aria-label={`${acao} os números de ${titulo}`}
+        onClick={() => setAberto(!aberto)}
+      >
         {acao} os números
       </Button>
       {aberto && (
@@ -43,18 +48,30 @@ export function DadosDoGrafico({ titulo, rotuloDaColuna, colunas, linhas }: Dado
             <TableHead>
               <TableRow>
                 <TableCell>{rotuloDaColuna}</TableCell>
-                {colunas.map((coluna) => <TableCell key={coluna} align="right">{coluna}</TableCell>)}
+                {colunas.map((coluna) => (
+                  <TableCell key={coluna} align="right">
+                    {coluna}
+                  </TableCell>
+                ))}
               </TableRow>
             </TableHead>
             <TableBody>
               {linhas.map((linha) => (
                 <TableRow key={linha.rotulo}>
                   <TableCell>
-                    {linha.onSelecionar
-                      ? <Link component="button" variant="body2" onClick={linha.onSelecionar}>{linha.rotulo}</Link>
-                      : linha.rotulo}
+                    {linha.onSelecionar ? (
+                      <Link component="button" variant="body2" onClick={linha.onSelecionar}>
+                        {linha.rotulo}
+                      </Link>
+                    ) : (
+                      linha.rotulo
+                    )}
                   </TableCell>
-                  {linha.valores.map((valor, i) => <TableCell key={colunas[i]} align="right">{valor}</TableCell>)}
+                  {linha.valores.map((valor, i) => (
+                    <TableCell key={colunas[i]} align="right">
+                      {valor}
+                    </TableCell>
+                  ))}
                 </TableRow>
               ))}
             </TableBody>

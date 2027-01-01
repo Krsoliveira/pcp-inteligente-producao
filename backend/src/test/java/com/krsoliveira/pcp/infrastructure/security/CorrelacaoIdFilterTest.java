@@ -1,5 +1,7 @@
 package com.krsoliveira.pcp.infrastructure.security;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import jakarta.servlet.FilterChain;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -10,8 +12,6 @@ import org.slf4j.MDC;
 import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 class CorrelacaoIdFilterTest {
 
@@ -26,23 +26,21 @@ class CorrelacaoIdFilterTest {
     @Test
     @DisplayName("gera X-Request-ID quando o cliente não envia o header")
     void geraIdQuandoHeaderAusente() throws Exception {
-        var request  = new MockHttpServletRequest();
+        var request = new MockHttpServletRequest();
         var response = new MockHttpServletResponse();
-        var chain    = new MockFilterChain();
+        var chain = new MockFilterChain();
 
         filter.doFilterInternal(request, response, chain);
 
-        assertThat(response.getHeader(CorrelacaoIdFilter.HEADER))
-                .isNotBlank()
-                .hasSize(12);
+        assertThat(response.getHeader(CorrelacaoIdFilter.HEADER)).isNotBlank().hasSize(12);
     }
 
     @Test
     @DisplayName("reutiliza o X-Request-ID enviado pelo cliente")
     void reutilizaIdDoCliente() throws Exception {
-        var request  = new MockHttpServletRequest();
+        var request = new MockHttpServletRequest();
         var response = new MockHttpServletResponse();
-        var chain    = new MockFilterChain();
+        var chain = new MockFilterChain();
         request.addHeader(CorrelacaoIdFilter.HEADER, "meu-id-externo");
 
         filter.doFilterInternal(request, response, chain);
@@ -54,7 +52,7 @@ class CorrelacaoIdFilterTest {
     @ValueSource(strings = {"id\r\nFORJADO: linha", "com espaço", "<script>", "ação", "   "})
     @DisplayName("descarta X-Request-ID com caracteres inválidos e gera outro")
     void descartaIdInvalido(String invalido) throws Exception {
-        var request  = new MockHttpServletRequest();
+        var request = new MockHttpServletRequest();
         var response = new MockHttpServletResponse();
         request.addHeader(CorrelacaoIdFilter.HEADER, invalido);
 
@@ -68,7 +66,7 @@ class CorrelacaoIdFilterTest {
     @Test
     @DisplayName("descarta X-Request-ID acima de 64 caracteres")
     void descartaIdLongoDemais() throws Exception {
-        var request  = new MockHttpServletRequest();
+        var request = new MockHttpServletRequest();
         var response = new MockHttpServletResponse();
         request.addHeader(CorrelacaoIdFilter.HEADER, "a".repeat(65));
 
@@ -80,7 +78,7 @@ class CorrelacaoIdFilterTest {
     @Test
     @DisplayName("injeta o requestId no MDC durante a execução do filtro")
     void injetaIdNoMdc() throws Exception {
-        var request  = new MockHttpServletRequest();
+        var request = new MockHttpServletRequest();
         var response = new MockHttpServletResponse();
         var idCapturado = new String[1];
 
@@ -94,9 +92,9 @@ class CorrelacaoIdFilterTest {
     @Test
     @DisplayName("remove o requestId do MDC após a execução")
     void removeMdcAposExecucao() throws Exception {
-        var request  = new MockHttpServletRequest();
+        var request = new MockHttpServletRequest();
         var response = new MockHttpServletResponse();
-        var chain    = new MockFilterChain();
+        var chain = new MockFilterChain();
 
         filter.doFilterInternal(request, response, chain);
 

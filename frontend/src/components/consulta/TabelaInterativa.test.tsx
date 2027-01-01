@@ -6,7 +6,11 @@ import TableRow from '@mui/material/TableRow'
 import { describe, expect, it } from 'vitest'
 import { CelulaDeCabecalho, useTabelaInterativa, type Coluna } from './TabelaInterativa'
 
-interface Linha { codigo: string; quantidade: number | null; data: string }
+interface Linha {
+  codigo: string
+  quantidade: number | null
+  data: string
+}
 
 const itens: Linha[] = [
   { codigo: 'OP-10', quantidade: 5, data: '2026-09-15' },
@@ -72,14 +76,20 @@ describe('useTabelaInterativa', () => {
     act(() => result.current.controle.setFiltro('data', '15/09'))
     expect(codigos(result.current.linhas)).toEqual(['OP-10'])
 
-    act(() => { result.current.controle.setFiltro('data', ''); result.current.controle.setFiltro('codigo', 'op-2') })
+    act(() => {
+      result.current.controle.setFiltro('data', '')
+      result.current.controle.setFiltro('codigo', 'op-2')
+    })
     expect(codigos(result.current.linhas)).toEqual(['OP-2'])
   })
 
   it('combina filtros de várias colunas (todos precisam casar)', () => {
     const { result } = montar()
 
-    act(() => { result.current.controle.setFiltro('codigo', 'OP-1'); result.current.controle.setFiltro('quantidade', '30') })
+    act(() => {
+      result.current.controle.setFiltro('codigo', 'OP-1')
+      result.current.controle.setFiltro('quantidade', '30')
+    })
 
     expect(codigos(result.current.linhas)).toEqual(['OP-1'])
   })
@@ -108,10 +118,21 @@ describe('CelulaDeCabecalho', () => {
   function Tabela() {
     const { controle } = useTabelaInterativa(itens, colunas)
     return (
-      <Table><TableHead><TableRow>
-        <CelulaDeCabecalho chave="codigo" rotulo="Código" controle={controle} />
-        <CelulaDeCabecalho chave="quantidade" rotulo="Quantidade" controle={{ ...controle, colunas: colunas.map((c) => (c.chave === 'quantidade' ? { ...c, semOrdenacao: true } : c)) }} />
-      </TableRow></TableHead></Table>
+      <Table>
+        <TableHead>
+          <TableRow>
+            <CelulaDeCabecalho chave="codigo" rotulo="Código" controle={controle} />
+            <CelulaDeCabecalho
+              chave="quantidade"
+              rotulo="Quantidade"
+              controle={{
+                ...controle,
+                colunas: colunas.map((c) => (c.chave === 'quantidade' ? { ...c, semOrdenacao: true } : c)),
+              }}
+            />
+          </TableRow>
+        </TableHead>
+      </Table>
     )
   }
 

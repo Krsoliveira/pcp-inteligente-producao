@@ -29,7 +29,10 @@ function montar(qualquer: Permissao[], permissoes: Permissao[] | null, paginaIni
 }
 
 describe('ExigirPermissao', () => {
-  beforeEach(() => { eu.mockReset(); useAuthStore.setState({ token: 'token-de-teste' }) })
+  beforeEach(() => {
+    eu.mockReset()
+    useAuthStore.setState({ token: 'token-de-teste' })
+  })
   afterEach(() => useAuthStore.setState({ token: null }))
 
   it('abre a tela quando o perfil tem a permissão (basta uma das pedidas)', async () => {
@@ -87,9 +90,15 @@ describe('SePermitido', () => {
   it('mostra o conteúdo a quem tem ao menos uma das permissões e esconde dos demais', () => {
     renderizarTela(
       <>
-        <SePermitido qualquer={['ORDEM_CRIAR']}><button>Nova ordem</button></SePermitido>
-        <SePermitido qualquer={['MATERIAL_CADASTRAR', 'ORDEM_CONCLUIR']}><button>Cadastrar ou concluir</button></SePermitido>
-        <SePermitido qualquer={['PERFIL_GERENCIAR']}><button>Gerenciar perfis</button></SePermitido>
+        <SePermitido qualquer={['ORDEM_CRIAR']}>
+          <button>Nova ordem</button>
+        </SePermitido>
+        <SePermitido qualquer={['MATERIAL_CADASTRAR', 'ORDEM_CONCLUIR']}>
+          <button>Cadastrar ou concluir</button>
+        </SePermitido>
+        <SePermitido qualquer={['PERFIL_GERENCIAR']}>
+          <button>Gerenciar perfis</button>
+        </SePermitido>
       </>,
       { permissoes: ['ORDEM_CRIAR', 'ORDEM_CONCLUIR'] },
     )

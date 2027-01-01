@@ -1,17 +1,16 @@
 package com.krsoliveira.pcp.application.dashboard;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.krsoliveira.pcp.application.ordem.OrdemProducaoRepositoryEmMemoria;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.StatusOrdemProducao;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class ConsultarAtrasosPorCentroTest {
 
@@ -27,8 +26,8 @@ class ConsultarAtrasosPorCentroTest {
     }
 
     private OrdemProducao salvar(String codigo, String centro, LocalDate fim, StatusOrdemProducao destino) {
-        OrdemProducao ordem = OrdemProducao.criar(codigo, UUID.randomUUID(), UUID.randomUUID(), null, centro, 10,
-                fim.minusDays(5), fim, "teste");
+        OrdemProducao ordem = OrdemProducao.criar(
+                codigo, UUID.randomUUID(), UUID.randomUUID(), null, centro, 10, fim.minusDays(5), fim, "teste");
         if (destino == StatusOrdemProducao.CANCELADA) ordem.alterarStatusPara(StatusOrdemProducao.CANCELADA, "teste");
         return ordens.salvar(ordem);
     }
@@ -42,7 +41,8 @@ class ConsultarAtrasosPorCentroTest {
     }
 
     @Test
-    @DisplayName("agrupa por centro, ordena do que tem mais atrasadas para o que tem menos e calcula os dias da mais antiga")
+    @DisplayName(
+            "agrupa por centro, ordena do que tem mais atrasadas para o que tem menos e calcula os dias da mais antiga")
     void agrupaEOrdena() {
         salvar("OP-1", "Soldagem", HOJE.minusDays(2), StatusOrdemProducao.PLANEJADA);
         salvar("OP-2", "Usinagem", HOJE.minusDays(10), StatusOrdemProducao.PLANEJADA);
@@ -51,9 +51,8 @@ class ConsultarAtrasosPorCentroTest {
 
         List<AtrasoDoCentro> atrasos = casoDeUso.executar(HOJE);
 
-        assertThat(atrasos).containsExactly(
-                new AtrasoDoCentro("Usinagem", 3, 30),
-                new AtrasoDoCentro("Soldagem", 1, 2));
+        assertThat(atrasos)
+                .containsExactly(new AtrasoDoCentro("Usinagem", 3, 30), new AtrasoDoCentro("Soldagem", 1, 2));
     }
 
     @Test
@@ -64,8 +63,11 @@ class ConsultarAtrasosPorCentroTest {
         salvar("OP-3", "Montagem", HOJE.minusDays(9), StatusOrdemProducao.CANCELADA);
         salvar("OP-4", "Montagem", HOJE, StatusOrdemProducao.PLANEJADA); // fim é hoje: ainda não está atrasada
 
-        assertThat(casoDeUso.executar(HOJE)).extracting(AtrasoDoCentro::centroDeTrabalho)
+        assertThat(casoDeUso.executar(HOJE))
+                .extracting(AtrasoDoCentro::centroDeTrabalho)
                 .containsExactly("Montagem", "Pintura");
-        assertThat(casoDeUso.executar(HOJE)).extracting(AtrasoDoCentro::ordensAtrasadas).containsExactly(1L, 1L);
+        assertThat(casoDeUso.executar(HOJE))
+                .extracting(AtrasoDoCentro::ordensAtrasadas)
+                .containsExactly(1L, 1L);
     }
 }

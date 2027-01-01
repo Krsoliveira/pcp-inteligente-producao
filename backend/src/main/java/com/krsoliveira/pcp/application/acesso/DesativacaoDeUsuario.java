@@ -12,7 +12,6 @@ import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
 import com.krsoliveira.pcp.domain.auditoria.TipoEntidade;
 import com.krsoliveira.pcp.domain.usuario.Usuario;
 import com.krsoliveira.pcp.domain.usuario.UsuarioRepository;
-
 import java.util.UUID;
 
 /**
@@ -29,8 +28,11 @@ public class DesativacaoDeUsuario {
     private final PermissoesDoUsuarioAtual permissoesAtuais;
     private final ExecucaoAuditada execucao;
 
-    public DesativacaoDeUsuario(UsuarioRepository usuarioRepository, PerfilAcessoRepository perfilRepository,
-                                PermissoesDoUsuarioAtual permissoesAtuais, ExecucaoAuditada execucao) {
+    public DesativacaoDeUsuario(
+            UsuarioRepository usuarioRepository,
+            PerfilAcessoRepository perfilRepository,
+            PermissoesDoUsuarioAtual permissoesAtuais,
+            ExecucaoAuditada execucao) {
         this.usuarioRepository = usuarioRepository;
         this.perfilRepository = perfilRepository;
         this.permissoesAtuais = permissoesAtuais;
@@ -47,7 +49,11 @@ public class DesativacaoDeUsuario {
 
             alvo.desativar();
             usuarioRepository.salvar(alvo);
-            ctx.registrar(TipoEntidade.USUARIO, alvo.getId(), alvo.getEmail(), AcaoAuditoria.USUARIO_DESATIVADO,
+            ctx.registrar(
+                    TipoEntidade.USUARIO,
+                    alvo.getId(),
+                    alvo.getEmail(),
+                    AcaoAuditoria.USUARIO_DESATIVADO,
                     Detalhes.com("email", alvo.getEmail()).e("perfil", perfil.getNome()));
             return null;
         });
@@ -60,7 +66,11 @@ public class DesativacaoDeUsuario {
 
             alvo.reativar();
             usuarioRepository.salvar(alvo);
-            ctx.registrar(TipoEntidade.USUARIO, alvo.getId(), alvo.getEmail(), AcaoAuditoria.USUARIO_REATIVADO,
+            ctx.registrar(
+                    TipoEntidade.USUARIO,
+                    alvo.getId(),
+                    alvo.getEmail(),
+                    AcaoAuditoria.USUARIO_REATIVADO,
                     Detalhes.com("email", alvo.getEmail()).e("perfil", perfil.getNome()));
             return null;
         });
@@ -68,7 +78,8 @@ public class DesativacaoDeUsuario {
 
     /** Lê o usuário travado e confere, antes de mudar qualquer coisa, que o gestor pode mexer nele. */
     private Usuario alvoAoAlcance(UUID usuarioId, String gestor, String recusaParaSiMesmo) {
-        Usuario alvo = usuarioRepository.porIdParaAtualizar(usuarioId)
+        Usuario alvo = usuarioRepository
+                .porIdParaAtualizar(usuarioId)
                 .orElseThrow(() -> new UsuarioNaoEncontradoException(usuarioId));
         if (alvo.getEmail().equalsIgnoreCase(gestor)) {
             throw new AcessoNegadoException(recusaParaSiMesmo);
@@ -78,7 +89,8 @@ public class DesativacaoDeUsuario {
     }
 
     private PerfilAcesso perfilDo(Usuario usuario) {
-        return perfilRepository.buscarPorId(usuario.getPerfilId())
+        return perfilRepository
+                .buscarPorId(usuario.getPerfilId())
                 .orElseThrow(() -> new PerfilNaoEncontradoException(usuario.getPerfilId()));
     }
 
@@ -86,8 +98,7 @@ public class DesativacaoDeUsuario {
     private void exigirOutroAdministradorAtivo(PerfilAcesso administrador) {
         perfilRepository.buscarPorIdParaAtualizar(administrador.getId());
         if (usuarioRepository.contarAtivosPorPerfil(administrador.getId()) <= 1) {
-            throw new RegraDeNegocioException(
-                    "Este é o último Administrador ativo; o sistema precisa de ao menos um.");
+            throw new RegraDeNegocioException("Este é o último Administrador ativo; o sistema precisa de ao menos um.");
         }
     }
 }

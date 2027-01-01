@@ -8,7 +8,7 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>4.1.2</version>
+    <version>4.2.1</version>
     <relativePath/>
   </parent>
 
@@ -19,9 +19,10 @@
   <description>Backend da Plataforma Inteligente de PCP e Produção</description>
 
   <properties>
-    <java.version>21</java.version>
-    <springdoc.version>3.2.0</springdoc.version>
-    <swagger-ui.version>5.34.1</swagger-ui.version>
+    <java.version>25</java.version>
+    <springdoc.version>3.3.0</springdoc.version>
+    <swagger-ui.version>5.36.0</swagger-ui.version>
+    <jacoco.version>0.8.16</jacoco.version>
   </properties>
 
   <dependencies>
@@ -90,7 +91,7 @@
     <dependency>
       <groupId>com.bucket4j</groupId>
       <artifactId>bucket4j_jdk17-core</artifactId>
-      <version>8.21.0</version>
+      <version>8.23.0</version>
     </dependency>
 
     <!-- JWT (JJWT 0.12) -->
@@ -131,21 +132,10 @@
       <version>1.5.1</version>
       <scope>test</scope>
     </dependency>
-    <!-- TestRestTemplate (no Boot 4 saiu do @SpringBootTest e virou módulo próprio) -->
+    <!-- RestTestClient, usado pelo ApiDeTeste -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-resttestclient</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-restclient</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <!-- Cliente HTTP que suporta PATCH no TestRestTemplate -->
-    <dependency>
-      <groupId>org.apache.httpcomponents.client5</groupId>
-      <artifactId>httpclient5</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -172,11 +162,11 @@
         <artifactId>maven-checkstyle-plugin</artifactId>
         <version>3.6.0</version>
         <dependencies>
-          <!-- A versão padrão do plugin não entende a sintaxe do Java 21. -->
+          <!-- A versão padrão do plugin não entende a sintaxe atual do Java. -->
           <dependency>
             <groupId>com.puppycrawl.tools</groupId>
             <artifactId>checkstyle</artifactId>
-            <version>14.4.0</version>
+            <version>14.5.0</version>
           </dependency>
         </dependencies>
         <configuration>
@@ -192,9 +182,77 @@
           </execution>
         </executions>
       </plugin>
+      <!-- Formatar o código Java: mvn spotless:apply. O fim de linha fica como está em cada máquina (CRLF no Windows). -->
+      <plugin>
+        <groupId>com.diffplug.spotless</groupId>
+        <artifactId>spotless-maven-plugin</artifactId>
+        <version>3.12.0</version>
+        <configuration>
+          <lineEndings>PRESERVE</lineEndings>
+          <java>
+            <palantirJavaFormat>
+              <version>2.103.0</version>
+            </palantirJavaFormat>
+          </java>
+        </configuration>
+        <executions>
+          <execution>
+            <phase>validate</phase>
+            <goals><goal>check</goal></goals>
+          </execution>
+        </executions>
+      </plugin>
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+      <!--
+        Catraca de cobertura do domínio (regras globais: CI exigente). O mvn verify mede a cobertura dos testes e
+        reprova se a do pacote domain cair abaixo do mínimo. O mínimo é o valor medido arredondado para baixo; quando a
+        cobertura subir, suba o mínimo junto (ele só anda para cima). Relatório em target/site/jacoco/index.html.
+      -->
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>${jacoco.version}</version>
+        <executions>
+          <execution>
+            <id>preparar-agente</id>
+            <goals><goal>prepare-agent</goal></goals>
+          </execution>
+          <execution>
+            <id>relatorio</id>
+            <phase>verify</phase>
+            <goals><goal>report</goal></goals>
+          </execution>
+          <execution>
+            <id>catraca-do-dominio</id>
+            <phase>verify</phase>
+            <goals><goal>check</goal></goals>
+            <configuration>
+              <includes>
+                <include>com/krsoliveira/pcp/domain/**</include>
+              </includes>
+              <rules>
+                <rule>
+                  <element>BUNDLE</element>
+                  <limits>
+                    <limit>
+                      <counter>LINE</counter>
+                      <value>COVEREDRATIO</value>
+                      <minimum>0.97</minimum>
+                    </limit>
+                    <limit>
+                      <counter>BRANCH</counter>
+                      <value>COVEREDRATIO</value>
+                      <minimum>0.86</minimum>
+                    </limit>
+                  </limits>
+                </rule>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>

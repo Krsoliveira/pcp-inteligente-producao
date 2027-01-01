@@ -1,9 +1,11 @@
 import { useState } from 'react'
 
 function mudou(anteriores: readonly unknown[] | null, atuais: readonly unknown[]) {
-  return anteriores === null
-    || anteriores.length !== atuais.length
-    || atuais.some((valor, indice) => !Object.is(valor, anteriores[indice]))
+  return (
+    anteriores === null ||
+    anteriores.length !== atuais.length ||
+    atuais.some((valor, indice) => !Object.is(valor, anteriores[indice]))
+  )
 }
 
 /**

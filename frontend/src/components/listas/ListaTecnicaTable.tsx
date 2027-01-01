@@ -14,7 +14,12 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlined'
 import BlockIcon from '@mui/icons-material/Block'
 import { StatusListaBadge, rotuloDoStatusDeLista } from '../StatusBadge'
 import { LinkDaLinha } from '../consulta/LinkDaLinha'
-import { CelulaDeCabecalho, LARGURA_MINIMA_DA_DESCRICAO, type Coluna, type ControleDaTabela } from '../consulta/TabelaInterativa'
+import {
+  CelulaDeCabecalho,
+  LARGURA_MINIMA_DA_DESCRICAO,
+  type Coluna,
+  type ControleDaTabela,
+} from '../consulta/TabelaInterativa'
 import type { ListaTecnica, Material } from '../../types'
 import { formatarCodigoMaterial } from '../../utils/formatacao'
 import { nomeDoMaterialDaLista } from './nomesDaLista'
@@ -34,7 +39,8 @@ export function colunasDeListas(materialPorId: Map<string, Material>): Coluna<Li
   return [
     { chave: 'numero', rotulo: 'Lista', valor: (l) => l.numeroLista },
     {
-      chave: 'codigo', rotulo: 'Código',
+      chave: 'codigo',
+      rotulo: 'Código',
       valor: (l) => nomeDoMaterialDaLista(l, materialPorId)?.codigo,
       texto: (l) => formatarCodigoMaterial(nomeDoMaterialDaLista(l, materialPorId)?.codigo),
     },
@@ -46,7 +52,13 @@ export function colunasDeListas(materialPorId: Map<string, Material>): Coluna<Li
 }
 
 /** Linha clicável: abre o detalhe da lista técnica (/listas-tecnicas/:id). */
-export function ListaTecnicaTable({ listas, materialPorId, onAtivar, onRetirarDeUso, controle }: ListaTecnicaTableProps) {
+export function ListaTecnicaTable({
+  listas,
+  materialPorId,
+  onAtivar,
+  onRetirarDeUso,
+  controle,
+}: ListaTecnicaTableProps) {
   const navigate = useNavigate()
   const { tem } = usePermissoes()
 
@@ -61,39 +73,77 @@ export function ListaTecnicaTable({ listas, materialPorId, onAtivar, onRetirarDe
             <CelulaDeCabecalho chave="versao" rotulo="Versão" controle={controle} />
             <CelulaDeCabecalho chave="componentes" rotulo="Componentes" controle={controle} align="center" />
             <CelulaDeCabecalho chave="status" rotulo="Status" controle={controle} />
-            <TableCell align="center" sx={{ width: 90 }}>Ações</TableCell>
+            <TableCell align="center" sx={{ width: 90 }}>
+              Ações
+            </TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
           {listas.map((l) => {
             const material = nomeDoMaterialDaLista(l, materialPorId)
             return (
-              <TableRow key={l.id} hover onClick={() => navigate(`/listas-tecnicas/${l.id}`)} sx={{ cursor: 'pointer' }}>
+              <TableRow
+                key={l.id}
+                hover
+                onClick={() => navigate(`/listas-tecnicas/${l.id}`)}
+                sx={{ cursor: 'pointer' }}
+              >
                 <TableCell>
-                  <Typography variant="body2" sx={{ fontFamily: 'monospace', whiteSpace: 'nowrap' }}>{l.numeroLista}</Typography>
+                  <Typography variant="body2" sx={{ fontFamily: 'monospace', whiteSpace: 'nowrap' }}>
+                    {l.numeroLista}
+                  </Typography>
                 </TableCell>
                 <TableCell>
-                  <LinkDaLinha para={`/listas-tecnicas/${l.id}`} monoespacado>{material?.codigo ? formatarCodigoMaterial(material.codigo) : '—'}</LinkDaLinha>
+                  <LinkDaLinha para={`/listas-tecnicas/${l.id}`} monoespacado>
+                    {material?.codigo ? formatarCodigoMaterial(material.codigo) : '—'}
+                  </LinkDaLinha>
                 </TableCell>
-                <TableCell><Typography variant="body2" sx={{ overflowWrap: 'anywhere', minWidth: LARGURA_MINIMA_DA_DESCRICAO }}>{material?.descricao ?? `${l.materialId.substring(0, 8)}…`}</Typography></TableCell>
                 <TableCell>
-                  <Chip label={l.versao} size="small" variant="outlined" sx={{ fontFamily: 'monospace', fontSize: '0.75rem' }} />
+                  <Typography variant="body2" sx={{ overflowWrap: 'anywhere', minWidth: LARGURA_MINIMA_DA_DESCRICAO }}>
+                    {material?.descricao ?? `${l.materialId.substring(0, 8)}…`}
+                  </Typography>
                 </TableCell>
-                <TableCell align="center"><Typography variant="body2">{l.itens.length}</Typography></TableCell>
-                <TableCell><StatusListaBadge status={l.status} /></TableCell>
+                <TableCell>
+                  <Chip
+                    label={l.versao}
+                    size="small"
+                    variant="outlined"
+                    sx={{ fontFamily: 'monospace', fontSize: '0.75rem' }}
+                  />
+                </TableCell>
+                <TableCell align="center">
+                  <Typography variant="body2">{l.itens.length}</Typography>
+                </TableCell>
+                <TableCell>
+                  <StatusListaBadge status={l.status} />
+                </TableCell>
                 <TableCell align="center">
                   {l.status === 'EM_REVISAO' && tem('LISTA_ATIVAR') && (
                     <Tooltip title="Ativar esta versão">
-                      <IconButton size="small" color="success" aria-label={`Ativar versão ${l.versao}`}
-                        onClick={(e) => { e.stopPropagation(); onAtivar(l.id) }}>
+                      <IconButton
+                        size="small"
+                        color="success"
+                        aria-label={`Ativar versão ${l.versao}`}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          onAtivar(l.id)
+                        }}
+                      >
                         <CheckCircleOutlineIcon sx={{ fontSize: 16 }} />
                       </IconButton>
                     </Tooltip>
                   )}
                   {l.status === 'ATIVA' && tem('LISTA_RETIRAR_DE_USO') && (
                     <Tooltip title="Retirar de uso">
-                      <IconButton size="small" color="warning" aria-label={`Retirar versão ${l.versao} de uso`}
-                        onClick={(e) => { e.stopPropagation(); onRetirarDeUso(l) }}>
+                      <IconButton
+                        size="small"
+                        color="warning"
+                        aria-label={`Retirar versão ${l.versao} de uso`}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          onRetirarDeUso(l)
+                        }}
+                      >
                         <BlockIcon sx={{ fontSize: 16 }} />
                       </IconButton>
                     </Tooltip>

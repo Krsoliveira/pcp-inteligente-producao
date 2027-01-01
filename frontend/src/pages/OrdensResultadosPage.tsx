@@ -49,62 +49,152 @@ export function OrdensResultadosPage() {
   const [de, setDe] = useState(deAplicado)
   const [ate, setAte] = useState(ateAplicado)
   useSincronizarAoMudar([buscaAplicada, statusAplicado, deAplicado, ateAplicado], () => {
-    setBusca(buscaAplicada); setStatus(statusAplicado ?? 'TODAS'); setDe(deAplicado); setAte(ateAplicado)
+    setBusca(buscaAplicada)
+    setStatus(statusAplicado ?? 'TODAS')
+    setDe(deAplicado)
+    setAte(ateAplicado)
   })
 
   const [ordemSelecionada, setOrdemSelecionada] = useState<OrdemProducao | null>(null)
 
-  const { itens: ordens, total, pagina, tamanho, isLoading, isError, error, isPlaceholderData, falhouSemDados } = usePesquisaPaginada({
+  const {
+    itens: ordens,
+    total,
+    pagina,
+    tamanho,
+    isLoading,
+    isError,
+    error,
+    isPlaceholderData,
+    falhouSemDados,
+  } = usePesquisaPaginada({
     url,
-    chave: ['ordens', 'pesquisa', buscaAplicada, statusAplicado, deAplicado, ateAplicado, atrasadasAplicado, centroAplicado, fimDeAplicado, fimAteAplicado],
-    consultar: ({ pagina, tamanho }) => pesquisarOrdens({
-      busca: buscaAplicada || undefined, status: statusAplicado, de: deAplicado || undefined, ate: ateAplicado || undefined,
-      atrasadas: atrasadasAplicado || undefined, centro: centroAplicado || undefined,
-      fimDe: fimDeAplicado || undefined, fimAte: fimAteAplicado || undefined, pagina, tamanho,
-    }),
+    chave: [
+      'ordens',
+      'pesquisa',
+      buscaAplicada,
+      statusAplicado,
+      deAplicado,
+      ateAplicado,
+      atrasadasAplicado,
+      centroAplicado,
+      fimDeAplicado,
+      fimAteAplicado,
+    ],
+    consultar: ({ pagina, tamanho }) =>
+      pesquisarOrdens({
+        busca: buscaAplicada || undefined,
+        status: statusAplicado,
+        de: deAplicado || undefined,
+        ate: ateAplicado || undefined,
+        atrasadas: atrasadasAplicado || undefined,
+        centro: centroAplicado || undefined,
+        fimDe: fimDeAplicado || undefined,
+        fimAte: fimAteAplicado || undefined,
+        pagina,
+        tamanho,
+      }),
     habilitada: periodoValido,
   })
   const tabela = useTabelaInterativa(ordens, colunasDeOrdens)
-  const filtrando = buscaAplicada !== '' || statusAplicado !== undefined || deAplicado !== '' || ateAplicado !== '' || atrasadasAplicado
-    || centroAplicado !== '' || fimDeAplicado !== '' || fimAteAplicado !== ''
+  const filtrando =
+    buscaAplicada !== '' ||
+    statusAplicado !== undefined ||
+    deAplicado !== '' ||
+    ateAplicado !== '' ||
+    atrasadasAplicado ||
+    centroAplicado !== '' ||
+    fimDeAplicado !== '' ||
+    fimAteAplicado !== ''
 
   const pesquisar = () => {
     if (periodoInvertido(de, ate)) return
     url.atualizar({ busca: busca.trim(), status: status === 'TODAS' ? undefined : status, de, ate, pagina: undefined })
   }
   const limpar = () => {
-    setBusca(''); setStatus('TODAS'); setDe(''); setAte('')
-    url.atualizar({ busca: undefined, status: undefined, de: undefined, ate: undefined, atrasadas: undefined, centro: undefined, fimDe: undefined, fimAte: undefined, pagina: undefined })
+    setBusca('')
+    setStatus('TODAS')
+    setDe('')
+    setAte('')
+    url.atualizar({
+      busca: undefined,
+      status: undefined,
+      de: undefined,
+      ate: undefined,
+      atrasadas: undefined,
+      centro: undefined,
+      fimDe: undefined,
+      fimAte: undefined,
+      pagina: undefined,
+    })
   }
 
   return (
     <Box>
       <PageHeader
         titulo="Ordens de produção"
-        subtitulo={isLoading ? '…' : falhouSemDados ? undefined : filtrando ? contagem(total, 'ordem encontrada', 'ordens encontradas') : contagem(total, 'ordem cadastrada', 'ordens cadastradas')}
+        subtitulo={
+          isLoading
+            ? '…'
+            : falhouSemDados
+              ? undefined
+              : filtrando
+                ? contagem(total, 'ordem encontrada', 'ordens encontradas')
+                : contagem(total, 'ordem cadastrada', 'ordens cadastradas')
+        }
         breadcrumbs={[{ label: 'Produção' }, { label: 'Ordens', href: '/ordens' }, { label: 'Resultados' }]}
       />
 
       <PainelDeConsulta onPesquisar={pesquisar} onLimpar={limpar}>
-        <CamposFiltroOrdens busca={busca} onBusca={setBusca} status={status} onStatus={setStatus} de={de} onDe={setDe} ate={ate} onAte={setAte} />
+        <CamposFiltroOrdens
+          busca={busca}
+          onBusca={setBusca}
+          status={status}
+          onStatus={setStatus}
+          de={de}
+          onDe={setDe}
+          ate={ate}
+          onAte={setAte}
+        />
       </PainelDeConsulta>
 
       {(atrasadasAplicado || centroAplicado !== '' || fimDeAplicado !== '' || fimAteAplicado !== '') && (
         <Box sx={{ mb: 2, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
           {atrasadasAplicado && (
-            <Chip label="Somente ordens atrasadas" color="error" variant="outlined" onDelete={() => url.atualizar({ atrasadas: undefined, pagina: undefined })} />
+            <Chip
+              label="Somente ordens atrasadas"
+              color="error"
+              variant="outlined"
+              onDelete={() => url.atualizar({ atrasadas: undefined, pagina: undefined })}
+            />
           )}
           {centroAplicado !== '' && (
-            <Chip label={`Centro: ${centroAplicado}`} variant="outlined" onDelete={() => url.atualizar({ centro: undefined, pagina: undefined })} />
+            <Chip
+              label={`Centro: ${centroAplicado}`}
+              variant="outlined"
+              onDelete={() => url.atualizar({ centro: undefined, pagina: undefined })}
+            />
           )}
           {(fimDeAplicado !== '' || fimAteAplicado !== '') && (
-            <Chip label={rotuloDoFim(fimDeAplicado, fimAteAplicado)} variant="outlined" onDelete={() => url.atualizar({ fimDe: undefined, fimAte: undefined, pagina: undefined })} />
+            <Chip
+              label={rotuloDoFim(fimDeAplicado, fimAteAplicado)}
+              variant="outlined"
+              onDelete={() => url.atualizar({ fimDe: undefined, fimAte: undefined, pagina: undefined })}
+            />
           )}
         </Box>
       )}
 
-      {!periodoValido && <Alert severity="warning" sx={{ mb: 2 }}>O fim do período não pode ser anterior ao início.</Alert>}
-      {isError && <Alert severity="error" sx={{ mb: 2 }}>{mensagemDeErroAoCarregar(error, 'Não foi possível carregar as ordens.')}</Alert>}
+      {!periodoValido && (
+        <Alert severity="warning" sx={{ mb: 2 }}>
+          O fim do período não pode ser anterior ao início.
+        </Alert>
+      )}
+      {isError && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {mensagemDeErroAoCarregar(error, 'Não foi possível carregar as ordens.')}
+        </Alert>
+      )}
 
       {!falhouSemDados && (
         <Card>
@@ -118,7 +208,12 @@ export function OrdensResultadosPage() {
             />
           ) : (
             <Box sx={{ opacity: isPlaceholderData ? 0.6 : 1, transition: 'opacity 150ms' }}>
-              <ResumoDaTabela exibidas={tabela.linhas.length} naPagina={ordens.length} filtrando={tabela.controle.filtrando} onLimpar={tabela.controle.limparFiltros} />
+              <ResumoDaTabela
+                exibidas={tabela.linhas.length}
+                naPagina={ordens.length}
+                filtrando={tabela.controle.filtrando}
+                onLimpar={tabela.controle.limparFiltros}
+              />
               <OrdemTable ordens={tabela.linhas} onAtualizarStatus={setOrdemSelecionada} controle={tabela.controle} />
               <PaginacaoTabela
                 total={total}

@@ -1,5 +1,8 @@
 package com.krsoliveira.pcp.infrastructure.security;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -7,9 +10,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class LimiteTamanhoCorpoFilterTest {
 
@@ -21,7 +21,7 @@ class LimiteTamanhoCorpoFilterTest {
     @DisplayName("corpo dentro do limite segue para a cadeia")
     void corpoDentroDoLimiteSegue() throws Exception {
         var request = requisicao("POST", LIMITE);
-        var chain   = new MockFilterChain();
+        var chain = new MockFilterChain();
 
         filter.doFilterInternal(request, new MockHttpServletResponse(), chain);
 
@@ -32,9 +32,9 @@ class LimiteTamanhoCorpoFilterTest {
     @ValueSource(strings = {"POST", "PUT", "PATCH"})
     @DisplayName("corpo acima do limite retorna 413 em Problem Details e não segue")
     void corpoAcimaDoLimiteRetorna413(String metodo) throws Exception {
-        var request  = requisicao(metodo, LIMITE + 1);
+        var request = requisicao(metodo, LIMITE + 1);
         var response = new MockHttpServletResponse();
-        var chain    = new MockFilterChain();
+        var chain = new MockFilterChain();
 
         filter.doFilterInternal(request, response, chain);
 
@@ -48,7 +48,7 @@ class LimiteTamanhoCorpoFilterTest {
     @DisplayName("corpo chunked dentro do limite segue e pode ser lido por inteiro")
     void corpoChunkedDentroDoLimiteEhLegivel() throws Exception {
         var request = requisicaoChunked(new byte[(int) LIMITE]);
-        var chain   = new MockFilterChain();
+        var chain = new MockFilterChain();
 
         filter.doFilterInternal(request, new MockHttpServletResponse(), chain);
 
@@ -60,7 +60,7 @@ class LimiteTamanhoCorpoFilterTest {
     @DisplayName("corpo chunked acima do limite lança CorpoGrandeDemaisException ao ler")
     void corpoChunkedAcimaDoLimiteLancaAoLer() throws Exception {
         var request = requisicaoChunked(new byte[(int) LIMITE + 1]);
-        var chain   = new MockFilterChain();
+        var chain = new MockFilterChain();
 
         filter.doFilterInternal(request, new MockHttpServletResponse(), chain);
 
@@ -72,7 +72,7 @@ class LimiteTamanhoCorpoFilterTest {
     @DisplayName("corpo chunked acima do limite também é barrado ao ler pelo Reader")
     void corpoChunkedAcimaDoLimiteLancaPeloReader() throws Exception {
         var request = requisicaoChunked("a".repeat((int) LIMITE + 1).getBytes());
-        var chain   = new MockFilterChain();
+        var chain = new MockFilterChain();
 
         filter.doFilterInternal(request, new MockHttpServletResponse(), chain);
 

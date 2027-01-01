@@ -1,5 +1,10 @@
 package com.krsoliveira.pcp.application.acesso;
 
+import static com.krsoliveira.pcp.application.acesso.PerfilAcessoRepositoryEmMemoria.ID_ADMINISTRADOR;
+import static com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria.USUARIO_TESTE;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.krsoliveira.pcp.application.auth.UsuarioRepositoryEmMemoria;
 import com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria;
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
@@ -9,19 +14,13 @@ import com.krsoliveira.pcp.domain.acesso.Permissao;
 import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
 import com.krsoliveira.pcp.domain.auditoria.EventoAuditoria;
 import com.krsoliveira.pcp.domain.usuario.Usuario;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-
-import static com.krsoliveira.pcp.application.acesso.PerfilAcessoRepositoryEmMemoria.ID_ADMINISTRADOR;
-import static com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria.USUARIO_TESTE;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 /** Desativar e reativar um usuário sem excluí-lo: alcance do gestor, o próprio usuário e o último Administrador ativo. */
 class DesativacaoDeUsuarioTest {
@@ -65,7 +64,8 @@ class DesativacaoDeUsuarioTest {
 
         assertThat(atual(ana).isAtivo()).isFalse();
         assertThat(usuarios.todos()).hasSize(1);
-        EventoAuditoria evento = trilha.eventos(AcaoAuditoria.USUARIO_DESATIVADO).getFirst();
+        EventoAuditoria evento =
+                trilha.eventos(AcaoAuditoria.USUARIO_DESATIVADO).getFirst();
         assertThat(evento.getReferencia()).isEqualTo("ana@pcp.com");
         assertThat(evento.getDetalhes()).containsEntry("perfil", "Operação");
     }
@@ -125,8 +125,7 @@ class DesativacaoDeUsuarioTest {
 
         desativacao.desativar(primeiro.getId());
 
-        assertThatThrownBy(() -> desativacao.desativar(segundo.getId()))
-                .isInstanceOf(RegraDeNegocioException.class);
+        assertThatThrownBy(() -> desativacao.desativar(segundo.getId())).isInstanceOf(RegraDeNegocioException.class);
     }
 
     @Test
@@ -156,6 +155,7 @@ class DesativacaoDeUsuarioTest {
     @Test
     @DisplayName("usuário inexistente: 404")
     void inexistente() {
-        assertThatThrownBy(() -> desativacao.desativar(UUID.randomUUID())).isInstanceOf(UsuarioNaoEncontradoException.class);
+        assertThatThrownBy(() -> desativacao.desativar(UUID.randomUUID()))
+                .isInstanceOf(UsuarioNaoEncontradoException.class);
     }
 }

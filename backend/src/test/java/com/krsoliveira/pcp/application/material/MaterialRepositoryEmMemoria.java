@@ -1,14 +1,12 @@
 package com.krsoliveira.pcp.application.material;
 
+import com.krsoliveira.pcp.domain.auditoria.Pagina;
+import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
 import com.krsoliveira.pcp.domain.material.CodigoMaterial;
+import com.krsoliveira.pcp.domain.material.FiltroMateriais;
 import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.domain.material.MaterialRepository;
 import com.krsoliveira.pcp.domain.material.TipoMaterial;
-
-import com.krsoliveira.pcp.domain.auditoria.Pagina;
-import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
-import com.krsoliveira.pcp.domain.material.FiltroMateriais;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -25,6 +23,15 @@ public class MaterialRepositoryEmMemoria implements MaterialRepository {
     private final List<Material> materiais = new ArrayList<>();
 
     @Override
+    public List<String> listarUnidadesDeMedida() {
+        return materiais.stream()
+                .map(Material::getUnidadeDeMedida)
+                .distinct()
+                .sorted()
+                .toList();
+    }
+
+    @Override
     public void salvar(Material material) {
         materiais.removeIf(m -> m.getId().equals(material.getId()));
         materiais.add(material);
@@ -38,6 +45,11 @@ public class MaterialRepositoryEmMemoria implements MaterialRepository {
     @Override
     public Optional<Material> buscarPorId(UUID id) {
         return materiais.stream().filter(m -> m.getId().equals(id)).findFirst();
+    }
+
+    @Override
+    public Optional<Material> buscarPorIdParaAtualizar(UUID id) {
+        return buscarPorId(id);
     }
 
     @Override
@@ -65,9 +77,13 @@ public class MaterialRepositoryEmMemoria implements MaterialRepository {
         List<Material> filtrados = listarTodos().stream()
                 .filter(m -> filtro.tipo() == null || m.getTipo() == filtro.tipo())
                 .filter(m -> filtro.busca() == null
-                        || m.getDescricao().toLowerCase().contains(filtro.busca().toLowerCase())
+                        || m.getDescricao()
+                                .toLowerCase()
+                                .contains(filtro.busca().toLowerCase())
                         || (filtro.digitosDoCodigo() != null && m.getCodigo().contains(filtro.digitosDoCodigo())))
-                .sorted(Comparator.comparing(Material::getCriadoEm).thenComparing(Material::getCodigo).reversed())
+                .sorted(Comparator.comparing(Material::getCriadoEm)
+                        .thenComparing(Material::getCodigo)
+                        .reversed())
                 .toList();
         int de = (int) Math.min(pedido.deslocamento(), filtrados.size());
         int ate = Math.min(de + pedido.tamanho(), filtrados.size());

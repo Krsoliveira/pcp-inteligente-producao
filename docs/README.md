@@ -10,8 +10,13 @@ Este diretório concentra toda a documentação do projeto. A regra é simples:
 | [`visao-geral.md`](visao-geral.md) | Problema, objetivos, escopo e usuários | Antes de qualquer coisa |
 | [`arquitetura.md`](arquitetura.md) | Camadas, fluxo de dados, diagramas e convenções | Antes de escrever ou revisar código |
 | [`glossario.md`](glossario.md) | Termos de PCP e termos técnicos usados no projeto | Sempre que um termo for desconhecido |
-| [`proximos-passos.md`](proximos-passos.md) | Estado atual do trabalho, pendências e próximos passos | Ao retomar o trabalho |
+| [`proximos-passos.md`](proximos-passos.md) | Aponta para o backlog nas issues do GitHub e lista as ideias ainda sem decisão | Ao retomar o trabalho |
 | [`roteiro-de-testes.md`](roteiro-de-testes.md) | Roteiro de testes manuais: segurança, fluxo completo, desktop e celular, clareza e desempenho | Antes de uma entrega e nas rodadas de aceite |
+| [`deploy.md`](deploy.md) | Montagem do Railway: serviços, variáveis, domínio | Ao criar ou recriar um ambiente |
+| [`runbook.md`](runbook.md) | Operação: ambientes, deploy, release, rollback, backup, CI agendado | Ao publicar, desfazer ou investigar falha |
+| [`demonstracao-gcp.md`](demonstracao-gcp.md) | Evidências da subida no GCP com Terraform | Ao mostrar o projeto |
+| [`../CONTRIBUTING.md`](../CONTRIBUTING.md) | Fluxo de branches, issues, PR e checks do CI | Antes do primeiro PR |
+| [`specs/`](specs/) | Especificações de funcionalidades: regras, critérios de aceite e perguntas em aberto | Antes de implementar a funcionalidade |
 | [`adr/`](adr/) | ADRs — registros de decisões de arquitetura | Quando quiser saber *por que* algo é como é |
 
 ## O que é um ADR?
@@ -70,3 +75,19 @@ Regras dos ADRs deste projeto:
 | [0034](adr/0034-bloqueio-otimista-na-edicao.md) | Bloqueio otimista na edição de perfil de acesso e tipo de ordem | Aceito |
 | [0035](adr/0035-logs-de-seguranca-e-desempenho.md) | Logs de segurança, de atividade e de desempenho | Aceito |
 | [0036](adr/0036-numero-legivel-da-lista-tecnica.md) | Número legível da lista técnica (LT-0001) | Aceito |
+| [0037](adr/0037-unidade-de-medida-padronizada.md) | Unidade de medida padronizada em maiúsculas | Aceito |
+| [0038](adr/0038-fluxo-de-git-e-ci.md) | Fluxo de Git, barreiras do CI e ambientes | Aceito |
+| [0039](adr/0039-demonstracao-no-gcp-com-terraform.md) | Ambiente de demonstração no GCP com Terraform | Aceito |
+| [0040](adr/0040-dast-com-zap-em-ambiente-descartavel.md) | DAST com o ZAP em ambiente descartável no CI | Aceito |
+| [0041](adr/0041-estorno-de-consumo.md) | Estorno de consumo: a alocação é removida e o fato fica na trilha | Aceito |
+| [0042](adr/0042-codigo-automatico-da-ordem.md) | Código da ordem gerado pela sigla do tipo e por um contador por sigla | Aceito |
+| [0043](adr/0043-centro-de-trabalho-ligado-pelo-nome.md) | Centro de trabalho cadastrado e ligado à ordem pelo nome | Aceito |
+| [0044](adr/0044-vencimento-do-lote-calculado-na-consulta.md) | Vencimento do lote calculado na consulta | Aceito |
+| [0045](adr/0045-correcao-de-contrato-errado.md) | Corrigir o contrato errado sem criar uma `/v2` | Aceito |
+| [0046](adr/0046-sessao-unica-por-usuario.md) | Sessão única por usuário | Aceito |
+| [0047](adr/0047-spring-boot-4-2-e-o-campo-instance.md) | Spring Boot 4.2 e o campo `instance` dos erros | Aceito |
+| [0048](adr/0048-pdf-gerado-no-navegador.md) | PDF gerado no navegador, com jsPDF e fonte incorporada | Aceito |
+| [0049](adr/0049-leitura-do-qr-pela-camera.md) | Leitura do QR da etiqueta pela câmera, com @zxing/library | Aceito |
+| [0050](adr/0050-fornecedor-ligado-pelo-nome.md) | Fornecedor cadastrado e ligado à nota e ao lote pelo nome | Aceito |
+| [0051](adr/0051-java-25.md) | Java 25 no backend, com a mesma versão no CI e nas imagens | Aceito |
+| [0052](adr/0052-formatador-automatico.md) | Formatador automático: Palantir no backend e Prettier no frontend | Aceito |

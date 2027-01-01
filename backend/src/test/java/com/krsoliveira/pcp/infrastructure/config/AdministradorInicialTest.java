@@ -1,24 +1,23 @@
 package com.krsoliveira.pcp.infrastructure.config;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.krsoliveira.pcp.application.acesso.PerfilAcessoRepositoryEmMemoria;
 import com.krsoliveira.pcp.application.auth.RegistrarUsuario;
 import com.krsoliveira.pcp.application.comum.TrilhaDeAuditoriaEmMemoria;
 import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
 import com.krsoliveira.pcp.domain.usuario.CodificadorDeSenha;
-import com.krsoliveira.pcp.application.acesso.PerfilAcessoRepositoryEmMemoria;
 import com.krsoliveira.pcp.domain.usuario.Usuario;
 import com.krsoliveira.pcp.domain.usuario.UsuarioRepository;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.UUID;
 import java.util.Map;
 import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class AdministradorInicialTest {
 
@@ -42,18 +41,27 @@ class AdministradorInicialTest {
         }
 
         @Override
+        public boolean registrarSessao(String email, UUID sessao) {
+            return usuarios.containsKey(email);
+        }
+
+        @Override
         public List<Usuario> listarTodos() {
             return new ArrayList<>(usuarios.values());
         }
 
         @Override
         public long contarPorPerfil(UUID perfilId) {
-            return usuarios.values().stream().filter(u -> u.getPerfilId().equals(perfilId)).count();
+            return usuarios.values().stream()
+                    .filter(u -> u.getPerfilId().equals(perfilId))
+                    .count();
         }
 
         @Override
         public long contarAtivosPorPerfil(UUID perfilId) {
-            return usuarios.values().stream().filter(u -> u.getPerfilId().equals(perfilId) && u.isAtivo()).count();
+            return usuarios.values().stream()
+                    .filter(u -> u.getPerfilId().equals(perfilId) && u.isAtivo())
+                    .count();
         }
 
         @Override
@@ -101,9 +109,9 @@ class AdministradorInicialTest {
         assertThat(admin).isNotNull();
         assertThat(admin.getPerfilId()).isEqualTo(PerfilAcessoRepositoryEmMemoria.ID_ADMINISTRADOR);
         assertThat(admin.getSenhaHash()).isEqualTo("hash:SenhaForte123");
-        assertThat(trilha.eventos(AcaoAuditoria.USUARIO_REGISTRADO)).singleElement()
-                .satisfies(evento -> assertThat(evento.getUsuario())
-                        .isEqualTo(AdministradorInicial.RESPONSAVEL));
+        assertThat(trilha.eventos(AcaoAuditoria.USUARIO_REGISTRADO))
+                .singleElement()
+                .satisfies(evento -> assertThat(evento.getUsuario()).isEqualTo(AdministradorInicial.RESPONSAVEL));
     }
 
     @Test
@@ -152,7 +160,8 @@ class AdministradorInicialTest {
         com("Admin Recuperação", "recuperacao@pcp.dev", "Recupera#2026").run(null);
 
         assertThat(usuarios).hasSize(2);
-        assertThat(usuarios.get("recuperacao@pcp.dev").getPerfilId()).isEqualTo(PerfilAcessoRepositoryEmMemoria.ID_ADMINISTRADOR);
+        assertThat(usuarios.get("recuperacao@pcp.dev").getPerfilId())
+                .isEqualTo(PerfilAcessoRepositoryEmMemoria.ID_ADMINISTRADOR);
         assertThat(usuarios.get("recuperacao@pcp.dev").isDeveTrocarSenha()).isFalse();
         assertThat(usuarios.get("admin@pcp.dev").getSenhaHash()).isEqualTo("hash:SenhaForte123");
     }

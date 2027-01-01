@@ -14,4 +14,7 @@ public interface AlocacaoLoteRepository {
 
     /** Alocações de um lote — onde ele foi usado. */
     List<AlocacaoLote> listarPorLote(UUID loteId);
+
+    /** Remove as alocações de um consumo estornado; o fato fica na trilha de auditoria (ADR-0041). */
+    void excluirPorConsumo(UUID consumoMaterialId);
 }

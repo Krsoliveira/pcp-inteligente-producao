@@ -4,7 +4,6 @@ import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
 import com.krsoliveira.pcp.domain.auditoria.EventoAuditoria;
 import com.krsoliveira.pcp.domain.auditoria.TipoEntidade;
 import com.krsoliveira.pcp.domain.auditoria.TrilhaDeAuditoria;
-
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -66,10 +65,16 @@ public class ExecucaoAuditada {
             return usuario;
         }
 
-        public void registrar(TipoEntidade tipo, UUID entidadeId, String referencia,
-                              AcaoAuditoria acao, Detalhes detalhes) {
-            eventos.add(EventoAuditoria.registrar(tipo, entidadeId, referencia, acao, usuario,
-                    Instant.now(), detalhes == null ? null : detalhes.mapa()));
+        public void registrar(
+                TipoEntidade tipo, UUID entidadeId, String referencia, AcaoAuditoria acao, Detalhes detalhes) {
+            eventos.add(EventoAuditoria.registrar(
+                    tipo,
+                    entidadeId,
+                    referencia,
+                    acao,
+                    usuario,
+                    Instant.now(),
+                    detalhes == null ? null : detalhes.mapa()));
         }
     }
 }

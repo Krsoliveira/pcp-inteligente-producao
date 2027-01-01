@@ -5,7 +5,6 @@ import com.krsoliveira.pcp.domain.comum.PedidoDePagina;
 import com.krsoliveira.pcp.domain.material.FiltroMateriais;
 import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.domain.material.MaterialRepository;
-
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -24,9 +23,13 @@ public class ConsultarMateriais {
         this.materialRepository = materialRepository;
     }
 
+    /** As unidades de medida já cadastradas, para o cadastro oferecer como sugestão sem criar duplicidade. */
+    public List<String> listarUnidadesDeMedida() {
+        return materialRepository.listarUnidadesDeMedida();
+    }
+
     public Material buscarPorId(UUID id) {
-        return materialRepository.buscarPorId(id)
-                .orElseThrow(() -> new MaterialNaoEncontradoException(id));
+        return materialRepository.buscarPorId(id).orElseThrow(() -> new MaterialNaoEncontradoException(id));
     }
 
     /** Os materiais destes ids, por id; os que não existem ficam de fora. */

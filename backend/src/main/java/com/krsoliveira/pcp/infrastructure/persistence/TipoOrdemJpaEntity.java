@@ -6,7 +6,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-
 import java.time.Instant;
 import java.util.UUID;
 
@@ -29,6 +28,9 @@ public class TipoOrdemJpaEntity {
 
     @Column(nullable = false, length = 7)
     private String cor;
+
+    @Column(unique = true, length = 4)
+    private String sigla;
 
     @Column(name = "criado_em", nullable = false)
     private Instant criadoEm;
@@ -57,6 +59,7 @@ public class TipoOrdemJpaEntity {
         entity.nome = tipo.getNome();
         entity.descricao = tipo.getDescricao();
         entity.cor = tipo.getCor();
+        entity.sigla = tipo.getSigla();
         entity.conversao = tipo.isConversao();
         Assinatura a = tipo.getAssinatura();
         entity.criadoEm = a.criadoEm();
@@ -68,7 +71,14 @@ public class TipoOrdemJpaEntity {
     }
 
     public TipoOrdem paraDominio() {
-        return TipoOrdem.reconstituir(id, nome, descricao, cor, conversao,
-                new Assinatura(criadoPor, criadoEm, atualizadoPor, atualizadoEm), versao);
+        return TipoOrdem.reconstituir(
+                id,
+                nome,
+                descricao,
+                cor,
+                sigla,
+                conversao,
+                new Assinatura(criadoPor, criadoEm, atualizadoPor, atualizadoEm),
+                versao);
     }
 }

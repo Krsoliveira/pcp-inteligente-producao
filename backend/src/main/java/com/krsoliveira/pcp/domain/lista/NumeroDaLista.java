@@ -11,8 +11,7 @@ public final class NumeroDaLista {
     private static final String PREFIXO = "LT-";
     private static final String FORMATO = PREFIXO + "%04d";
 
-    private NumeroDaLista() {
-    }
+    private NumeroDaLista() {}
 
     public static String formatar(long numero) {
         return String.format(Locale.ROOT, FORMATO, numero);

@@ -10,7 +10,6 @@ import com.krsoliveira.pcp.domain.material.Material;
 import com.krsoliveira.pcp.domain.material.MaterialRepository;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducao;
 import com.krsoliveira.pcp.domain.ordem.OrdemProducaoRepository;
-
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -35,12 +34,13 @@ public class LancarConsumoDaOrdem {
     private final AdicionarConsumoMaterial adicionarConsumoMaterial;
     private final ExecucaoAuditada execucao;
 
-    public LancarConsumoDaOrdem(OrdemProducaoRepository ordemRepository,
-                                ConsumoMaterialRepository consumoRepository,
-                                MaterialRepository materialRepository,
-                                RegistrarConsumoMaterial registrarConsumoMaterial,
-                                AdicionarConsumoMaterial adicionarConsumoMaterial,
-                                ExecucaoAuditada execucao) {
+    public LancarConsumoDaOrdem(
+            OrdemProducaoRepository ordemRepository,
+            ConsumoMaterialRepository consumoRepository,
+            MaterialRepository materialRepository,
+            RegistrarConsumoMaterial registrarConsumoMaterial,
+            AdicionarConsumoMaterial adicionarConsumoMaterial,
+            ExecucaoAuditada execucao) {
         this.ordemRepository = ordemRepository;
         this.consumoRepository = consumoRepository;
         this.materialRepository = materialRepository;
@@ -50,12 +50,18 @@ public class LancarConsumoDaOrdem {
     }
 
     /** Consumo de uma linha que já está na ordem (projetada da lista técnica). */
-    public record Linha(UUID consumoId, BigDecimal quantidadeConsumida, String justificativa,
-                        List<RegistrarConsumoMaterial.Alocacao> alocacoes) {}
+    public record Linha(
+            UUID consumoId,
+            BigDecimal quantidadeConsumida,
+            String justificativa,
+            List<RegistrarConsumoMaterial.Alocacao> alocacoes) {}
 
     /** Item que não está na lista técnica. */
-    public record ItemAdicional(UUID materialId, BigDecimal quantidadeConsumida, String justificativa,
-                                List<RegistrarConsumoMaterial.Alocacao> alocacoes) {}
+    public record ItemAdicional(
+            UUID materialId,
+            BigDecimal quantidadeConsumida,
+            String justificativa,
+            List<RegistrarConsumoMaterial.Alocacao> alocacoes) {}
 
     public record Comando(UUID ordemProducaoId, List<Linha> consumos, List<ItemAdicional> itensAdicionais) {
 
@@ -68,7 +74,8 @@ public class LancarConsumoDaOrdem {
     /** @return as linhas lançadas: primeiro as da lista, depois os itens adicionados, na ordem informada */
     public List<ConsumoMaterial> executar(Comando comando) {
         return execucao.executar(ctx -> {
-            OrdemProducao ordem = ordemRepository.buscarPorIdParaAtualizar(comando.ordemProducaoId())
+            OrdemProducao ordem = ordemRepository
+                    .buscarPorIdParaAtualizar(comando.ordemProducaoId())
                     .orElseThrow(() -> new OrdemProducaoNaoEncontradaException(comando.ordemProducaoId()));
             ordem.exigirEmProducaoPara("lançar o consumo");
             if (comando.consumos().isEmpty() && comando.itensAdicionais().isEmpty()) {
@@ -84,20 +91,35 @@ public class LancarConsumoDaOrdem {
 
             List<ConsumoMaterial> lancados = new ArrayList<>();
             for (Linha linha : comando.consumos()) {
-                ConsumoMaterial consumo = consumoRepository.buscarPorId(linha.consumoId())
+                ConsumoMaterial consumo = consumoRepository
+                        .buscarPorId(linha.consumoId())
                         .orElseThrow(() -> new ConsumoMaterialNaoEncontradoException(linha.consumoId()));
                 if (!consumo.getOrdemProducaoId().equals(ordem.getId())) {
                     throw new RegraDeNegocioException("A linha de consumo informada não pertence a esta ordem.");
                 }
-                lancados.add(daLinha(consumo.getMaterialId(), () -> registrarConsumoMaterial.registrarNoContexto(ctx, consumo,
-                        new RegistrarConsumoMaterial.Comando(consumo.getId(), linha.quantidadeConsumida(),
-                                linha.justificativa(), linha.alocacoes()),
-                        AcaoAuditoria.CONSUMO_REGISTRADO)));
+                lancados.add(daLinha(
+                        consumo.getMaterialId(),
+                        () -> registrarConsumoMaterial.registrarNoContexto(
+                                ctx,
+                                consumo,
+                                new RegistrarConsumoMaterial.Comando(
+                                        consumo.getId(),
+                                        linha.quantidadeConsumida(),
+                                        linha.justificativa(),
+                                        linha.alocacoes()),
+                                AcaoAuditoria.CONSUMO_REGISTRADO)));
             }
             for (ItemAdicional item : comando.itensAdicionais()) {
-                lancados.add(daLinha(item.materialId(), () -> adicionarConsumoMaterial.adicionarNoContexto(ctx,
-                        new AdicionarConsumoMaterial.Comando(ordem.getId(), item.materialId(), item.quantidadeConsumida(),
-                                item.justificativa(), item.alocacoes()))));
+                lancados.add(daLinha(
+                        item.materialId(),
+                        () -> adicionarConsumoMaterial.adicionarNoContexto(
+                                ctx,
+                                new AdicionarConsumoMaterial.Comando(
+                                        ordem.getId(),
+                                        item.materialId(),
+                                        item.quantidadeConsumida(),
+                                        item.justificativa(),
+                                        item.alocacoes()))));
             }
             return List.copyOf(lancados);
         });
@@ -108,8 +130,12 @@ public class LancarConsumoDaOrdem {
         try {
             return operacao.get();
         } catch (RegraDeNegocioException e) {
-            String codigo = materialId == null ? null : materialRepository.buscarPorId(materialId)
-                    .map(Material::getCodigo).orElse(null);
+            String codigo = materialId == null
+                    ? null
+                    : materialRepository
+                            .buscarPorId(materialId)
+                            .map(Material::getCodigo)
+                            .orElse(null);
             throw codigo == null ? e : new RegraDeNegocioException("Material %s: %s".formatted(codigo, e.getMessage()));
         }
     }

@@ -1,11 +1,6 @@
 // ---- Ordens de produção ----
 
-export type StatusOrdem =
-  | 'PLANEJADA'
-  | 'LIBERADA'
-  | 'EM_PRODUCAO'
-  | 'CONCLUIDA'
-  | 'CANCELADA'
+export type StatusOrdem = 'PLANEJADA' | 'LIBERADA' | 'EM_PRODUCAO' | 'CONCLUIDA' | 'CANCELADA'
 
 export interface OrdemProducao {
   id: string
@@ -16,8 +11,8 @@ export interface OrdemProducao {
   centroDeTrabalho: string
   quantidade: number
   quantidadeProduzida: number | null
-  inicioPlanejado: string  // "YYYY-MM-DD"
-  fimPlanejado: string     // "YYYY-MM-DD"
+  inicioPlanejado: string // "YYYY-MM-DD"
+  fimPlanejado: string // "YYYY-MM-DD"
   status: StatusOrdem
   atrasada: boolean
   criadaEm: string
@@ -27,10 +22,22 @@ export interface OrdemProducao {
   /** Vêm na resposta: quem só vê listas não precisa consultar o catálogo de materiais. */
   materialCodigo?: string | null
   materialDescricao?: string | null
+  /** Soma 1 a cada alteração; a edição devolve a que leu (ADR-0034). */
+  versao: number
 }
 
+/** O que muda em uma ordem em planejamento; código, material e tipo não mudam. */
+export interface EditarOrdemRequest {
+  listaTecnicaId: string
+  centroDeTrabalho: string
+  quantidade: number
+  inicioPlanejado: string
+  fimPlanejado: string
+  versao: number
+}
+
+/** Sem código: o servidor o gera pela sigla do tipo (ADR-0042). */
 export interface CriarOrdemRequest {
-  codigo: string
   materialId: string
   listaTecnicaId: string
   tipoOrdemId?: string | null
@@ -53,6 +60,10 @@ export interface TipoOrdem {
   nome: string
   descricao: string | null
   cor: string
+  /** Início do código das ordens (PRD-000001); nula enquanto ninguém a definiu. */
+  sigla: string | null
+  /** Falso quando já há ordens com a sigla, ou no tipo de sistema. */
+  siglaEditavel: boolean
   /** Tipo de sistema Conversão: o único que pode consumir produto acabado (e só produz semiacabado). */
   conversao: boolean
   criadoEm: string
@@ -67,6 +78,8 @@ export interface CadastrarTipoOrdemRequest {
   nome: string
   descricao?: string
   cor: string
+  /** Ausente na edição mantém a atual. */
+  sigla?: string
 }
 
 export interface AtualizarTipoOrdemRequest extends CadastrarTipoOrdemRequest {
@@ -94,6 +107,16 @@ export interface Material {
   atualizadoEm: string
   criadoPor: string
   atualizadoPor: string
+  /** Na unidade do material; nulo quando não há mínimo. */
+  estoqueMinimo: number | null
+  /** Soma 1 a cada alteração; vai de volta no PUT para recusar a edição sobre dados antigos (ADR-0034). */
+  versao: number
+}
+
+/** Sem quantidade (nula), remove o mínimo. */
+export interface DefinirEstoqueMinimoRequest {
+  quantidade: number | null
+  versao: number
 }
 
 /** O código (9 dígitos, faixa pelo tipo) é gerado pelo backend — ADR-0012. */
@@ -175,6 +198,8 @@ export interface CadastrarListaTecnicaRequest {
   /** Ausente é 1: as quantidades valem "por 1 unidade". */
   quantidadeBase?: number
   itens: { materialComponenteId: string; quantidadePlanejada: number; unidadeDeMedida: string }[]
+  /** A versão copiada, para o histórico; ausente se a lista foi feita do zero. */
+  versaoDeOrigemId?: string
 }
 
 // ---- Lote ----
@@ -195,9 +220,17 @@ export interface Lote {
   notaFiscal: string | null
   quantidade: number
   unidadeDeMedida: string
+  /** Só a pesquisa de lotes diz o material; nas demais respostas vem nulo. */
+  materialCodigo?: string | null
+  materialDescricao?: string | null
+  /** Código da ordem que produziu o lote; só a pesquisa de lotes o traz. */
+  ordemProducaoCodigo?: string | null
   dataFabricacao: string
   dataValidade: string
+  /** Já considera a validade: o disponível que passou dela vem como VENCIDO. */
   status: StatusLote
+  /** A validade passou, seja qual for o status; no lote bloqueado, é o que avisa. */
+  validadeExpirada: boolean
   /** Quantidade ainda disponível (quantidade − alocações a consumos). */
   saldo: number
   /** Datas da nota fiscal — apenas lotes de compra. */
@@ -255,6 +288,14 @@ export interface PosicaoEstoque {
   saldoIndisponivel: number
   proximoVencimento: string | null
   ultimaEntrada: string | null
+  /** Nulo quando o material não tem mínimo. */
+  estoqueMinimo: number | null
+  /** Decidido pelo servidor: o saldo disponível é menor que o mínimo. */
+  abaixoDoMinimo: boolean
+  /** Vai de volta ao definir o mínimo (ADR-0034). */
+  versaoDoMaterial: number
+  /** De qualquer status. */
+  totalDeLotes: number
 }
 
 // ---- Consumo de Material ----
@@ -291,9 +332,28 @@ export interface RegistrarConsumoRequest {
 /** Lançamento do consumo de uma ordem de uma vez, tudo ou nada (ADR-0026). */
 export interface LancarConsumoRequest {
   /** Linhas da lista técnica (as de quantidade em branco ficam de fora). */
-  consumos: Array<{ consumoId: string; quantidadeConsumida: number; justificativa?: string; alocacoes: AlocacaoLoteRequest[] }>
+  consumos: Array<{
+    consumoId: string
+    quantidadeConsumida: number
+    justificativa?: string
+    alocacoes: AlocacaoLoteRequest[]
+  }>
   /** Itens que não estão na lista técnica (justificativa obrigatória). */
-  itensAdicionais: Array<{ materialId: string; quantidadeConsumida: number; justificativa: string; alocacoes: AlocacaoLoteRequest[] }>
+  itensAdicionais: Array<{
+    materialId: string
+    quantidadeConsumida: number
+    justificativa: string
+    alocacoes: AlocacaoLoteRequest[]
+  }>
+}
+
+/** Um lote de onde saiu o consumo; `quantidade` é o que volta a ele no estorno. */
+export interface LoteDoConsumo {
+  loteId: string
+  numeroLote: string
+  quantidade: number
+  unidadeDeMedida: string
+  status: StatusLote
 }
 
 export interface AlocacaoLoteRequest {
@@ -384,6 +444,8 @@ export type TipoEntidade =
   | 'NOTA_FISCAL'
   | 'USUARIO'
   | 'PERFIL_ACESSO'
+  | 'CENTRO_DE_TRABALHO'
+  | 'FORNECEDOR'
 
 export type AcaoAuditoria =
   | 'CRIADO'
@@ -393,9 +455,11 @@ export type AcaoAuditoria =
   | 'OBSOLETADA'
   | 'CONSUMO_REGISTRADO'
   | 'CONSUMO_ADICIONADO'
+  | 'CONSUMO_ESTORNADO'
   | 'ORDEM_CONCLUIDA'
   | 'LOTE_GERADO'
   | 'LOTE_ALOCADO'
+  | 'LOTE_ESTORNADO'
   | 'ENTRADA_REGISTRADA'
   | 'USUARIO_REGISTRADO'
   | 'EXCLUIDO'
@@ -472,6 +536,8 @@ export interface FiltroOrdens {
   fimDe?: string
   /** Fim planejado até esta data (AAAA-MM-DD, inclusive). */
   fimAte?: string
+  /** `FIM_PLANEJADO`: a mais atrasada primeiro. Sem informar, as mais recentes. */
+  ordenacao?: 'MAIS_RECENTES' | 'FIM_PLANEJADO'
   pagina?: number
   tamanho?: number
 }
@@ -489,6 +555,8 @@ export interface LinhaDeConsumoDeOrdem {
   quantidadePlanejada: number
   quantidadeConsumida: number | null
   desvio: number | null
+  /** Desvio em % do planejado; nulo quando o item não estava planejado. */
+  desvioPercentual: number | null
 }
 
 /** Relatório de consumo de ordens concluídas com fim planejado entre `de` e `ate`. */
@@ -548,11 +616,25 @@ export interface FiltroNotasFiscais {
   tamanho?: number
 }
 
+export interface FiltroLotes {
+  /** Trecho do número do lote, da nota fiscal ou do fornecedor. */
+  busca?: string
+  status?: StatusLote
+  materialId?: string
+  /** Bloqueados ou vencidos, com saldo: os que formam o saldo indisponível. */
+  indisponiveis?: boolean
+  /** Disponíveis, com saldo e que vencem nos próximos 30 dias, do que vence primeiro ao último. */
+  vencendo?: boolean
+  pagina?: number
+  tamanho?: number
+}
+
 export interface FiltroEstoque {
   /** Trecho do código (aceita 103.000.001) ou da descrição. */
   busca?: string
   tipo?: TipoMaterial
   somenteComSaldo?: boolean
+  abaixoDoMinimo?: boolean
   pagina?: number
   tamanho?: number
 }
@@ -562,6 +644,71 @@ export interface ResumoEstoque {
   totalMateriais: number
   materiaisVencendo: number
   materiasPrimasSemSaldo: number
+  materiaisAbaixoDoMinimo: number
+}
+
+// ---- Centros de trabalho (ADR-0043) ----
+
+export interface CentroDeTrabalho {
+  id: string
+  nome: string
+  descricao: string | null
+  ativo: boolean
+  criadoEm: string
+  atualizadoEm: string
+  criadoPor: string
+  atualizadoPor: string
+  /** Soma 1 a cada alteração; vai de volta no PUT para recusar a edição sobre dados antigos (ADR-0034). */
+  versao: number
+}
+
+export interface CadastrarCentroRequest {
+  nome: string
+  descricao?: string
+}
+
+export interface EditarCentroRequest extends CadastrarCentroRequest {
+  versao: number
+}
+
+export interface FiltroCentros {
+  busca?: string
+  ativo?: boolean
+  pagina?: number
+  tamanho?: number
+}
+
+// ---- Fornecedores (ADR-0050) ----
+
+export interface Fornecedor {
+  id: string
+  nome: string
+  /** Os 14 caracteres, sem pontuação. */
+  cnpj: string | null
+  ativo: boolean
+  criadoEm: string
+  atualizadoEm: string
+  criadoPor: string
+  atualizadoPor: string
+  /** Soma 1 a cada alteração; vai de volta no PUT para recusar a edição sobre dados antigos (ADR-0034). */
+  versao: number
+}
+
+export interface CadastrarFornecedorRequest {
+  nome: string
+  cnpj: string | null
+}
+
+export interface EditarFornecedorRequest extends CadastrarFornecedorRequest {
+  versao: number
+}
+
+export interface FiltroFornecedores {
+  /** Trecho do nome ou do CNPJ. */
+  busca?: string
+  ativo?: boolean
+  pagina?: number
+  tamanho?: number
 }
 
 // ---- Controle de acesso (ADR-0020) ----
@@ -569,17 +716,42 @@ export interface ResumoEstoque {
 /** Capacidades que um perfil pode ter; os nomes são os do catálogo do servidor. */
 export type Permissao =
   | 'DASHBOARD_VISUALIZAR'
-  | 'MATERIAL_VISUALIZAR' | 'MATERIAL_CADASTRAR'
-  | 'LISTA_VISUALIZAR_ATIVAS' | 'LISTA_VISUALIZAR_TODAS' | 'LISTA_COMPARAR' | 'LISTA_CADASTRAR'
-  | 'LISTA_ATIVAR' | 'LISTA_RETIRAR_DE_USO'
-  | 'ORDEM_VISUALIZAR' | 'ORDEM_CRIAR' | 'ORDEM_ATUALIZAR_STATUS' | 'ORDEM_CONCLUIR'
-  | 'CONSUMO_VISUALIZAR' | 'CONSUMO_REGISTRAR' | 'CONSUMO_ADICIONAR_ITEM'
-  | 'TIPO_ORDEM_VISUALIZAR' | 'TIPO_ORDEM_GERENCIAR'
-  | 'NOTA_FISCAL_VISUALIZAR' | 'NOTA_FISCAL_REGISTRAR'
+  | 'MATERIAL_VISUALIZAR'
+  | 'MATERIAL_CADASTRAR'
+  | 'MATERIAL_DEFINIR_ESTOQUE_MINIMO'
+  | 'LISTA_VISUALIZAR_ATIVAS'
+  | 'LISTA_VISUALIZAR_TODAS'
+  | 'LISTA_COMPARAR'
+  | 'LISTA_CADASTRAR'
+  | 'LISTA_ATIVAR'
+  | 'LISTA_RETIRAR_DE_USO'
+  | 'ORDEM_VISUALIZAR'
+  | 'ORDEM_CRIAR'
+  | 'ORDEM_EDITAR'
+  | 'ORDEM_ATUALIZAR_STATUS'
+  | 'ORDEM_CONCLUIR'
+  | 'CONSUMO_VISUALIZAR'
+  | 'CONSUMO_REGISTRAR'
+  | 'CONSUMO_ADICIONAR_ITEM'
+  | 'CONSUMO_ESTORNAR'
+  | 'TIPO_ORDEM_VISUALIZAR'
+  | 'TIPO_ORDEM_GERENCIAR'
+  | 'CENTRO_VISUALIZAR'
+  | 'CENTRO_CADASTRAR'
+  | 'CENTRO_EDITAR'
+  | 'CENTRO_DESATIVAR'
+  | 'FORNECEDOR_VISUALIZAR'
+  | 'FORNECEDOR_CADASTRAR'
+  | 'FORNECEDOR_EDITAR'
+  | 'FORNECEDOR_DESATIVAR'
+  | 'NOTA_FISCAL_VISUALIZAR'
+  | 'NOTA_FISCAL_REGISTRAR'
   | 'ESTOQUE_VISUALIZAR'
   | 'AUDITORIA_VISUALIZAR'
   | 'RELATORIO_CONSUMO_VISUALIZAR'
-  | 'ACESSO_VISUALIZAR' | 'PERFIL_GERENCIAR' | 'USUARIO_GERENCIAR'
+  | 'ACESSO_VISUALIZAR'
+  | 'PERFIL_GERENCIAR'
+  | 'USUARIO_GERENCIAR'
 
 /** Quem está logado e o que pode fazer (GET /acessos/eu). */
 export interface UsuarioLogado {
@@ -638,4 +810,23 @@ export interface CriarUsuarioRequest {
   email: string
   senhaProvisoria: string
   perfilId: string
+}
+
+// ---- Layouts de relatório ----
+
+export type RelatorioComLayout = 'CONSUMO_DE_ORDENS' | 'ESTOQUE'
+
+/** O que a pessoa define no layout de um PDF. */
+export interface ConteudoDoLayout {
+  nome: string
+  /** Chaves das colunas, na ordem. */
+  colunas: string[]
+  orientacao: 'RETRATO' | 'PAISAGEM'
+}
+
+export interface LayoutDeRelatorio extends ConteudoDoLayout {
+  id: string
+  relatorio: RelatorioComLayout
+  /** Soma 1 a cada alteração; vai de volta no PUT para recusar a edição sobre dados antigos (ADR-0034). */
+  versao: number
 }

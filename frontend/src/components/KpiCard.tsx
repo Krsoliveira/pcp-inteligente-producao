@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link as RouterLink } from 'react-router-dom'
 import Card from '@mui/material/Card'
 import CardActionArea from '@mui/material/CardActionArea'
@@ -25,9 +26,11 @@ interface KpiCardProps {
   tom?: TomDoKpi
   /** Quando informado, o cartão inteiro vira um link para a tela já filtrada. */
   link?: { para: string; rotulo: string }
+  /** Botão no pé do cartão. Não use junto com `link`: seria um controle dentro do outro. */
+  acao?: ReactNode
 }
 
-export function KpiCard({ titulo, valor, subtitulo, tom, link }: KpiCardProps) {
+export function KpiCard({ titulo, valor, subtitulo, tom, link, acao }: KpiCardProps) {
   const { palette } = useTheme()
   const corDoValor = tom && COR_DO_TOM[tom](palette)
 
@@ -37,20 +40,28 @@ export function KpiCard({ titulo, valor, subtitulo, tom, link }: KpiCardProps) {
         <Typography variant="body2" gutterBottom sx={{ color: 'text.secondary' }}>
           {titulo}
         </Typography>
-        <Typography variant="h4" component="p" sx={{ color: corDoValor ?? 'text.primary', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+        <Typography
+          variant="h4"
+          component="p"
+          sx={{ color: corDoValor ?? 'text.primary', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}
+        >
           {valor}
         </Typography>
         {subtitulo && (
-          <Typography
-            variant="caption"
-            sx={{ color: 'text.secondary', display: 'block' }}>
+          <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
             {subtitulo}
           </Typography>
         )}
       </Box>
+      {acao && <Box sx={{ mt: 'auto', pt: 1.5 }}>{acao}</Box>}
       {link && (
-        <Box className="kpi-acao" sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 'auto', pt: 1.5, color: 'text.secondary' }}>
-          <Typography variant="caption" sx={{ fontWeight: 600 }}>{link.rotulo}</Typography>
+        <Box
+          className="kpi-acao"
+          sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 'auto', pt: 1.5, color: 'text.secondary' }}
+        >
+          <Typography variant="caption" sx={{ fontWeight: 600 }}>
+            {link.rotulo}
+          </Typography>
           <ArrowForwardIcon sx={{ fontSize: 14 }} />
         </Box>
       )}
@@ -63,7 +74,11 @@ export function KpiCard({ titulo, valor, subtitulo, tom, link }: KpiCardProps) {
         <CardActionArea
           component={RouterLink}
           to={link.para}
-          sx={{ height: '100%', '&.Mui-focusVisible': { outlineOffset: -2 }, '&:hover .kpi-acao, &:focus-visible .kpi-acao': { color: 'primary.main' } }}
+          sx={{
+            height: '100%',
+            '&.Mui-focusVisible': { outlineOffset: -2 },
+            '&:hover .kpi-acao, &:focus-visible .kpi-acao': { color: 'primary.main' },
+          }}
         >
           {conteudo}
         </CardActionArea>

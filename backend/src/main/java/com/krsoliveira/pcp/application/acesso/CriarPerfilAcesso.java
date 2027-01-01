@@ -9,7 +9,6 @@ import com.krsoliveira.pcp.domain.acesso.PerfilAcessoRepository;
 import com.krsoliveira.pcp.domain.acesso.Permissao;
 import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
 import com.krsoliveira.pcp.domain.auditoria.TipoEntidade;
-
 import java.util.Collection;
 import java.util.stream.Collectors;
 
@@ -23,8 +22,10 @@ public class CriarPerfilAcesso {
     private final PermissoesDoUsuarioAtual permissoesAtuais;
     private final ExecucaoAuditada execucao;
 
-    public CriarPerfilAcesso(PerfilAcessoRepository perfilRepository, PermissoesDoUsuarioAtual permissoesAtuais,
-                             ExecucaoAuditada execucao) {
+    public CriarPerfilAcesso(
+            PerfilAcessoRepository perfilRepository,
+            PermissoesDoUsuarioAtual permissoesAtuais,
+            ExecucaoAuditada execucao) {
         this.perfilRepository = perfilRepository;
         this.permissoesAtuais = permissoesAtuais;
         this.execucao = execucao;
@@ -38,9 +39,12 @@ public class CriarPerfilAcesso {
                 throw new PerfilNomeJaUtilizadoException(perfil.getNome());
             }
             PerfilAcesso salvo = perfilRepository.salvar(perfil);
-            ctx.registrar(TipoEntidade.PERFIL_ACESSO, salvo.getId(), salvo.getNome(), AcaoAuditoria.CRIADO,
-                    Detalhes.com("nome", salvo.getNome())
-                            .e("permissoes", nomes(salvo.permissoesEfetivas())));
+            ctx.registrar(
+                    TipoEntidade.PERFIL_ACESSO,
+                    salvo.getId(),
+                    salvo.getNome(),
+                    AcaoAuditoria.CRIADO,
+                    Detalhes.com("nome", salvo.getNome()).e("permissoes", nomes(salvo.permissoesEfetivas())));
             return salvo;
         });
     }

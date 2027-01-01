@@ -10,7 +10,6 @@ import com.krsoliveira.pcp.domain.acesso.PerfilAcessoRepository;
 import com.krsoliveira.pcp.domain.acesso.Permissao;
 import com.krsoliveira.pcp.domain.auditoria.AcaoAuditoria;
 import com.krsoliveira.pcp.domain.auditoria.TipoEntidade;
-
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.Set;
@@ -30,8 +29,10 @@ public class AtualizarPerfilAcesso {
     private final PermissoesDoUsuarioAtual permissoesAtuais;
     private final ExecucaoAuditada execucao;
 
-    public AtualizarPerfilAcesso(PerfilAcessoRepository perfilRepository, PermissoesDoUsuarioAtual permissoesAtuais,
-                                 ExecucaoAuditada execucao) {
+    public AtualizarPerfilAcesso(
+            PerfilAcessoRepository perfilRepository,
+            PermissoesDoUsuarioAtual permissoesAtuais,
+            ExecucaoAuditada execucao) {
         this.perfilRepository = perfilRepository;
         this.permissoesAtuais = permissoesAtuais;
         this.execucao = execucao;
@@ -40,10 +41,11 @@ public class AtualizarPerfilAcesso {
     /**
      * @param versaoLida versão do perfil quando a tela abriu a edição; {@code null} dispensa a conferência
      */
-    public PerfilAcesso executar(UUID id, String nome, String descricao, Collection<Permissao> permissoes,
-                                 Long versaoLida) {
+    public PerfilAcesso executar(
+            UUID id, String nome, String descricao, Collection<Permissao> permissoes, Long versaoLida) {
         return execucao.executar(ctx -> {
-            PerfilAcesso perfil = perfilRepository.buscarPorIdParaAtualizar(id)
+            PerfilAcesso perfil = perfilRepository
+                    .buscarPorIdParaAtualizar(id)
                     .orElseThrow(() -> new PerfilNaoEncontradoException(id));
             String nomeAnterior = perfil.getNome();
             Set<Permissao> antes = copia(perfil.permissoesEfetivas());
@@ -54,12 +56,15 @@ public class AtualizarPerfilAcesso {
             Set<Permissao> doAtor = permissoesAtuais.permissoes();
             Delegacao.exigirQueAbrange(doAtor, antes);
             Delegacao.exigirQueAbrange(doAtor, depois);
-            EdicaoConcorrenteException.exigirVersaoAtual(versaoLida, perfil.getVersao(),
-                    "O perfil \"%s\"".formatted(nomeAnterior));
+            EdicaoConcorrenteException.exigirVersaoAtual(
+                    versaoLida, perfil.getVersao(), "O perfil \"%s\"".formatted(nomeAnterior));
             String nomeNovo = nome == null ? "" : nome.trim();
-            perfilRepository.buscarPorNome(nomeNovo)
+            perfilRepository
+                    .buscarPorNome(nomeNovo)
                     .filter(outro -> !outro.getId().equals(perfil.getId()))
-                    .ifPresent(outro -> { throw new PerfilNomeJaUtilizadoException(nomeNovo); });
+                    .ifPresent(outro -> {
+                        throw new PerfilNomeJaUtilizadoException(nomeNovo);
+                    });
 
             // Valida o conteúdo (nome, descrição, ao menos uma permissão) e só então altera.
             perfil.redefinir(nome, descricao, permissoes, ctx.usuario());
@@ -70,7 +75,11 @@ public class AtualizarPerfilAcesso {
             adicionadas.removeAll(antes);
             Set<Permissao> removidas = copia(antes);
             removidas.removeAll(depois);
-            ctx.registrar(TipoEntidade.PERFIL_ACESSO, salvo.getId(), salvo.getNome(), AcaoAuditoria.ALTERADO,
+            ctx.registrar(
+                    TipoEntidade.PERFIL_ACESSO,
+                    salvo.getId(),
+                    salvo.getNome(),
+                    AcaoAuditoria.ALTERADO,
                     Detalhes.com("perfil", salvo.getNome())
                             .mudanca("nome", nomeAnterior, salvo.getNome())
                             .e("permissoesAdicionadas", nuloSeVazio(adicionadas))

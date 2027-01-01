@@ -1,0 +1,7 @@
+[
+  {
+    "alerta": "10055-6",
+    "nome": "CSP: style-src unsafe-inline",
+    "motivo": "O MUI (Emotion) injeta os estilos em tempo de execução. Só vale para estilo: script-src continua restrito a 'self'."
+  }
+]

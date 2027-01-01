@@ -97,11 +97,19 @@ describe('OrdensResultadosPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Ordenar Código' }))
 
-    expect(screen.getAllByText(/OP-2026-000\d/).map((c) => c.textContent)).toEqual(['OP-2026-0001', 'OP-2026-0002', 'OP-2026-0003'])
+    expect(screen.getAllByText(/OP-2026-000\d/).map((c) => c.textContent)).toEqual([
+      'OP-2026-0001',
+      'OP-2026-0002',
+      'OP-2026-0003',
+    ])
 
     await userEvent.click(screen.getByRole('button', { name: 'Ordenar Código' }))
 
-    expect(screen.getAllByText(/OP-2026-000\d/).map((c) => c.textContent)).toEqual(['OP-2026-0003', 'OP-2026-0002', 'OP-2026-0001'])
+    expect(screen.getAllByText(/OP-2026-000\d/).map((c) => c.textContent)).toEqual([
+      'OP-2026-0003',
+      'OP-2026-0002',
+      'OP-2026-0001',
+    ])
     expect(pesquisarMock.mock.calls.length).toBe(consultasAntes)
   })
 
@@ -186,7 +194,8 @@ describe('OrdensResultadosPage', () => {
     pesquisarMock.mockImplementation(async ({ pagina: numero }) =>
       numero === 5
         ? pagina([], { total: 30, pagina: 5, totalPaginas: 2 })
-        : pagina(tresOrdens, { total: 30, pagina: numero ?? 0, totalPaginas: 2 }))
+        : pagina(tresOrdens, { total: 30, pagina: numero ?? 0, totalPaginas: 2 }),
+    )
     montar(`${ROTA}?pagina=5`)
 
     await screen.findByText('OP-2026-0003')
@@ -209,12 +218,18 @@ describe('OrdensResultadosPage', () => {
       montar(`${ROTA}?atrasadas=true&status=LIBERADA`)
       await screen.findByText('OP-2026-0003')
 
-      await userEvent.click(within(screen.getByText('Somente ordens atrasadas').closest('.MuiChip-root') as HTMLElement).getByTestId('CancelIcon'))
+      await userEvent.click(
+        within(screen.getByText('Somente ordens atrasadas').closest('.MuiChip-root') as HTMLElement).getByTestId(
+          'CancelIcon',
+        ),
+      )
 
       await waitFor(() => expect(screen.queryByText('Somente ordens atrasadas')).not.toBeInTheDocument())
       expect(screen.getByTestId('rota')).not.toHaveTextContent('atrasadas')
       expect(screen.getByTestId('rota')).toHaveTextContent('status=LIBERADA') // os outros filtros ficam
-      expect(pesquisarMock).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'LIBERADA', atrasadas: undefined }))
+      expect(pesquisarMock).toHaveBeenLastCalledWith(
+        expect.objectContaining({ status: 'LIBERADA', atrasadas: undefined }),
+      )
     })
 
     it('só "true" liga o filtro; qualquer outro valor na URL é ignorado', async () => {
@@ -238,16 +253,23 @@ describe('OrdensResultadosPage', () => {
 
   describe('atalhos "centro" e "fim planejado" vindos dos gráficos do dashboard', () => {
     const removerChip = async (rotulo: string | RegExp) =>
-      userEvent.click(within(screen.getByText(rotulo).closest('.MuiChip-root') as HTMLElement).getByTestId('CancelIcon'))
+      userEvent.click(
+        within(screen.getByText(rotulo).closest('.MuiChip-root') as HTMLElement).getByTestId('CancelIcon'),
+      )
 
     it('envia centro e o período do fim ao servidor e mostra um chip para cada filtro', async () => {
       montar(`${ROTA}?centro=Usinagem+CNC&atrasadas=true&fimDe=2026-09-01&fimAte=2026-09-30`)
 
       await screen.findByText('OP-2026-0003')
 
-      expect(pesquisarMock).toHaveBeenCalledWith(expect.objectContaining({
-        centro: 'Usinagem CNC', atrasadas: true, fimDe: '2026-09-01', fimAte: '2026-09-30',
-      }))
+      expect(pesquisarMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          centro: 'Usinagem CNC',
+          atrasadas: true,
+          fimDe: '2026-09-01',
+          fimAte: '2026-09-30',
+        }),
+      )
       expect(screen.getByText('Centro: Usinagem CNC')).toBeInTheDocument()
       expect(screen.getByText('Fim planejado: 01/09/2026 a 30/09/2026')).toBeInTheDocument()
       expect(screen.getByText('Somente ordens atrasadas')).toBeInTheDocument()

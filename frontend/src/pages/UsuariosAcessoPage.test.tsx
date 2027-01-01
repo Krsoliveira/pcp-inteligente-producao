@@ -1,7 +1,15 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { atribuirPerfil, criarUsuario, desativarUsuario, listarPerfis, listarUsuarios, reativarUsuario, redefinirSenha } from '../api/acessos'
+import {
+  atribuirPerfil,
+  criarUsuario,
+  desativarUsuario,
+  listarPerfis,
+  listarUsuarios,
+  reativarUsuario,
+  redefinirSenha,
+} from '../api/acessos'
 import { erroHttp } from '../test/erros'
 import { TODAS_AS_PERMISSOES } from '../test/fabricas'
 import { renderizarTela } from '../test/renderizar'
@@ -20,19 +28,40 @@ vi.mock('../api/acessos', () => ({
 
 function perfil(sobrescritas: Partial<PerfilAcesso>): PerfilAcesso {
   return {
-    id: 'p-x', nome: 'Perfil', descricao: '', administrador: false, padraoDoAutocadastro: false,
-    permissoes: ['ORDEM_VISUALIZAR'], quantidadeDeUsuarios: 0, atualizadoEm: '2026-10-20T10:00:00Z', atualizadoPor: 'admin', versao: 0,
+    id: 'p-x',
+    nome: 'Perfil',
+    descricao: '',
+    administrador: false,
+    padraoDoAutocadastro: false,
+    permissoes: ['ORDEM_VISUALIZAR'],
+    quantidadeDeUsuarios: 0,
+    atualizadoEm: '2026-10-20T10:00:00Z',
+    atualizadoPor: 'admin',
+    versao: 0,
     ...sobrescritas,
   }
 }
 
 function usuario(sobrescritas: Partial<UsuarioAcesso>): UsuarioAcesso {
-  return { id: 'u-x', nome: 'Fulano', email: 'fulano@pcp.com', perfilId: 'p-op', perfilNome: 'Operador', criadoEm: '2026-10-20T10:00:00Z', ativo: true, ...sobrescritas }
+  return {
+    id: 'u-x',
+    nome: 'Fulano',
+    email: 'fulano@pcp.com',
+    perfilId: 'p-op',
+    perfilNome: 'Operador',
+    criadoEm: '2026-10-20T10:00:00Z',
+    ativo: true,
+    ...sobrescritas,
+  }
 }
 
 const PERFIS = [
   perfil({ id: 'p-adm', nome: 'Administrador', administrador: true, permissoes: TODAS_AS_PERMISSOES }),
-  perfil({ id: 'p-ger', nome: 'Gerente', permissoes: ['ORDEM_VISUALIZAR', 'ORDEM_CRIAR', 'USUARIO_GERENCIAR', 'ACESSO_VISUALIZAR'] }),
+  perfil({
+    id: 'p-ger',
+    nome: 'Gerente',
+    permissoes: ['ORDEM_VISUALIZAR', 'ORDEM_CRIAR', 'USUARIO_GERENCIAR', 'ACESSO_VISUALIZAR'],
+  }),
   perfil({ id: 'p-op', nome: 'Operador', permissoes: ['ORDEM_VISUALIZAR'] }),
   perfil({ id: 'p-vis', nome: 'Visualizador', padraoDoAutocadastro: true, permissoes: ['ORDEM_VISUALIZAR'] }),
 ]
@@ -103,13 +132,17 @@ describe('UsuariosAcessoPage', () => {
   })
 
   it('mostra o motivo quando o servidor recusa a desativação e não fecha', async () => {
-    vi.mocked(desativarUsuario).mockRejectedValue(erroHttp(422, { detail: 'Este é o último Administrador ativo; o sistema precisa de ao menos um.' }))
+    vi.mocked(desativarUsuario).mockRejectedValue(
+      erroHttp(422, { detail: 'Este é o último Administrador ativo; o sistema precisa de ao menos um.' }),
+    )
     montar()
 
     await userEvent.click(await screen.findByRole('button', { name: 'Desativar o usuário Bia' }))
     await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Desativar' }))
 
-    expect(await screen.findByText('Este é o último Administrador ativo; o sistema precisa de ao menos um.')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Este é o último Administrador ativo; o sistema precisa de ao menos um.'),
+    ).toBeInTheDocument()
     expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 
@@ -167,7 +200,10 @@ describe('UsuariosAcessoPage', () => {
 
     await waitFor(() => expect(criarUsuario).toHaveBeenCalled())
     expect(vi.mocked(criarUsuario).mock.calls[0][0]).toEqual({
-      nome: 'Carla', email: 'carla@pcp.com', senhaProvisoria: 'provisoria1', perfilId: 'p-op',
+      nome: 'Carla',
+      email: 'carla@pcp.com',
+      senhaProvisoria: 'provisoria1',
+      perfilId: 'p-op',
     })
   })
 
@@ -246,7 +282,9 @@ describe('UsuariosAcessoPage', () => {
   })
 
   it('mostra o motivo do servidor quando a redefinição é recusada', async () => {
-    vi.mocked(redefinirSenha).mockRejectedValue(erroHttp(403, { detail: 'Você não pode redefinir a senha deste usuário.' }))
+    vi.mocked(redefinirSenha).mockRejectedValue(
+      erroHttp(403, { detail: 'Você não pode redefinir a senha deste usuário.' }),
+    )
     montar()
     await userEvent.click(await screen.findByRole('button', { name: 'Redefinir a senha de Bia' }))
     await userEvent.type(await screen.findByLabelText('Senha provisória nova'), 'outraProvisoria')

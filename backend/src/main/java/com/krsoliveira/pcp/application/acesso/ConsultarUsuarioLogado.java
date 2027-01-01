@@ -6,7 +6,6 @@ import com.krsoliveira.pcp.domain.acesso.PerfilAcessoRepository;
 import com.krsoliveira.pcp.domain.acesso.Permissao;
 import com.krsoliveira.pcp.domain.usuario.Usuario;
 import com.krsoliveira.pcp.domain.usuario.UsuarioRepository;
-
 import java.util.Set;
 
 /**
@@ -22,8 +21,8 @@ public class ConsultarUsuarioLogado {
     private final UsuarioRepository usuarioRepository;
     private final PerfilAcessoRepository perfilRepository;
 
-    public ConsultarUsuarioLogado(UsuarioAtual usuarioAtual, UsuarioRepository usuarioRepository,
-                                  PerfilAcessoRepository perfilRepository) {
+    public ConsultarUsuarioLogado(
+            UsuarioAtual usuarioAtual, UsuarioRepository usuarioRepository, PerfilAcessoRepository perfilRepository) {
         this.usuarioAtual = usuarioAtual;
         this.usuarioRepository = usuarioRepository;
         this.perfilRepository = perfilRepository;
@@ -31,11 +30,16 @@ public class ConsultarUsuarioLogado {
 
     public Resultado executar() {
         String email = usuarioAtual.identificador();
-        Usuario usuario = usuarioRepository.porEmail(email)
+        Usuario usuario = usuarioRepository
+                .porEmail(email)
                 .orElseThrow(() -> new IllegalStateException("Usuário autenticado não encontrado."));
-        PerfilAcesso perfil = perfilRepository.buscarPorId(usuario.getPerfilId())
+        PerfilAcesso perfil = perfilRepository
+                .buscarPorId(usuario.getPerfilId())
                 .orElseThrow(() -> new PerfilNaoEncontradoException(usuario.getPerfilId()));
-        return new Resultado(usuario, perfil,
-                usuario.isDeveTrocarSenha() ? Set.of() : perfil.permissoesEfetivas(), usuario.isDeveTrocarSenha());
+        return new Resultado(
+                usuario,
+                perfil,
+                usuario.isDeveTrocarSenha() ? Set.of() : perfil.permissoesEfetivas(),
+                usuario.isDeveTrocarSenha());
     }
 }

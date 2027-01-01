@@ -9,7 +9,6 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -75,6 +74,9 @@ public class OrdemProducaoJpaEntity {
     @Column(name = "atualizada_por", nullable = false, length = 150)
     private String atualizadaPor;
 
+    @Column(nullable = false)
+    private long versao;
+
     /** Exigido pelo JPA; não usar diretamente. */
     protected OrdemProducaoJpaEntity() {}
 
@@ -96,13 +98,24 @@ public class OrdemProducaoJpaEntity {
         entity.atualizadaEm = a.alteradoEm();
         entity.criadaPor = a.criadoPor();
         entity.atualizadaPor = a.alteradoPor();
+        entity.versao = ordem.getVersao();
         return entity;
     }
 
     public OrdemProducao paraDominio() {
-        return OrdemProducao.reconstituir(id, codigo, materialId, listaTecnicaId,
-                tipoOrdemId, centroDeTrabalho, quantidade, quantidadeProduzida,
-                inicioPlanejado, fimPlanejado, status,
-                new Assinatura(criadaPor, criadaEm, atualizadaPor, atualizadaEm));
+        return OrdemProducao.reconstituir(
+                id,
+                codigo,
+                materialId,
+                listaTecnicaId,
+                tipoOrdemId,
+                centroDeTrabalho,
+                quantidade,
+                quantidadeProduzida,
+                inicioPlanejado,
+                fimPlanejado,
+                status,
+                new Assinatura(criadaPor, criadaEm, atualizadaPor, atualizadaEm),
+                versao);
     }
 }

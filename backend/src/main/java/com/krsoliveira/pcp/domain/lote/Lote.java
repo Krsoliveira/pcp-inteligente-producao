@@ -1,10 +1,10 @@
 package com.krsoliveira.pcp.domain.lote;
 
-import com.krsoliveira.pcp.domain.comum.PrecisaoDeQuantidade;
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
 import com.krsoliveira.pcp.domain.auditoria.Assinatura;
+import com.krsoliveira.pcp.domain.comum.PrecisaoDeQuantidade;
+import com.krsoliveira.pcp.domain.comum.UnidadeDeMedida;
 import com.krsoliveira.pcp.domain.consumo.ConsumoMaterial;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -29,6 +29,7 @@ public class Lote {
 
     /** Número de lote: até 20 caracteres, letras, dígitos e os separadores . / - (ADR-0012). */
     public static final int NUMERO_MAXIMO = 20;
+
     private static final Pattern NUMERO_VALIDO = Pattern.compile("[A-Z0-9./-]{1,20}");
     private static final DateTimeFormatter FORMATO_DATA_LOTE = DateTimeFormatter.ofPattern("yyMMdd");
     private static final int SEQUENCIAL_MAXIMO_DIA = 9_999;
@@ -47,10 +48,20 @@ public class Lote {
     private StatusLote status;
     private Assinatura assinatura;
 
-    private Lote(UUID id, String numeroLote, UUID materialId, UUID ordemProducaoId,
-                 OrigemCompra origemCompra, UUID notaFiscalId, BigDecimal quantidade, BigDecimal saldo,
-                 String unidadeDeMedida, LocalDate dataFabricacao, LocalDate dataValidade,
-                 StatusLote status, Assinatura assinatura) {
+    private Lote(
+            UUID id,
+            String numeroLote,
+            UUID materialId,
+            UUID ordemProducaoId,
+            OrigemCompra origemCompra,
+            UUID notaFiscalId,
+            BigDecimal quantidade,
+            BigDecimal saldo,
+            String unidadeDeMedida,
+            LocalDate dataFabricacao,
+            LocalDate dataValidade,
+            StatusLote status,
+            Assinatura assinatura) {
         this.id = id;
         this.numeroLote = numeroLote;
         this.materialId = materialId;
@@ -73,14 +84,31 @@ public class Lote {
      *
      * @param ordemProducaoId ordem que gerou o lote (para compras, use {@link #receberCompra})
      */
-    public static Lote criar(String numeroLote, UUID materialId, UUID ordemProducaoId,
-                             BigDecimal quantidade, String unidadeDeMedida,
-                             LocalDate dataFabricacao, LocalDate dataValidade, String usuario) {
+    public static Lote criar(
+            String numeroLote,
+            UUID materialId,
+            UUID ordemProducaoId,
+            BigDecimal quantidade,
+            String unidadeDeMedida,
+            LocalDate dataFabricacao,
+            LocalDate dataValidade,
+            String usuario) {
         String numero = normalizarNumero(numeroLote);
         validarDadosComuns(materialId, quantidade, unidadeDeMedida, dataFabricacao, dataValidade);
-        return new Lote(UUID.randomUUID(), numero, materialId, ordemProducaoId,
-                null, null, quantidade, quantidade, unidadeDeMedida.trim(), dataFabricacao, dataValidade,
-                StatusLote.DISPONIVEL, Assinatura.nova(usuario));
+        return new Lote(
+                UUID.randomUUID(),
+                numero,
+                materialId,
+                ordemProducaoId,
+                null,
+                null,
+                quantidade,
+                quantidade,
+                UnidadeDeMedida.normalizar(unidadeDeMedida),
+                dataFabricacao,
+                dataValidade,
+                StatusLote.DISPONIVEL,
+                Assinatura.nova(usuario));
     }
 
     /**
@@ -89,9 +117,16 @@ public class Lote {
      * fiscal e datas — é a rastreabilidade de origem; {@code notaFiscalId} liga o lote ao
      * registro da nota. A regra "somente matéria-prima" é validada pelo caso de uso.
      */
-    public static Lote receberCompra(String numeroLote, UUID materialId, OrigemCompra origemCompra,
-                                     UUID notaFiscalId, BigDecimal quantidade, String unidadeDeMedida,
-                                     LocalDate dataFabricacao, LocalDate dataValidade, String usuario) {
+    public static Lote receberCompra(
+            String numeroLote,
+            UUID materialId,
+            OrigemCompra origemCompra,
+            UUID notaFiscalId,
+            BigDecimal quantidade,
+            String unidadeDeMedida,
+            LocalDate dataFabricacao,
+            LocalDate dataValidade,
+            String usuario) {
         String numero = normalizarNumero(numeroLote);
         validarDadosComuns(materialId, quantidade, unidadeDeMedida, dataFabricacao, dataValidade);
         if (origemCompra == null || notaFiscalId == null) {
@@ -101,9 +136,20 @@ public class Lote {
             throw new RegraDeNegocioException(
                     "A data de fabricação não pode ser posterior ao recebimento do material.");
         }
-        return new Lote(UUID.randomUUID(), numero, materialId, null, origemCompra, notaFiscalId,
-                quantidade, quantidade, unidadeDeMedida.trim(), dataFabricacao, dataValidade,
-                StatusLote.DISPONIVEL, Assinatura.nova(usuario));
+        return new Lote(
+                UUID.randomUUID(),
+                numero,
+                materialId,
+                null,
+                origemCompra,
+                notaFiscalId,
+                quantidade,
+                quantidade,
+                UnidadeDeMedida.normalizar(unidadeDeMedida),
+                dataFabricacao,
+                dataValidade,
+                StatusLote.DISPONIVEL,
+                Assinatura.nova(usuario));
     }
 
     /** Sem espaços nas pontas, em maiúsculas; até 20 caracteres de letras, dígitos e . / - */
@@ -120,9 +166,12 @@ public class Lote {
         return numero;
     }
 
-    private static void validarDadosComuns(UUID materialId,
-                                           BigDecimal quantidade, String unidadeDeMedida,
-                                           LocalDate dataFabricacao, LocalDate dataValidade) {
+    private static void validarDadosComuns(
+            UUID materialId,
+            BigDecimal quantidade,
+            String unidadeDeMedida,
+            LocalDate dataFabricacao,
+            LocalDate dataValidade) {
         PrecisaoDeQuantidade.exigir(quantidade, "A quantidade do lote");
         if (materialId == null) {
             throw new RegraDeNegocioException("O material do lote é obrigatório.");
@@ -140,8 +189,7 @@ public class Lote {
             throw new RegraDeNegocioException("A data de validade do lote é obrigatória.");
         }
         if (dataValidade.isBefore(dataFabricacao)) {
-            throw new RegraDeNegocioException(
-                    "A data de validade não pode ser anterior à data de fabricação.");
+            throw new RegraDeNegocioException("A data de validade não pode ser anterior à data de fabricação.");
         }
     }
 
@@ -156,8 +204,8 @@ public class Lote {
      */
     public static String numeroLoteProducao(LocalDate data, int sequencialDoDia) {
         if (sequencialDoDia < 1 || sequencialDoDia > SEQUENCIAL_MAXIMO_DIA) {
-            throw new RegraDeNegocioException("Limite de %d lotes de produção por dia atingido."
-                    .formatted(SEQUENCIAL_MAXIMO_DIA));
+            throw new RegraDeNegocioException(
+                    "Limite de %d lotes de produção por dia atingido.".formatted(SEQUENCIAL_MAXIMO_DIA));
         }
         return prefixoLoteProducao(data) + "%04d".formatted(sequencialDoDia);
     }
@@ -166,13 +214,34 @@ public class Lote {
      * Reconstrói um lote EXISTENTE a partir do banco de dados.
      * Não revalida invariantes.
      */
-    public static Lote reconstituir(UUID id, String numeroLote, UUID materialId,
-                                    UUID ordemProducaoId, OrigemCompra origemCompra, UUID notaFiscalId,
-                                    BigDecimal quantidade, BigDecimal saldo, String unidadeDeMedida,
-                                    LocalDate dataFabricacao, LocalDate dataValidade,
-                                    StatusLote status, Assinatura assinatura) {
-        return new Lote(id, numeroLote, materialId, ordemProducaoId, origemCompra, notaFiscalId,
-                quantidade, saldo, unidadeDeMedida, dataFabricacao, dataValidade, status, assinatura);
+    public static Lote reconstituir(
+            UUID id,
+            String numeroLote,
+            UUID materialId,
+            UUID ordemProducaoId,
+            OrigemCompra origemCompra,
+            UUID notaFiscalId,
+            BigDecimal quantidade,
+            BigDecimal saldo,
+            String unidadeDeMedida,
+            LocalDate dataFabricacao,
+            LocalDate dataValidade,
+            StatusLote status,
+            Assinatura assinatura) {
+        return new Lote(
+                id,
+                numeroLote,
+                materialId,
+                ordemProducaoId,
+                origemCompra,
+                notaFiscalId,
+                quantidade,
+                saldo,
+                unidadeDeMedida,
+                dataFabricacao,
+                dataValidade,
+                status,
+                assinatura);
     }
 
     /**
@@ -183,13 +252,11 @@ public class Lote {
      * na {@code data} do consumo e sem ultrapassar o saldo. Ao zerar o saldo, o lote passa
      * a CONSUMIDO.
      */
-    public AlocacaoLote alocar(ConsumoMaterial consumo, BigDecimal quantidade, LocalDate data,
-                               String usuario) {
+    public AlocacaoLote alocar(ConsumoMaterial consumo, BigDecimal quantidade, LocalDate data, String usuario) {
         Assinatura alterada = assinatura.alterada(usuario);
         PrecisaoDeQuantidade.exigir(quantidade, "A quantidade alocada");
         if (!materialId.equals(consumo.getMaterialId())) {
-            throw new RegraDeNegocioException(
-                    "O lote %s não é do material deste consumo.".formatted(numeroLote));
+            throw new RegraDeNegocioException("O lote %s não é do material deste consumo.".formatted(numeroLote));
         }
         if (!unidadeDeMedida.equalsIgnoreCase(consumo.getUnidadeDeMedida())) {
             throw new RegraDeNegocioException("O lote %s está em %s e o consumo em %s."
@@ -199,16 +266,17 @@ public class Lote {
             throw new RegraDeNegocioException(
                     "O lote %s não está disponível (status: %s).".formatted(numeroLote, status));
         }
-        if (dataValidade.isBefore(data)) {
-            throw new RegraDeNegocioException(
-                    "O lote %s venceu em %s.".formatted(numeroLote, dataValidade));
+        if (passouDaValidade(data)) {
+            throw new RegraDeNegocioException("O lote %s venceu em %s.".formatted(numeroLote, dataValidade));
         }
         if (quantidade == null || quantidade.compareTo(BigDecimal.ZERO) <= 0) {
             throw new RegraDeNegocioException("A quantidade alocada deve ser maior que zero.");
         }
         if (quantidade.compareTo(saldo) > 0) {
             throw new RegraDeNegocioException("Saldo insuficiente no lote %s: disponível %s, solicitado %s."
-                    .formatted(numeroLote, saldo.stripTrailingZeros().toPlainString(),
+                    .formatted(
+                            numeroLote,
+                            saldo.stripTrailingZeros().toPlainString(),
                             quantidade.stripTrailingZeros().toPlainString()));
         }
         this.saldo = saldo.subtract(quantidade);
@@ -217,6 +285,26 @@ public class Lote {
         }
         this.assinatura = alterada;
         return AlocacaoLote.registrar(consumo.getId(), id, quantidade, usuario, alterada.alteradoEm());
+    }
+
+    /**
+     * Recebe de volta o que a {@code alocacao} retirou (ADR-0041). Um lote CONSUMIDO volta a DISPONIVEL; o bloqueado
+     * ou vencido recebe o saldo, mas mantém o status: o estorno não libera um lote retido.
+     */
+    public void receberEstorno(AlocacaoLote alocacao, String usuario) {
+        if (!id.equals(alocacao.getLoteId())) {
+            throw new RegraDeNegocioException("A alocação não é do lote %s.".formatted(numeroLote));
+        }
+        BigDecimal novoSaldo = saldo.add(alocacao.getQuantidade());
+        if (novoSaldo.compareTo(quantidade) > 0) {
+            throw new RegraDeNegocioException(
+                    "O estorno deixaria o lote %s com saldo maior que a quantidade inicial.".formatted(numeroLote));
+        }
+        this.assinatura = assinatura.alterada(usuario);
+        this.saldo = novoSaldo;
+        if (status == StatusLote.CONSUMIDO) {
+            this.status = StatusLote.DISPONIVEL;
+        }
     }
 
     /** O lote veio de compra (entrada de material) e não de uma ordem de produção? */
@@ -238,19 +326,17 @@ public class Lote {
         this.assinatura = alterada;
     }
 
+    /** A validade é anterior a {@code hoje}? No próprio dia da validade o lote ainda serve. */
+    public boolean passouDaValidade(LocalDate hoje) {
+        return dataValidade.isBefore(hoje);
+    }
+
     /**
-     * Marca o lote como vencido. Chamado por processo agendado
-     * quando {@code dataValidade < hoje}.
+     * Status do lote no dia {@code hoje} (ADR-0044): o disponível que passou da validade é VENCIDO. O bloqueado
+     * continua BLOQUEADO, porque o bloqueio foi decisão de alguém. É este, e não o gravado, que se mostra ao usuário.
      */
-    public void marcarComoVencido(String usuario) {
-        Assinatura alterada = assinatura.alterada(usuario);
-        if (this.status != StatusLote.DISPONIVEL && this.status != StatusLote.BLOQUEADO) {
-            throw new RegraDeNegocioException(
-                    "Lotes já consumidos ou vencidos não podem ser marcados como vencidos. Status atual: %s."
-                            .formatted(status));
-        }
-        this.status = StatusLote.VENCIDO;
-        this.assinatura = alterada;
+    public StatusLote statusEm(LocalDate hoje) {
+        return status == StatusLote.DISPONIVEL && passouDaValidade(hoje) ? StatusLote.VENCIDO : status;
     }
 
     /**
@@ -268,20 +354,67 @@ public class Lote {
         this.assinatura = alterada;
     }
 
-    public UUID getId() { return id; }
-    public String getNumeroLote() { return numeroLote; }
-    public UUID getMaterialId() { return materialId; }
-    public UUID getOrdemProducaoId() { return ordemProducaoId; }
-    public OrigemCompra getOrigemCompra() { return origemCompra; }
-    public UUID getNotaFiscalId() { return notaFiscalId; }
-    public String getFornecedor() { return origemCompra == null ? null : origemCompra.fornecedor(); }
-    public String getNotaFiscal() { return origemCompra == null ? null : origemCompra.notaFiscal(); }
-    public BigDecimal getQuantidade() { return quantidade; }
-    public BigDecimal getSaldo() { return saldo; }
-    public String getUnidadeDeMedida() { return unidadeDeMedida; }
-    public LocalDate getDataFabricacao() { return dataFabricacao; }
-    public LocalDate getDataValidade() { return dataValidade; }
-    public StatusLote getStatus() { return status; }
-    public Assinatura getAssinatura() { return assinatura; }
-    public Instant getCriadoEm() { return assinatura.criadoEm(); }
+    public UUID getId() {
+        return id;
+    }
+
+    public String getNumeroLote() {
+        return numeroLote;
+    }
+
+    public UUID getMaterialId() {
+        return materialId;
+    }
+
+    public UUID getOrdemProducaoId() {
+        return ordemProducaoId;
+    }
+
+    public OrigemCompra getOrigemCompra() {
+        return origemCompra;
+    }
+
+    public UUID getNotaFiscalId() {
+        return notaFiscalId;
+    }
+
+    public String getFornecedor() {
+        return origemCompra == null ? null : origemCompra.fornecedor();
+    }
+
+    public String getNotaFiscal() {
+        return origemCompra == null ? null : origemCompra.notaFiscal();
+    }
+
+    public BigDecimal getQuantidade() {
+        return quantidade;
+    }
+
+    public BigDecimal getSaldo() {
+        return saldo;
+    }
+
+    public String getUnidadeDeMedida() {
+        return unidadeDeMedida;
+    }
+
+    public LocalDate getDataFabricacao() {
+        return dataFabricacao;
+    }
+
+    public LocalDate getDataValidade() {
+        return dataValidade;
+    }
+    /** Status gravado, que não considera a validade; para mostrar, use {@link #statusEm}. */
+    public StatusLote getStatus() {
+        return status;
+    }
+
+    public Assinatura getAssinatura() {
+        return assinatura;
+    }
+
+    public Instant getCriadoEm() {
+        return assinatura.criadoEm();
+    }
 }

@@ -1,7 +1,6 @@
 package com.krsoliveira.pcp.domain.lote;
 
 import com.krsoliveira.pcp.domain.RegraDeNegocioException;
-
 import java.time.LocalDate;
 
 /**
@@ -10,8 +9,7 @@ import java.time.LocalDate;
  *
  * Value object — um lote de compra sempre tem os quatro dados, e eles nunca mudam.
  */
-public record OrigemCompra(String fornecedor, String notaFiscal,
-                           LocalDate dataEmissaoNf, LocalDate dataRecebimento) {
+public record OrigemCompra(String fornecedor, String notaFiscal, LocalDate dataEmissaoNf, LocalDate dataRecebimento) {
 
     static final int FORNECEDOR_MAX = 150;
     static final int NOTA_FISCAL_MAX = 44;
@@ -40,8 +38,7 @@ public record OrigemCompra(String fornecedor, String notaFiscal,
             throw new RegraDeNegocioException("A data de recebimento do material é obrigatória.");
         }
         if (dataRecebimento.isBefore(dataEmissaoNf)) {
-            throw new RegraDeNegocioException(
-                    "A data de recebimento não pode ser anterior à emissão da nota fiscal.");
+            throw new RegraDeNegocioException("A data de recebimento não pode ser anterior à emissão da nota fiscal.");
         }
     }
 }

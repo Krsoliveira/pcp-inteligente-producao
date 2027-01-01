@@ -41,7 +41,7 @@ Nova área **Relatórios** no menu, com o primeiro relatório: **Consumo de orde
 | Período pela data em que o consumo foi lançado | Ordens sem lançamento ficariam invisíveis; o fim planejado é o critério já usado no dashboard |
 | Incluir ordens abertas, com pendentes sinalizados | O responsável pediu só as concluídas: o relatório é de consumo realizado |
 | Uma linha por lote | O objetivo é o consumo total por componente; o lote está na ordem |
-| Paginar no servidor | Relatório se lê inteiro; o limite de 5000 linhas e de 366 dias basta por enquanto |
+| Paginar no servidor | Relatório se lê inteiro; o limite de 5000 linhas e de 366 dias basta por enquanto. Desde a issue #312, a tela divide o relatório já carregado em páginas, porque a lentidão medida estava em desenhar todas as linhas |
 | Reutilizar `CONSUMO_VISUALIZAR` | Dar acesso ao relatório (visão de várias ordens) é uma decisão de gestão, separada de ver o consumo de uma ordem |
 
 ## Consequências
@@ -49,9 +49,10 @@ Nova área **Relatórios** no menu, com o primeiro relatório: **Consumo de orde
 - **Positivas**: o consumo de várias ordens numa tela, no mesmo padrão do restante do sistema; base para os
   próximos relatórios na mesma área e com a mesma permissão por relatório.
 - **Negativas / riscos**:
-  - Não há exportação (CSV/Excel) ainda; é o próximo passo natural.
+  - A exportação em CSV (issue #230) é gerada no navegador, a partir do relatório já carregado, com os filtros e a
+    ordenação da tela. Ela não fica na trilha de auditoria; se isso for exigido, precisa passar pelo servidor.
   - Perfis já existentes não ganham a permissão sozinhos (só o Administrador); é preciso concedê-la.
   - O relatório de um ano de ordens pode passar de 5000 linhas; o usuário precisa reduzir o período.
 - **Rollback**: reverter o PR. Não há migração; nenhum campo existente foi alterado ou removido.
-- **Pendências**: exportação; tela de lançamento de consumo por ordem (todos os componentes de uma vez); quantidade
+- **Pendências**: tela de lançamento de consumo por ordem (todos os componentes de uma vez); quantidade
   base da lista técnica (decisão de alto risco, com ADR próprio).
